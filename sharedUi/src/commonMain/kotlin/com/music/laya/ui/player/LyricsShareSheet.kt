@@ -349,7 +349,10 @@ internal suspend fun encodeLyricsVideo(
         frames = timeline.frameCount(VIDEO_FPS),
         segments = timeline.segments,
     ) { index, argb ->
-        withContext(Dispatchers.Default) {
+        // On the main thread, with the live preview: both draw these same frames, and Skia's text paragraphs
+        // are not thread-safe — painting one lays it out again, so a frame drawn here while the preview drew
+        // it crashed in skia::textlayout (EXC_BAD_ACCESS in ParagraphImpl::layout / abort in paint, iOS).
+        withContext(Dispatchers.Main) {
             draw.draw(Density(1f), LayoutDirection.Ltr, canvas, size) {
                 frames.drawOn(this, timeline.trackMsAtFrame(index, VIDEO_FPS))
             }
