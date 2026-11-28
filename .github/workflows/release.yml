@@ -348,6 +348,15 @@ jobs:
           brew install xcodegen
           cd iosApp && xcodegen generate
 
+      # The release link ran out of heap at the 4 GB in gradle.properties ("Java heap space", v1.9.7). Linked first
+      # with more, as scripts/build-ios-ipa.sh does, Xcode's Gradle step then finds the framework up to date. The
+      # daemon is stopped after, so it doesn't sit on 6 GB beside the one Xcode starts.
+      - name: Link the Kotlin framework
+        run: |
+          ./gradlew :sharedUi:linkReleaseFrameworkIosArm64 \
+            -Dorg.gradle.jvmargs="-Xmx6g -Dfile.encoding=UTF-8 -Djava.net.preferIPv4Stack=true"
+          ./gradlew --stop
+
       - name: Build app (unsigned)
         run: |
           xcodebuild \
