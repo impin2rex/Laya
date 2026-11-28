@@ -20,6 +20,15 @@
       "screenshots": [],
       "versions": [
         {
+          "version": "1.9.7",
+          "buildVersion": "38",
+          "date": "2026-11-28T17:01:25Z",
+          "localizedDescription": "*   **Tidal now plays on iPhone**, lossless, alongside Qobuz. Songs start in a second or two, the equaliser and reverb join a moment later, and Automix and karaoke work with it.\n*   **Tidal downloads save as real .flac files.**\n*   **Direct Source Stream**: a song queued from YouTube plays from your best source (Tidal, Qobuz, JioSaavn…) from the first note. Falls back to YouTube after 15 seconds.\n*   **A new Home**: Speed Dial and Artists pages, a lucky dice tile, a History tile, pins, and mood chips that filter Home.\n*   **Splash screen and colour background**: an animated logo on launch and the playing song's colours behind every page. Both can be turned off.\n*   **Settings in categories**: Look, Listening, App, About.\n*   **Radio tab**: your stations, your mixes and mood shelves; mood stations when signed out.\n*   **Best Part**: a button that jumps to the most replayed part of a song. Off by default.\n*   **The cover changes with the music** during an Automix blend, in the player and mini player.\n*   **Lyrics video**: pick synced lines, tap Share, choose Video, and share an animated lyrics video with the song.\n*   **Automix mixes into a video's audio release** when Prefer music-only version is on.\n*   **Hide AI-generated songs**, on by default, with an AI badge on songs from those channels.\n*   **Queue**: swipe to remove, undo, swipe to queue, and add several songs to a playlist at once.\n*   **Remove from history** in the account history page's song menu.\n*   **YouTube Music's timed lyrics.**\n*   **Storage settings**: a song cache limit, Clear song cache, Clear image cache, and Clear all cache. Downloads are kept.\n*   **Lossless session reminders**: a notification 60 and 30 minutes before a Tidal or Qobuz session expires; tap it to renew.\n*   **Addons search** finds Tidal and Qobuz songs too.\n*   **Artist clips are cached**, so they play again without downloading.\n*   **Siri, Shortcuts and widgets** now speak your language, along with about 3,200 newly translated lines across the app.\n*   Fixed: artist photos no longer show a namesake's picture.\n*   Fixed: synced lyrics are no longer replaced by plain ones that happened to load first.\n*   Fixed: a lyrics provider you picked by hand stays picked when you come back to the song.",
+          "downloadURL": "https://github.com/impin2rex/Laya/releases/download/v1.9.7/Laya-1.9.7-ios.ipa",
+          "size": 82507595,
+          "minOSVersion": "16.0"
+        },
+        {
           "version": "1.9.6",
           "buildVersion": "37",
           "date": "2026-11-21T12:17:46Z",
