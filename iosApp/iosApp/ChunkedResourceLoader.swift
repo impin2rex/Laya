@@ -52,6 +52,7 @@ final class ChunkedResourceLoader: NSObject, AVAssetResourceLoaderDelegate {
         let config = URLSessionConfiguration.default
         config.timeoutIntervalForRequest = 20
         config.httpMaximumConnectionsPerHost = 2
+        NetProxy.apply(to: config)
         self.session = URLSession(configuration: config)
     }
 
@@ -409,6 +410,7 @@ final class SegmentedResourceLoader: NSObject, AVAssetResourceLoaderDelegate, Pl
         let config = URLSessionConfiguration.ephemeral
         config.timeoutIntervalForRequest = 30
         config.httpMaximumConnectionsPerHost = 16
+        NetProxy.apply(to: config)
         return URLSession(configuration: config)
     }()
 

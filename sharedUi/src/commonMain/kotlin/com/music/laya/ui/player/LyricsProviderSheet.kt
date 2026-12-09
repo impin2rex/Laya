@@ -9,6 +9,16 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.text.input.ImeAction
+import com.music.laya.data.lyrics.LyricsOverrides
+import com.music.laya.data.model.Song
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -59,6 +69,8 @@ internal fun LyricsProviderSheet(
     onSelect: (LyricsSource) -> Unit,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
+    /** The playing track; with it the drawer offers a search by hand (title and artist) when the tags don't find it. */
+    manualSearchFor: Song? = null,
 ) {
     val savedOrder by PlayerSettings.lyricsSourceOrder.collectAsStateWithLifecycle()
     val sources = remember(savedOrder) { LyricsSource.ordered(savedOrder) }
@@ -77,6 +89,10 @@ internal fun LyricsProviderSheet(
             modifier = Modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
+            if (manualSearchFor != null) {
+                ManualLyricsSearch(manualSearchFor, onDone = onDismiss)
+                Spacer(Modifier.height(6.dp))
+            }
             sources.forEach { source ->
                 LyricsProviderRow(
                     source = source,
@@ -181,5 +197,73 @@ private fun LyricsProviderRow(
                 overflow = TextOverflow.Ellipsis,
             )
         }
+    }
+}
+
+
+/** Title and artist fields over the track's own, and Search: asks every provider again with what was typed. */
+@Composable
+private fun ManualLyricsSearch(song: Song, onDone: () -> Unit) {
+    val current = LyricsOverrides[song.videoId]
+    var title by remember(song.videoId) { mutableStateOf(current?.title ?: song.title) }
+    var artist by remember(song.videoId) { mutableStateOf(current?.artist ?: song.artist) }
+    val haptics = rememberHaptics()
+    fun search() {
+        haptics.play(Haptic.Select)
+        LyricsOverrides[song.videoId] = LyricsOverrides.Query(title.trim(), artist.trim())
+        onDone()
+    }
+    Column(
+        Modifier.fillMaxWidth().clip(ROW_SHAPE).background(Color.White.copy(alpha = 0.05f)).padding(14.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Text(
+            stringResource(Res.string.lyrics_manual_title),
+            style = MaterialTheme.typography.titleSmall,
+            color = Color.White,
+        )
+        ManualField(title, { title = it }, stringResource(Res.string.lyrics_manual_song), ImeAction.Next, ::search)
+        ManualField(artist, { artist = it }, stringResource(Res.string.lyrics_manual_artist), ImeAction.Search, ::search)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                Modifier.weight(1f).height(44.dp).clip(CircleShape).background(Color.White)
+                    .clickable(enabled = title.isNotBlank(), onClick = ::search),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    stringResource(Res.string.lyrics_manual_search),
+                    color = Color.Black.copy(alpha = if (title.isNotBlank()) 1f else 0.4f),
+                    fontWeight = FontWeight.W700,
+                )
+            }
+            if (current != null) {
+                Box(
+                    Modifier.height(44.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.12f))
+                        .clickable { LyricsOverrides[song.videoId] = null; onDone() }.padding(horizontal = 16.dp),
+                    contentAlignment = Alignment.Center,
+                ) { Text(stringResource(Res.string.lyrics_manual_reset), color = Color.White) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ManualField(value: String, onChange: (String) -> Unit, hint: String, ime: ImeAction, onGo: () -> Unit) {
+    Box(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
+            .border(1.dp, Color.White.copy(alpha = 0.22f), RoundedCornerShape(12.dp))
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+    ) {
+        if (value.isEmpty()) Text(hint, color = Color.White.copy(alpha = 0.4f))
+        BasicTextField(
+            value = value,
+            onValueChange = onChange,
+            singleLine = true,
+            textStyle = MaterialTheme.typography.bodyLarge.copy(color = Color.White),
+            cursorBrush = SolidColor(Color.White),
+            keyboardOptions = KeyboardOptions(imeAction = ime),
+            keyboardActions = KeyboardActions(onSearch = { onGo() }),
+            modifier = Modifier.fillMaxWidth(),
+        )
     }
 }

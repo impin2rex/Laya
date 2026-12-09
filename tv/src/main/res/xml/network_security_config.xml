@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Everything is https-only except ALSong, whose lyrics service has never
+  answered on TLS. The exception is for that one host and nothing under it,
+  so it replaces android:usesCleartextTraffic="false" without loosening it.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false" />
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">lyrics.alsong.co.kr</domain>
+    </domain-config>
+</network-security-config>

@@ -20,6 +20,8 @@ actual object NetHttp {
             expectSuccess = false
             followRedirects = true
             install(HttpTimeout)
+            // The connection setup's proxy (Lists only and Everything both cover browse traffic).
+            engine { configureSession { connectionProxyDictionary = IosProxy.dictionary() } }
         }
     }
 

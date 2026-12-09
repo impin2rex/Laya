@@ -961,4 +961,40 @@
     <string name="lossless_renew_failed_body">Couldn’t renew it automatically. It ends in %1$d min; tap to try again.</string>
     <string name="lossless_renewed_until">%1$s renewed until %2$s</string>
     <string name="lossless_renew_failed">Couldn’t renew %1$s. Renew it yourself from the addon.</string>
+
+    <!-- Connection setup: the first-run screen and Settings > Connection (WireGuard / proxy) -->
+    <string name="connection_title">Set up your connection first</string>
+    <string name="connection_body">YouTube Music\'s lists are blocked in some regions. A WireGuard profile or a proxy in another country opens Home and your library.</string>
+    <string name="connection_scope_label">Use the proxy for</string>
+    <string name="connection_scope_everything">Everything</string>
+    <string name="connection_scope_everything_hint">Music included goes through it</string>
+    <string name="connection_scope_lists">Lists only</string>
+    <string name="connection_scope_lists_hint">Home, library and search go through it; the audio itself goes direct</string>
+    <string name="connection_scope_none">None</string>
+    <string name="connection_scope_none_hint">Connect directly</string>
+    <string name="connection_profile_title">WireGuard profile</string>
+    <string name="connection_profile_none">No profile yet. Import a standard .conf file.</string>
+    <string name="connection_from_file">From a file</string>
+    <string name="connection_from_clipboard">From clipboard</string>
+    <string name="connection_profile_remove">Remove</string>
+    <string name="connection_import_bad">That isn\'t a WireGuard profile: %1$s</string>
+    <string name="connection_import_clipboard_empty">The clipboard has no text to import.</string>
+    <string name="connection_apply">Apply and reopen</string>
+    <string name="connection_apply_continue">Continue</string>
+    <string name="connection_more_options">More options</string>
+    <string name="connection_custom_proxy">Proxy (host:port)</string>
+    <string name="connection_custom_proxy_hint">An HTTP proxy, used instead of the profile when filled in.</string>
+    <string name="connection_need_profile">Import a WireGuard profile or enter a proxy first, or choose None.</string>
+    <string name="connection_reopen_note">Laya closes so the connection can start with it. Open it again.</string>
+    <string name="connection_tunnel_up">Connected through the tunnel</string>
+    <string name="connection_tunnel_down">The tunnel did not start; traffic goes direct</string>
+    <string name="connection_settings_row">Connection</string>
+    <string name="connection_language_ko">한국어</string>
+    <string name="connection_language_en">English</string>
+
+    <string name="lyrics_manual_title">Search by hand</string>
+    <string name="lyrics_manual_song">Song title</string>
+    <string name="lyrics_manual_artist">Artist</string>
+    <string name="lyrics_manual_search">Search lyrics</string>
+    <string name="lyrics_manual_reset">Use the track\'s own</string>
 </resources>

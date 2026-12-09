@@ -54,6 +54,7 @@ import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material.icons.rounded.Restore
 import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.Groups
+import androidx.compose.material.icons.rounded.VpnKey
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.Translate
@@ -175,6 +176,8 @@ fun SettingsScreen(
     onTranslationLanguage: (() -> Unit)? = null,
     onSources: (() -> Unit)? = null,
     onListenTogether: (() -> Unit)? = null,
+    /** Opens the connection setup (WireGuard profile / proxy); iOS only for now. */
+    onConnection: (() -> Unit)? = null,
     onWearOs: (() -> Unit)? = null,
     onSpotifyCanvasAuth: (() -> Unit)? = null,
     onAppLanguage: (() -> Unit)? = null,
@@ -370,6 +373,17 @@ fun SettingsScreen(
                         } ?: stringResource(Res.string.listen_together_subtitle),
                         badge = party.memberCount.takeIf { it > 1 }?.toString(),
                         onClick = onListenTogether,
+                    )
+                }
+            }
+            if (onConnection != null) {
+                val connectionTitle = stringResource(Res.string.connection_settings_row)
+                row(connectionTitle, "wireguard", "proxy", "vpn", "region", "프록시", "와이어가드") {
+                    SettingsRow(
+                        icon = Icons.Rounded.VpnKey,
+                        title = connectionTitle,
+                        subtitle = stringResource(Res.string.connection_profile_title),
+                        onClick = onConnection,
                     )
                 }
             }

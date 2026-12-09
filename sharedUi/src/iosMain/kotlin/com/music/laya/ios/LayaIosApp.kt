@@ -97,6 +97,7 @@ import com.music.laya.data.model.ROW_ART_PX
 import com.music.laya.data.model.artworkAt
 import com.music.laya.data.lyrics.LyricLine
 import kotlinx.coroutines.flow.first
+import com.music.laya.data.lyrics.LyricsOverrides
 import com.music.laya.data.lyrics.LyricsPicks
 import com.music.laya.data.lyrics.LyricsRepository
 import com.music.laya.data.lyrics.LyricsSource
@@ -193,6 +194,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.Job
 import com.music.laya.sharedui.resources.search_addons_none
+import com.music.laya.ui.onboarding.ConnectionSetupScreen
 import com.music.laya.ui.onboarding.OnboardingScreen
 import androidx.compose.animation.EnterTransition
 import androidx.compose.material.icons.rounded.Settings
@@ -244,6 +246,9 @@ fun LayaIosApp(engine: AudioEngine, onStatusBarLight: (Boolean) -> Unit = {}) {
     val shuffle by AppSettings.shuffleEnabled.collectAsState()
     val autoplay by AppSettings.autoplay.collectAsState()
     val onboardingComplete by AppSettings.onboardingComplete.collectAsState()
+    val connectionSetupDone by AppSettings.connectionSetupDone.collectAsState()
+    // Settings > Connection reopens the first-run screen.
+    var connectionOpen by remember { mutableStateOf(false) }
     val swipeNext by AppSettings.swipeToPlayNext.collectAsState()
     val themeMode by AppSettings.themeMode.collectAsState()
     val systemFont by AppSettings.systemFont.collectAsState()
@@ -789,10 +794,12 @@ fun LayaIosApp(engine: AudioEngine, onStatusBarLight: (Boolean) -> Unit = {}) {
     var lyricsChecked by remember(song?.videoId) { mutableStateOf(false) }
     val durationKnown = player.durationMs > 0
     // Per-provider picker state, mirroring MainViewModel: hits are kept so choosing one is instant.
-    var providerStates by remember(song?.videoId) { mutableStateOf(LyricsSource.entries.associateWith { LyricsProviderState.NOT_FETCHED }) }
-    val providerHits = remember(song?.videoId) { mutableMapOf<LyricsSource, LyricsRepository.Result>() }
+    // A title and artist typed by hand in the lyrics drawer replace the track's tags for every provider.
+    val overrideVersion by LyricsOverrides.version.collectAsState()
+    var providerStates by remember(song?.videoId, overrideVersion) { mutableStateOf(LyricsSource.entries.associateWith { LyricsProviderState.NOT_FETCHED }) }
+    val providerHits = remember(song?.videoId, overrideVersion) { mutableMapOf<LyricsSource, LyricsRepository.Result>() }
     // A provider picked by hand for this track earlier, kept across leaving it and coming back.
-    var selectedProvider by remember(song?.videoId) { mutableStateOf(song?.let { LyricsPicks[it.videoId] }) }
+    var selectedProvider by remember(song?.videoId, overrideVersion) { mutableStateOf(if (LyricsOverrides[song?.videoId.orEmpty()] != null) null else song?.let { LyricsPicks[it.videoId] }) }
     fun showLyrics(r: LyricsRepository.Result) { lyrics = r.lines; lyricsSource = r.source; lyricsChecked = true }
     fun fetchProvider(s: LyricsSource?) { // null = the automatic lookup across all enabled providers
         val sg = song ?: return
@@ -801,8 +808,9 @@ fun LayaIosApp(engine: AudioEngine, onStatusBarLight: (Boolean) -> Unit = {}) {
             val sources = if (all) lyricsSourceSet.takeIf { syncedLyrics }.orEmpty() else setOf(s!!)
             // Switched off (or every source unticked): nothing to look up, as MainViewModel.loadLyrics.
             if (sources.isEmpty()) { lyrics = null; lyricsSource = null; lyricsChecked = true; return@launch }
+            val typed = LyricsOverrides[sg.videoId]
             val found = LyricsRepository.lyrics(
-                sg.videoId, sg.title, sg.artist, player.durationMs, sg.albumName, sources,
+                sg.videoId, typed?.title ?: sg.title, typed?.artist ?: sg.artist, player.durationMs, sg.albumName, sources,
                 if (all) AppSettings.lyricsSourceOrder.value else listOf(s!!), all && AppSettings.prioritizeSyllableSync.value,
                 onSourceStarted = { providerStates = providerStates + (it to LyricsProviderState.FETCHING) },
                 onSourceResult = { p, r ->
@@ -823,7 +831,7 @@ fun LayaIosApp(engine: AudioEngine, onStatusBarLight: (Boolean) -> Unit = {}) {
             }
         }
     }
-    LaunchedEffect(song?.videoId, durationKnown, syncedLyrics, lyricsSourceSet) {
+    LaunchedEffect(song?.videoId, durationKnown, syncedLyrics, lyricsSourceSet, overrideVersion) {
         if (song == null || !durationKnown) return@LaunchedEffect
         // The hand-picked provider alone, as MainViewModel.loadLyrics; the usual race only on a miss.
         val pick = selectedProvider?.takeIf { syncedLyrics && it in lyricsSourceSet }
@@ -848,7 +856,7 @@ fun LayaIosApp(engine: AudioEngine, onStatusBarLight: (Boolean) -> Unit = {}) {
     // plays the first addon hit (what tapping a row in the Addons tab does).
     LaunchedEffect(Unit) {
         val env = NSProcessInfo.processInfo.environment
-        if (env.keys.any { it.toString().startsWith("LAYA_") }) AppSettings.setOnboardingComplete() // hooks skip the intro
+        if (env.keys.any { it.toString().startsWith("LAYA_") }) { AppSettings.setOnboardingComplete(); AppSettings.connectionSetupDone.value = true } // hooks skip the intro
         if (env["LAYA_NERD"] != null) AppSettings.setShowNerdStats(true)
         (env["LAYA_CROSSFADE"] as? String)?.toIntOrNull()?.let(AppSettings::setCrossfadeSeconds)
         if (env["LAYA_AUTOMIX"] != null) AppSettings.setSmartFadeEnabled(env["LAYA_AUTOMIX"] == "1")
@@ -1127,6 +1135,7 @@ fun LayaIosApp(engine: AudioEngine, onStatusBarLight: (Boolean) -> Unit = {}) {
                                         onOpenReplay = { replayLandingPage = ReplayStoryPage.INTRO; stack = stack + IosPage.Replay },
                                         onSources = { stack = stack + IosPage.Sources },
                                         onListenTogether = { stack = stack + IosPage.ListenTogether },
+                                        onConnection = { connectionOpen = true },
                                         onAccountScrobbling = { stack = stack + IosPage.Account },
                                         onSpotifyCanvasAuth = { stack = stack + IosPage.Account },
                                         onEditSignatureApi = { editingSignatureApi = true },
@@ -1503,6 +1512,36 @@ fun LayaIosApp(engine: AudioEngine, onStatusBarLight: (Boolean) -> Unit = {}) {
                             onNameChosen = {}, // Phase 6: Listen Together nickname
                             onSignIn = { showLogin = true },
                             onFinish = AppSettings::setOnboardingComplete,
+                        )
+                    }
+
+                    // Before the welcome on a first run (it draws over it), and from Settings > Connection.
+                    AnimatedVisibility(
+                        visible = !connectionSetupDone || connectionOpen,
+                        enter = EnterTransition.None,
+                        exit = slideOutVertically { it },
+                    ) {
+                        val wgScope by AppSettings.proxyScope.collectAsState()
+                        val wgConf by AppSettings.wireGuardConf.collectAsState()
+                        val wgCustom by AppSettings.customProxy.collectAsState()
+                        ConnectionSetupScreen(
+                            initialScope = wgScope,
+                            initialConf = wgConf,
+                            initialCustomProxy = wgCustom,
+                            tunnelUp = if (wgConf.isBlank()) null else IosConnection.native?.tunnelUp(),
+                            onPickFile = { done ->
+                                IosConnection.native?.pickConf(object : ConfSink {
+                                    override fun deliver(text: String?) = done(text)
+                                }) ?: done(null)
+                            },
+                            readClipboard = IosConnection::clipboardText,
+                            language = IosConnection.language(),
+                            onApply = { newScope, conf, custom, lang, restart ->
+                                AppSettings.setConnection(newScope, conf, custom)
+                                IosConnection.setLanguage(lang)
+                                connectionOpen = false
+                                if (restart) IosConnection.exitSoon()
+                            },
                         )
                     }
 

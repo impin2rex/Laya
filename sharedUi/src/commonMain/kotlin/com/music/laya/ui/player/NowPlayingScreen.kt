@@ -1649,6 +1649,7 @@ fun NowPlayingScreen(
                 states = lyricsProviderStates,
                 onSelect = onSelectLyricsProvider,
                 onDismiss = { showLyricsProviders = false },
+                manualSearchFor = song,
             )
         }
         if (showAudioPipeline) {

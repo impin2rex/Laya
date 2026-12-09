@@ -407,6 +407,21 @@ object AppSettings {
      */
     val onboardingComplete = MutableStateFlow(false)
 
+    /**
+     * The first-run "Set up your connection first" screen has been answered (even with None). Separate from
+     * [onboardingComplete] so an install that predates the screen is asked once, not left unprompted.
+     */
+    val connectionSetupDone = MutableStateFlow(false)
+
+    /** What goes through the proxy: see [com.music.laya.data.net.ProxyScope]. */
+    val proxyScope = MutableStateFlow(com.music.laya.data.net.ProxyScope.NONE)
+
+    /** The imported WireGuard `.conf`, verbatim; blank when none. Holds a private key, so it is device-local. */
+    val wireGuardConf = MutableStateFlow("")
+
+    /** An ordinary HTTP proxy (`host:port`) for people with one instead of a WireGuard profile; wins over [wireGuardConf]. */
+    val customProxy = MutableStateFlow("")
+
     /** Requests a sustained high-refresh UI. Off keeps Android's automatic policy. */
     val highPerformanceMode = MutableStateFlow(false)
 
@@ -980,6 +995,10 @@ object AppSettings {
         reduceAnimation.value = prefs.getBoolean(KEY_REDUCE_ANIMATION, false)
         systemFont.value = prefs.getBoolean(KEY_SYSTEM_FONT, false)
         onboardingComplete.value = prefs.getBoolean(KEY_ONBOARDING_COMPLETE, false)
+        connectionSetupDone.value = prefs.getBoolean(KEY_CONNECTION_SETUP_DONE, false)
+        proxyScope.value = com.music.laya.data.net.ProxyScope.fromKey(prefs.getString(KEY_PROXY_SCOPE, null))
+        wireGuardConf.value = prefs.getString(KEY_WG_CONF, "").orEmpty()
+        customProxy.value = prefs.getString(KEY_CUSTOM_PROXY, "").orEmpty()
         highPerformanceMode.value = prefs.getBoolean(KEY_HIGH_PERFORMANCE_MODE, false)
         performanceRefreshRate.value = normalizePerformanceRefreshRate(
             prefs.getInt(KEY_PERFORMANCE_REFRESH_RATE, DEFAULT_PERFORMANCE_REFRESH_RATE),
@@ -1384,6 +1403,20 @@ object AppSettings {
         val editor = prefs.edit().putBoolean(KEY_REDUCE_ANIMATION, value)
         if (value) editor.putBoolean(KEY_HIGH_PERFORMANCE_MODE, false)
         editor.apply()
+    }
+
+    /** Saves the connection screen's answers together, so a half-applied state is never stored. */
+    fun setConnection(scope: com.music.laya.data.net.ProxyScope, wgConf: String, custom: String) {
+        proxyScope.value = scope
+        wireGuardConf.value = wgConf
+        customProxy.value = custom
+        connectionSetupDone.value = true
+        prefs.edit()
+            .putString(KEY_PROXY_SCOPE, scope.key)
+            .putString(KEY_WG_CONF, wgConf)
+            .putString(KEY_CUSTOM_PROXY, custom)
+            .putBoolean(KEY_CONNECTION_SETUP_DONE, true)
+            .apply()
     }
 
     fun setOnboardingComplete() {
@@ -2183,6 +2216,11 @@ object AppSettings {
         KEY_LOCAL_MUSIC_FOLDER_URI,
         KEY_LAST_VERSION_CODE,
         KEY_ONBOARDING_COMPLETE,
+        // A private key and a proxy's address belong to this phone's setup, not in a backup that gets shared.
+        KEY_WG_CONF,
+        KEY_CUSTOM_PROXY,
+        KEY_PROXY_SCOPE,
+        KEY_CONNECTION_SETUP_DONE,
     )
 
     const val DEFAULT_CACHE_LIMIT_BYTES = 512L * 1024 * 1024
@@ -2256,6 +2294,12 @@ object AppSettings {
     private const val KEY_REDUCE_ANIMATION = "reduce_animation"
     private const val KEY_SYSTEM_FONT = "system_font"
     private const val KEY_ONBOARDING_COMPLETE = "onboarding_complete"
+
+    // Read by iosApp/iosApp/NetProxy.swift by these exact names; keep both in step.
+    const val KEY_PROXY_SCOPE = "net_proxy_scope"
+    const val KEY_WG_CONF = "net_wg_conf"
+    const val KEY_CUSTOM_PROXY = "net_custom_proxy"
+    private const val KEY_CONNECTION_SETUP_DONE = "net_setup_done"
     private const val KEY_HIGH_PERFORMANCE_MODE = "high_performance_mode"
     private const val KEY_PERFORMANCE_REFRESH_RATE = "performance_refresh_rate"
     private const val KEY_STOP_ON_TASK_REMOVED = "stop_on_task_removed"

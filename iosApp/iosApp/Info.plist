@@ -17,6 +17,7 @@
 		<string>id</string>
 		<string>it</string>
 		<string>ja</string>
+		<string>ko</string>
 		<string>pl</string>
 		<string>pt</string>
 		<string>ru</string>
@@ -51,6 +52,17 @@
 	<dict>
 		<key>NSAllowsLocalNetworking</key>
 		<true/>
+		<!-- ALSong's lyrics service has never answered on TLS; this is the only host allowed over plain http. -->
+		<key>NSExceptionDomains</key>
+		<dict>
+			<key>lyrics.alsong.co.kr</key>
+			<dict>
+				<key>NSExceptionAllowsInsecureHTTPLoads</key>
+				<true/>
+				<key>NSIncludesSubdomains</key>
+				<false/>
+			</dict>
+		</dict>
 	</dict>
 	<!-- Replay and lyrics cards: "Save" adds the picture to the photo library (add-only, nothing is read). -->
 	<key>NSMicrophoneUsageDescription</key>

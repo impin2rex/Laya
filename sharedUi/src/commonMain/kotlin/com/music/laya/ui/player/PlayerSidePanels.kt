@@ -130,6 +130,7 @@ fun LyricsSidePanel(
                 states = lyricsProviderStates,
                 onSelect = onSelectLyricsProvider,
                 onDismiss = { showLyricsProviders = false },
+                manualSearchFor = song,
             )
         }
     }

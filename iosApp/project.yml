@@ -4,7 +4,7 @@ options:
   deploymentTarget:
     iOS: "16.0"
   # Google Cast has no Swift package: fetch the official, checksummed xcframework into Vendor/ (run from iosApp/).
-  preGenCommand: sh scripts/fetch-cast-sdk.sh
+  preGenCommand: sh scripts/fetch-cast-sdk.sh && sh scripts/build-wgproxy.sh
 settings:
   base:
     # A tag build overrides this with the tag's version (.github/workflows/release.yml).
@@ -40,6 +40,9 @@ targets:
         product: onnxruntime
       - framework: Vendor/GoogleCast.xcframework
         embed: true
+      # wireguard-go for the connection setup's WireGuard profile; gomobile makes it a static framework, so it is linked, not embedded.
+      - framework: Vendor/Wgproxy.xcframework
+        embed: false
       - sdk: Photos.framework
       - target: LayaWidgets
         embed: true

@@ -1,0 +1,3496 @@
+diff --git a/.github/workflows/release.yml b/.github/workflows/release.yml
+index 8b8d8c2..ab65e80 100644
+--- a/.github/workflows/release.yml
++++ b/.github/workflows/release.yml
+@@ -342,6 +342,12 @@ jobs:
+ 
+       - run: chmod +x gradlew
+ 
++      # wireguard-go (native/wgproxy) is built into a framework by XcodeGen's preGenCommand.
++      - name: Set up Go
++        uses: actions/setup-go@v5
++        with:
++          go-version: '1.24'
++
+       - name: Generate Xcode project
+         run: |
+           xcodebuild -version
+diff --git a/.gitignore b/.gitignore
+index 6d4cf48..861ba6b 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -64,3 +64,7 @@ iosApp/Vendor/*
+ 
+ # graphify (local knowledge graph, rebuild with `graphify update .`)
+ graphify-out/
++
++# wgproxy build output (iosApp/scripts/build-wgproxy.sh)
++native/wgproxy/.bin/
++native/wgproxy/go.sum
+diff --git a/README.md b/README.md
+index 8363731..480ed84 100644
+--- a/README.md
++++ b/README.md
+@@ -84,7 +84,7 @@
+ #### Experience
+ - **Animated album canvas** — motion artwork on the now-playing screen.
+ - **Word-synced lyrics** — word/syllable-level highlighting from multiple sources.
+-- **Lyrics providers** — credit to [lrc.red](https://lrc.red), [BiniLyrics](https://github.com/binimum), [BetterLyrics](https://github.com/better-lyrics/better-lyrics), [PaxSenix](https://lyrics.paxsenix.org), [LyricsPlus](https://github.com/ibratabian17/YouLyPlus), [SimpMusic](https://github.com/maxrave-dev/SimpMusic), [Unison](https://unison.boidu.dev), [Megalobiz](https://www.megalobiz.com), [KuGou](https://www.kugou.com), [LRCLIB](https://lrclib.net), [Musixmatch](https://www.musixmatch.com) and [Genius](https://genius.com).
++- **Lyrics providers** — credit to [lrc.red](https://lrc.red), [BiniLyrics](https://github.com/binimum), [BetterLyrics](https://github.com/better-lyrics/better-lyrics), [PaxSenix](https://lyrics.paxsenix.org), [LyricsPlus](https://github.com/ibratabian17/YouLyPlus), [SimpMusic](https://github.com/maxrave-dev/SimpMusic), [Unison](https://unison.boidu.dev), [Megalobiz](https://www.megalobiz.com), [ALSong](https://altools.co.kr), [KuGou](https://www.kugou.com), [LRCLIB](https://lrclib.net), [Musixmatch](https://www.musixmatch.com) and [Genius](https://genius.com).
+ - **Built-in Tidal & Qobuz lossless** — no addon needed; a one-time verification on the Sources screen. Protocol ported from [Mornye](https://github.com/mornyeapp/Mornye) and [SpotiFLAC-Extension](https://github.com/mornyeapp/Mornye-Extension) (LGPL-3.0). iPhone has Qobuz only: Tidal streams as segmented DASH, which the iOS player can't play.
+ - **Dynamic, artwork-driven theming** — Material palette extracted from album art.
+ - **Frosted-glass UI** — Telegram-style translucent bars via Haze, Material 3 theming.
+diff --git a/app/src/dev/res/xml/network_security_config.xml b/app/src/dev/res/xml/network_security_config.xml
+new file mode 100644
+index 0000000..c9fbb8b
+--- /dev/null
++++ b/app/src/dev/res/xml/network_security_config.xml
+@@ -0,0 +1,9 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++  Dev builds allow cleartext everywhere (see the dev manifest). Once a
++  network security config is set, android:usesCleartextTraffic is ignored, so
++  the dev overlay of the config has to say it itself.
++-->
++<network-security-config>
++    <base-config cleartextTrafficPermitted="true" />
++</network-security-config>
+diff --git a/app/src/main/AndroidManifest.xml b/app/src/main/AndroidManifest.xml
+index 8a67bdc..0c2bc94 100644
+--- a/app/src/main/AndroidManifest.xml
++++ b/app/src/main/AndroidManifest.xml
+@@ -69,6 +69,7 @@
+         android:allowBackup="true"
+         android:appCategory="audio"
+         android:usesCleartextTraffic="false"
++        android:networkSecurityConfig="@xml/network_security_config"
+         android:dataExtractionRules="@xml/data_extraction_rules"
+         android:fullBackupContent="@xml/backup_rules"
+         android:icon="@mipmap/ic_launcher"
+diff --git a/app/src/main/res/xml/network_security_config.xml b/app/src/main/res/xml/network_security_config.xml
+new file mode 100644
+index 0000000..54af75e
+--- /dev/null
++++ b/app/src/main/res/xml/network_security_config.xml
+@@ -0,0 +1,12 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++  Everything is https-only except ALSong, whose lyrics service has never
++  answered on TLS. The exception is for that one host and nothing under it,
++  so it replaces android:usesCleartextTraffic="false" without loosening it.
++-->
++<network-security-config>
++    <base-config cleartextTrafficPermitted="false" />
++    <domain-config cleartextTrafficPermitted="true">
++        <domain includeSubdomains="false">lyrics.alsong.co.kr</domain>
++    </domain-config>
++</network-security-config>
+diff --git a/iosApp/LayaWidgets/Info.plist b/iosApp/LayaWidgets/Info.plist
+index 4e33a9d..1fb2bd3 100644
+--- a/iosApp/LayaWidgets/Info.plist
++++ b/iosApp/LayaWidgets/Info.plist
+@@ -17,6 +17,7 @@
+ 		<string>id</string>
+ 		<string>it</string>
+ 		<string>ja</string>
++		<string>ko</string>
+ 		<string>pl</string>
+ 		<string>pt</string>
+ 		<string>ru</string>
+diff --git a/iosApp/LayaWidgets/ko.lproj/Localizable.strings b/iosApp/LayaWidgets/ko.lproj/Localizable.strings
+new file mode 100644
+index 0000000..ee0eaec
+--- /dev/null
++++ b/iosApp/LayaWidgets/ko.lproj/Localizable.strings
+@@ -0,0 +1,11 @@
++"Recognize Music" = "음악 인식";
++"Identify the song playing around you with Laya." = "Laya로 주변에서 재생 중인 노래를 알아봅니다.";
++"Now playing" = "재생 중";
++"Album art with the track and playback controls." = "앨범 아트와 곡 정보, 재생 컨트롤.";
++"Now playing 4×1" = "재생 중 4×1";
++"The track with Like, Shuffle and playback controls, in a single row." = "곡 정보와 좋아요, 셔플, 재생 컨트롤을 한 줄로.";
++"Now playing + Liked" = "재생 중 + 좋아요한 곡";
++"The track and playback controls, with your liked songs underneath." = "곡 정보와 재생 컨트롤, 그 아래에 좋아요한 곡.";
++"Song title" = "곡 제목";
++"Artist" = "아티스트";
++"Nothing played yet" = "아직 재생한 곡이 없습니다";
+diff --git a/iosApp/iosApp/ChunkedResourceLoader.swift b/iosApp/iosApp/ChunkedResourceLoader.swift
+index 23a397d..2761989 100644
+--- a/iosApp/iosApp/ChunkedResourceLoader.swift
++++ b/iosApp/iosApp/ChunkedResourceLoader.swift
+@@ -52,6 +52,7 @@ final class ChunkedResourceLoader: NSObject, AVAssetResourceLoaderDelegate {
+         let config = URLSessionConfiguration.default
+         config.timeoutIntervalForRequest = 20
+         config.httpMaximumConnectionsPerHost = 2
++        NetProxy.apply(to: config)
+         self.session = URLSession(configuration: config)
+     }
+ 
+@@ -409,6 +410,7 @@ final class SegmentedResourceLoader: NSObject, AVAssetResourceLoaderDelegate, Pl
+         let config = URLSessionConfiguration.ephemeral
+         config.timeoutIntervalForRequest = 30
+         config.httpMaximumConnectionsPerHost = 16
++        NetProxy.apply(to: config)
+         return URLSession(configuration: config)
+     }()
+ 
+diff --git a/iosApp/iosApp/HlsAssembly.swift b/iosApp/iosApp/HlsAssembly.swift
+index 56d53d4..c0273c7 100644
+--- a/iosApp/iosApp/HlsAssembly.swift
++++ b/iosApp/iosApp/HlsAssembly.swift
+@@ -75,6 +75,7 @@ enum HlsAssembly {
+         let config = URLSessionConfiguration.ephemeral
+         config.timeoutIntervalForRequest = 30
+         config.httpMaximumConnectionsPerHost = window
++        NetProxy.apply(to: config)
+         let session = URLSession(configuration: config)
+         var ok = true
+         defer {
+diff --git a/iosApp/iosApp/Info.plist b/iosApp/iosApp/Info.plist
+index ee8c9b8..e3e7fce 100644
+--- a/iosApp/iosApp/Info.plist
++++ b/iosApp/iosApp/Info.plist
+@@ -17,6 +17,7 @@
+ 		<string>id</string>
+ 		<string>it</string>
+ 		<string>ja</string>
++		<string>ko</string>
+ 		<string>pl</string>
+ 		<string>pt</string>
+ 		<string>ru</string>
+@@ -51,6 +52,17 @@
+ 	<dict>
+ 		<key>NSAllowsLocalNetworking</key>
+ 		<true/>
++		<!-- ALSong's lyrics service has never answered on TLS; this is the only host allowed over plain http. -->
++		<key>NSExceptionDomains</key>
++		<dict>
++			<key>lyrics.alsong.co.kr</key>
++			<dict>
++				<key>NSExceptionAllowsInsecureHTTPLoads</key>
++				<true/>
++				<key>NSIncludesSubdomains</key>
++				<false/>
++			</dict>
++		</dict>
+ 	</dict>
+ 	<!-- Replay and lyrics cards: "Save" adds the picture to the photo library (add-only, nothing is read). -->
+ 	<key>NSMicrophoneUsageDescription</key>
+diff --git a/iosApp/iosApp/NetProxy.swift b/iosApp/iosApp/NetProxy.swift
+new file mode 100644
+index 0000000..d3e3a3a
+--- /dev/null
++++ b/iosApp/iosApp/NetProxy.swift
+@@ -0,0 +1,34 @@
++import Foundation
++
++/// The connection setup's proxy, for the sessions that carry the audio (ChunkedResourceLoader, StreamCache,
++/// HlsAssembly). The browse traffic is Kotlin's (shared/.../platform/IosProxy.kt) and decides the same way from the
++/// same stored keys: AppSettings.KEY_PROXY_SCOPE / KEY_CUSTOM_PROXY, and IosProxy.KEY_WG_ACTIVE.
++enum NetProxy {
++    /// wireguard-go's HTTP proxy on loopback; IosProxy.LOCAL_PORT in Kotlin.
++    static let localPort = 18090
++
++    /// Audio goes through the proxy only for "Everything"; "Lists only" leaves it direct.
++    static func endpoint() -> (host: String, port: Int)? {
++        let d = UserDefaults.standard
++        guard d.string(forKey: "net_proxy_scope") == "everything" else { return nil }
++        let custom = (d.string(forKey: "net_custom_proxy") ?? "").trimmingCharacters(in: .whitespaces)
++        if !custom.isEmpty {
++            let bare = custom.replacingOccurrences(of: "http://", with: "").trimmingCharacters(in: CharacterSet(charactersIn: "/"))
++            if let colon = bare.lastIndex(of: ":"), let port = Int(bare[bare.index(after: colon)...]), colon != bare.startIndex {
++                return (String(bare[..<colon]), port)
++            }
++        }
++        return d.bool(forKey: "net_wg_active") ? ("127.0.0.1", localPort) : nil
++    }
++
++    /// Routes a session through the proxy when one is set up. Call before the URLSession is created.
++    static func apply(to config: URLSessionConfiguration) {
++        guard let p = endpoint() else { return }
++        config.connectionProxyDictionary = [
++            "HTTPEnable": 1, "HTTPProxy": p.host, "HTTPPort": p.port,
++            "HTTPSEnable": 1, "HTTPSProxy": p.host, "HTTPSPort": p.port,
++            // The phone's own network never goes out and back.
++            "ExceptionsList": ["localhost", "127.0.0.1", "*.local", "10.*", "192.168.*", "172.16.*"],
++        ]
++    }
++}
+diff --git a/iosApp/iosApp/StreamCache.swift b/iosApp/iosApp/StreamCache.swift
+index b470ce7..ea590c9 100644
+--- a/iosApp/iosApp/StreamCache.swift
++++ b/iosApp/iosApp/StreamCache.swift
+@@ -191,6 +191,7 @@ final class StreamCache {
+                 let config = URLSessionConfiguration.default
+                 config.timeoutIntervalForRequest = 20
+                 config.httpMaximumConnectionsPerHost = 1
++                NetProxy.apply(to: config)
+                 let ops = OperationQueue()
+                 ops.underlyingQueue = cache.queue
+                 ops.maxConcurrentOperationCount = 1
+diff --git a/iosApp/iosApp/WireGuardNative.swift b/iosApp/iosApp/WireGuardNative.swift
+new file mode 100644
+index 0000000..91ecc61
+--- /dev/null
++++ b/iosApp/iosApp/WireGuardNative.swift
+@@ -0,0 +1,69 @@
++import Foundation
++import LayaKit
++import UniformTypeIdentifiers
++import UIKit
++import Wgproxy
++
++/// The in-app WireGuard tunnel and the file picker that feeds it. iOS gives a sideloaded app no Network Extension, so
++/// the tunnel is wireguard-go's userspace netstack (native/wgproxy) behind an HTTP proxy on loopback, and only the
++/// app's own traffic goes through it (see NetProxy and Kotlin's IosProxy).
++enum WireGuardTunnel {
++    private(set) static var up = false
++
++    /// Called once from iOSApp.init, before Kotlin builds its first network client. Synchronous on purpose: the
++    /// clients read `net_wg_active` when they are created, and a tunnel that came up a moment late would leave them direct.
++    static func startIfNeeded() {
++        let d = UserDefaults.standard
++        d.set(false, forKey: "net_wg_active")
++        up = false
++        guard let scope = d.string(forKey: "net_proxy_scope"), scope != "none" else { return }
++        // A plain proxy wins over the profile (AppSettings.customProxy), so there is no tunnel to raise.
++        if !(d.string(forKey: "net_custom_proxy") ?? "").trimmingCharacters(in: .whitespaces).isEmpty { return }
++        guard let conf = d.string(forKey: "net_wg_conf"), !conf.isEmpty else { return }
++        do {
++            try WgproxyStart(conf, NetProxy.localPort)
++            up = true
++            d.set(true, forKey: "net_wg_active")
++        } catch {
++            NSLog("Laya WireGuard: tunnel did not start: \(error.localizedDescription)")
++        }
++    }
++}
++
++final class WireGuardNativeImpl: NSObject, WireGuardNative, UIDocumentPickerDelegate {
++    private var sink: ConfSink?
++
++    func tunnelUp() -> Bool { WireGuardTunnel.up }
++
++    func pickConf(sink: ConfSink) {
++        DispatchQueue.main.async {
++            self.sink = sink
++            // `.conf` has no system type of its own, so any file is allowed and the parser is the judge.
++            let types: [UTType] = [UTType(filenameExtension: "conf"), .plainText, .data].compactMap { $0 }
++            let picker = UIDocumentPickerViewController(forOpeningContentTypes: types, asCopy: true)
++            picker.delegate = self
++            picker.allowsMultipleSelection = false
++            Self.topController()?.present(picker, animated: true)
++        }
++    }
++
++    func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
++        let text = urls.first.flatMap { try? String(contentsOf: $0, encoding: .utf8) }
++        finish(text)
++    }
++
++    func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) { finish(nil) }
++
++    private func finish(_ text: String?) {
++        let s = sink
++        sink = nil
++        s?.deliver(text: text)
++    }
++
++    private static func topController() -> UIViewController? {
++        let scene = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first { $0.activationState == .foregroundActive }
++        var top = scene?.windows.first(where: \.isKeyWindow)?.rootViewController
++        while let next = top?.presentedViewController { top = next }
++        return top
++    }
++}
+diff --git a/iosApp/iosApp/iOSApp.swift b/iosApp/iosApp/iOSApp.swift
+index 06c346f..795d936 100644
+--- a/iosApp/iosApp/iOSApp.swift
++++ b/iosApp/iosApp/iOSApp.swift
+@@ -11,6 +11,9 @@ struct iOSApp: App {
+     static let castNative = CastNativeImpl()
+ 
+     init() {
++        // The tunnel first: Kotlin's network clients read whether it is up when they are created.
++        WireGuardTunnel.startIfNeeded()
++        IosConnection.shared.native = WireGuardNativeImpl()
+         IosKaraoke.shared.native = KaraokeNativeImpl()
+         IosAutomix.shared.native = AutomixNativeImpl()
+         IosLyricsVideo.shared.native = LyricsVideoNativeImpl()
+diff --git a/iosApp/iosApp/ko.lproj/AppShortcuts.strings b/iosApp/iosApp/ko.lproj/AppShortcuts.strings
+new file mode 100644
+index 0000000..5ea6a31
+--- /dev/null
++++ b/iosApp/iosApp/ko.lproj/AppShortcuts.strings
+@@ -0,0 +1,2 @@
++"Recognize music with ${applicationName}" = "${applicationName}로 음악 인식";
++"What's this song in ${applicationName}" = "${applicationName}에서 이 노래 뭐야";
+diff --git a/iosApp/iosApp/ko.lproj/InfoPlist.strings b/iosApp/iosApp/ko.lproj/InfoPlist.strings
+new file mode 100644
+index 0000000..9a2cf86
+--- /dev/null
++++ b/iosApp/iosApp/ko.lproj/InfoPlist.strings
+@@ -0,0 +1,4 @@
++"NSMicrophoneUsageDescription" = "음성으로 검색하거나 주변에서 재생 중인 노래를 인식할 때 Laya가 마이크로 소리를 듣습니다.";
++"NSSpeechRecognitionUsageDescription" = "말한 내용을 노래, 아티스트, 앨범, 플레이리스트 검색어로 바꾸기 위해 Laya가 사용합니다.";
++"NSPhotoLibraryAddUsageDescription" = "저장을 누르면 Laya가 Replay와 가사 카드를 사진 보관함에 저장합니다.";
++"NSLocalNetworkUsageDescription" = "Wi-Fi에 있는 Chromecast와 Google Cast 스피커를 찾아 음악을 재생할 수 있게 하려고 Laya가 사용합니다.";
+diff --git a/iosApp/iosApp/ko.lproj/Localizable.strings b/iosApp/iosApp/ko.lproj/Localizable.strings
+new file mode 100644
+index 0000000..afa3ad1
+--- /dev/null
++++ b/iosApp/iosApp/ko.lproj/Localizable.strings
+@@ -0,0 +1,2 @@
++"Recognize Music" = "음악 인식";
++"Identify the song playing around you with Laya." = "Laya로 주변에서 재생 중인 노래를 알아봅니다.";
+diff --git a/iosApp/project.yml b/iosApp/project.yml
+index 711b992..73955bc 100644
+--- a/iosApp/project.yml
++++ b/iosApp/project.yml
+@@ -4,7 +4,7 @@ options:
+   deploymentTarget:
+     iOS: "16.0"
+   # Google Cast has no Swift package: fetch the official, checksummed xcframework into Vendor/ (run from iosApp/).
+-  preGenCommand: sh scripts/fetch-cast-sdk.sh
++  preGenCommand: sh scripts/fetch-cast-sdk.sh && sh scripts/build-wgproxy.sh
+ settings:
+   base:
+     # A tag build overrides this with the tag's version (.github/workflows/release.yml).
+@@ -40,6 +40,9 @@ targets:
+         product: onnxruntime
+       - framework: Vendor/GoogleCast.xcframework
+         embed: true
++      # wireguard-go for the connection setup's WireGuard profile; gomobile makes it a static framework, so it is linked, not embedded.
++      - framework: Vendor/Wgproxy.xcframework
++        embed: false
+       - sdk: Photos.framework
+       - target: LayaWidgets
+         embed: true
+diff --git a/iosApp/scripts/build-wgproxy.sh b/iosApp/scripts/build-wgproxy.sh
+new file mode 100755
+index 0000000..0a44625
+--- /dev/null
++++ b/iosApp/scripts/build-wgproxy.sh
+@@ -0,0 +1,30 @@
++#!/bin/sh
++# Builds native/wgproxy (wireguard-go on a userspace network stack, behind an HTTP proxy on loopback) into
++# iosApp/Vendor/Wgproxy.xcframework with gomobile. Wired as XcodeGen's preGenCommand beside fetch-cast-sdk.sh, so local
++# builds and CI both run it. Needs Go 1.23+ and network access to the Go module proxy; no Go, no tunnel (the app still
++# builds, the build says so, and Swift's `import Wgproxy` is the part that then fails).
++set -eu
++cd "$(dirname "$0")/.."
++SRC=../native/wgproxy
++OUT=Vendor/Wgproxy.xcframework
++# Rebuilt only when the Go sources change.
++sum=$(cat "$SRC"/*.go | shasum -a 256 | cut -d' ' -f1)
++[ -f "$OUT/.src-$sum" ] && exit 0
++command -v go >/dev/null 2>&1 || { echo "error: Go is not installed; the WireGuard tunnel cannot be built (brew install go)" >&2; exit 1; }
++
++cd "$SRC"
++# go.sum is not committed: resolve the dependencies now (wireguard-go, x/mobile) at their latest tagged state.
++go get golang.zx2c4.com/wireguard@latest golang.org/x/mobile/bind@latest
++go mod tidy
++# The proxy and the .conf parser are plain Go: run their tests on the build host first.
++go test ./...
++GOBIN="$(pwd)/.bin" go install golang.org/x/mobile/cmd/gomobile@latest
++GOBIN="$(pwd)/.bin" go install golang.org/x/mobile/cmd/gobind@latest
++export PATH="$(pwd)/.bin:$PATH"
++gomobile init
++cd - >/dev/null
++
++rm -rf "$OUT" && mkdir -p Vendor
++# Device only (arm64): Laya's IPA is for a phone, and the simulator slice would double the build.
++(cd "$SRC" && gomobile bind -target=ios/arm64 -iosversion=16.0 -o "$OLDPWD/$OUT" .)
++touch "$OUT/.src-$sum"
+diff --git a/native/wgproxy/conf.go b/native/wgproxy/conf.go
+new file mode 100644
+index 0000000..a4d9770
+--- /dev/null
++++ b/native/wgproxy/conf.go
+@@ -0,0 +1,218 @@
++package wgproxy
++
++import (
++	"context"
++	"encoding/base64"
++	"encoding/hex"
++	"errors"
++	"fmt"
++	"net"
++	"net/netip"
++	"strconv"
++	"strings"
++	"time"
++)
++
++// peerConf and tunnelConf are a wg-quick .conf reduced to what a userspace tunnel needs. The Kotlin side
++// (shared/.../data/net/WireGuardConfig.kt) has already validated the file; this parse is the one the tunnel trusts.
++type peerConf struct {
++	publicKey, presharedKey string
++	allowedIPs              []netip.Prefix
++	endpoint                string // host:port as written
++	keepalive               int
++}
++
++type tunnelConf struct {
++	privateKey string
++	addresses  []netip.Addr
++	dns        []netip.Addr
++	mtu        int
++	peers      []peerConf
++}
++
++func parseConf(text string) (*tunnelConf, error) {
++	c := &tunnelConf{mtu: 1280}
++	var section string
++	var peer *peerConf
++	flush := func() {
++		if peer != nil {
++			c.peers = append(c.peers, *peer)
++			peer = nil
++		}
++	}
++	for n, raw := range strings.Split(strings.TrimPrefix(text, "\xef\xbb\xbf"), "\n") {
++		line := strings.TrimSpace(strings.SplitN(raw, "#", 2)[0])
++		if line == "" {
++			continue
++		}
++		if strings.HasPrefix(line, "[") {
++			flush()
++			section = strings.ToLower(strings.Trim(line, "[] \t"))
++			if section == "peer" {
++				peer = &peerConf{}
++			} else if section != "interface" {
++				return nil, fmt.Errorf("line %d: unknown section %q", n+1, section)
++			}
++			continue
++		}
++		k, v, ok := strings.Cut(line, "=")
++		if !ok {
++			return nil, fmt.Errorf("line %d: expected key = value", n+1)
++		}
++		k, v = strings.ToLower(strings.TrimSpace(k)), strings.TrimSpace(v)
++		var err error
++		switch {
++		case section == "interface" && k == "privatekey":
++			c.privateKey = v
++		case section == "interface" && k == "address":
++			for _, p := range splitList(v) {
++				a, e := parseAddr(p)
++				if e != nil {
++					err = e
++					break
++				}
++				c.addresses = append(c.addresses, a)
++			}
++		case section == "interface" && k == "dns":
++			for _, p := range splitList(v) {
++				// DNS may also list search domains; only addresses are useful here.
++				if a, e := netip.ParseAddr(p); e == nil {
++					c.dns = append(c.dns, a)
++				}
++			}
++		case section == "interface" && k == "mtu":
++			c.mtu, err = strconv.Atoi(v)
++		case section == "peer" && k == "publickey":
++			peer.publicKey = v
++		case section == "peer" && k == "presharedkey":
++			peer.presharedKey = v
++		case section == "peer" && k == "endpoint":
++			peer.endpoint = v
++		case section == "peer" && k == "persistentkeepalive":
++			if v != "off" {
++				peer.keepalive, err = strconv.Atoi(v)
++			}
++		case section == "peer" && k == "allowedips":
++			for _, p := range splitList(v) {
++				pre, e := netip.ParsePrefix(p)
++				if e != nil {
++					if a, e2 := netip.ParseAddr(p); e2 == nil {
++						pre, e = netip.PrefixFrom(a, a.BitLen()), nil
++					}
++				}
++				if e != nil {
++					err = e
++					break
++				}
++				peer.allowedIPs = append(peer.allowedIPs, pre)
++			}
++		}
++		if err != nil {
++			return nil, fmt.Errorf("line %d: %v", n+1, err)
++		}
++	}
++	flush()
++	if c.privateKey == "" || len(c.addresses) == 0 || len(c.peers) == 0 {
++		return nil, errors.New("profile needs a PrivateKey, an Address and a Peer")
++	}
++	return c, nil
++}
++
++func splitList(v string) []string {
++	var out []string
++	for _, p := range strings.Split(v, ",") {
++		if p = strings.TrimSpace(p); p != "" {
++			out = append(out, p)
++		}
++	}
++	return out
++}
++
++// parseAddr takes `10.2.0.2/32` or a bare address; the prefix length is the tunnel's business, not the stack's.
++func parseAddr(s string) (netip.Addr, error) {
++	if p, err := netip.ParsePrefix(s); err == nil {
++		return p.Addr(), nil
++	}
++	return netip.ParseAddr(s)
++}
++
++func keyHex(b64 string) (string, error) {
++	raw, err := base64.StdEncoding.DecodeString(b64)
++	if err != nil || len(raw) != 32 {
++		return "", errors.New("not a 32-byte WireGuard key")
++	}
++	return hex.EncodeToString(raw), nil
++}
++
++// resolver turns a peer's hostname into an address; wireguard-go's UAPI wants a literal. Overridable for tests.
++var resolver = func(ctx context.Context, host string) ([]netip.Addr, error) {
++	return net.DefaultResolver.LookupNetIP(ctx, "ip", host)
++}
++
++// resolveEndpoint returns ip:port for `host:port`, preferring IPv4 (many networks have no working IPv6).
++func resolveEndpoint(ep string) (string, error) {
++	host, port, err := net.SplitHostPort(ep)
++	if err != nil {
++		return "", err
++	}
++	if a, err := netip.ParseAddr(host); err == nil {
++		return netip.AddrPortFrom(a, mustPort(port)).String(), nil
++	}
++	ctx, cancel := context.WithTimeout(context.Background(), 4*time.Second)
++	defer cancel()
++	addrs, err := resolver(ctx, host)
++	if err != nil || len(addrs) == 0 {
++		return "", fmt.Errorf("could not resolve %s", host)
++	}
++	pick := addrs[0]
++	for _, a := range addrs {
++		if a.Is4() {
++			pick = a
++			break
++		}
++	}
++	return netip.AddrPortFrom(pick, mustPort(port)).String(), nil
++}
++
++func mustPort(p string) uint16 {
++	n, _ := strconv.Atoi(p)
++	return uint16(n)
++}
++
++// uapi is the configuration in wireguard-go's IpcSet text form.
++func (c *tunnelConf) uapi() (string, error) {
++	var b strings.Builder
++	priv, err := keyHex(c.privateKey)
++	if err != nil {
++		return "", fmt.Errorf("PrivateKey: %w", err)
++	}
++	fmt.Fprintf(&b, "private_key=%s\n", priv)
++	for _, p := range c.peers {
++		pub, err := keyHex(p.publicKey)
++		if err != nil {
++			return "", fmt.Errorf("PublicKey: %w", err)
++		}
++		fmt.Fprintf(&b, "public_key=%s\n", pub)
++		if p.presharedKey != "" {
++			psk, err := keyHex(p.presharedKey)
++			if err != nil {
++				return "", fmt.Errorf("PresharedKey: %w", err)
++			}
++			fmt.Fprintf(&b, "preshared_key=%s\n", psk)
++		}
++		if p.endpoint != "" {
++			ep, err := resolveEndpoint(p.endpoint)
++			if err != nil {
++				return "", err
++			}
++			fmt.Fprintf(&b, "endpoint=%s\n", ep)
++		}
++		if p.keepalive > 0 {
++			fmt.Fprintf(&b, "persistent_keepalive_interval=%d\n", p.keepalive)
++		}
++		for _, ip := range p.allowedIPs {
++			fmt.Fprintf(&b, "allowed_ip=%s\n", ip)
++		}
++	}
++	return b.String(), nil
++}
+diff --git a/native/wgproxy/go.mod b/native/wgproxy/go.mod
+new file mode 100644
+index 0000000..e2fab72
+--- /dev/null
++++ b/native/wgproxy/go.mod
+@@ -0,0 +1,3 @@
++module laya/wgproxy
++
++go 1.23
+diff --git a/native/wgproxy/proxy.go b/native/wgproxy/proxy.go
+new file mode 100644
+index 0000000..f857d46
+--- /dev/null
++++ b/native/wgproxy/proxy.go
+@@ -0,0 +1,113 @@
++package wgproxy
++
++import (
++	"bufio"
++	"context"
++	"io"
++	"net"
++	"net/http"
++	"strings"
++	"time"
++)
++
++type dialFunc func(ctx context.Context, network, addr string) (net.Conn, error)
++
++// serveProxy is a small HTTP proxy: CONNECT for https, absolute-URI forwarding for plain http. Every outbound
++// connection is made with dial, which is the tunnel. It never listens beyond the listener it is given (loopback).
++func serveProxy(l net.Listener, dial dialFunc) {
++	srv := &http.Server{
++		Handler:           &proxyHandler{dial: dial},
++		ReadHeaderTimeout: 15 * time.Second,
++	}
++	_ = srv.Serve(l)
++}
++
++type proxyHandler struct{ dial dialFunc }
++
++func (h *proxyHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
++	if r.Method == http.MethodConnect {
++		h.connect(w, r)
++		return
++	}
++	h.forward(w, r)
++}
++
++func (h *proxyHandler) connect(w http.ResponseWriter, r *http.Request) {
++	ctx, cancel := context.WithTimeout(r.Context(), 20*time.Second)
++	defer cancel()
++	upstream, err := h.dial(ctx, "tcp", r.Host)
++	if err != nil {
++		http.Error(w, err.Error(), http.StatusBadGateway)
++		return
++	}
++	hj, ok := w.(http.Hijacker)
++	if !ok {
++		upstream.Close()
++		http.Error(w, "no hijack", http.StatusInternalServerError)
++		return
++	}
++	client, buf, err := hj.Hijack()
++	if err != nil {
++		upstream.Close()
++		return
++	}
++	_, _ = client.Write([]byte("HTTP/1.1 200 Connection Established\r\n\r\n"))
++	// Bytes the client sent after its CONNECT, already read into the buffer, belong to the upstream.
++	if n := buf.Reader.Buffered(); n > 0 {
++		pending, _ := buf.Reader.Peek(n)
++		_, _ = upstream.Write(pending)
++	}
++	pipe(client, upstream)
++}
++
++func pipe(a, b net.Conn) {
++	done := make(chan struct{}, 2)
++	cp := func(dst, src net.Conn) {
++		_, _ = io.Copy(dst, src)
++		if c, ok := dst.(interface{ CloseWrite() error }); ok {
++			_ = c.CloseWrite()
++		}
++		done <- struct{}{}
++	}
++	go cp(a, b)
++	go cp(b, a)
++	<-done
++	<-done
++	a.Close()
++	b.Close()
++}
++
++func (h *proxyHandler) forward(w http.ResponseWriter, r *http.Request) {
++	if !r.URL.IsAbs() {
++		http.Error(w, "proxy request needs an absolute URL", http.StatusBadRequest)
++		return
++	}
++	tr := &http.Transport{
++		DialContext:           h.dial,
++		DisableKeepAlives:     true,
++		ResponseHeaderTimeout: 30 * time.Second,
++	}
++	out := r.Clone(r.Context())
++	out.RequestURI = ""
++	for _, hop := range []string{"Proxy-Connection", "Proxy-Authenticate", "Proxy-Authorization", "Connection", "Keep-Alive", "Te", "Trailer", "Transfer-Encoding", "Upgrade"} {
++		out.Header.Del(hop)
++	}
++	resp, err := tr.RoundTrip(out)
++	if err != nil {
++		http.Error(w, err.Error(), http.StatusBadGateway)
++		return
++	}
++	defer resp.Body.Close()
++	for k, vs := range resp.Header {
++		if strings.EqualFold(k, "Connection") || strings.EqualFold(k, "Transfer-Encoding") {
++			continue
++		}
++		for _, v := range vs {
++			w.Header().Add(k, v)
++		}
++	}
++	w.WriteHeader(resp.StatusCode)
++	_, _ = io.Copy(w, resp.Body)
++}
++
++var _ = bufio.NewReader
+diff --git a/native/wgproxy/tunnel.go b/native/wgproxy/tunnel.go
+new file mode 100644
+index 0000000..e3067e2
+--- /dev/null
++++ b/native/wgproxy/tunnel.go
+@@ -0,0 +1,84 @@
++// Package wgproxy is an in-app WireGuard client for iOS, where a sideloaded app has no Network Extension.
++// It runs wireguard-go on a userspace network stack and exposes it as an HTTP proxy on 127.0.0.1, so only the
++// app's own traffic goes through the tunnel. Bound for Swift with gomobile (scripts/build-wgproxy.sh).
++package wgproxy
++
++import (
++	"errors"
++	"fmt"
++	"net"
++	"net/netip"
++	"sync"
++
++	"golang.zx2c4.com/wireguard/conn"
++	"golang.zx2c4.com/wireguard/device"
++	"golang.zx2c4.com/wireguard/tun/netstack"
++)
++
++var (
++	mu       sync.Mutex
++	dev      *device.Device
++	listener net.Listener
++)
++
++// Start brings the tunnel up from a wg-quick .conf and serves an HTTP proxy for it on 127.0.0.1:port.
++// Starting again replaces the running tunnel.
++func Start(conf string, port int) error {
++	mu.Lock()
++	defer mu.Unlock()
++	stopLocked()
++
++	c, err := parseConf(conf)
++	if err != nil {
++		return err
++	}
++	uapi, err := c.uapi()
++	if err != nil {
++		return err
++	}
++	dns := c.dns
++	if len(dns) == 0 {
++		dns = []netip.Addr{netip.MustParseAddr("1.1.1.1")}
++	}
++	tdev, tnet, err := netstack.CreateNetTUN(c.addresses, dns, c.mtu)
++	if err != nil {
++		return fmt.Errorf("netstack: %w", err)
++	}
++	d := device.NewDevice(tdev, conn.NewDefaultBind(), device.NewLogger(device.LogLevelError, "laya-wg "))
++	if err := d.IpcSet(uapi); err != nil {
++		d.Close()
++		return fmt.Errorf("configure: %w", err)
++	}
++	if err := d.Up(); err != nil {
++		d.Close()
++		return fmt.Errorf("up: %w", err)
++	}
++	l, err := net.Listen("tcp", fmt.Sprintf("127.0.0.1:%d", port))
++	if err != nil {
++		d.Close()
++		return fmt.Errorf("listen: %w", err)
++	}
++	dev, listener = d, l
++	go serveProxy(l, tnet.DialContext)
++	return nil
++}
++
++// Stop tears the tunnel and its proxy down.
++func Stop() {
++	mu.Lock()
++	defer mu.Unlock()
++	stopLocked()
++}
++
++func stopLocked() {
++	if listener != nil {
++		listener.Close()
++		listener = nil
++	}
++	if dev != nil {
++		dev.Close()
++		dev = nil
++	}
++}
++
++var _ = errors.New
+diff --git a/native/wgproxy/wgproxy_test.go b/native/wgproxy/wgproxy_test.go
+new file mode 100644
+index 0000000..1d28fbb
+--- /dev/null
++++ b/native/wgproxy/wgproxy_test.go
+@@ -0,0 +1,125 @@
++package wgproxy
++
++import (
++	"context"
++	"io"
++	"net"
++	"net/http"
++	"net/http/httptest"
++	"net/netip"
++	"net/url"
++	"strings"
++	"testing"
++)
++
++const (
++	k1 = "yAnz5TF+lXXJte14tji3zlMNq+hd2rYUIgJBgB3fBmk="
++	k2 = "xTIBA5rboUvnH4htodjb6e697QjLERt1NAB4mZqp8Dg="
++)
++
++const sample = `# provider
++[Interface]
++PrivateKey = ` + k1 + `
++Address = 10.2.0.2/32, fd00::2/128
++DNS = 10.2.0.1, example.lan
++MTU = 1380
++
++[Peer]
++PublicKey = ` + k2 + ` # server
++AllowedIPs = 0.0.0.0/0
++AllowedIPs = ::/0
++Endpoint = vpn.example.net:51820
++PersistentKeepalive = 25
++`
++
++func TestParseConf(t *testing.T) {
++	c, err := parseConf(sample)
++	if err != nil {
++		t.Fatal(err)
++	}
++	if len(c.addresses) != 2 || c.addresses[0] != netip.MustParseAddr("10.2.0.2") || c.mtu != 1380 {
++		t.Fatalf("interface: %+v", c)
++	}
++	if len(c.dns) != 1 { // the search domain is dropped
++		t.Fatalf("dns: %v", c.dns)
++	}
++	p := c.peers[0]
++	if len(p.allowedIPs) != 2 || p.keepalive != 25 || p.endpoint != "vpn.example.net:51820" {
++		t.Fatalf("peer: %+v", p)
++	}
++}
++
++func TestParseConfRejects(t *testing.T) {
++	for _, bad := range []string{"", "[Interface]\nPrivateKey = x\n", "nonsense", strings.Replace(sample, "[Peer]", "[Bogus]", 1)} {
++		if _, err := parseConf(bad); err == nil {
++			t.Errorf("accepted %q", bad)
++		}
++	}
++}
++
++func TestUapiResolvesHostnameAndHexesKeys(t *testing.T) {
++	old := resolver
++	defer func() { resolver = old }()
++	resolver = func(ctx context.Context, host string) ([]netip.Addr, error) {
++		return []netip.Addr{netip.MustParseAddr("2001:db8::9"), netip.MustParseAddr("203.0.113.9")}, nil
++	}
++	c, _ := parseConf(sample)
++	u, err := c.uapi()
++	if err != nil {
++		t.Fatal(err)
++	}
++	for _, want := range []string{"endpoint=203.0.113.9:51820\n", "persistent_keepalive_interval=25\n", "allowed_ip=0.0.0.0/0\n", "allowed_ip=::/0\n"} {
++		if !strings.Contains(u, want) {
++			t.Errorf("missing %q in\n%s", want, u)
++		}
++	}
++	if strings.Contains(u, k1) || !strings.HasPrefix(u, "private_key=c80") { // 0xc8 = 'y'(0x32)>>... base64 'yA' -> 0xc8 0x..
++		t.Errorf("private key not hex-encoded:\n%s", u)
++	}
++}
++
++func TestProxyConnectAndForward(t *testing.T) {
++	origin := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { io.WriteString(w, "hello "+r.URL.Path) }))
++	defer origin.Close()
++	l, err := net.Listen("tcp", "127.0.0.1:0")
++	if err != nil {
++		t.Fatal(err)
++	}
++	defer l.Close()
++	var dialed []string
++	dial := func(ctx context.Context, network, addr string) (net.Conn, error) {
++		dialed = append(dialed, addr)
++		return (&net.Dialer{}).DialContext(ctx, network, addr)
++	}
++	go serveProxy(l, dial)
++
++	pu, _ := url.Parse("http://" + l.Addr().String())
++	client := &http.Client{Transport: &http.Transport{Proxy: http.ProxyURL(pu)}}
++	// Plain http: absolute-URI forwarding.
++	resp, err := client.Get(origin.URL + "/a")
++	if err != nil {
++		t.Fatal(err)
++	}
++	b, _ := io.ReadAll(resp.Body)
++	resp.Body.Close()
++	if string(b) != "hello /a" {
++		t.Fatalf("forward got %q", b)
++	}
++	// CONNECT: a TLS origin exercises the tunnelled path.
++	tlsOrigin := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { io.WriteString(w, "secure") }))
++	defer tlsOrigin.Close()
++	tc := tlsOrigin.Client()
++	tc.Transport.(*http.Transport).Proxy = http.ProxyURL(pu)
++	resp, err = tc.Get(tlsOrigin.URL)
++	if err != nil {
++		t.Fatal(err)
++	}
++	b, _ = io.ReadAll(resp.Body)
++	resp.Body.Close()
++	if string(b) != "secure" {
++		t.Fatalf("connect got %q", b)
++	}
++	if len(dialed) < 2 {
++		t.Fatalf("expected both requests to dial through the tunnel, got %v", dialed)
++	}
++}
+diff --git a/shared/src/commonMain/kotlin/com/music/laya/data/lyrics/Alsong.kt b/shared/src/commonMain/kotlin/com/music/laya/data/lyrics/Alsong.kt
+new file mode 100644
+index 0000000..f1d1c58
+--- /dev/null
++++ b/shared/src/commonMain/kotlin/com/music/laya/data/lyrics/Alsong.kt
+@@ -0,0 +1,295 @@
++package com.music.laya.data.lyrics
++
++import com.music.laya.platform.HttpRequest
++import com.music.laya.platform.NetHttp
++import com.music.laya.platform.ioDispatcher
++import kotlinx.coroutines.withContext
++import kotlin.math.abs
++
++/**
++ * Line-synced lyrics from ALSong (알송) — the lyrics database behind Korea's
++ * long-running desktop player, and the one place a lot of Korean catalogue has
++ * been timed by hand.
++ *
++ * Two SOAP calls against the same endpoint the desktop client talks to,
++ * chained: `GetResembleLyricList2` for candidates by name, then
++ * `GetLyricByID2` for the winner. Both carry the client's fixed `encData`
++ * blob and nothing else by way of credentials.
++ *
++ * Plain `http`: the service has never answered on TLS. That is why the
++ * platform configs carry a cleartext exception for exactly this one host.
++ *
++ * ALSong's search hands back names and no lengths, and it is a fuzzy search
++ * ("resemble"), so a hit is only taken when its title actually matches and
++ * either the artist matches or the recording's length vouches for it. A near
++ * miss here is worse than no answer — the sources behind this one would have
++ * had the right words.
++ */
++object Alsong {
++
++    private const val ENDPOINT = "http://lyrics.alsong.co.kr/alsongwebservice/service1.asmx"
++    private const val SOAP_AGENT = "gSOAP/2.7"
++
++    /** Candidates worth the cost of downloading; each one is a round trip. */
++    private const val MAX_CANDIDATES = 3
++
++    /** A length this close to the playing track's is taken as the same recording. */
++    private const val SAME_LENGTH_MS = 10_000L
++
++    /**
++     * A length this far off is another cut entirely. Looser than
++     * [SAME_LENGTH_MS] on purpose: the figure is whatever the contributor's
++     * file said, and it is only used to turn a candidate down when it is
++     * clearly wrong.
++     */
++    private const val DIFFERENT_CUT_MS = 30_000L
++
++    /** The desktop client's fixed token; the service rejects calls without it. */
++    private const val ENC_DATA =
++        "7c2d15b8f51ac2f3b2a37d7a445c3158455defb8a58d621eb77a3ff8ae4921318e49cefe24e515f7" +
++            "9892a4c29c9a3e204358698c1cfe79c151c04f9561e945096ccd1d1c0a8d8f265a2f3fa7995939b2" +
++            "1d8f663b246bbc433c7589da7e68047524b80e16f9671b6ea0faaf9d6cde1b7dbcf1b89aa8a1d67a" +
++            "8bbc566664342e12"
++
++    /** The service has answered under both spellings over the years; the first is current. */
++    private val NAMESPACES = listOf("ALSongWebServer", "ALSongWebService")
++
++    suspend fun lyrics(
++        title: String,
++        artist: String,
++        durationMs: Long,
++    ): List<LyricLine>? = withContext(ioDispatcher) {
++        if (title.isBlank()) return@withContext null
++
++        // With an artist the search is tighter; without one it reaches the
++        // titles the artist's name is spelled differently on (Hangul against
++        // Latin, mostly). The second pass is only worth making if the first
++        // came up empty-handed.
++        val passes = if (artist.isBlank()) listOf("") else listOf(artist, "")
++        val tried = HashSet<String>()
++
++        for (searchArtist in passes) {
++            val hits = rank(search(title, searchArtist), title, artist)
++                .filter { tried.add(it.candidate.id) }
++            for (hit in hits) {
++                val detail = detail(hit.candidate.id) ?: continue
++                if (!plausible(hit, detail.playtimeMs, artist, durationMs)) continue
++                parse(detail.lyric)?.let { return@withContext it }
++            }
++        }
++        null
++    }
++
++    private fun search(title: String, artist: String): List<Candidate> {
++        val xml = soap(
++            "GetResembleLyricList2",
++            listOf("title" to title, "artist" to artist, "pageNo" to "1"),
++        ) ?: return emptyList()
++        return parseCandidates(xml)
++    }
++
++    private fun detail(id: String): Detail? {
++        val xml = soap("GetLyricByID2", listOf("lyricID" to id)) ?: return null
++        return parseDetail(xml)
++    }
++
++    /** One SOAP call; the body of the first answer that is not a fault. */
++    private fun soap(action: String, params: List<Pair<String, String>>): String? {
++        for (namespace in NAMESPACES) {
++            val response = runCatching {
++                NetHttp.execute(
++                    HttpRequest(
++                        url = ENDPOINT,
++                        method = "POST",
++                        headers = mapOf(
++                            "User-Agent" to SOAP_AGENT,
++                            "SOAPAction" to "$namespace/$action",
++                        ),
++                        body = envelope(action, namespace, params).encodeToByteArray(),
++                        contentType = "text/xml; charset=utf-8",
++                        callTimeoutMs = 6_000,
++                        connectTimeoutMs = 3_000,
++                    ),
++                )
++            }.getOrNull() ?: continue
++            if (!response.isSuccessful) continue
++            val xml = response.text()
++            if (xml.contains("<soap:Fault", ignoreCase = true)) continue
++            return xml
++        }
++        return null
++    }
++
++    // ---- request -----------------------------------------------------------
++
++    internal fun envelope(action: String, namespace: String, params: List<Pair<String, String>>): String =
++        buildString {
++            append("""<?xml version="1.0" encoding="utf-8"?>""")
++            append(
++                """<soap:Envelope xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" """ +
++                    """xmlns:xsd="http://www.w3.org/2001/XMLSchema" """ +
++                    """xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/">""",
++            )
++            append("<soap:Body>")
++            append("""<$action xmlns="$namespace">""")
++            append("<encData>$ENC_DATA</encData>")
++            params.forEach { (name, value) -> append("<$name>${cdata(value)}</$name>") }
++            append("</$action>")
++            append("</soap:Body></soap:Envelope>")
++        }
++
++    /** Titles are free text in any script; CDATA carries them through untouched. */
++    private fun cdata(value: String): String =
++        "<![CDATA[" + value.replace("]]>", "]]]]><![CDATA[>") + "]]>"
++
++    // ---- response ----------------------------------------------------------
++
++    internal class Candidate(val id: String, val title: String, val artist: String)
++
++    internal class Detail(val lyric: String, val playtimeMs: Long)
++
++    internal class Ranked(val candidate: Candidate, val titleScore: Int, val artistScore: Int) {
++        val total get() = titleScore + artistScore
++    }
++
++    internal fun parseCandidates(xml: String): List<Candidate> =
++        ENTRY.findAll(xml).mapNotNull { entry ->
++            val block = entry.groupValues[1]
++            val id = tag(block, "lyricID")?.trim()?.takeIf { it.isNotEmpty() } ?: return@mapNotNull null
++            Candidate(id, tag(block, "title").orEmpty(), tag(block, "artist").orEmpty())
++        }.toList()
++
++    internal fun parseDetail(xml: String): Detail? {
++        val lyric = tag(xml, "lyric")?.takeIf { it.isNotBlank() } ?: return null
++        val seconds = tag(xml, "playtime")?.trim()?.toLongOrNull() ?: 0L
++        return Detail(lyric, seconds * 1000)
++    }
++
++    /**
++     * Candidates whose title actually matches, best first, capped at
++     * [MAX_CANDIDATES]. Title weighs more than artist, and breaks a tie in the
++     * total; whether a title-only hit is believed is [plausible]'s call, not
++     * the ranking's.
++     */
++    internal fun rank(candidates: List<Candidate>, title: String, artist: String): List<Ranked> =
++        candidates
++            .map { Ranked(it, closeness(it.title, title, 50, 20), closeness(it.artist, artist, 30, 10)) }
++            .filter { it.titleScore > 0 }
++            .sortedWith(compareByDescending<Ranked> { it.total }.thenByDescending { it.titleScore })
++            .take(MAX_CANDIDATES)
++
++    private fun closeness(found: String, wanted: String, exact: Int, partial: Int): Int {
++        val a = found.comparable()
++        val b = wanted.comparable()
++        return when {
++            a.isEmpty() || b.isEmpty() -> 0
++            a == b -> exact
++            a.contains(b) || b.contains(a) -> partial
++            else -> 0
++        }
++    }
++
++    /** Case, spacing and punctuation are noise; every script's letters and digits are not. */
++    private fun String.comparable(): String = filter { it.isLetterOrDigit() }.lowercase()
++
++    /**
++     * Whether a ranked hit can be believed. Its length, when ALSong has one,
++     * can only argue against it ([DIFFERENT_CUT_MS]) or — where the artist
++     * didn't match — for it ([SAME_LENGTH_MS]).
++     */
++    internal fun plausible(hit: Ranked, playtimeMs: Long, artist: String, durationMs: Long): Boolean {
++        val known = playtimeMs > 0 && durationMs > 0
++        val gap = if (known) abs(playtimeMs - durationMs) else 0L
++        if (known && gap > DIFFERENT_CUT_MS) return false
++        return artist.isBlank() || hit.artistScore > 0 || (known && gap <= SAME_LENGTH_MS)
++    }
++
++    // ---- lyrics ------------------------------------------------------------
++
++    internal fun parse(raw: String): List<LyricLine>? =
++        LrcLib.parseLrc(toLrc(raw)).takeIf { lines -> lines.count { !it.isGap } >= 2 }
++
++    /**
++     * ALSong's lyric field as plain LRC: one stamped line per stamp.
++     *
++     * Lines come joined with `<br>` rather than a newline, and a repeated
++     * line (a chorus) is written once under several stamps —
++     * `[01:10.00][02:45.00]words` — which [LrcLib.parseLrc] would read as the
++     * first only. Both are undone here.
++     *
++     * Contributors also sign their work, and the signature rides in as a
++     * stamped line at either end ("cyworld.com/…", an e-mail address). Only
++     * the first and last few lines are checked, and only for something that
++     * looks like an address, so a sung line is never mistaken for one.
++     */
++    internal fun toLrc(raw: String): String {
++        val entries = raw.replace(BREAK, "\n").replace("\r", "").lineSequence().mapNotNull { line ->
++            val stamps = LEADING_STAMPS.find(line) ?: return@mapNotNull null
++            STAMP.findAll(stamps.value).map { it.value }.toList() to line.substring(stamps.range.last + 1).trim()
++        }.toList()
++
++        val kept = entries.filterIndexed { index, (_, text) ->
++            val atEdge = index < SIGNATURE_WINDOW || index >= entries.size - SIGNATURE_WINDOW
++            !(atEdge && ADDRESS.containsMatchIn(text))
++        }
++        return buildString {
++            kept.forEach { (stamps, text) -> stamps.forEach { appendLine("$it$text") } }
++        }
++    }
++
++    private const val SIGNATURE_WINDOW = 3
++
++    private val ENTRY = Regex("""<ST_SEARCHLYRIC_LIST[^>]*>(.*?)</ST_SEARCHLYRIC_LIST>""", RegexOption.DOT_MATCHES_ALL)
++    private val BREAK = Regex("""<br\s*/?>|&lt;br\s*/?&gt;""", RegexOption.IGNORE_CASE)
++    private val STAMP = Regex("""\[\d{1,3}:\d{2}[.:]\d{2,3}]""")
++    private val LEADING_STAMPS = Regex("""^\s*(?:\[\d{1,3}:\d{2}[.:]\d{2,3}])+""")
++    private val ADDRESS = Regex(
++        """https?://|www\.|[\w.+-]+@[\w-]+\.[\w.]+|\.(?:com|net|org|co\.kr|kr)\b""",
++        RegexOption.IGNORE_CASE,
++    )
++
++    // ---- XML ---------------------------------------------------------------
++
++    /**
++     * The text of the first `<name>` element in [xml], unescaped. A regex is
++     * enough: the replies are flat, namespace-prefix-free and machine-written,
++     * and there is no XML parser in common code to reach for.
++     */
++    internal fun tag(xml: String, name: String): String? =
++        Regex("""<$name(?:\s[^>/]*)?>(.*?)</$name>""", RegexOption.DOT_MATCHES_ALL)
++            .find(xml)?.groupValues?.get(1)?.let(::unescape)
++
++    internal fun unescape(raw: String): String {
++        val wrapped = CDATA.matchEntire(raw.trim())
++        if (wrapped != null) return wrapped.groupValues[1]
++        return ENTITY.replace(raw) { match ->
++            when (val entity = match.groupValues[1]) {
++                "lt" -> "<"
++                "gt" -> ">"
++                "amp" -> "&"
++                "quot" -> "\""
++                "apos" -> "'"
++                else -> {
++                    val code = when {
++                        entity.startsWith("#x") || entity.startsWith("#X") -> entity.substring(2).toIntOrNull(16)
++                        entity.startsWith("#") -> entity.substring(1).toIntOrNull()
++                        else -> null
++                    }
++                    code?.let(::codePointString) ?: match.value
++                }
++            }
++        }
++    }
++
++    private fun codePointString(codePoint: Int): String? = when (codePoint) {
++        in 0..0xFFFF -> codePoint.toChar().toString()
++        in 0x10000..0x10FFFF -> {
++            val offset = codePoint - 0x10000
++            charArrayOf((0xD800 + (offset shr 10)).toChar(), (0xDC00 + (offset and 0x3FF)).toChar()).concatToString()
++        }
++        else -> null
++    }
++
++    private val CDATA = Regex("""<!\[CDATA\[(.*)]]>""", RegexOption.DOT_MATCHES_ALL)
++    private val ENTITY = Regex("""&(#[xX]?[0-9a-fA-F]+|[a-zA-Z]+);""")
++}
+diff --git a/shared/src/commonMain/kotlin/com/music/laya/data/lyrics/LyricsRepository.kt b/shared/src/commonMain/kotlin/com/music/laya/data/lyrics/LyricsRepository.kt
+index c550e95..0d1d471 100644
+--- a/shared/src/commonMain/kotlin/com/music/laya/data/lyrics/LyricsRepository.kt
++++ b/shared/src/commonMain/kotlin/com/music/laya/data/lyrics/LyricsRepository.kt
+@@ -26,6 +26,8 @@ import kotlinx.coroutines.withTimeoutOrNull
+  *  - [SimpMusicLyrics] — keyed on the video id, so it can't fetch the wrong edit.
+  *  - [Unison] — contributed rather than licensed; thin, and occasionally the
+  *    only place a track exists.
++ *  - [Alsong] — hand-timed Korean catalogue, whole lines; the one source
++ *    that is plain `http`, and only ever to its own host.
+  *  - [LrcLib], [Musixmatch], [KuGou] — line-synced only, but between them
+  *    almost always up, and [KuGou] carries a lot that the others don't.
+  *
+@@ -228,6 +230,7 @@ object LyricsRepository {
+             LyricsSource.PAXSENIX -> PaxSenix.lyrics(title, artist, durationMs, album)
+             LyricsSource.PAXSENIX_SPOTIFY -> PaxSenix.spotifyLyrics(title, artist, durationMs)
+             LyricsSource.PAXSENIX_MUSIXMATCH -> PaxSenix.musixmatchLyrics(title, artist, durationMs)
++            LyricsSource.ALSONG -> Alsong.lyrics(title, artist, durationMs)
+             LyricsSource.KUGOU -> KuGou.lyrics(title, artist, durationMs, album)
+             LyricsSource.MEGALOBIZ -> Megalobiz.lyrics(title, artist)
+             LyricsSource.GENIUS -> Genius.lyrics(title, artist)
+diff --git a/shared/src/commonMain/kotlin/com/music/laya/data/lyrics/LyricsSource.kt b/shared/src/commonMain/kotlin/com/music/laya/data/lyrics/LyricsSource.kt
+index a5641b5..ee77d73 100644
+--- a/shared/src/commonMain/kotlin/com/music/laya/data/lyrics/LyricsSource.kt
++++ b/shared/src/commonMain/kotlin/com/music/laya/data/lyrics/LyricsSource.kt
+@@ -107,6 +107,11 @@ enum class LyricsSource(
+         wordSynced = false,
+         hidden = true,
+     ),
++    ALSONG(
++        label = "ALSong",
++        detail = "Whole lines, hand-timed and strong on Korean music",
++        wordSynced = false,
++    ),
+     KUGOU(
+         label = "KuGou",
+         detail = "Whole lines, strong outside the English catalogue",
+diff --git a/shared/src/commonMain/kotlin/com/music/laya/data/net/WireGuardConfig.kt b/shared/src/commonMain/kotlin/com/music/laya/data/net/WireGuardConfig.kt
+new file mode 100644
+index 0000000..4310b1f
+--- /dev/null
++++ b/shared/src/commonMain/kotlin/com/music/laya/data/net/WireGuardConfig.kt
+@@ -0,0 +1,159 @@
++package com.music.laya.data.net
++
++/**
++ * A standard WireGuard `.conf` (the file `wg-quick` reads, and every provider's "download config" button),
++ * parsed and checked. Only what a userspace tunnel needs is kept; `PostUp`, `Table` and the other wg-quick
++ * extras are ignored, as there is no routing table to touch.
++ *
++ * [toString] never prints a key, so a log line or an error dialog can't leak one.
++ */
++data class WireGuardConfig(
++    val privateKey: String,
++    /** The tunnel's own addresses, CIDR as written (`10.2.0.2/32`). */
++    val addresses: List<String>,
++    val dns: List<String>,
++    val mtu: Int?,
++    val peers: List<Peer>,
++) {
++    data class Peer(
++        val publicKey: String,
++        val presharedKey: String?,
++        val allowedIps: List<String>,
++        /** `host:port`; a bracketed `[v6]:port` stays as written. */
++        val endpoint: String?,
++        val keepaliveSeconds: Int?,
++    ) {
++        override fun toString() = "Peer(endpoint=$endpoint)"
++    }
++
++    /** One line for the profile card: where it connects, without a secret. */
++    val summary: String
++        get() = buildString {
++            append(peers.firstOrNull()?.endpoint ?: "WireGuard")
++            addresses.firstOrNull()?.let { append(" · ").append(it) }
++        }
++
++    override fun toString() = "WireGuardConfig($summary)"
++
++    companion object {
++        /** Why a file was refused; the message is meant to be shown to the person. */
++        class ParseException(message: String) : IllegalArgumentException(message)
++
++        fun parseOrNull(text: String): WireGuardConfig? = try { parse(text) } catch (_: ParseException) { null }
++
++        fun parse(text: String): WireGuardConfig {
++            var section: String? = null
++            var iface = HashMap<String, String>()
++            var seenInterface = false
++            val peers = ArrayList<HashMap<String, String>>()
++
++            for ((n, raw) in text.removePrefix("﻿").lines().withIndex()) {
++                // `#` starts a comment anywhere on the line: keys are base64 and never contain one.
++                val line = raw.substringBefore('#').trim()
++                if (line.isEmpty()) continue
++                if (line.startsWith("[")) {
++                    if (!line.endsWith("]")) throw ParseException("Line ${n + 1}: unclosed section header")
++                    when (val name = line.substring(1, line.length - 1).trim().lowercase()) {
++                        "interface" -> {
++                            if (seenInterface) throw ParseException("More than one [Interface] section")
++                            seenInterface = true
++                            section = name
++                        }
++                        "peer" -> {
++                            section = name
++                            peers += HashMap()
++                        }
++                        else -> throw ParseException("Line ${n + 1}: unknown section [$name]")
++                    }
++                    continue
++                }
++                val eq = line.indexOf('=')
++                if (eq <= 0) throw ParseException("Line ${n + 1}: expected key = value")
++                val key = line.substring(0, eq).trim().lowercase()
++                val value = line.substring(eq + 1).trim()
++                val target = when (section) {
++                    "interface" -> iface
++                    "peer" -> peers.last()
++                    else -> throw ParseException("Line ${n + 1}: setting outside a section")
++                }
++                // A repeated list key (two AllowedIPs lines) adds to the first, as wg-quick does.
++                target[key] = if (key in LIST_KEYS && key in target) target[key] + "," + value else value
++            }
++
++            if (!seenInterface) throw ParseException("No [Interface] section")
++            val privateKey = iface["privatekey"] ?: throw ParseException("[Interface] has no PrivateKey")
++            requireKey(privateKey, "PrivateKey")
++            val addresses = list(iface["address"])
++            if (addresses.isEmpty()) throw ParseException("[Interface] has no Address")
++            addresses.forEach { requireCidr(it, "Address") }
++            val mtu = iface["mtu"]?.let { it.toIntOrNull()?.takeIf { v -> v in 576..65535 } ?: throw ParseException("Bad MTU: $it") }
++            if (peers.isEmpty()) throw ParseException("No [Peer] section")
++
++            return WireGuardConfig(
++                privateKey = privateKey,
++                addresses = addresses,
++                dns = list(iface["dns"]),
++                mtu = mtu,
++                peers = peers.map { p ->
++                    val pub = p["publickey"] ?: throw ParseException("A [Peer] has no PublicKey")
++                    requireKey(pub, "PublicKey")
++                    p["presharedkey"]?.let { requireKey(it, "PresharedKey") }
++                    val endpoint = p["endpoint"]?.also(::requireEndpoint)
++                    val allowed = list(p["allowedips"])
++                    if (allowed.isEmpty()) throw ParseException("A [Peer] has no AllowedIPs")
++                    allowed.forEach { requireCidr(it, "AllowedIPs") }
++                    Peer(
++                        publicKey = pub,
++                        presharedKey = p["presharedkey"],
++                        allowedIps = allowed,
++                        endpoint = endpoint,
++                        keepaliveSeconds = p["persistentkeepalive"]?.let {
++                            if (it == "off") null else it.toIntOrNull()?.takeIf { v -> v in 0..65535 }
++                                ?: throw ParseException("Bad PersistentKeepalive: $it")
++                        },
++                    )
++                },
++            )
++        }
++
++        private val LIST_KEYS = setOf("address", "dns", "allowedips")
++
++        private fun list(v: String?): List<String> = v.orEmpty().split(',').map { it.trim() }.filter { it.isNotEmpty() }
++
++        /** 32 bytes of base64 is 44 characters ending in one `=`. */
++        private fun requireKey(k: String, what: String) {
++            val ok = k.length == 44 && k.last() == '=' && k.dropLast(1).all { it.isLetterOrDigit() && it.code < 128 || it == '+' || it == '/' }
++            if (!ok) throw ParseException("$what isn't a WireGuard key")
++        }
++
++        private fun requireCidr(v: String, what: String) {
++            val (ip, bits) = if ('/' in v) v.substringBefore('/') to v.substringAfter('/') else v to null
++            val max = if (':' in ip) 128 else 32
++            val okBits = bits == null || bits.toIntOrNull()?.let { it in 0..max } == true
++            val okIp = if (':' in ip) ip.all { it.isDigit() || it in 'a'..'f' || it in 'A'..'F' || it == ':' || it == '.' }
++            else ip.split('.').let { p -> p.size == 4 && p.all { s -> s.toIntOrNull()?.let { it in 0..255 } == true } }
++            if (!okBits || !okIp) throw ParseException("$what has a bad address: $v")
++        }
++
++        private fun requireEndpoint(v: String) {
++            val port = v.substringAfterLast(':', "").toIntOrNull()
++            val host = v.substringBeforeLast(':', "")
++            if (host.isEmpty() || port == null || port !in 1..65535) throw ParseException("Bad Endpoint: $v")
++        }
++    }
++}
++
++/** What the connection setup's "Use the proxy for" pills pick. */
++enum class ProxyScope(val key: String) {
++    /** Browse and playback both go through the tunnel. */
++    EVERYTHING("everything"),
++
++    /** Only YouTube Music's lists (Home, the library); the audio itself goes direct. */
++    LISTS("lists"),
++
++    NONE("none");
++
++    companion object {
++        fun fromKey(key: String?) = entries.firstOrNull { it.key == key } ?: NONE
++    }
++}
+diff --git a/shared/src/commonMain/kotlin/com/music/laya/data/settings/AppSettings.kt b/shared/src/commonMain/kotlin/com/music/laya/data/settings/AppSettings.kt
+index fe95348..8e5743a 100644
+--- a/shared/src/commonMain/kotlin/com/music/laya/data/settings/AppSettings.kt
++++ b/shared/src/commonMain/kotlin/com/music/laya/data/settings/AppSettings.kt
+@@ -407,6 +407,21 @@ object AppSettings {
+      */
+     val onboardingComplete = MutableStateFlow(false)
+ 
++    /**
++     * The first-run "Set up your connection first" screen has been answered (even with None). Separate from
++     * [onboardingComplete] so an install that predates the screen is asked once, not left unprompted.
++     */
++    val connectionSetupDone = MutableStateFlow(false)
++
++    /** What goes through the proxy: see [com.music.laya.data.net.ProxyScope]. */
++    val proxyScope = MutableStateFlow(com.music.laya.data.net.ProxyScope.NONE)
++
++    /** The imported WireGuard `.conf`, verbatim; blank when none. Holds a private key, so it is device-local. */
++    val wireGuardConf = MutableStateFlow("")
++
++    /** An ordinary HTTP proxy (`host:port`) for people with one instead of a WireGuard profile; wins over [wireGuardConf]. */
++    val customProxy = MutableStateFlow("")
++
+     /** Requests a sustained high-refresh UI. Off keeps Android's automatic policy. */
+     val highPerformanceMode = MutableStateFlow(false)
+ 
+@@ -980,6 +995,10 @@ object AppSettings {
+         reduceAnimation.value = prefs.getBoolean(KEY_REDUCE_ANIMATION, false)
+         systemFont.value = prefs.getBoolean(KEY_SYSTEM_FONT, false)
+         onboardingComplete.value = prefs.getBoolean(KEY_ONBOARDING_COMPLETE, false)
++        connectionSetupDone.value = prefs.getBoolean(KEY_CONNECTION_SETUP_DONE, false)
++        proxyScope.value = com.music.laya.data.net.ProxyScope.fromKey(prefs.getString(KEY_PROXY_SCOPE, null))
++        wireGuardConf.value = prefs.getString(KEY_WG_CONF, "").orEmpty()
++        customProxy.value = prefs.getString(KEY_CUSTOM_PROXY, "").orEmpty()
+         highPerformanceMode.value = prefs.getBoolean(KEY_HIGH_PERFORMANCE_MODE, false)
+         performanceRefreshRate.value = normalizePerformanceRefreshRate(
+             prefs.getInt(KEY_PERFORMANCE_REFRESH_RATE, DEFAULT_PERFORMANCE_REFRESH_RATE),
+@@ -1386,6 +1405,20 @@ object AppSettings {
+         editor.apply()
+     }
+ 
++    /** Saves the connection screen's answers together, so a half-applied state is never stored. */
++    fun setConnection(scope: com.music.laya.data.net.ProxyScope, wgConf: String, custom: String) {
++        proxyScope.value = scope
++        wireGuardConf.value = wgConf
++        customProxy.value = custom
++        connectionSetupDone.value = true
++        prefs.edit()
++            .putString(KEY_PROXY_SCOPE, scope.key)
++            .putString(KEY_WG_CONF, wgConf)
++            .putString(KEY_CUSTOM_PROXY, custom)
++            .putBoolean(KEY_CONNECTION_SETUP_DONE, true)
++            .apply()
++    }
++
+     fun setOnboardingComplete() {
+         onboardingComplete.value = true
+         prefs.edit().putBoolean(KEY_ONBOARDING_COMPLETE, true).apply()
+@@ -2183,6 +2216,11 @@ object AppSettings {
+         KEY_LOCAL_MUSIC_FOLDER_URI,
+         KEY_LAST_VERSION_CODE,
+         KEY_ONBOARDING_COMPLETE,
++        // A private key and a proxy's address belong to this phone's setup, not in a backup that gets shared.
++        KEY_WG_CONF,
++        KEY_CUSTOM_PROXY,
++        KEY_PROXY_SCOPE,
++        KEY_CONNECTION_SETUP_DONE,
+     )
+ 
+     const val DEFAULT_CACHE_LIMIT_BYTES = 512L * 1024 * 1024
+@@ -2256,6 +2294,12 @@ object AppSettings {
+     private const val KEY_REDUCE_ANIMATION = "reduce_animation"
+     private const val KEY_SYSTEM_FONT = "system_font"
+     private const val KEY_ONBOARDING_COMPLETE = "onboarding_complete"
++
++    // Read by iosApp/iosApp/NetProxy.swift by these exact names; keep both in step.
++    const val KEY_PROXY_SCOPE = "net_proxy_scope"
++    const val KEY_WG_CONF = "net_wg_conf"
++    const val KEY_CUSTOM_PROXY = "net_custom_proxy"
++    private const val KEY_CONNECTION_SETUP_DONE = "net_setup_done"
+     private const val KEY_HIGH_PERFORMANCE_MODE = "high_performance_mode"
+     private const val KEY_PERFORMANCE_REFRESH_RATE = "performance_refresh_rate"
+     private const val KEY_STOP_ON_TASK_REMOVED = "stop_on_task_removed"
+diff --git a/shared/src/commonTest/kotlin/com/music/laya/data/net/WireGuardConfigTest.kt b/shared/src/commonTest/kotlin/com/music/laya/data/net/WireGuardConfigTest.kt
+new file mode 100644
+index 0000000..010bea9
+--- /dev/null
++++ b/shared/src/commonTest/kotlin/com/music/laya/data/net/WireGuardConfigTest.kt
+@@ -0,0 +1,74 @@
++package com.music.laya.data.net
++
++import kotlin.test.Test
++import kotlin.test.assertEquals
++import kotlin.test.assertFailsWith
++import kotlin.test.assertNull
++import kotlin.test.assertTrue
++
++class WireGuardConfigTest {
++    private val k1 = "yAnz5TF+lXXJte14tji3zlMNq+hd2rYUIgJBgB3fBmk="
++    private val k2 = "xTIBA5rboUvnH4htodjb6e697QjLERt1NAB4mZqp8Dg="
++
++    private val sample = """
++        # exported by provider
++        [Interface]
++        PrivateKey = $k1
++        Address = 10.2.0.2/32, fd00::2/128
++        DNS = 10.2.0.1
++        MTU = 1280
++
++        [Peer]
++        PublicKey = $k2   # server
++        AllowedIPs = 0.0.0.0/0
++        AllowedIPs = ::/0
++        Endpoint = 203.0.113.7:51820
++        PersistentKeepalive = 25
++    """.trimIndent()
++
++    @Test fun parsesAFullProfile() {
++        val c = WireGuardConfig.parse(sample)
++        assertEquals(k1, c.privateKey)
++        assertEquals(listOf("10.2.0.2/32", "fd00::2/128"), c.addresses)
++        assertEquals(listOf("10.2.0.1"), c.dns)
++        assertEquals(1280, c.mtu)
++        val p = c.peers.single()
++        assertEquals(k2, p.publicKey)
++        assertEquals(listOf("0.0.0.0/0", "::/0"), p.allowedIps)
++        assertEquals("203.0.113.7:51820", p.endpoint)
++        assertEquals(25, p.keepaliveSeconds)
++    }
++
++    @Test fun toStringNeverShowsAKey() {
++        val c = WireGuardConfig.parse(sample)
++        assertTrue(k1 !in c.toString() && k2 !in c.toString() && k2 !in c.peers[0].toString())
++        assertEquals("203.0.113.7:51820 · 10.2.0.2/32", c.summary)
++    }
++
++    @Test fun keysAreCaseInsensitiveAndCrlfIsFine() {
++        val c = WireGuardConfig.parse(sample.replace("PrivateKey", "privatekey").replace("\n", "\r\n"))
++        assertEquals(k1, c.privateKey)
++    }
++
++    @Test fun refusesWhatIsNotAProfile() {
++        assertNull(WireGuardConfig.parseOrNull("hello"))
++        assertNull(WireGuardConfig.parseOrNull(sample.replace(k1, "short")))
++        assertNull(WireGuardConfig.parseOrNull(sample.replace("[Peer]", "")))
++        assertNull(WireGuardConfig.parseOrNull(sample.replace("Endpoint = 203.0.113.7:51820", "Endpoint = nohost")))
++        assertNull(WireGuardConfig.parseOrNull(sample.replace("10.2.0.2/32", "10.2.0.999/32")))
++        assertNull(WireGuardConfig.parseOrNull(sample.replace("MTU = 1280", "MTU = 5")))
++        assertFailsWith<WireGuardConfig.Companion.ParseException> { WireGuardConfig.parse("[Interface]\n") }
++    }
++
++    @Test fun endpointMayBeIpv6AndPeerMayHaveNone() {
++        val c = WireGuardConfig.parse(sample.replace("203.0.113.7:51820", "[2001:db8::1]:51820"))
++        assertEquals("[2001:db8::1]:51820", c.peers[0].endpoint)
++        assertNull(WireGuardConfig.parse(sample.replace("Endpoint = 203.0.113.7:51820\n", "")).peers[0].endpoint)
++    }
++
++    @Test fun proxyScopeKeyRoundTripsAndDefaultsToNone() {
++        ProxyScope.entries.forEach { assertEquals(it, ProxyScope.fromKey(it.key)) }
++        assertEquals(ProxyScope.NONE, ProxyScope.fromKey("garbage"))
++        assertEquals(ProxyScope.NONE, ProxyScope.fromKey(null))
++    }
++}
+diff --git a/shared/src/iosMain/kotlin/com/music/laya/platform/IosProxy.kt b/shared/src/iosMain/kotlin/com/music/laya/platform/IosProxy.kt
+new file mode 100644
+index 0000000..078aa6d
+--- /dev/null
++++ b/shared/src/iosMain/kotlin/com/music/laya/platform/IosProxy.kt
+@@ -0,0 +1,39 @@
++package com.music.laya.platform
++
++import com.music.laya.data.net.ProxyScope
++import com.music.laya.data.settings.AppSettings
++import platform.Foundation.NSUserDefaults
++
++/**
++ * Where the connection setup's proxy is, for the Ktor/Darwin clients. iosApp/iosApp/NetProxy.swift makes the same
++ * decision for the player's own URLSessions (which carry the audio), from the same stored keys.
++ */
++object IosProxy {
++    /** wireguard-go's HTTP proxy, bound on loopback by iosApp/iosApp/WireGuardTunnel.swift. */
++    const val LOCAL_PORT = 18090
++
++    /** Swift sets this once the tunnel is up and clears it when it isn't, so a dead tunnel never black-holes the app. */
++    const val KEY_WG_ACTIVE = "net_wg_active"
++
++    /** The proxy to use, or null for a direct connection. [music] is whether this is audio rather than browse traffic. */
++    fun endpoint(music: Boolean = false): Pair<String, Int>? {
++        val scope = AppSettings.proxyScope.value
++        if (scope == ProxyScope.NONE || (music && scope != ProxyScope.EVERYTHING)) return null
++        AppSettings.customProxy.value.trim().takeIf { it.isNotEmpty() }?.let { c ->
++            val host = c.removePrefix("http://").trimEnd('/').substringBeforeLast(':')
++            val port = c.substringAfterLast(':').toIntOrNull()
++            if (host.isNotEmpty() && port != null) return host to port
++        }
++        return if (NSUserDefaults.standardUserDefaults.boolForKey(KEY_WG_ACTIVE)) "127.0.0.1" to LOCAL_PORT else null
++    }
++
++    /** NSURLSessionConfiguration.connectionProxyDictionary for [endpoint]; the CFNetwork keys, spelled out. */
++    fun dictionary(music: Boolean = false): Map<Any?, Any?>? = endpoint(music)?.let { (host, port) ->
++        mapOf(
++            "HTTPEnable" to 1, "HTTPProxy" to host, "HTTPPort" to port,
++            "HTTPSEnable" to 1, "HTTPSProxy" to host, "HTTPSPort" to port,
++            // The phone's own network (a Listen Together host, a NAS, the tunnel's loopback) never goes out and back.
++            "ExceptionsList" to listOf("localhost", "127.0.0.1", "*.local", "10.*", "192.168.*", "172.16.*"),
++        )
++    }
++}
+diff --git a/shared/src/iosMain/kotlin/com/music/laya/platform/KtorClient.kt b/shared/src/iosMain/kotlin/com/music/laya/platform/KtorClient.kt
+index bed392b..2b71a16 100644
+--- a/shared/src/iosMain/kotlin/com/music/laya/platform/KtorClient.kt
++++ b/shared/src/iosMain/kotlin/com/music/laya/platform/KtorClient.kt
+@@ -4,4 +4,7 @@ import io.ktor.client.HttpClient
+ import io.ktor.client.HttpClientConfig
+ import io.ktor.client.engine.darwin.Darwin
+ 
+-actual fun ktorClient(config: HttpClientConfig<*>.() -> Unit): HttpClient = HttpClient(Darwin) { config() }
++actual fun ktorClient(config: HttpClientConfig<*>.() -> Unit): HttpClient = HttpClient(Darwin) {
++    engine { configureSession { connectionProxyDictionary = IosProxy.dictionary() } }
++    config()
++}
+diff --git a/shared/src/iosMain/kotlin/com/music/laya/platform/NetHttp.kt b/shared/src/iosMain/kotlin/com/music/laya/platform/NetHttp.kt
+index d280867..e1a1317 100644
+--- a/shared/src/iosMain/kotlin/com/music/laya/platform/NetHttp.kt
++++ b/shared/src/iosMain/kotlin/com/music/laya/platform/NetHttp.kt
+@@ -20,6 +20,8 @@ actual object NetHttp {
+             expectSuccess = false
+             followRedirects = true
+             install(HttpTimeout)
++            // The connection setup's proxy (Lists only and Everything both cover browse traffic).
++            engine { configureSession { connectionProxyDictionary = IosProxy.dictionary() } }
+         }
+     }
+ 
+diff --git a/shared/src/jvmTest/kotlin/com/music/laya/data/lyrics/AlsongTest.kt b/shared/src/jvmTest/kotlin/com/music/laya/data/lyrics/AlsongTest.kt
+new file mode 100644
+index 0000000..78ba57c
+--- /dev/null
++++ b/shared/src/jvmTest/kotlin/com/music/laya/data/lyrics/AlsongTest.kt
+@@ -0,0 +1,184 @@
++package com.music.laya.data.lyrics
++
++import kotlin.test.Test
++import kotlin.test.assertEquals
++import kotlin.test.assertFalse
++import kotlin.test.assertNull
++import kotlin.test.assertTrue
++
++/**
++ * [Alsong]'s reading of the service's replies. The network half is not tested
++ * here — the host is a third party's — so these pin the parts that decide
++ * whether what comes back is believed and how it is turned into lines.
++ */
++class AlsongTest {
++
++    private val searchReply = """
++        <?xml version="1.0" encoding="utf-8"?>
++        <soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"><soap:Body>
++        <GetResembleLyricList2Response xmlns="ALSongWebServer"><GetResembleLyricList2Result>
++        <ST_SEARCHLYRIC_LIST><lyricID>12345</lyricID><title>봄날</title><artist>방탄소년단</artist><album>YOU NEVER WALK ALONE</album></ST_SEARCHLYRIC_LIST>
++        <ST_SEARCHLYRIC_LIST><lyricID>999</lyricID><title>Spring &amp; Day</title><artist>BTS</artist><album /></ST_SEARCHLYRIC_LIST>
++        <ST_SEARCHLYRIC_LIST><title>no id, so no use</title></ST_SEARCHLYRIC_LIST>
++        </GetResembleLyricList2Result></GetResembleLyricList2Response>
++        </soap:Body></soap:Envelope>
++    """.trimIndent()
++
++    @Test
++    fun `search replies become candidates, unescaped, and entries without an id are dropped`() {
++        val found = Alsong.parseCandidates(searchReply)
++
++        assertEquals(listOf("12345", "999"), found.map { it.id })
++        assertEquals("봄날", found[0].title)
++        assertEquals("Spring & Day", found[1].title)
++        assertEquals("BTS", found[1].artist)
++    }
++
++    @Test
++    fun `a reply with no entries is no candidates`() {
++        assertTrue(Alsong.parseCandidates("<soap:Envelope><soap:Body/></soap:Envelope>").isEmpty())
++    }
++
++    @Test
++    fun `detail reply gives the lyric and its length, and lyricID is not mistaken for lyric`() {
++        val reply = """
++            <GetLyricByID2Response xmlns="ALSongWebServer"><GetLyricByID2Result>
++            <lyricID>12345</lyricID><title>봄날</title><playtime>274</playtime>
++            <lyric>[00:10.00]first&lt;br&gt;[00:20.00]second</lyric>
++            </GetLyricByID2Result></GetLyricByID2Response>
++        """.trimIndent()
++
++        val detail = Alsong.parseDetail(reply)!!
++
++        assertEquals("[00:10.00]first<br>[00:20.00]second", detail.lyric)
++        assertEquals(274_000L, detail.playtimeMs)
++    }
++
++    @Test
++    fun `detail reply with no lyric is nothing`() {
++        assertNull(Alsong.parseDetail("<GetLyricByID2Response><lyricID>1</lyricID><lyric /></GetLyricByID2Response>"))
++    }
++
++    @Test
++    fun `cdata and numeric entities are unwrapped`() {
++        assertEquals("a < b", Alsong.unescape("<![CDATA[a < b]]>"))
++        assertEquals("가 &", Alsong.unescape("&#44032; &amp;"))
++        assertEquals("가", Alsong.unescape("&#xAC00;"))
++        assertEquals("🎵", Alsong.unescape("&#127925;"))
++        assertEquals("&unknown;", Alsong.unescape("&unknown;"))
++    }
++
++    @Test
++    fun `lines joined with br become one stamped line each`() {
++        val lrc = Alsong.toLrc("[00:10.00]first<br>[00:20.00]second<BR/>[00:30.00]third")
++
++        assertEquals(
++            listOf("[00:10.00]first", "[00:20.00]second", "[00:30.00]third"),
++            lrc.lines().filter { it.isNotEmpty() },
++        )
++    }
++
++    @Test
++    fun `a line under several stamps is written once per stamp`() {
++        val lrc = Alsong.toLrc("[00:10.00]verse\n[01:10.00][02:45.00]chorus\r\n[03:00.00]end")
++
++        assertEquals(
++            listOf("[00:10.00]verse", "[01:10.00]chorus", "[02:45.00]chorus", "[03:00.00]end"),
++            lrc.lines().filter { it.isNotEmpty() },
++        )
++    }
++
++    @Test
++    fun `unstamped lines are dropped`() {
++        val lrc = Alsong.toLrc("a note from the uploader\n[00:10.00]sung\n[00:20.00]sung again")
++
++        assertEquals(listOf("[00:10.00]sung", "[00:20.00]sung again"), lrc.lines().filter { it.isNotEmpty() })
++    }
++
++    @Test
++    fun `a signature at either end is cut, the same words mid-song are not`() {
++        val raw = (
++            listOf("[00:01.00]Made by someone@hanmail.net") +
++                (1..10).map { "[00:%02d.00]line $it".format(it + 10) } +
++                listOf("[01:00.00]visit cyworld.com/somebody")
++            ).joinToString("<br>")
++        val lines = Alsong.toLrc(raw).lines().filter { it.isNotEmpty() }
++
++        assertEquals(10, lines.size)
++        assertTrue(lines.none { "hanmail" in it || "cyworld" in it })
++
++        val middle = (1..10).joinToString("\n") { i ->
++            if (i == 5) "[%02d:00.00]see www.example.com now".format(i) else "[%02d:00.00]line $i".format(i)
++        }
++        assertEquals(10, Alsong.toLrc(middle).lines().count { it.isNotEmpty() })
++    }
++
++    @Test
++    fun `only candidates whose title matches survive, best first`() {
++        val ranked = Alsong.rank(
++            listOf(
++                Alsong.Candidate("1", "Something Else", "BTS"),
++                Alsong.Candidate("2", "Spring Day (Live)", "BTS"),
++                Alsong.Candidate("3", "spring day", "bts"),
++            ),
++            title = "Spring Day",
++            artist = "BTS",
++        )
++
++        assertEquals(listOf("3", "2"), ranked.map { it.candidate.id })
++    }
++
++    @Test
++    fun `title outweighs artist`() {
++        val ranked = Alsong.rank(
++            listOf(
++                Alsong.Candidate("a", "Spring Day (Live)", "BTS"),
++                Alsong.Candidate("b", "Spring Day", "Someone Else"),
++            ),
++            title = "Spring Day",
++            artist = "BTS",
++        )
++
++        assertEquals("b", ranked.first().candidate.id)
++    }
++
++    @Test
++    fun `no more than three candidates are ever downloaded`() {
++        val many = (1..8).map { Alsong.Candidate("$it", "Song", "Artist") }
++
++        assertEquals(3, Alsong.rank(many, "Song", "Artist").size)
++    }
++
++    @Test
++    fun `an artist match is enough on its own, a clearly different length is not`() {
++        val byArtist = Alsong.Ranked(Alsong.Candidate("1", "t", "a"), titleScore = 50, artistScore = 30)
++        val byTitleOnly = Alsong.Ranked(Alsong.Candidate("2", "t", "a"), titleScore = 50, artistScore = 0)
++
++        assertTrue(Alsong.plausible(byArtist, playtimeMs = 0, artist = "A", durationMs = 200_000))
++        assertTrue(Alsong.plausible(byArtist, playtimeMs = 205_000, artist = "A", durationMs = 200_000))
++        assertFalse(Alsong.plausible(byArtist, playtimeMs = 260_000, artist = "A", durationMs = 200_000))
++
++        // No artist match: the length has to vouch for it, and a missing length cannot.
++        assertTrue(Alsong.plausible(byTitleOnly, playtimeMs = 205_000, artist = "A", durationMs = 200_000))
++        assertFalse(Alsong.plausible(byTitleOnly, playtimeMs = 0, artist = "A", durationMs = 200_000))
++        assertFalse(Alsong.plausible(byTitleOnly, playtimeMs = 215_000, artist = "A", durationMs = 200_000))
++
++        // Nothing to compare an artist against.
++        assertTrue(Alsong.plausible(byTitleOnly, playtimeMs = 0, artist = "", durationMs = 200_000))
++    }
++
++    @Test
++    fun `the request carries the action, the token and titles safely`() {
++        val body = Alsong.envelope(
++            "GetResembleLyricList2",
++            "ALSongWebServer",
++            listOf("title" to "A <b> & ]]> c", "artist" to "가수", "pageNo" to "1"),
++        )
++
++        assertTrue("""<GetResembleLyricList2 xmlns="ALSongWebServer">""" in body)
++        assertTrue(Regex("<encData>[0-9a-f]{256}</encData>").containsMatchIn(body))
++        assertTrue("<title><![CDATA[A <b> & ]]]]><![CDATA[> c]]></title>" in body)
++        assertTrue("<artist><![CDATA[가수]]></artist>" in body)
++        assertTrue(body.endsWith("</GetResembleLyricList2></soap:Body></soap:Envelope>"))
++    }
++}
+diff --git a/sharedUi/src/commonMain/composeResources/values-ko/strings.xml b/sharedUi/src/commonMain/composeResources/values-ko/strings.xml
+new file mode 100644
+index 0000000..e102ab7
+--- /dev/null
++++ b/sharedUi/src/commonMain/composeResources/values-ko/strings.xml
+@@ -0,0 +1,986 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++    <string name="analysis_complete">분석 완료</string>
++    <string name="analysis_too_long">건너뜀: 너무 김</string>
++    <string name="analysis_in_progress">분석 중…</string>
++    <string name="analysis_refining">분석 완료, 보정 중…</string>
++    <string name="audio_output">오디오 출력</string>
++    <string name="audio_output_bluetooth_airplay">Bluetooth 및 AirPlay 기기</string>
++    <string name="audio_output_bluetooth_airplay_subtitle">AirPods, 스피커 또는 AirPlay 수신기를 선택하세요</string>
++    <string name="audio_output_playing">여기에서 재생 중</string>
++    <string name="audio_pipeline">오디오 파이프라인</string>
++    <string name="automix_analysis_status">Automix · 이 곡: %1$s · 다음 곡: %2$s</string>
++    <string name="automix_not_supported_video">영상 곡에서는 Automix를 쓸 수 없어요</string>
++    <string name="best_part">하이라이트</string>
++    <string name="best_part_description">하이라이트로 건너뛰기</string>
++    <string name="automix_stopped_in_party">Automix: 함께 듣기 중에는 꺼져 있어요</string>
++    <string name="autoplay">자동 재생</string>
++    <string name="autoplay_empty_description">비슷한 음악이 계속 재생돼요</string>
++    <string name="autoplay_off">자동 재생 끔</string>
++    <string name="autoplay_on">자동 재생 켬</string>
++    <string name="autoplay_queue_description">다음에 재생할 비슷한 음악</string>
++    <string name="bit_depth">%1$d비트</string>
++    <string name="cancel">취소</string>
++    <string name="cast">캐스트</string>
++    <string name="cast_casting">캐스트 중</string>
++    <string name="cast_connecting">연결 중…</string>
++    <string name="cast_row_subtitle">Chromecast 및 Google Cast 스피커</string>
++    <string name="watch_output">워치</string>
++    <string name="watch_output_subtitle">워치 스피커나 헤드폰으로 재생해요</string>
++    <string name="channel_count">%1$d채널</string>
++    <string name="choose_lyrics_provider">가사 제공자 선택</string>
++    <string name="clear">지우기</string>
++    <string name="close_lyrics">가사 닫기</string>
++    <string name="data_saver">데이터 절약</string>
++    <string name="decrease_lyrics_offset">가사 싱크 앞당기기</string>
++    <string name="downgraded_from">↓ %1$s에서 낮아짐</string>
++    <string name="drag_to_reorder">끌어서 순서 변경</string>
++    <string name="failed">실패</string>
++    <string name="hi_res_lossless">Hi-Res 무손실</string>
++    <string name="high_quality">고음질</string>
++    <string name="high_quality_upgrading">고음질, 업그레이드 중</string>
++    <string name="increase_lyrics_offset">가사 싱크 늦추기</string>
++    <string name="instrumental">연주곡</string>
++    <string name="like">좋아요</string>
++    <string name="listen_together">함께 듣기</string>
++    <string name="listen_together_away">자리 비움 — 자리는 유지돼요</string>
++    <string name="listen_together_host">호스트</string>
++    <string name="listen_together_in_party">파티 참여 중 · %1$s</string>
++    <string name="listen_together_jam">%1$s의 Jam</string>
++    <string name="listen_together_jam_unnamed">함께 듣는 중</string>
++    <string name="listen_together_manage">관리</string>
++    <string name="listen_together_open">함께 듣기</string>
++    <string name="listen_together_open_count">함께 듣는 중 · %1$d</string>
++    <string name="listen_together_you">나</string>
++    <string name="mixing">믹싱 중</string>
++    <string name="lossless">무손실</string>
++    <string name="lyrics_already_in_language">이 가사는 이미 %1$s입니다</string>
++    <string name="lyrics_already_romanized">이 가사는 이미 로마자로 되어 있어요</string>
++    <string name="lyrics_by">작사: %1$s</string>
++    <string-array name="lyrics_intro_lines">
++        <item>비트가 들어오는 중</item>
++        <item>곡이 시작돼요</item>
++        <item>워밍업 중</item>
++        <item>분위기를 잡는 중</item>
++        <item>베이스 먼저, 가사는 잠시 후에</item>
++        <item>조금만 기다려요</item>
++        <item>점점 고조되는 느낌</item>
++        <item>지금은 리듬만</item>
++        <item>후크가 다가오고 있어요</item>
++        <item>잠시 숨 고르기</item>
++        <item>보컬 입장</item>
++        <item>첫 음이 들어와요</item>
++    </string-array>
++    <string-array name="lyrics_loading_lines">
++        <item>가사를 가져오는 중</item>
++        <item>가사를 찾는 중</item>
++        <item>가사를 불러오는 중</item>
++        <item>가사를 로딩 중</item>
++        <item>가사지를 확인하는 중</item>
++        <item>노래책을 뒤지는 중</item>
++        <item>가사를 맞추는 중</item>
++        <item>가사가 오고 있어요</item>
++        <item>자료실을 확인하는 중</item>
++        <item>알맞은 가사를 찾는 중</item>
++        <item>가사가 모이고 있어요</item>
++        <item>거의 다 찾았어요</item>
++    </string-array>
++    <string name="lyrics_not_available">가사를 사용할 수 없어요</string>
++    <string name="lyrics_offset">가사 싱크</string>
++    <string name="lyrics_offset_description">양수 값이면 가사가 더 늦게 표시돼요</string>
++    <string name="lyrics_offset_reset">초기화</string>
++    <string name="lyrics_provider_current">현재 제공자</string>
++    <string name="lyrics_provider_fetching">가사를 가져오는 중…</string>
++    <string name="lyrics_provider_found">가사를 찾았어요 · 탭해서 사용</string>
++    <string name="lyrics_provider_not_fetched">탭해서 가져오기</string>
++    <string name="lyrics_provider_not_found">가사를 찾지 못했어요</string>
++    <string name="lyrics_romanization_unavailable">이 가사는 로마자 표기를 지원하지 않아요</string>
++    <string name="lyrics_romanized">로마자 발음</string>
++    <string name="lyrics_saved_with_download">이 다운로드와 함께 가사를 저장했어요</string>
++    <string name="lyrics_share_pick_limit">카드가 가득 찼어요</string>
++    <string name="lyrics_translated_to">%1$s(으)로 번역됨</string>
++    <string name="lyrics_translation_unavailable">지금은 번역을 사용할 수 없어요</string>
++    <string name="medium_quality">중간 음질</string>
++    <string name="mono">모노</string>
++    <string name="more">더보기</string>
++    <string name="next_from">다음 재생: %1$s</string>
++    <string name="next_in_queue">대기열의 다음 곡</string>
++    <string name="no_lyrics_for_track">이 곡에는 가사가 없어요</string>
++    <string name="no_lyrics_found">가사를 찾지 못했어요</string>
++    <string name="now_playing">지금 재생 중</string>
++    <string name="previously_played">이전에 재생한 곡</string>
++    <string name="open_lyrics">가사</string>
++    <string name="pause">일시정지</string>
++    <string name="play">재생</string>
++    <string name="played_by">%1$s님이 재생</string>
++    <string name="playing_from">%1$s에서 재생 중</string>
++    <string name="playing_radio">%1$s 라디오 재생 중</string>
++    <string name="queue">대기열</string>
++    <string name="remove_from_liked">좋아요 표시한 음악에서 삭제</string>
++    <string name="remove_from_queue">대기열에서 삭제</string>
++    <string name="repeat_all">전체 반복</string>
++    <string name="repeat_off">반복 끔</string>
++    <string name="repeat_one">한 곡 반복</string>
++    <string name="romanize_lyrics">가사 로마자 표기</string>
++    <string name="romanizing_lyrics">가사를 로마자로 바꾸는 중…</string>
++    <string name="show_original_lyrics">원문 가사 보기</string>
++    <string name="shuffle_off">셔플 끔</string>
++    <string name="shuffle_on">셔플 켬</string>
++    <string name="stereo">스테레오</string>
++    <string name="translate_lyrics">가사 번역</string>
++    <string name="sing_along">따라 부르기</string>
++    <string name="restore_vocals">보컬 복원</string>
++    <string name="karaoke_mono">모노 곡이라 보컬을 제거할 수 없어요</string>
++    <string name="karaoke_remote">노래방 기능은 이 기기에서 음악을 재생할 때만 쓸 수 있어요</string>
++    <string name="karaoke_level">보컬 제거</string>
++    <string name="translating_lyrics_to">%1$s(으)로 번역하는 중…</string>
++    <string name="up_next">다음 곡</string>
++    <string name="upgrading_quality">음질 업그레이드 중</string>
++    <string name="waiting">대기 중</string>
++    <string name="widget_next">다음</string>
++    <string name="widget_previous">이전</string>
++    <string name="wired_headphones">유선 헤드폰</string>
++    <string name="usb_audio">USB 오디오</string>
++    <string name="hdmi_output">HDMI</string>
++    <string name="personal_phone">%1$s님의 폰</string>
++    <string name="this_phone">이 폰</string>
++    <string name="albums">앨범</string>
++    <string name="artists">아티스트</string>
++    <string name="card_plays_format">재생 %1$s회</string>
++    <string name="card_songs_format">%1$s곡</string>
++    <string name="card_views_format">조회수 %1$s회</string>
++    <string name="clear_search">검색어 지우기</string>
++    <string name="voice_search">음성 검색</string>
++    <string name="voice_search_prompt">말하면 검색해요</string>
++    <string name="voice_search_language">음성 검색 언어</string>
++    <string name="voice_search_language_auto">자동</string>
++    <string name="voice_search_unavailable">이 기기에서는 음성 검색을 사용할 수 없어요</string>
++    <string name="voice_search_permission">음성으로 검색하려면 설정에서 마이크와 음성 인식을 허용해 주세요</string>
++    <string name="downloaded">다운로드됨</string>
++    <string name="explore">탐색</string>
++    <string name="library">보관함</string>
++    <string name="mixes_yours">내 믹스</string>
++    <string name="mixes_none">아직 믹스가 없어요. 계속 들으면 YouTube Music이 만들어 줄 거예요.</string>
++    <string name="radio">라디오</string>
++    <string name="library_sign_in_description">Google 계정에 로그인하면 좋아요 표시한 곡, 플레이리스트, YouTube Music 기록을 볼 수 있어요.</string>
++    <string name="new_playlist">새 플레이리스트</string>
++    <string name="on_device">기기 내</string>
++    <string name="personalized_recommendations">나에게 맞는 추천을 받아보세요</string>
++    <string name="pinned">고정됨</string>
++    <string name="play_next">다음에 재생</string>
++    <string name="playlist">플레이리스트</string>
++    <string name="playlist_action">플레이리스트</string>
++    <string name="playlists">플레이리스트</string>
++    <string name="recent_search_edit">“%1$s” 수정</string>
++    <string name="recent_search_remove">최근 검색어에서 “%1$s” 삭제</string>
++    <string name="recent_searches">최근 검색어</string>
++    <string name="replay_subtitle">내가 가장 많이 들은 곡, 아티스트, 앨범, 장르</string>
++    <string name="retry">다시 시도</string>
++    <string name="saved_to_youtube_music">YouTube Music에 저장했어요</string>
++    <string name="search">검색</string>
++    <string name="search_empty">YouTube Music에서 수백만 곡을 검색해 보세요.</string>
++    <string name="search_hint">아티스트, 곡, 가사 등</string>
++    <string name="search_library_empty">로컬 음악 폴더의 곡을 검색해 보세요.</string>
++    <string name="search_library_hint">곡, 아티스트, 앨범</string>
++    <string name="search_addons_hint">애드온 검색</string>
++    <string name="search_addons_empty">켜 둔 모든 애드온을 한 번에 검색해요. 곡은 애드온에서 바로 재생돼요.</string>
++    <string name="search_addons_no_results">“%1$s”이(가) 있는 애드온이 없어요.</string>
++    <string name="search_library_no_results">로컬 음악에 “%1$s”과(와) 일치하는 항목이 없어요.</string>
++    <string name="selected">선택됨</string>
++    <string name="share">공유</string>
++    <string name="shelf_artists_on_the_rise">떠오르는 아티스트</string>
++    <string name="shelf_chart">차트</string>
++    <string name="shelf_charts">차트</string>
++    <string name="shelf_concerts">콘서트</string>
++    <string name="shelf_featured_playlists_for_you">추천 플레이리스트</string>
++    <string name="shelf_for_you">회원님을 위한 추천</string>
++    <string name="shelf_forgotten_favorites">잊고 있던 즐겨듣기</string>
++    <string name="shelf_from_the_community">커뮤니티 추천</string>
++    <string name="shelf_from_your_library">내 보관함에서</string>
++    <string name="shelf_hits_today">오늘의 히트곡</string>
++    <string name="shelf_listen_again">다시 듣기</string>
++    <string name="shelf_mixed_for_you">맞춤 믹스</string>
++    <string name="shelf_new_releases">최신 발매</string>
++    <string name="shelf_quick_picks">빠른 선곡</string>
++    <string name="shelf_recents">최근 항목</string>
++    <string name="shelf_recommended_music_videos">추천 뮤직비디오</string>
++    <string name="shelf_shorts">Shorts</string>
++    <string name="shelf_similar_to">%1$s와(과) 비슷한 음악</string>
++    <string name="shelf_single">싱글</string>
++    <string name="shelf_song_item">곡</string>
++    <string name="shelf_top_music_videos">인기 뮤직비디오</string>
++    <string name="shelf_top_tunes_right_now">지금 인기 있는 곡</string>
++    <string name="shelf_trending">인기 급상승</string>
++    <string name="shelf_trending_community_playlists">인기 커뮤니티 플레이리스트</string>
++    <string name="shelf_youtube_charts">YouTube 차트</string>
++    <string name="show_all">모두 보기</string>
++    <string name="sign_in">로그인</string>
++    <string name="sign_in_youtube_music">YouTube Music에 로그인</string>
++    <string name="subscriptions">구독</string>
++    <string name="switch_to_grid_view">그리드 보기로 전환</string>
++    <string name="switch_to_list_view">목록 보기로 전환</string>
++    <string name="your_replay">나의 Replay</string>
++    <string name="your_listening_experience">나의 청취 경험</string>
++    <string name="default_replay_holder">Laya 리스너</string>
++    <string name="member_since">가입일</string>
++    <string name="import_spotify">Spotify 가져오기</string>
++    <string name="import_spotify_subtitle">플레이리스트 링크로 가져와요</string>
++    <string name="sign_in_with_google">Google로 로그인</string>
++    <string name="reverb">리버브</string>
++    <string name="reverb_subtitle">음악을 룸, 홀, 플레이트 공간에 배치해요</string>
++    <string name="reverb_preset_room">룸</string>
++    <string name="reverb_preset_hall">홀</string>
++    <string name="reverb_preset_plate">플레이트</string>
++    <string name="reverb_preset_cathedral">대성당</string>
++    <string name="reverb_preset_custom">사용자 지정</string>
++    <string name="reverb_decay">감쇠 시간</string>
++    <string name="reverb_decay_help">잔향이 60dB 줄어드는 데 걸리는 시간으로, 공간이 얼마나 크게 느껴지는지를 정해요.</string>
++    <string name="reverb_pre_delay">프리 딜레이</string>
++    <string name="reverb_pre_delay_help">리버브가 시작되기 전의 무음 구간이에요. 길수록 원음이 또렷하게 들리고 벽이 더 멀게 느껴져요.</string>
++    <string name="reverb_damping">댐핑</string>
++    <string name="reverb_damping_help">잔향에서 고음이 줄어들기 시작하는 지점이에요. 낮을수록 부드러운 소재가 고음을 흡수하듯 어두운 소리가 나요.</string>
++    <string name="reverb_mix">믹스</string>
++    <string name="reverb_mix_help">원음 대비 공간감이 얼마나 들리는지를 정해요.</string>
++    <string name="reverb_width">폭</string>
++    <string name="reverb_width_help">잔향의 스테레오 퍼짐 정도로, 모노부터 최대 폭까지 조절해요.</string>
++    <string name="reverb_reset">기본값으로 초기화</string>
++    <string name="shuffle">셔플</string>
++    <string name="download_all">모두 다운로드</string>
++    <string name="search_this_list">이 목록에서 검색</string>
++    <string name="add_to_library">보관함에 추가</string>
++    <string name="recent_album">최신 앨범</string>
++    <string name="close_search">검색 닫기</string>
++    <string name="recent_ep">최신 EP</string>
++    <string name="minutes_short">%1$d분</string>
++    <string name="about_artist">아티스트 정보</string>
++    <string name="album">앨범</string>
++    <plurals name="track_count_plural">
++        <item quantity="other">%1$d곡</item>
++    </plurals>
++    <string name="subscribers">구독자 %1$s명</string>
++    <string name="artist">아티스트</string>
++    <string name="hours_minutes_short">%1$d시간 %2$d분</string>
++    <string name="top_songs">인기곡</string>
++    <string name="unsubscribe">구독 취소</string>
++    <string name="remove_from_library">보관함에서 삭제</string>
++    <string name="monthly_listeners">월간 리스너 %1$s명</string>
++    <string name="subscribe">구독</string>
++    <string name="less">간단히</string>
++    <string name="nothing_matches">“%1$s”과(와) 일치하는 항목이 없어요</string>
++    <string name="suggested">추천</string>
++    <string name="signed_by">%1$s의 서명</string>
++    <string name="add_to_playlist">플레이리스트에 추가</string>
++    <string name="recent_single">최신 싱글</string>
++    <string name="about_album">앨범 정보</string>
++    <string name="account_integrations">계정 및 연동</string>
++    <string name="advanced_options">고급 및 실험 옵션</string>
++    <string name="all_audio_folders">모든 오디오 폴더</string>
++    <string name="animated_cover_art">움직이는 커버 아트</string>
++    <string name="animated_cover_art_subtitle">일부 발매작이 제공하는 반복 영상을 정지된 커버 대신 재생해요</string>
++    <string name="animated_cover_cellular">모바일 데이터로 움직이는 커버 재생</string>
++    <string name="app_icon">앱 아이콘</string>
++    <string name="lock_screen_player">잠금 화면 플레이어</string>
++    <string name="app_icon_default">기본</string>
++    <string name="app_icon_liquid_glass" translatable="false">Liquid Glass</string>
++    <string name="app_icon_liquid_glass_dark" translatable="false">Liquid Glass Dark</string>
++    <string name="app_language">앱 언어</string>
++    <string name="appearance">화면 스타일</string>
++    <string name="artist_signatures">아티스트 서명</string>
++    <string name="artist_signatures_subtitle">Apple Music에 타이틀 로고가 없을 때 손글씨 서명을 보여줘요</string>
++    <string name="artist_signatures_unconfigured">설정되지 않음 — 탭해서 API 주소를 입력하세요</string>
++    <string name="artist_signatures_builtin">내장 서버</string>
++    <string name="artist_signatures_online">온라인</string>
++    <string name="artist_signatures_url">서명 API 주소</string>
++    <string name="audio_quality">오디오 음질</string>
++    <string name="audio_quality_connection">%1$s 사용 중</string>
++    <string name="automix">Automix [BETA]</string>
++    <string name="automix_disabled_subtitle">슬라이더 없이 전환 타이밍과 블렌딩을 자동으로 맞춰요. 느린 기기에서는 성능이 다를 수 있어요.</string>
++    <string name="automix_enabled_subtitle">곡 자체를 분석해 모든 전환의 타이밍과 블렌딩을 맞춰요. 폰이 뜨거워지거나 재생이 끊기면 꺼 주세요.</string>
++    <string name="automix_art_transition">아트 전환</string>
++    <string name="automix_art_transition_subtitle">Automix 중 곡 사이에서 커버 아트를 부드럽게 섞어요.</string>
++    <string name="automix_mini_art_transition">미니 플레이어 아트 전환</string>
++    <string name="automix_mini_art_transition_subtitle">Automix 중 미니 플레이어에도 아트워크 전환을 보여줘요.</string>
++    <string name="automix_mode_balanced">균형</string>
++    <string name="automix_mode_balanced_subtitle">스레드 2개 · 속도, 발열, 배터리의 권장 균형</string>
++    <string name="automix_mode_efficient">절전</string>
++    <string name="automix_mode_efficient_subtitle">스레드 1개 · 발열과 배터리 사용 최소 · 분석이 더 오래 걸릴 수 있어요</string>
++    <string name="automix_mode_performance">고성능</string>
++    <string name="automix_mode_performance_subtitle">스레드 4개 · 가장 빠른 분석 · 발열과 배터리 사용 증가</string>
++    <string name="automix_performance">Automix 성능</string>
++    <string name="automix_performance_subtitle">백그라운드 분석에 쓸 CPU 사용량을 정해요</string>
++    <string name="automix_performance_warning">성능을 높이면 곡을 더 빨리 분석하지만 배터리를 더 쓰고 폰이 더 따뜻해질 수 있어요.</string>
++    <string name="blocking">차단 중</string>
++    <string name="blur_unfocused_lyrics">현재 줄 외 가사 흐리게</string>
++    <string name="blur_unfocused_lyrics_subtitle">지금 부르는 줄에 집중하게 해줘요</string>
++    <string name="choose_file">파일 선택</string>
++    <string name="clear_image_cache">이미지 캐시 삭제</string>
++    <string name="clear_image_cache_subtitle">앨범 아트워크가 차지한 공간을 비워요</string>
++    <string name="clear_song_cache">곡 캐시 삭제</string>
++    <string name="clear_song_cache_subtitle">다운로드한 오디오가 차지한 공간을 비워요</string>
++    <string name="clear_song_cache_title">곡 캐시를 삭제할까요?</string>
++    <string name="clear_song_cache_warning">캐시된 곡이 모두 삭제되고 캐시된 곡 폴더가 비워져요. 다음에 재생할 때 다시 스트리밍돼요.</string>
++    <string name="connected">연결됨</string>
++    <string name="crossfade">크로스페이드</string>
++    <string name="crossfade_subtitle">한 곡에서 다음 곡으로 자연스럽게 이어 줘요</string>
++    <string name="dark">다크</string>
++    <string name="dolby_atmos">Dolby Atmos</string>
++    <string name="dolby_atmos_subtitle">서라운드 버전이 있는 곡은 더 몰입감 있는 버전으로 재생해요.</string>
++    <string name="dolby_atmos_unavailable">이 기기는 Atmos를 재생할 수 없어서 기본 버전으로 재생돼요</string>
++    <string name="dont_repeat_songs">현재 세션에서 곡 반복하지 않기</string>
++    <string name="dont_repeat_songs_subtitle">이번 세션에서 이미 재생했거나 추천한 곡은 자동 재생이 다시 추천하지 않아요</string>
++    <string name="download_quality">다운로드 음질</string>
++    <string name="download_quality_dialog_subtitle">이 기기에 보관하는 파일 기준이에요</string>
++    <string name="download_quality_subtitle">연결 상태와 관계없이 곡당 %1$s</string>
++    <string name="download_wifi_only">Wi-Fi에서만 다운로드</string>
++    <string name="downloads">다운로드</string>
++    <string name="enable">사용</string>
++    <string name="enable_high_performance_confirmation">Laya의 배터리 사용량이 제한 없음으로 설정된 경우에만 켜세요. 기기가 뜨겁거나 전원이 부족하면 Android가 주사율을 낮출 수 있어요.</string>
++    <string name="enable_high_performance_title">고성능 모드를 켤까요?</string>
++    <string name="equalizer">이퀄라이저</string>
++    <string name="equalizer_subtitle">톤, 7밴드, 밸런스</string>
++    <string name="export_compatible_downloads">호환되는 다운로드 내보내기</string>
++    <string name="export_data">데이터 내보내기</string>
++    <string name="export_data_subtitle">설정과 청취 기록을 JSON 파일 하나로 내보내요</string>
++    <string name="filter_non_music_audio">음악이 아닌 오디오 제외</string>
++    <string name="filter_non_music_audio_subtitle">30초 미만 클립, WAV 파일, 음성 메모, 녹음, 시스템 소리를 숨겨요</string>
++    <string name="full_screen_cover_art">전체 화면 커버 아트</string>
++    <string name="full_screen_cover_art_subtitle">정사각형 슬리브 대신 커버를 플레이어 가장자리까지 채워요</string>
++    <string name="hide_song_status">곡 상태 숨기기</string>
++    <string name="hide_song_status_subtitle">메인 플레이어의 “재생 위치” 또는 “재생한 사람” 문구를 숨겨요</string>
++    <string name="hide_status_bar_in_player">플레이어에서 상태 표시줄 숨기기</string>
++    <string name="hide_status_bar_in_player_subtitle">메인 플레이어가 열려 있는 동안 시계, 배터리, 알림 아이콘을 숨겨요</string>
++    <string name="hide_volume_bar">볼륨 막대 숨기기</string>
++    <string name="hide_volume_bar_subtitle">메인 플레이어에서 볼륨 슬라이더를 없애요</string>
++    <string name="high">높음</string>
++    <string name="high_performance_active">%1$dHz를 요청했어요. 필요하면 Android가 낮출 수 있어요.</string>
++    <string name="high_performance_battery_warning">먼저 Laya의 배터리 사용량을 제한 없음으로 설정하세요. 주사율이 높으면 배터리, CPU, GPU를 더 쓰고 기기가 따뜻해질 수 있어요.</string>
++    <string name="high_performance_before_enabling">켜기 전에</string>
++    <string name="high_performance_mode">고성능 모드</string>
++    <string name="high_performance_subtitle">모든 애니메이션과 블러를 쓰고 더 높은 화면 주사율을 요청해요</string>
++    <string name="import_backup_title">백업을 가져올까요?</string>
++    <string name="import_backup_warning">이 기기의 설정과 청취 기록이 파일 내용으로 바뀌어요. 현재 데이터를 남기려면 먼저 내보내 주세요.</string>
++    <string name="import_data">데이터 가져오기</string>
++    <string name="import_data_subtitle">이 기기의 설정과 기록을 바꿔요</string>
++    <string name="in_use">사용 중</string>
++    <string name="integrate_spotify_canvas">Spotify Canvas 설정</string>
++    <string name="language">언어</string>
++    <string name="legacy_mesh_gradient">이전 메시 그라디언트</string>
++    <string name="legacy_mesh_gradient_subtitle">v1.5의 플레이어 뒤에서 떠다니던 색 덩어리를 되살려요</string>
++    <string name="light">라이트</string>
++    <string name="liquid_glass">Liquid Glass</string>
++    <string name="liquid_glass_subtitle">플로팅 내비게이션 바에 실제로 빛이 굴절되는 유리 효과를 적용해요. Android 12 이상 전용이며 GPU를 더 써요.</string>
++    <string name="liquid_glass_unavailable">Android 12 이상이 필요해요</string>
++    <string name="listen_together_subtitle">코드를 공유해 같은 음악을 같은 타이밍에 들어요</string>
++    <string name="local_music">로컬 음악</string>
++    <string name="local_music_folder">로컬 음악 폴더</string>
++    <string name="loudness_normalization">음량 평준화</string>
++    <string name="loudness_normalization_subtitle">모든 곡의 음량을 같은 수준으로 맞춰요</string>
++    <string name="loudness_off_on_speaker">휴대폰 스피커에서는 끄기</string>
++    <string name="low">낮음</string>
++    <string name="lyrics_sources">가사 소스</string>
++    <string name="medium">보통</string>
++    <string name="miscellaneous">기타</string>
++    <string name="mobile_data">모바일 데이터</string>
++    <string name="no_lyrics_sources_enabled">없음. 가사를 가져오지 않아요.</string>
++    <string name="not_signed_in">로그인하지 않음</string>
++    <string name="not_yet">아직 아니요</string>
++    <string name="off">끔</string>
++    <string name="on_mobile_data">모바일 데이터 사용 시</string>
++    <string name="on_wifi">Wi-Fi 사용 시</string>
++    <string name="onboarding_back">뒤로</string>
++    <string name="onboarding_connect_body">보관함, 플레이리스트, 믹스를 그대로 가져오고 친구들과 함께 듣기 파티를 시작해 보세요.</string>
++    <string name="onboarding_connect_title">YouTube 계정을 연결하세요</string>
++    <string name="onboarding_name_footer">함께 들을 때 친구들에게 이 이름이 보여요. 나중에 설정에서 바꿀 수 있어요.</string>
++    <string name="onboarding_name_hint">이름</string>
++    <string name="onboarding_name_prompt">어떻게 불러 드릴까요?</string>
++    <string name="onboarding_next">다음</string>
++    <string name="onboarding_sign_in_google">Google로 로그인</string>
++    <string name="onboarding_skip_sign_in">로그인 건너뛰기</string>
++    <string name="onboarding_title">수백만 곡을 Laya에서 스트리밍하세요</string>
++    <string name="open_battery_settings">배터리 설정 열기</string>
++    <string name="output_precision">출력 정밀도</string>
++    <string name="performance">성능</string>
++    <string name="play_next_on_swipe">스와이프해서 다음에 재생</string>
++    <string name="playback">재생</string>
++    <string name="prefer_music_only">음원 버전 우선</string>
++    <string name="prefer_music_only_subtitle">영상으로 전환하기 전까지 뮤직비디오를 커버 아트와 함께 곡으로 재생해요</string>
++    <string name="mini_player_video">미니 플레이어에서 영상 재생</string>
++    <string name="mini_player_video_subtitle">데이터와 배터리를 아끼려고 뮤직비디오를 미니 플레이어에서 가장 낮은 화질로 재생해요</string>
++    <string name="prefer_usb_dac">USB DAC 우선</string>
++    <string name="quality_hourly">%1$s · %2$s</string>
++    <string name="quality_per_track">%1$s · 곡당 %2$s</string>
++    <string name="reduce_animation">애니메이션 줄이기</string>
++    <string name="reduce_animation_subtitle">메인 플레이어의 그라디언트가 움직이지 않고 고정돼요</string>
++    <string name="reduce_dynamic_blur">동적 블러 줄이기</string>
++    <string name="reduce_dynamic_blur_subtitle">앱 전체에서 반투명 유리 효과를 단색으로 바꿔요</string>
++    <string name="refresh_rate">주사율</string>
++    <string name="replay">Replay</string>
++    <string name="replay_genres_disabled_subtitle">이 옵션이 꺼져 있는 동안 Replay 장르 차트는 숨겨져요</string>
++    <string name="replay_genres_enabled_subtitle">Last.fm에 아티스트의 장르를 물어봐요. 아티스트 이름만 전송돼요.</string>
++    <string name="settings">설정</string>
++    <string name="settings_search_empty">“%1$s”과(와) 일치하는 설정이 없어요</string>
++    <string name="settings_search_hint">설정 검색</string>
++    <string name="show_cache_folder">캐시된 곡 폴더 표시</string>
++    <string name="show_cache_folder_subtitle">곡 캐시에 보관된 YouTube 및 JioSaavn 곡이 담긴 캐시된 곡 폴더를 보관함에 추가해요</string>
++    <string name="show_best_part">하이라이트 버튼</string>
++    <string name="show_best_part_subtitle">사람들이 가장 많이 다시 듣는 구간으로 건너뛰는 버튼을 아트워크에 표시해요</string>
++    <string name="show_nerd_stats">고급 통계 표시</string>
++    <string name="show_nerd_stats_subtitle">플레이어에 코덱, 비트레이트, 샘플레이트를 표시해요</string>
++    <string name="show_queue_history">대기열 기록 표시</string>
++    <string name="show_queue_history_subtitle">대기열의 지금 재생 중 위쪽에 이전에 재생한 곡을 최대 25곡까지 표시해요</string>
++    <string name="signed_in">로그인됨</string>
++    <string name="skip_silence">무음 건너뛰기</string>
++    <string name="skip_silence_float_subtitle">32비트 float 출력에서는 사용할 수 없어요</string>
++    <string name="skip_silence_subtitle">1초보다 긴 무음 구간을 잘라내요</string>
++    <string name="smart_version_alignment">스마트 오디오 정렬</string>
++    <string name="smart_version_alignment_subtitle">오디오 파형을 분석해 정확히 대응하는 재생 위치를 맞춰요</string>
++    <string name="song_cache_large_subtitle">다운로드한 오디오를 디스크에 최대 %1$s까지 보관해요. 여유 공간을 상당히 차지할 수 있어요.</string>
++    <string name="song_cache_limit">곡 캐시 한도</string>
++    <string name="song_cache_limit_subtitle">다운로드한 오디오를 디스크에 보관해 빠른 탐색과 다시 듣기를 지원해요</string>
++    <string name="song_cache_unlimited">제한 없음</string>
++    <string name="song_cache_unlimited_subtitle">한도가 없어요. 저장 공간이 가득 찰 때까지 캐시가 계속 늘어날 수 있어요.</string>
++    <string name="source">소스</string>
++    <string name="sources_subtitle">오디오를 가져오는 곳과 사용하는 순서</string>
++    <string name="direct_source_stream">소스 직접 스트리밍</string>
++    <string name="direct_source_stream_subtitle">YouTube보다 위에 있는 소스에서 첫 음부터 재생해요. 재생 도중에 바뀌지 않아요</string>
++    <string name="direct_source_stream_in_party">함께 듣기 파티 중에는 꺼져 있어요</string>
++    <string name="spatial_audio">공간 음향</string>
++    <string name="spatial_audio_atmos_subtitle">이 곡에서는 일시 중지됨 — Dolby Atmos는 이미 공간 음향이에요</string>
++    <string name="spatial_audio_subtitle">스테레오 곡을 넓혀서 더 몰입감 있게 들려줘요</string>
++    <string name="standard">표준</string>
++    <string name="stop_music_on_close">최근 앱에서 닫을 때 음악 중지</string>
++    <string name="stop_music_on_close_subtitle">최근 사용한 앱에서 밀어서 닫으면 재생을 멈춰요</string>
++    <string name="storage">저장 공간</string>
++    <string name="swipe_adds_to_queue">끄면 스와이프한 곡이 대기열 맨 뒤에 추가돼요</string>
++    <string name="swipe_plays_next">곡을 스와이프하면 다음에 재생해요</string>
++    <string name="synced_lyrics">싱크 가사</string>
++    <string name="synced_lyrics_subtitle">노래가 나오는 대로 플레이어에서 가사를 하이라이트해요</string>
++    <string name="system">시스템</string>
++    <string name="system_font">시스템 글꼴 사용</string>
++    <string name="system_font_subtitle">SF Pro 대신 기기의 글꼴로 텍스트를 표시해요</string>
++    <string name="tap_to_sign_in_google">탭해서 Google로 로그인</string>
++    <string name="theme">테마</string>
++    <string name="translation_language">번역 언어</string>
++    <string name="translation_language_subtitle">앱 언어를 따라가요</string>
++    <string name="use_all_audio_folders">모든 오디오 폴더 사용</string>
++    <string name="use_all_audio_folders_subtitle">폴더 제한을 없애고 기기 전체의 음악을 검색해요</string>
++    <string name="wear_os_section">Wear OS용 Laya</string>
++    <string name="wifi">Wi-Fi</string>
++    <string name="work_out_genres">장르 분석</string>
++    <string name="your_data">내 데이터</string>
++    <string name="youtube_music_account">YouTube Music 계정</string>
++    <string name="sign_out">로그아웃</string>
++    <string name="listening_history">청취 기록</string>
++    <string name="history_empty">아직 재생한 곡이 없어요</string>
++    <string name="history_sign_in_required">로그인하면 내가 들은 음악을 볼 수 있어요</string>
++    <string name="library_empty">보관함이 비어 있어요</string>
++    <string name="close">닫기</string>
++    <string name="checking">확인 중…</string>
++    <string name="use_this_profile">이 프로필 사용</string>
++    <string name="accounts">계정</string>
++    <string name="add_account">계정 추가</string>
++    <string name="brand_account">브랜드 계정</string>
++    <string name="account_profiles_help">Google 계정에는 개인 프로필과 브랜드 프로필이 있을 수 있어요. 프로필마다 보관함, 좋아요, 기록이 따로 있어요.</string>
++    <string name="switch_profile_hint">아바타로 전환한 다음 이 프로필 사용을 누르세요.</string>
++    <string name="profile_unavailable">이 페이지에는 아직 로그인된 프로필이 없어요.</string>
++    <string name="eq_preset_acoustic">어쿠스틱</string>
++    <string name="eq_preset_bass_boost">저음 강조</string>
++    <string name="eq_preset_bass_cut">저음 줄이기</string>
++    <string name="eq_preset_classical">클래식</string>
++    <string name="eq_preset_custom">사용자 지정</string>
++    <string name="eq_preset_electronic">일렉트로닉</string>
++    <string name="eq_preset_flat">플랫</string>
++    <string name="eq_preset_hip_hop">힙합</string>
++    <string name="eq_preset_jazz">재즈</string>
++    <string name="eq_preset_late_night">심야</string>
++    <string name="eq_preset_loudness">라우드니스</string>
++    <string name="eq_preset_rock">록</string>
++    <string name="eq_preset_small_speakers">소형 스피커</string>
++    <string name="eq_preset_spoken_word">말소리</string>
++    <string name="eq_preset_treble_boost">고음 강조</string>
++    <string name="eq_preset_treble_cut">고음 줄이기</string>
++    <string name="eq_preset_vocal">보컬</string>
++    <string name="equalizer_balance">밸런스</string>
++    <string name="equalizer_balance_footer">한쪽 소리를 줄여 소리를 반대쪽 귀로 치우치게 해요.</string>
++    <string name="equalizer_balance_left">L</string>
++    <string name="equalizer_balance_right">R</string>
++    <string name="equalizer_bands">밴드</string>
++    <string name="equalizer_bands_footer">밴드를 움직이면 프리셋에서 벗어나 곡선이 나만의 설정이 돼요.</string>
++    <string name="equalizer_bitstream_footer">이퀄라이저는 디코딩된 오디오에 적용돼요. 이 곡은 비트스트림 그대로 기기에 전달되어 디코딩되므로 필터링할 샘플이 없어요.</string>
++    <string name="equalizer_bitstream_subtitle">이 곡은 디코딩하지 않고 출력으로 보내요</string>
++    <string name="equalizer_bitstream_title">지금은 작동하지 않아요</string>
++    <string name="equalizer_broad">넓게</string>
++    <string name="equalizer_broad_footer">왼쪽으로 끌면 따뜻하게, 오른쪽으로 끌면 밝게 들려요. 아래로 끌면 중간이 들어가고 위로 끌면 앞으로 나와요. 넓게는 음역대의 넓은 구간을 한꺼번에 움직여요.</string>
++    <string name="equalizer_contour">윤곽</string>
++    <string name="equalizer_dynamic">다이내믹</string>
++    <string name="equalizer_focused">좁게</string>
++    <string name="equalizer_focused_footer">왼쪽으로 끌면 따뜻하게, 오른쪽으로 끌면 밝게 들려요. 아래로 끌면 중간이 들어가고 위로 끌면 앞으로 나와요. 좁게는 더 좁은 구간에 작용해서 움직이는 부분 주변은 덜 바뀌어요.</string>
++    <string name="equalizer_footer">시스템에 전달되기 전에 Laya 안에서 소리를 다듬어요.</string>
++    <string name="equalizer_manual">수동</string>
++    <string name="equalizer_preset">프리셋</string>
++    <string name="equalizer_reset">모든 밴드 초기화</string>
++    <string name="equalizer_tilt">틸트</string>
++    <string name="equalizer_tone">톤</string>
++    <string name="system_equalizer">시스템 이퀄라이저</string>
++    <string name="system_equalizer_footer">Laya의 이퀄라이저 다음에 전체 오디오 세션에 적용돼요. 둘 다 쓰면 둘 다 적용돼요.</string>
++    <string name="system_equalizer_subtitle">기기 자체의 패널이에요</string>
++    <string name="scrobbling">스크로블링</string>
++    <string name="scrobbling_footer">들은 곡을 Last.fm과 ListenBrainz에 스크로블해요.</string>
++    <string name="enter_token_to_enable">토큰을 입력하면 사용할 수 있어요</string>
++    <string name="listenbrainz_token">ListenBrainz 토큰</string>
++    <string name="listenbrainz_token_description">스크로블링을 켜려면 ListenBrainz 사용자 토큰을 붙여넣으세요.</string>
++    <string name="api_token">API 토큰</string>
++    <string name="lastfm_login">Last.fm 로그인</string>
++    <string name="lastfm_login_description">스크로블링을 켜려면 Last.fm 계정으로 로그인하세요.</string>
++    <string name="lastfm_api_key">API 키</string>
++    <string name="lastfm_api_secret">공유 시크릿</string>
++    <string name="lastfm_own_credentials">이 빌드에는 Last.fm 앱 자격 증명이 없어요. 본인 API 계정의 키와 공유 시크릿도 함께 붙여넣으세요.</string>
++    <string name="signed_in_as">%1$s(으)로 로그인됨</string>
++    <string name="tap_to_sign_in">탭해서 로그인</string>
++    <string name="username">사용자 이름</string>
++    <string name="password">비밀번호</string>
++    <string name="login_failed">로그인에 실패했어요</string>
++    <string name="scrobble_tracks">곡 스크로블</string>
++    <string name="scrobble_tracks_subtitle">재생 기록을 Last.fm 타임라인에 남겨요</string>
++    <string name="lastfm_now_playing_subtitle">지금 듣는 곡을 Last.fm에 알려요</string>
++    <string name="scrobble_primary_artist_only">대표 아티스트만 스크로블</string>
++    <string name="scrobble_primary_artist_only_subtitle">곡에 아티스트가 여러 명이면 첫 번째 아티스트를 써요</string>
++    <string name="spotify">Spotify</string>
++    <string name="spotify_connect_subtitle">로그인해서 플레이리스트를 불러와요. 재생은 YouTube Music으로 해요.</string>
++    <string name="spotify_sign_in">Spotify로 로그인</string>
++    <string name="spotify_disconnect">연결 해제</string>
++    <string name="spotify_empty_playlists">이 계정에는 플레이리스트가 없어요</string>
++    <string name="spotify_empty_tracks">이 플레이리스트에는 곡이 없어요</string>
++    <string name="spotify_track_unavailable">YouTube Music에서 그 곡을 찾지 못했어요</string>
++    <string name="tap_to_connect">탭해서 연결</string>
++    <string name="spotify_library_subtitle">내 Spotify 플레이리스트</string>
++    <string name="spotify_canvas_auto_hide">플레이어 컨트롤 자동 숨김</string>
++    <string name="spotify_canvas_auto_hide_subtitle">Spotify Canvas가 재생되는 동안 5초 후 하프 플레이어를 접어요</string>
++    <string name="prioritize_spotify_canvas">Spotify Canvas 우선</string>
++    <string name="prioritize_spotify_canvas_subtitle">Apple Music과 다른 움직이는 커버 제공자보다 Spotify를 먼저 시도해요</string>
++    <string name="spotify_import_title">Spotify 플레이리스트 가져오기</string>
++    <string name="spotify_import_description">공개 플레이리스트 링크를 붙여넣으세요. 곡은 YouTube Music에서 찾아 연결돼요.</string>
++    <string name="spotify_import_description_local">공개 플레이리스트 링크를 붙여넣으세요. 곡은 YouTube Music에서 찾아 연결되고 이 기기에 저장돼요.</string>
++    <string name="spotify_import_hint">open.spotify.com/playlist/…</string>
++    <string name="spotify_import_invalid">Spotify 플레이리스트 링크가 아니에요.</string>
++    <string name="spotify_import_fetching">Spotify 플레이리스트를 읽는 중…</string>
++    <string name="spotify_import_matching">곡 찾는 중 %1$d / %2$d</string>
++    <string name="spotify_import_none">YouTube Music에서 해당 곡을 하나도 찾지 못했어요.</string>
++    <string name="spotify_import_failed">플레이리스트를 가져오지 못했어요: %1$s</string>
++    <string name="spotify_import_button">가져오기</string>
++    <string name="spotify_import_done">“%1$s”을(를) 가져왔어요</string>
++    <string name="spotify_import_unmatched">%1$d곡을 YouTube Music에서 찾지 못했어요</string>
++    <string name="spotify_import_empty_playlist">이 플레이리스트에는 곡이 없어요</string>
++    <string name="spotify_import_local_fallback">YouTube Music에 만들지 못해서 “%1$s”을(를) 이 기기에 대신 저장했어요.</string>
++    <string name="search_source_addons">애드온</string>
++    <string name="search_source_youtube">YouTube</string>
++    <string name="remove">삭제</string>
++    <string name="save">저장</string>
++    <string name="artist_signatures_test_failed">해당 주소의 API에 연결하지 못했어요</string>
++    <string name="artist_signatures_url_hint">https://signatures.example.com</string>
++    <string name="sources_order_header">소스, 이 순서대로 시도해요</string>
++    <string name="sources_order_footer">소스에 곡이 없거나 연결할 수 없으면 Laya가 다음 소스를 시도해요. YouTube보다 위에 있는 소스는 더 좋은 버전을 찾으면 YouTube의 녹음을 대체할 수 있어요.</string>
++    <string name="sources_quality_capped">이 연결의 음질이 높음보다 낮게 설정되어 있어서 스트림을 그 한도에 맞춰 트랜스코딩해요. 다운로드에는 영향이 없어요.</string>
++    <string name="sources_no_lossless">무손실 오디오를 제공할 수 있는 소스가 켜져 있지 않아요. 트랜스코딩 없이 무손실 파일을 재생하려면 애드온을 추가하세요.</string>
++    <string name="source_skipped_by_quality">%1$s에서는 사용하지 않아요 · 음질이 %2$s(으)로 설정됨</string>
++    <string name="source_setup_required">탭해서 설정 마무리</string>
++    <string name="source_downloads_off">스트리밍 전용</string>
++    <string name="source_unreachable">지금은 연결할 수 없어요 · %1$s</string>
++    <string name="source_unrecognised">Laya가 이 링크가 무엇인지 알 수 없어요</string>
++    <string name="source_already_added">이미 %1$s(으)로 추가되어 있어요</string>
++    <string name="add_addon">애드온 추가</string>
++    <string name="add_addon_detail">직접 운영하거나 링크를 받은 애드온 서버를 Laya에 연결해요</string>
++    <string name="addon_url_description">애드온의 URL(루트 또는 manifest.json)을 붙여넣으세요. Laya가 검색과 스트리밍이 가능한 항목을 읽은 뒤 일반 HTTP로 곡을 요청해요.</string>
++    <string name="always_on">항상 켜짐</string>
++    <string name="remove_source">이 소스 삭제</string>
++    <string name="test">테스트</string>
++    <string name="testing">테스트 중…</string>
++    <string name="search_addons_none">켜져 있는 애드온이 없어요. 설정 → 소스에서 추가하세요.</string>
++    <string name="copy_code">코드 복사</string>
++    <string name="listen_together_activity">최근 활동</string>
++    <string name="listen_together_activity_footer">이번 세션만 · 최신순 · 최대 100개</string>
++    <string name="listen_together_code">파티 코드</string>
++    <string name="listen_together_code_footer">소리 내어 읽거나 보내 주세요. O와 I는 쓰지 않으므로 “오”로 읽히는 글자는 항상 숫자 0이에요.</string>
++    <string name="listen_together_code_hint">영문자 또는 숫자 6자</string>
++    <string name="listen_together_create">파티 만들기</string>
++    <string name="listen_together_create_action">파티 만들기</string>
++    <string name="listen_together_create_sheet_subtitle">표시될 방식과 참여 가능 인원을 선택하세요.</string>
++    <string name="listen_together_creating">만드는 중…</string>
++    <string name="listen_together_custom_server">내 서버 사용</string>
++    <string name="listen_together_custom_server_connected">사용자 지정 서버에 연결됨</string>
++    <string name="listen_together_custom_server_dialog_message">이 파티는 외부 서버에서 운영되고 있어요:\n\n%1$s\n\n파티 서버를 바꾸고 파티 %2$s에 참여할까요?</string>
++    <string name="listen_together_custom_server_dialog_title">사용자 지정 서버의 파티에 참여할까요?</string>
++    <string name="listen_together_custom_server_footer">비워 두면 기본 서버를 사용해요. 직접 서버를 운영한다면 파티의 모든 사람이 같은 서버를 쓰도록 맞춰야 해요.</string>
++    <string name="listen_together_custom_server_switch_and_join">전환하고 참여</string>
++    <string name="listen_together_custom_server_unreachable_fallback">사용자 지정 서버에 연결할 수 없어 기본 서버를 대신 사용해요.</string>
++    <string name="listen_together_err_invalid_path">서버 URL의 경로가 올바르지 않아요</string>
++    <string name="listen_together_err_invalid_port">서버 포트는 1에서 65535 사이여야 해요</string>
++    <string name="listen_together_err_no_fragment">서버 URL에는 프래그먼트를 넣을 수 없어요</string>
++    <string name="listen_together_err_no_path">서버 URL에는 경로를 넣을 수 없어요</string>
++    <string name="listen_together_err_no_query">서버 URL에는 쿼리 매개변수를 넣을 수 없어요</string>
++    <string name="listen_together_err_whitespace">서버 URL에는 공백을 넣을 수 없어요</string>
++    <string name="listen_together_full">이 파티는 가득 찼어요</string>
++    <string name="listen_together_host_controls">인원 수 변경과 리스너 내보내기는 나만 할 수 있어요</string>
++    <string name="listen_together_host_only">나만 음악을 조작</string>
++    <string name="listen_together_host_only_subtitle">다른 사람들은 함께 듣고, 자기 기기에서 일시정지할 수 있어요</string>
++    <string name="listen_together_in_sync">싱크 맞음 · 왕복 %1$d ms</string>
++    <string name="listen_together_invalid_server_url">서버 URL이 올바르지 않아요. 올바른 주소를 입력하세요 (예: https://your-server.com)</string>
++    <string name="listen_together_invite_title">친구를 파티에 초대하세요</string>
++    <string name="listen_together_join">파티 참여</string>
++    <string name="listen_together_join_action">참여</string>
++    <string name="listen_together_join_existing">기존 파티 참여</string>
++    <string name="listen_together_join_question">%1$s님의 파티에 참여할까요?</string>
++    <string name="listen_together_join_question_unnamed">이 파티에 참여할까요?</string>
++    <string name="listen_together_joining">참여하는 중…</string>
++    <string name="listen_together_landing_subtitle">음악은 함께 들을 때 더 좋으니까요. 친구들이 어디에 있든 초대해서 실시간으로 함께 듣고 곡을 추가하세요.</string>
++    <string name="listen_together_landing_title">파티 시작</string>
++    <string name="listen_together_leave">파티 나가기</string>
++    <string name="listen_together_leave_subtitle">다른 사람들은 계속 듣고 있어요</string>
++    <string name="listen_together_listening">듣는 중 · %2$d명 중 %1$d명</string>
++    <string name="listen_together_members_footer">파티에는 기기 %1$d대가 참여할 수 있어요. 누구나 음악을 조작할 수 있어요.</string>
++    <string name="listen_together_nickname_hint">이 파티에서 쓸 닉네임</string>
++    <string name="listen_together_not_now">나중에</string>
++    <string name="listen_together_nothing_playing">아직 재생 중인 곡이 없어요</string>
++    <string name="listen_together_now_playing">지금 재생 중</string>
++    <string name="listen_together_official_server_dialog_message">이 파티는 공식 Laya 서버에서 운영되고 있어요.\n\n공식 서버로 돌아가서 파티 %1$s에 참여할까요?</string>
++    <string name="listen_together_official_server_dialog_title">공식 서버로 전환할까요?</string>
++    <string name="listen_together_party_size">파티 인원</string>
++    <string name="listen_together_party_size_subtitle">리스너 2~10명 중에서 선택하세요</string>
++    <string name="listen_together_preview_footer">파티에 있는 사람들에게 내 이름과 프로필 사진이 보여요.</string>
++    <string name="listen_together_reconnecting">다시 연결하는 중…</string>
++    <string name="listen_together_remove">내보내기</string>
++    <string name="listen_together_remove_server">서버 삭제</string>
++    <string name="listen_together_scan_qr">QR 코드 스캔</string>
++    <string name="listen_together_scan_qr_subtitle">친구가 이 코드를 스캔해서 참여할 수 있어요.</string>
++    <string name="listen_together_server">파티 서버</string>
++    <string name="listen_together_ping">%1$d ms</string>
++    <string name="listen_together_server_checking">확인 중…</string>
++    <string name="listen_together_server_offline">지금은 연결할 수 없어요</string>
++    <string name="listen_together_server_online">온라인 · %1$d ms</string>
++    <string name="listen_together_server_online_fallback">온라인 (기본 서버로 대체) · %1$d ms</string>
++    <string name="listen_together_server_unknown">탭해서 확인</string>
++    <string name="listen_together_share_link">링크 공유</string>
++    <string name="listen_together_share_text">Laya에서 같이 들어요 — 파티 코드 %1$s</string>
++    <string name="listen_together_sign_in_footer">함께 듣기에는 계정이 필요해요. 파티에 누가 있는지 모두가 볼 수 있어야 하니까요.</string>
++    <string name="listen_together_status_all_offline">사용자 지정 서버와 기본 서버 모두 오프라인이에요</string>
++    <string name="listen_together_status_custom_fallback">사용자 지정 서버에 연결할 수 없음 · 기본 서버로 대체 중 (%1$d ms)</string>
++    <string name="listen_together_status_custom_online">사용자 지정 서버에 연결됨 · %1$d ms</string>
++    <string name="listen_together_switched_to_default">기본 서버로 전환했어요</string>
++    <string name="listen_together_syncing_clock">시계를 측정하는 중…</string>
++    <string name="listen_together_using_default">기본 서버 사용 중</string>
++    <plurals name="replay_artist_count">
++        <item quantity="other">%1$s명</item>
++    </plurals>
++    <plurals name="replay_minutes_unit">
++        <item quantity="other">%1$s분</item>
++    </plurals>
++    <plurals name="replay_play_count">
++        <item quantity="other">%1$s회 재생</item>
++    </plurals>
++    <plurals name="replay_song_count">
++        <item quantity="other">%1$s곡</item>
++    </plurals>
++    <string name="all_time">전체 기간</string>
++    <string name="biggest_day_note">가장 많이 들은 날은 %1$s, 총 %2$s 들었어요.</string>
++    <string name="close_replay">Replay 닫기</string>
++    <string name="couldnt_draw_picture">이미지를 만들지 못했어요</string>
++    <string name="counted_on_device_with_laya">이 기기에서 Laya로 집계했어요</string>
++    <string name="different_albums">다양한 앨범</string>
++    <string name="genres_pending">청취 기록이 쌓이면 장르가 나타나요</string>
++    <string name="hour_am">오전 %1$d시</string>
++    <string name="hour_pm">오후 %1$d시</string>
++    <string name="listen_most_around">%1$s 무렵에 가장 많이 들어요.</string>
++    <string name="listening_shape">나의 청취 패턴</string>
++    <string name="lyrics_share_description">고른 가사를 커버와 함께 카드로 만들어요.</string>
++    <string name="lyrics_share_story">스토리로 변환</string>
++    <string name="lyrics_share_story_revert">카드로 변환</string>
++    <string name="lyrics_share_video">동영상</string>
++    <string name="lyrics_share_image">이미지</string>
++    <string name="lyrics_share_saving">저장 중…</string>
++    <string name="lyrics_share_gradient">그라디언트</string>
++    <string name="lyrics_share_canvas">캔버스</string>
++    <string name="lyrics_share_show_logo">Laya 로고 표시</string>
++    <string name="lyrics_share_making_video">동영상을 만드는 중…</string>
++    <string name="lyrics_share_title">가사 공유</string>
++    <string name="member_since_value">%1$s부터 회원</string>
++    <string name="midday">정오</string>
++    <string name="midnight">자정</string>
++    <string name="minutes">분</string>
++    <string name="minutes_grouped_short">%1$s분</string>
++    <string name="minutes_listened">들은 시간(분)</string>
++    <string name="not_enough_listening">아직 청취 기록이 부족해요</string>
++    <string name="not_enough_this_month">이번 달에 몇 곡 더 재생하면 Replay가 열려요.</string>
++    <string name="not_enough_this_week">이번 주에 몇 곡 더 재생하면 Replay가 열려요.</string>
++    <string name="play_your_replay">내 Replay 재생</string>
++    <string name="replay_across">총</string>
++    <string name="replay_album_end">속에 푹 빠져 있었어요.</string>
++    <string name="replay_album_focus">한 앨범</string>
++    <string name="replay_album_start">이번에는</string>
++    <string name="replay_artist_end">곁을 떠나지 않았어요.</string>
++    <string name="replay_artist_focus">한 아티스트</string>
++    <string name="replay_artist_start">이번 달 내내</string>
++    <string name="replay_artist_start_week">이번 주 내내</string>
++    <string name="replay_empty_description">조금 더 들으면 Laya가 청취 기록으로 Replay를 만들어 줘요.</string>
++    <string name="replay_genre_end">모두가 내 사운드를 만들었어요.</string>
++    <string name="replay_genre_focus">나의 장르</string>
++    <string name="replay_genre_start">함께 들어 보면</string>
++    <string name="replay_habits_middle">/ 아티스트</string>
++    <string name="replay_habits_start">탐색한 음악은</string>
++    <string name="replay_hours_across">%1$s시간</string>
++    <string name="replay_intro_end">준비 완료!</string>
++    <string name="replay_intro_start">나의</string>
++    <string name="replay_minutes_end">동안 음악과 함께했어요.</string>
++    <string name="replay_minutes_start">총</string>
++    <string name="replay_period_lifetime">평생</string>
++    <string name="replay_period_monthly">월간</string>
++    <string name="replay_period_weekly">주간</string>
++    <string name="replay_period_yearly">연간</string>
++    <string name="replay_private_counting">이 기기의 청취 기록으로 비공개로 만들어졌어요.</string>
++    <string name="replay_share_card_description">주요 청취 하이라이트를 담은 깔끔한 카드예요.</string>
++    <string name="replay_share_summary_description">곡, 아티스트, 앨범, 장르, 청취 습관을 담은 전체 이미지예요.</string>
++    <string name="replay_songs_end">재생하며 한 달을 가득 채웠어요.</string>
++    <string name="replay_songs_end_week">재생하며 한 주를 가득 채웠어요.</string>
++    <string name="replay_songs_start">총</string>
++    <string name="replay_summary_end_week">주</string>
++    <string name="replay_summary_start">나의</string>
++    <string name="replay_this_week">이번 주</string>
++    <string name="saved">저장됨</string>
++    <string name="saved_bang">저장했어요!</string>
++    <string name="share_my_replay">내 Replay 공유</string>
++    <string name="share_your_lyrics">가사 카드 보내기</string>
++    <string name="share_your_replay">내 Replay 공유</string>
++    <string name="songs">곡</string>
++    <string name="tap_share_for_picture">공유를 탭해서 이미지를 만드세요.</string>
++    <string name="this_month">이번 달</string>
++    <string name="this_year">올해</string>
++    <string name="top_album">최다 재생 앨범</string>
++    <string name="top_albums">최다 재생 앨범</string>
++    <string name="top_artist">최다 재생 아티스트</string>
++    <string name="top_artists">최다 재생 아티스트</string>
++    <string name="top_genre">최다 재생 장르</string>
++    <string name="top_genres">최다 재생 장르</string>
++    <string name="top_song">최다 재생 곡</string>
++    <string name="when_you_listen_the_most">가장 많이 듣는 시간</string>
++    <string name="your_biggest_day">가장 많이 들은 날: %1$s</string>
++    <string name="your_lyrics_card">내 가사 카드</string>
++    <string name="no_internet_connection">인터넷에 연결되어 있지 않아요</string>
++    <string name="something_went_wrong">문제가 발생했어요</string>
++    <string name="video_quality">영상 화질</string>
++    <string name="video_quality_auto">자동</string>
++    <string name="switch_to_audio">오디오로 전환</string>
++    <string name="switch_to_video">영상으로 전환</string>
++    <string name="audio_short">오디오</string>
++    <string name="picture_in_picture">화면 속 화면</string>
++    <string name="video_scale">영상 크기</string>
++    <string name="video_scale_best_fit">최적 맞춤</string>
++    <string name="video_scale_fit_screen">화면에 맞춤</string>
++    <string name="video_scale_fill">채우기</string>
++    <string name="video_skip_seconds">%1$d초</string>
++    <string name="independent_volume">앱 내 볼륨</string>
++    <string name="independent_volume_subtitle">볼륨 막대는 기기의 미디어 볼륨은 그대로 두고 Laya 자체 음량만 조절해요</string>
++    <string name="recognize_title">음악 인식</string>
++    <string name="recognize_tap_to_listen">탭해서 주변에서 재생 중인 노래 찾기</string>
++    <string name="recognize_listening">듣는 중…</string>
++    <string name="recognize_identifying">찾는 중…</string>
++    <string name="recognize_not_found">이 노래를 인식하지 못했어요. 소리에 더 가까이 대고 다시 시도해 보세요.</string>
++    <string name="recognize_error_permission">음악을 인식하려면 Laya에 마이크 접근 권한이 필요해요. 설정에서 허용해 주세요.</string>
++    <string name="recognize_error_microphone">지금은 마이크를 사용할 수 없어요.</string>
++    <string name="recognize_error_network">연결되어 있지 않아요. 네트워크를 확인하고 다시 시도하세요.</string>
++    <string name="recognize_error_service">인식 서비스가 응답하지 않아요. 나중에 다시 시도하세요.</string>
++    <string name="recognize_try_again">다시 시도</string>
++    <string name="recognize_cancel">취소</string>
++    <string name="recognize_play">Laya에서 재생</string>
++    <string name="recognize_finding">Laya에서 찾는 중…</string>
++    <string name="recognize_not_on_laya">이 노래는 Laya의 소스에서 사용할 수 없어요.</string>
++    <string name="recognize_history">인식한 노래</string>
++    <string name="recognize_history_clear">지우기</string>
++    <string name="recognize_remove">삭제</string>
++    <string name="recognize_just_now">방금</string>
++    <string name="recognize_minutes_ago">%1$d분 전</string>
++    <string name="recognize_hours_ago">%1$d시간 전</string>
++    <string name="recognize_days_ago">%1$d일 전</string>
++    <string name="recognize_shortcut_qs">빠른 설정에 음악 인식 추가</string>
++    <string name="recognize_shortcut_cc">제어 센터에 Laya 추가</string>
++    <string name="recognize_shortcut_try">지금 해 보기</string>
++    <string name="recognize_shortcut_steps">제어 센터를 열고 왼쪽 위의 +를 탭한 다음, 컨트롤 추가에서 Laya를 검색하세요.</string>
++    <string name="recognize_shortcut_ok">확인</string>
++    <string name="recognize_shortcut_close">닫기</string>
++    <string name="lossless_verified">확인됨</string>
++    <string name="lossless_verify_on_enable">켤 때 확인해요</string>
++    <string name="lossless_verify_title">%1$s 확인</string>
++    <string name="lossless_verify_failed">확인에 실패했어요</string>
++    <string name="lossless_verify_unreachable">확인 서비스에 연결할 수 없어요</string>
++    <string name="lossless_verify_expired_notice">%1$s 확인이 만료됐어요. 무손실을 계속 쓰려면 소스에서 다시 켜세요.</string>
++    <string name="lossless_verify_expired">확인 만료 · 다시 켜세요</string>
++    <string name="lossless_verified_until">확인됨 · %1$s까지</string>
++    <string name="add_to_queue">대기열에 추가</string>
++    <string name="queue_selected_count">%1$d개 선택됨</string>
++    <string name="queue_select_all">모두 선택</string>
++    <string name="queue_select">선택</string>
++    <string name="queue_close_selection">선택 모드 닫기</string>
++    <string name="queue_add_to_playlist">플레이리스트</string>
++    <string name="queue_selection_remove">삭제</string>
++    <string name="queue_add_all_to_playlist">모두 플레이리스트에 추가</string>
++    <string name="queue_removed_song">%1$s 삭제됨</string>
++    <string name="queue_undo_action">실행 취소</string>
++    <string name="queue_cleared">대기열을 비웠어요</string>
++    <plurals name="queue_removed_count">
++        <item quantity="other">%1$d곡 삭제됨</item>
++    </plurals>
++    <string name="lyrics_share_video_silent">곡의 오디오를 가져오지 못해서 이 동영상에는 소리가 없어요.</string>
++    <string name="top_result">상위 결과</string>
++    <string name="loading">로딩 중…</string>
++    <string name="no_playlists">플레이리스트 없음</string>
++    <string name="listen_now">지금 듣기</string>
++    <string name="sleep_timer">취침 타이머</string>
++    <string name="song_info">곡 정보</string>
++    <string name="done">완료</string>
++    <string name="upgrade_quality">음질 업그레이드</string>
++    <string name="cast_subtitle">Chromecast 또는 Google Cast 스피커로 재생해요</string>
++    <string name="cast_searching">기기를 찾는 중…</string>
++    <string name="cast_searching_hint">폰과 수신기가 같은 Wi-Fi 네트워크에 있어야 해요.</string>
++    <string name="downloaded_songs">다운로드한 곡</string>
++    <string name="added_to_named_playlist">%1$s에 추가했어요</string>
++    <string name="add_to_playlist_failed">%1$s에 추가하지 못했어요</string>
++    <string name="pipeline_route">경로</string>
++    <string name="pipeline_io_buffer">I/O 버퍼</string>
++    <string name="pipeline_surround_channels">%1$d (서라운드)</string>
++    <string name="cant_cast_track">이 곡은 캐스트할 수 없어요</string>
++    <string name="couldnt_play_song">%1$s을(를) 재생하지 못했어요</string>
++    <string name="switch_to_youtube_failed">%1$s을(를) YouTube로 전환하지 못했어요</string>
++    <string name="no_better_copy">%1$s의 더 나은 버전이 없어요</string>
++    <string name="revert_to_original">원본으로 되돌리기</string>
++    <string name="undo_dislike">싫어요 취소</string>
++    <string name="dislike">싫어요</string>
++    <string name="open_album">앨범 열기</string>
++    <string name="open_artist">아티스트 열기</string>
++    <string name="song_info_album">앨범</string>
++    <string name="song_info_release_date">발매일</string>
++    <string name="song_info_views">재생 / 조회수</string>
++    <string name="song_info_likes">좋아요</string>
++    <string name="song_info_comments">댓글</string>
++    <string name="after_this_song">이 곡이 끝난 후</string>
++    <string name="turn_off_timer">타이머 끄기</string>
++    <string name="copy_log">로그 복사</string>
++    <string name="pipeline_track_info">곡 정보</string>
++    <string name="pipeline_source">소스</string>
++    <string name="pipeline_format">형식</string>
++    <string name="pipeline_bit_depth">비트 심도</string>
++    <string name="pipeline_sample_rate">샘플레이트</string>
++    <string name="pipeline_bitrate">비트레이트</string>
++    <string name="pipeline_channels">채널</string>
++    <string name="pipeline_resampler">리샘플러</string>
++    <string name="pipeline_io_rate">I/O 레이트</string>
++    <string name="pipeline_output_device">출력 기기</string>
++    <string name="pipeline_device_name">기기 이름</string>
++    <string name="couldnt_find">%1$s을(를) 찾지 못했어요</string>
++    <string name="no_tracks_here">여기에는 곡이 없어요</string>
++    <string name="nothing_to_explore">지금은 탐색할 항목이 없어요</string>
++    <string name="artist_label">아티스트</string>
++    <plurals name="minute_count">
++        <item quantity="other">%1$d분</item>
++    </plurals>
++    <string name="download_waiting_wifi">Wi-Fi를 기다리는 중 (설정 → 다운로드 참고)</string>
++    <string name="download_failed_generic">다운로드에 실패했어요</string>
++    <string name="download_no_youtube_match">이 곡과 일치하는 YouTube 항목이 없어요</string>
++    <string name="download_no_length">곡을 사용할 수 없어요: 가져올 길이 정보가 없어요</string>
++    <string name="download_http_failed">다운로드 실패 (HTTP %1$d)</string>
++    <string name="download_stalled">다운로드가 %1$dB에서 멈췄어요</string>
++    <string name="download_stopped">다운로드가 %1$dB에서 중단됐어요</string>
++    <string name="download_stopped_of">다운로드가 %2$s 중 %1$dB에서 중단됐어요</string>
++    <string name="ios_speaker_name">iPhone 스피커</string>
++    <plurals name="song_count_plural">
++        <item quantity="other">%1$d곡</item>
++    </plurals>
++    <string name="hide_ai_songs">AI 생성 곡 숨기기</string>
++    <string name="hide_ai_songs_subtitle">AiSList 차단 목록(AiSList, aisloplist.com, CC BY-NC 4.0)에 있는 채널의 곡을 홈, 검색, 라디오에서 제외해요</string>
++    <string name="remove_from_history">기록에서 삭제</string>
++    <string name="history_removed">기록에서 삭제했어요</string>
++    <string name="history_remove_failed">기록에서 삭제하지 못했어요</string>
++    <string name="settings_home">홈</string>
++    <string name="settings_home_speed_dial">스피드 다이얼</string>
++    <string name="settings_home_speed_dial_subtitle">고정한 항목과 즐겨찾기를 홈 상단에 타일로 보여줘요</string>
++    <string name="settings_home_artist_dial">아티스트 페이지</string>
++    <string name="settings_home_lucky_tile">행운 타일</string>
++    <string name="settings_home_dial_source">타일 소스</string>
++    <string name="settings_home_dial_source_youtube">YouTube Music</string>
++    <string name="settings_home_dial_source_history">청취 기록</string>
++    <string name="settings_home_dial_rows">페이지당 줄 수</string>
++    <string name="settings_home_dial_tile_style">타일 테두리</string>
++    <string name="settings_home_dial_tile_style_plain">기본</string>
++    <string name="settings_home_dial_tile_style_edge">테두리</string>
++    <string name="settings_home_dial_tile_style_glass">유리</string>
++    <string name="settings_home_dial_labels">타일 제목 표시</string>
++    <string name="settings_home_dial_pin_icon">고정 배지 표시</string>
++    <string name="settings_home_dial_new_tags">신곡 표시</string>
++    <string name="settings_home_restore_tiles">삭제한 타일 복원 (%1$d)</string>
++    <string name="settings_home_dial_grid">3 × %1$d</string>
++    <string name="home_chip_all">전체</string>
++    <string name="home_speed_dial">스피드 다이얼</string>
++    <string name="home_history_tile">기록</string>
++    <string name="home_dial_new">신규</string>
++    <string name="home_dial_remove">다이얼에서 삭제</string>
++    <string name="home_dial_pin">고정</string>
++    <string name="home_dial_unpin">고정 해제</string>
++    <string name="home_dial_more">더 많은 옵션</string>
++    <string name="home_for_you">추천</string>
++    <string name="back">뒤로</string>
++    <string name="settings_section_look">화면</string>
++    <string name="settings_section_listening">듣기</string>
++    <string name="settings_section_app">앱</string>
++    <string name="settings_section_about">정보</string>
++    <string name="settings_category_general">일반</string>
++    <string name="settings_category_appearance_subtitle">테마, 플레이어, 아트워크, 가사</string>
++    <string name="settings_category_home_subtitle">스피드 다이얼, 믹스, 아티스트 페이지</string>
++    <string name="settings_category_playback_subtitle">음질, 소스, 크로스페이드, 이퀄라이저</string>
++    <string name="settings_category_storage_subtitle">다운로드, 로컬 음악, 캐시</string>
++    <string name="settings_category_general_subtitle">언어, 대기열, 플레이어, 성능</string>
++    <string name="settings_category_data_subtitle">Replay, 내보내기, 가져오기</string>
++    <string name="settings_category_advanced_subtitle">정렬, 하이라이트, 고급 통계, 앱 아이콘</string>
++    <string name="color_background">컬러 배경</string>
++    <string name="color_background_subtitle">재생 중인 곡의 부드러운 색을 모든 페이지 뒤에 깔아요</string>
++    <string name="splash_screen">스플래시 화면</string>
++    <string name="splash_screen_subtitle">앱을 시작할 때 움직이는 로고를 보여줘요</string>
++    <string name="clear_all_cache">모든 캐시 삭제</string>
++    <string name="clear_all_cache_subtitle">캐시된 곡, 영상, 아트워크, 임시 파일이 차지한 공간을 비워요</string>
++    <string name="clear_all_cache_title">모든 캐시를 삭제할까요?</string>
++    <string name="clear_all_cache_warning">캐시된 곡, 영상 클립, 아트워크, 임시 파일이 삭제돼요. 다운로드한 파일은 그대로 남아요. 다음에 재생할 때 모두 다시 스트리밍돼요.</string>
++    <string name="all_cache_cleared">모든 캐시를 삭제했어요</string>
++    <string name="song_cache_cleared">곡 캐시를 삭제했어요</string>
++    <string name="image_cache_cleared">이미지 캐시를 삭제했어요</string>
++    <string name="lossless_expiring_title">%1$s 세션이 곧 끝나요</string>
++    <string name="lossless_expiring_body">%1$d분 후에 끝나요. 탭해서 갱신하세요.</string>
++    <string name="lossless_renew_failed_body">자동으로 갱신하지 못했어요. %1$d분 후에 끝나요. 탭해서 다시 시도하세요.</string>
++    <string name="lossless_renewed_until">%1$s을(를) %2$s까지 갱신했어요</string>
++    <string name="lossless_renew_failed">%1$s을(를) 갱신하지 못했어요. 애드온에서 직접 갱신해 주세요.</string>
++
++    <!-- Connection setup -->
++    <string name="connection_title">먼저 연결을 설정하세요</string>
++    <string name="connection_body">YouTube Music의 목록은 일부 지역에서 차단됩니다. 다른 나라의 WireGuard 프로필이나 프록시를 쓰면 홈과 보관함이 열립니다.</string>
++    <string name="connection_scope_label">프록시 적용 범위</string>
++    <string name="connection_scope_everything">전체</string>
++    <string name="connection_scope_everything_hint">음악 재생도 프록시를 거칩니다</string>
++    <string name="connection_scope_lists">목록만</string>
++    <string name="connection_scope_lists_hint">홈·보관함·검색만 프록시를 거치고 음원은 직접 연결합니다</string>
++    <string name="connection_scope_none">사용 안 함</string>
++    <string name="connection_scope_none_hint">직접 연결합니다</string>
++    <string name="connection_profile_title">WireGuard 프로필</string>
++    <string name="connection_profile_none">아직 프로필이 없습니다. 표준 .conf 파일을 가져오세요.</string>
++    <string name="connection_from_file">파일에서</string>
++    <string name="connection_from_clipboard">클립보드에서</string>
++    <string name="connection_profile_remove">삭제</string>
++    <string name="connection_import_bad">WireGuard 프로필이 아닙니다: %1$s</string>
++    <string name="connection_import_clipboard_empty">클립보드에 가져올 텍스트가 없습니다.</string>
++    <string name="connection_apply">적용하고 다시 열기</string>
++    <string name="connection_apply_continue">계속</string>
++    <string name="connection_more_options">더 보기</string>
++    <string name="connection_custom_proxy">프록시 (호스트:포트)</string>
++    <string name="connection_custom_proxy_hint">HTTP 프록시입니다. 입력하면 프로필 대신 사용합니다.</string>
++    <string name="connection_need_profile">WireGuard 프로필을 가져오거나 프록시를 입력하거나, 사용 안 함을 선택하세요.</string>
++    <string name="connection_reopen_note">연결을 처음부터 시작하려고 Laya가 종료됩니다. 다시 열어 주세요.</string>
++    <string name="connection_tunnel_up">터널로 연결됨</string>
++    <string name="connection_tunnel_down">터널이 시작되지 않아 직접 연결합니다</string>
++    <string name="connection_settings_row">연결</string>
++    <string name="connection_language_ko">한국어</string>
++    <string name="connection_language_en">English</string>
++</resources>
+diff --git a/sharedUi/src/commonMain/composeResources/values/strings.xml b/sharedUi/src/commonMain/composeResources/values/strings.xml
+index a12d356..97edddb 100644
+--- a/sharedUi/src/commonMain/composeResources/values/strings.xml
++++ b/sharedUi/src/commonMain/composeResources/values/strings.xml
+@@ -961,4 +961,34 @@
+     <string name="lossless_renew_failed_body">Couldn’t renew it automatically. It ends in %1$d min; tap to try again.</string>
+     <string name="lossless_renewed_until">%1$s renewed until %2$s</string>
+     <string name="lossless_renew_failed">Couldn’t renew %1$s. Renew it yourself from the addon.</string>
++
++    <!-- Connection setup: the first-run screen and Settings > Connection (WireGuard / proxy) -->
++    <string name="connection_title">Set up your connection first</string>
++    <string name="connection_body">YouTube Music\'s lists are blocked in some regions. A WireGuard profile or a proxy in another country opens Home and your library.</string>
++    <string name="connection_scope_label">Use the proxy for</string>
++    <string name="connection_scope_everything">Everything</string>
++    <string name="connection_scope_everything_hint">Music included goes through it</string>
++    <string name="connection_scope_lists">Lists only</string>
++    <string name="connection_scope_lists_hint">Home, library and search go through it; the audio itself goes direct</string>
++    <string name="connection_scope_none">None</string>
++    <string name="connection_scope_none_hint">Connect directly</string>
++    <string name="connection_profile_title">WireGuard profile</string>
++    <string name="connection_profile_none">No profile yet. Import a standard .conf file.</string>
++    <string name="connection_from_file">From a file</string>
++    <string name="connection_from_clipboard">From clipboard</string>
++    <string name="connection_profile_remove">Remove</string>
++    <string name="connection_import_bad">That isn\'t a WireGuard profile: %1$s</string>
++    <string name="connection_import_clipboard_empty">The clipboard has no text to import.</string>
++    <string name="connection_apply">Apply and reopen</string>
++    <string name="connection_apply_continue">Continue</string>
++    <string name="connection_more_options">More options</string>
++    <string name="connection_custom_proxy">Proxy (host:port)</string>
++    <string name="connection_custom_proxy_hint">An HTTP proxy, used instead of the profile when filled in.</string>
++    <string name="connection_need_profile">Import a WireGuard profile or enter a proxy first, or choose None.</string>
++    <string name="connection_reopen_note">Laya closes so the connection can start with it. Open it again.</string>
++    <string name="connection_tunnel_up">Connected through the tunnel</string>
++    <string name="connection_tunnel_down">The tunnel did not start; traffic goes direct</string>
++    <string name="connection_settings_row">Connection</string>
++    <string name="connection_language_ko">한국어</string>
++    <string name="connection_language_en">English</string>
+ </resources>
+diff --git a/sharedUi/src/commonMain/kotlin/com/music/laya/ui/onboarding/ConnectionSetupScreen.kt b/sharedUi/src/commonMain/kotlin/com/music/laya/ui/onboarding/ConnectionSetupScreen.kt
+new file mode 100644
+index 0000000..a45552c
+--- /dev/null
++++ b/sharedUi/src/commonMain/kotlin/com/music/laya/ui/onboarding/ConnectionSetupScreen.kt
+@@ -0,0 +1,313 @@
++package com.music.laya.ui.onboarding
++
++import androidx.compose.foundation.background
++import androidx.compose.foundation.border
++import androidx.compose.foundation.clickable
++import androidx.compose.foundation.layout.Arrangement
++import androidx.compose.foundation.layout.Box
++import androidx.compose.foundation.layout.Column
++import androidx.compose.foundation.layout.Row
++import androidx.compose.foundation.layout.Spacer
++import androidx.compose.foundation.layout.fillMaxSize
++import androidx.compose.foundation.layout.fillMaxWidth
++import androidx.compose.foundation.layout.height
++import androidx.compose.foundation.layout.imePadding
++import androidx.compose.foundation.layout.padding
++import androidx.compose.foundation.layout.systemBarsPadding
++import androidx.compose.foundation.layout.widthIn
++import androidx.compose.foundation.rememberScrollState
++import androidx.compose.foundation.shape.CircleShape
++import androidx.compose.foundation.shape.RoundedCornerShape
++import androidx.compose.foundation.text.BasicTextField
++import androidx.compose.foundation.text.KeyboardOptions
++import androidx.compose.foundation.verticalScroll
++import androidx.compose.material3.MaterialTheme
++import androidx.compose.material3.Text
++import androidx.compose.runtime.Composable
++import androidx.compose.runtime.getValue
++import androidx.compose.runtime.mutableStateOf
++import androidx.compose.runtime.remember
++import androidx.compose.runtime.saveable.rememberSaveable
++import androidx.compose.runtime.setValue
++import androidx.compose.ui.Alignment
++import androidx.compose.ui.Modifier
++import androidx.compose.ui.draw.clip
++import androidx.compose.ui.graphics.Color
++import androidx.compose.ui.graphics.SolidColor
++import androidx.compose.ui.text.font.FontWeight
++import androidx.compose.ui.text.input.KeyboardType
++import androidx.compose.ui.unit.dp
++import androidx.compose.ui.unit.sp
++import com.music.laya.data.net.ProxyScope
++import com.music.laya.data.net.WireGuardConfig
++import com.music.laya.sharedui.resources.*
++import com.music.laya.ui.player.MeshGradientBackground
++import com.music.laya.ui.player.MESH_CYCLE_MILLIS
++import com.music.laya.ui.player.WelcomeMeshPalettes
++import com.music.laya.ui.player.cyclingMeshPalette
++import org.jetbrains.compose.resources.stringResource
++
++/**
++ * "Set up your connection first": where the proxy applies, and the WireGuard profile (or a plain proxy) behind it.
++ * Shown before the welcome on a first run and again from Settings.
++ *
++ * Stateless about the platform: the caller supplies the file picker and the clipboard, and what [onApply] does
++ * (saving, and closing the app when the tunnel has to be started afresh).
++ */
++@Composable
++fun ConnectionSetupScreen(
++    initialScope: ProxyScope,
++    initialConf: String,
++    initialCustomProxy: String,
++    /** Whether the tunnel for the saved profile is up now; null when there is no tunnel to ask about. */
++    tunnelUp: Boolean?,
++    /** Opens the platform's file picker; the callback gets the file's text, or null if it was cancelled or unreadable. */
++    onPickFile: ((String?) -> Unit) -> Unit,
++    readClipboard: () -> String?,
++    /** `"ko"` / `"en"` of the running app, or null to hide the language buttons. */
++    language: String?,
++    onApply: (scope: ProxyScope, conf: String, customProxy: String, language: String?, restart: Boolean) -> Unit,
++    modifier: Modifier = Modifier,
++) {
++    var scope by remember { mutableStateOf(initialScope) }
++    var conf by rememberSaveable { mutableStateOf(initialConf) }
++    var custom by rememberSaveable { mutableStateOf(initialCustomProxy) }
++    var lang by rememberSaveable { mutableStateOf(language) }
++    var moreOpen by rememberSaveable { mutableStateOf(initialCustomProxy.isNotBlank()) }
++    var error by remember { mutableStateOf<String?>(null) }
++
++    val parsed = remember(conf) { WireGuardConfig.parseOrNull(conf) }
++    val badImport = stringResource(Res.string.connection_import_bad, "%1\$s")
++    val emptyClipboard = stringResource(Res.string.connection_import_clipboard_empty)
++    val needProfile = stringResource(Res.string.connection_need_profile)
++
++    fun importText(text: String?) {
++        val t = text?.trim().orEmpty()
++        if (t.isEmpty()) { error = emptyClipboard; return }
++        try {
++            WireGuardConfig.parse(t)
++            conf = t
++            error = null
++            // A profile was just handed over: that is the reason to be on this screen, so switch the proxy on.
++            if (scope == ProxyScope.NONE) scope = ProxyScope.EVERYTHING
++        } catch (e: WireGuardConfig.Companion.ParseException) {
++            error = badImport.replace("%1\$s", e.message.orEmpty())
++        }
++    }
++
++    val hasRoute = parsed != null || custom.isNotBlank()
++    val changed = scope != initialScope || conf != initialConf || custom != initialCustomProxy
++    // The tunnel and every network session are built once, at launch: a change to either needs the app opened again.
++    val restart = (changed && (scope != ProxyScope.NONE || initialScope != ProxyScope.NONE)) || lang != language
++
++    val palette = cyclingMeshPalette(WelcomeMeshPalettes)
++    Box(modifier.fillMaxSize().background(Color.Black)) {
++        MeshGradientBackground(
++            palette = palette,
++            trackKey = 0,
++            continuous = true,
++            driftMillis = 6_000,
++            colorFadeMillis = MESH_CYCLE_MILLIS,
++        )
++        Box(
++            Modifier.fillMaxSize().background(
++                androidx.compose.ui.graphics.Brush.verticalGradient(
++                    0f to Color.Black.copy(alpha = 0.25f),
++                    1f to Color.Black.copy(alpha = 0.6f),
++                ),
++            ),
++        )
++        Box(Modifier.fillMaxSize().systemBarsPadding().imePadding(), contentAlignment = Alignment.TopCenter) {
++            Column(
++                Modifier
++                    .widthIn(max = 520.dp)
++                    .fillMaxSize()
++                    .verticalScroll(rememberScrollState())
++                    .padding(horizontal = 28.dp),
++            ) {
++                Spacer(Modifier.height(48.dp))
++                Title(stringResource(Res.string.connection_title))
++                Spacer(Modifier.height(14.dp))
++                Text(
++                    stringResource(Res.string.connection_body),
++                    style = MaterialTheme.typography.bodyLarge,
++                    color = Color.White.copy(alpha = 0.78f),
++                )
++
++                Spacer(Modifier.height(28.dp))
++                Text(
++                    stringResource(Res.string.connection_scope_label),
++                    style = MaterialTheme.typography.titleMedium,
++                    color = Color.White,
++                )
++                Spacer(Modifier.height(12.dp))
++                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
++                    ScopePill(stringResource(Res.string.connection_scope_everything), scope == ProxyScope.EVERYTHING, Modifier.weight(1f)) { scope = ProxyScope.EVERYTHING }
++                    ScopePill(stringResource(Res.string.connection_scope_lists), scope == ProxyScope.LISTS, Modifier.weight(1f)) { scope = ProxyScope.LISTS }
++                    ScopePill(stringResource(Res.string.connection_scope_none), scope == ProxyScope.NONE, Modifier.weight(1f)) { scope = ProxyScope.NONE }
++                }
++                Spacer(Modifier.height(8.dp))
++                Text(
++                    stringResource(
++                        when (scope) {
++                            ProxyScope.EVERYTHING -> Res.string.connection_scope_everything_hint
++                            ProxyScope.LISTS -> Res.string.connection_scope_lists_hint
++                            ProxyScope.NONE -> Res.string.connection_scope_none_hint
++                        },
++                    ),
++                    style = MaterialTheme.typography.bodyMedium,
++                    color = Color.White.copy(alpha = 0.55f),
++                    modifier = Modifier.padding(horizontal = 4.dp),
++                )
++
++                Spacer(Modifier.height(24.dp))
++                Column(
++                    Modifier
++                        .fillMaxWidth()
++                        .clip(RoundedCornerShape(22.dp))
++                        .background(Color.White.copy(alpha = 0.10f))
++                        .padding(18.dp),
++                ) {
++                    Text(
++                        stringResource(Res.string.connection_profile_title),
++                        style = MaterialTheme.typography.titleMedium,
++                        color = Color.White,
++                    )
++                    Spacer(Modifier.height(6.dp))
++                    Text(
++                        parsed?.summary ?: stringResource(Res.string.connection_profile_none),
++                        style = MaterialTheme.typography.bodyMedium,
++                        color = Color.White.copy(alpha = 0.65f),
++                    )
++                    if (tunnelUp != null && parsed != null && conf == initialConf) {
++                        Spacer(Modifier.height(4.dp))
++                        Text(
++                            stringResource(if (tunnelUp) Res.string.connection_tunnel_up else Res.string.connection_tunnel_down),
++                            style = MaterialTheme.typography.bodySmall,
++                            color = if (tunnelUp) Color(0xFF7BE0A4) else Color(0xFFFFB4A8),
++                        )
++                    }
++                    Spacer(Modifier.height(14.dp))
++                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
++                        Box(Modifier.weight(1f)) {
++                            PillButton(stringResource(Res.string.connection_from_file), onClick = { onPickFile { importText(it) } }, primary = false)
++                        }
++                        Box(Modifier.weight(1f)) {
++                            PillButton(stringResource(Res.string.connection_from_clipboard), onClick = { importText(readClipboard()) }, primary = false)
++                        }
++                    }
++                    if (conf.isNotEmpty()) {
++                        Spacer(Modifier.height(10.dp))
++                        Text(
++                            stringResource(Res.string.connection_profile_remove),
++                            style = MaterialTheme.typography.bodyMedium,
++                            color = Color.White.copy(alpha = 0.7f),
++                            modifier = Modifier.clip(CircleShape).clickable { conf = ""; error = null }.padding(horizontal = 6.dp, vertical = 4.dp),
++                        )
++                    }
++                }
++
++                if (moreOpen) {
++                    Spacer(Modifier.height(16.dp))
++                    Text(
++                        stringResource(Res.string.connection_custom_proxy),
++                        style = MaterialTheme.typography.titleMedium,
++                        color = Color.White,
++                    )
++                    Spacer(Modifier.height(8.dp))
++                    BasicTextField(
++                        value = custom,
++                        onValueChange = { custom = it.trim() },
++                        singleLine = true,
++                        textStyle = MaterialTheme.typography.bodyLarge.copy(color = Color.White),
++                        cursorBrush = SolidColor(Color.White),
++                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
++                        modifier = Modifier
++                            .fillMaxWidth()
++                            .clip(RoundedCornerShape(16.dp))
++                            .border(1.dp, Color.White.copy(alpha = 0.25f), RoundedCornerShape(16.dp))
++                            .padding(horizontal = 16.dp, vertical = 14.dp),
++                    )
++                    Spacer(Modifier.height(6.dp))
++                    Text(
++                        stringResource(Res.string.connection_custom_proxy_hint),
++                        style = MaterialTheme.typography.bodyMedium,
++                        color = Color.White.copy(alpha = 0.55f),
++                        modifier = Modifier.padding(horizontal = 4.dp),
++                    )
++                }
++
++                error?.let {
++                    Spacer(Modifier.height(12.dp))
++                    Text(it, style = MaterialTheme.typography.bodyMedium, color = Color(0xFFFFB4A8))
++                }
++
++                Spacer(Modifier.height(28.dp))
++                PillButton(
++                    label = stringResource(if (restart) Res.string.connection_apply else Res.string.connection_apply_continue),
++                    primary = true,
++                    onClick = {
++                        if (scope != ProxyScope.NONE && !hasRoute) { error = needProfile; return@PillButton }
++                        onApply(scope, conf, custom, lang, restart)
++                    },
++                )
++                if (restart) {
++                    Spacer(Modifier.height(8.dp))
++                    Text(
++                        stringResource(Res.string.connection_reopen_note),
++                        style = MaterialTheme.typography.bodySmall,
++                        color = Color.White.copy(alpha = 0.5f),
++                        modifier = Modifier.padding(horizontal = 4.dp),
++                    )
++                }
++
++                Spacer(Modifier.height(20.dp))
++                Row(
++                    Modifier.fillMaxWidth(),
++                    verticalAlignment = Alignment.CenterVertically,
++                    horizontalArrangement = Arrangement.spacedBy(18.dp),
++                ) {
++                    FooterLink(stringResource(Res.string.connection_more_options), selected = moreOpen) { moreOpen = !moreOpen }
++                    Spacer(Modifier.weight(1f))
++                    if (lang != null) {
++                        FooterLink(stringResource(Res.string.connection_language_ko), selected = lang == "ko") { lang = "ko" }
++                        FooterLink(stringResource(Res.string.connection_language_en), selected = lang == "en") { lang = "en" }
++                    }
++                }
++                Spacer(Modifier.height(28.dp))
++            }
++        }
++    }
++}
++
++@Composable
++private fun ScopePill(label: String, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
++    Box(
++        modifier
++            .height(46.dp)
++            .clip(CircleShape)
++            .background(if (selected) Color.White else Color.White.copy(alpha = 0.16f))
++            .clickable(onClick = onClick),
++        contentAlignment = Alignment.Center,
++    ) {
++        Text(
++            label,
++            style = MaterialTheme.typography.titleMedium,
++            fontSize = 15.sp,
++            fontWeight = FontWeight.W700,
++            color = if (selected) Color.Black else Color.White,
++            maxLines = 1,
++        )
++    }
++}
++
++@Composable
++private fun FooterLink(label: String, selected: Boolean, onClick: () -> Unit) {
++    Text(
++        label,
++        style = MaterialTheme.typography.bodyLarge,
++        fontWeight = if (selected) FontWeight.W700 else FontWeight.Normal,
++        color = Color.White.copy(alpha = if (selected) 1f else 0.6f),
++        modifier = Modifier.clip(CircleShape).clickable(onClick = onClick).padding(horizontal = 4.dp, vertical = 8.dp),
++    )
++}
+diff --git a/sharedUi/src/commonMain/kotlin/com/music/laya/ui/onboarding/OnboardingScreen.kt b/sharedUi/src/commonMain/kotlin/com/music/laya/ui/onboarding/OnboardingScreen.kt
+index e497550..5a1ad8f 100644
+--- a/sharedUi/src/commonMain/kotlin/com/music/laya/ui/onboarding/OnboardingScreen.kt
++++ b/sharedUi/src/commonMain/kotlin/com/music/laya/ui/onboarding/OnboardingScreen.kt
+@@ -297,7 +297,7 @@ private fun ColumnScope.ConnectPage(
+ 
+ /** Replay's heading, scaled up: the one line each page exists to say. */
+ @Composable
+-private fun Title(text: String) {
++internal fun Title(text: String) {
+     Text(
+         text = text,
+         style = MaterialTheme.typography.displayLarge.copy(
+@@ -361,7 +361,7 @@ private fun NameField(value: String, onValueChange: (String) -> Unit, onDone: ()
+  * the pair reads as a choice rather than a button and an afterthought.
+  */
+ @Composable
+-private fun PillButton(
++internal fun PillButton(
+     label: String,
+     onClick: () -> Unit,
+     primary: Boolean,
+diff --git a/sharedUi/src/commonMain/kotlin/com/music/laya/ui/screens/SettingsSheet.kt b/sharedUi/src/commonMain/kotlin/com/music/laya/ui/screens/SettingsSheet.kt
+index c7e9a76..92edc2d 100644
+--- a/sharedUi/src/commonMain/kotlin/com/music/laya/ui/screens/SettingsSheet.kt
++++ b/sharedUi/src/commonMain/kotlin/com/music/laya/ui/screens/SettingsSheet.kt
+@@ -54,6 +54,7 @@ import androidx.compose.material.icons.rounded.GridView
+ import androidx.compose.material.icons.rounded.Restore
+ import androidx.compose.material.icons.rounded.GraphicEq
+ import androidx.compose.material.icons.rounded.Groups
++import androidx.compose.material.icons.rounded.VpnKey
+ import androidx.compose.material.icons.rounded.History
+ import androidx.compose.material.icons.rounded.Language
+ import androidx.compose.material.icons.rounded.Translate
+@@ -175,6 +176,8 @@ fun SettingsScreen(
+     onTranslationLanguage: (() -> Unit)? = null,
+     onSources: (() -> Unit)? = null,
+     onListenTogether: (() -> Unit)? = null,
++    /** Opens the connection setup (WireGuard profile / proxy); iOS only for now. */
++    onConnection: (() -> Unit)? = null,
+     onWearOs: (() -> Unit)? = null,
+     onSpotifyCanvasAuth: (() -> Unit)? = null,
+     onAppLanguage: (() -> Unit)? = null,
+@@ -373,6 +376,17 @@ fun SettingsScreen(
+                     )
+                 }
+             }
++            if (onConnection != null) {
++                val connectionTitle = stringResource(Res.string.connection_settings_row)
++                row(connectionTitle, "wireguard", "proxy", "vpn", "region", "프록시", "와이어가드") {
++                    SettingsRow(
++                        icon = Icons.Rounded.VpnKey,
++                        title = connectionTitle,
++                        subtitle = stringResource(Res.string.connection_profile_title),
++                        onClick = onConnection,
++                    )
++                }
++            }
+         }
+ 
+         // The row that used to sit at the top of this group was called
+diff --git a/sharedUi/src/iosMain/kotlin/com/music/laya/ios/IosConnection.kt b/sharedUi/src/iosMain/kotlin/com/music/laya/ios/IosConnection.kt
+new file mode 100644
+index 0000000..fb3dd1a
+--- /dev/null
++++ b/sharedUi/src/iosMain/kotlin/com/music/laya/ios/IosConnection.kt
+@@ -0,0 +1,54 @@
++package com.music.laya.ios
++
++import kotlinx.coroutines.MainScope
++import kotlinx.coroutines.delay
++import kotlinx.coroutines.launch
++import platform.Foundation.NSLocale
++import platform.Foundation.NSUserDefaults
++import platform.Foundation.preferredLanguages
++import platform.UIKit.UIPasteboard
++import platform.posix.exit
++
++/** Takes the text of the picked file; [text] is null when the picker was cancelled or the file wasn't text. */
++interface ConfSink {
++    fun deliver(text: String?)
++}
++
++/**
++ * What the connection setup needs from Swift (iosApp/iosApp/WireGuardNative.swift): the system document picker for a
++ * `.conf`, and whether the in-app WireGuard tunnel (wireguard-go, see native/wgproxy) came up at launch.
++ */
++interface WireGuardNative {
++    /** Presents the Files picker; the chosen file's text goes to [sink]. */
++    fun pickConf(sink: ConfSink)
++
++    /** True once the tunnel is listening on [com.music.laya.platform.IosProxy.LOCAL_PORT]. */
++    fun tunnelUp(): Boolean
++}
++
++object IosConnection {
++    var native: WireGuardNative? = null
++
++    fun clipboardText(): String? = UIPasteboard.generalPasteboard.string
++
++    /** `"ko"` or `"en"`: what the app is running in now, from the system's (or the app's own) language list. */
++    fun language(): String = if (NSLocale.preferredLanguages.firstOrNull()?.toString().orEmpty().startsWith("ko")) "ko" else "en"
++
++    /** The per-app language iOS applies from the next launch (the same key Settings > Laya > Language writes). */
++    fun setLanguage(lang: String?) {
++        if (lang == null || lang == language()) return
++        NSUserDefaults.standardUserDefaults.setObject(listOf(lang), forKey = "AppleLanguages")
++    }
++
++    /**
++     * iOS cannot relaunch an app, so "apply and reopen" is the first half: the tunnel and every network session are
++     * built at launch, and exiting is the only way to get them rebuilt. The short wait lets the saved settings land.
++     */
++    fun exitSoon() {
++        MainScope().launch {
++            NSUserDefaults.standardUserDefaults.synchronize()
++            delay(700)
++            exit(0)
++        }
++    }
++}
+diff --git a/sharedUi/src/iosMain/kotlin/com/music/laya/ios/LayaIosApp.kt b/sharedUi/src/iosMain/kotlin/com/music/laya/ios/LayaIosApp.kt
+index 3c18bba..f450feb 100644
+--- a/sharedUi/src/iosMain/kotlin/com/music/laya/ios/LayaIosApp.kt
++++ b/sharedUi/src/iosMain/kotlin/com/music/laya/ios/LayaIosApp.kt
+@@ -193,6 +193,7 @@ import kotlinx.coroutines.async
+ import kotlinx.coroutines.withTimeoutOrNull
+ import kotlinx.coroutines.Job
+ import com.music.laya.sharedui.resources.search_addons_none
++import com.music.laya.ui.onboarding.ConnectionSetupScreen
+ import com.music.laya.ui.onboarding.OnboardingScreen
+ import androidx.compose.animation.EnterTransition
+ import androidx.compose.material.icons.rounded.Settings
+@@ -244,6 +245,9 @@ fun LayaIosApp(engine: AudioEngine, onStatusBarLight: (Boolean) -> Unit = {}) {
+     val shuffle by AppSettings.shuffleEnabled.collectAsState()
+     val autoplay by AppSettings.autoplay.collectAsState()
+     val onboardingComplete by AppSettings.onboardingComplete.collectAsState()
++    val connectionSetupDone by AppSettings.connectionSetupDone.collectAsState()
++    // Settings > Connection reopens the first-run screen.
++    var connectionOpen by remember { mutableStateOf(false) }
+     val swipeNext by AppSettings.swipeToPlayNext.collectAsState()
+     val themeMode by AppSettings.themeMode.collectAsState()
+     val systemFont by AppSettings.systemFont.collectAsState()
+@@ -848,7 +852,7 @@ fun LayaIosApp(engine: AudioEngine, onStatusBarLight: (Boolean) -> Unit = {}) {
+     // plays the first addon hit (what tapping a row in the Addons tab does).
+     LaunchedEffect(Unit) {
+         val env = NSProcessInfo.processInfo.environment
+-        if (env.keys.any { it.toString().startsWith("LAYA_") }) AppSettings.setOnboardingComplete() // hooks skip the intro
++        if (env.keys.any { it.toString().startsWith("LAYA_") }) { AppSettings.setOnboardingComplete(); AppSettings.connectionSetupDone.value = true } // hooks skip the intro
+         if (env["LAYA_NERD"] != null) AppSettings.setShowNerdStats(true)
+         (env["LAYA_CROSSFADE"] as? String)?.toIntOrNull()?.let(AppSettings::setCrossfadeSeconds)
+         if (env["LAYA_AUTOMIX"] != null) AppSettings.setSmartFadeEnabled(env["LAYA_AUTOMIX"] == "1")
+@@ -1127,6 +1131,7 @@ fun LayaIosApp(engine: AudioEngine, onStatusBarLight: (Boolean) -> Unit = {}) {
+                                         onOpenReplay = { replayLandingPage = ReplayStoryPage.INTRO; stack = stack + IosPage.Replay },
+                                         onSources = { stack = stack + IosPage.Sources },
+                                         onListenTogether = { stack = stack + IosPage.ListenTogether },
++                                        onConnection = { connectionOpen = true },
+                                         onAccountScrobbling = { stack = stack + IosPage.Account },
+                                         onSpotifyCanvasAuth = { stack = stack + IosPage.Account },
+                                         onEditSignatureApi = { editingSignatureApi = true },
+@@ -1506,6 +1511,36 @@ fun LayaIosApp(engine: AudioEngine, onStatusBarLight: (Boolean) -> Unit = {}) {
+                         )
+                     }
+ 
++                    // Before the welcome on a first run (it draws over it), and from Settings > Connection.
++                    AnimatedVisibility(
++                        visible = !connectionSetupDone || connectionOpen,
++                        enter = EnterTransition.None,
++                        exit = slideOutVertically { it },
++                    ) {
++                        val wgScope by AppSettings.proxyScope.collectAsState()
++                        val wgConf by AppSettings.wireGuardConf.collectAsState()
++                        val wgCustom by AppSettings.customProxy.collectAsState()
++                        ConnectionSetupScreen(
++                            initialScope = wgScope,
++                            initialConf = wgConf,
++                            initialCustomProxy = wgCustom,
++                            tunnelUp = if (wgConf.isBlank()) null else IosConnection.native?.tunnelUp(),
++                            onPickFile = { done ->
++                                IosConnection.native?.pickConf(object : ConfSink {
++                                    override fun deliver(text: String?) = done(text)
++                                }) ?: done(null)
++                            },
++                            readClipboard = IosConnection::clipboardText,
++                            language = IosConnection.language(),
++                            onApply = { newScope, conf, custom, lang, restart ->
++                                AppSettings.setConnection(newScope, conf, custom)
++                                IosConnection.setLanguage(lang)
++                                connectionOpen = false
++                                if (restart) IosConnection.exitSoon()
++                            },
++                        )
++                    }
++
+                     menuSong?.let { held ->
+                         val pinnedOriginals by IosOriginalVersion.pinned.collectAsState()
+                         // As Android's menu: a row from search, recents or a feed is looked up as the menu opens.
+diff --git a/tv/src/dev/res/xml/network_security_config.xml b/tv/src/dev/res/xml/network_security_config.xml
+new file mode 100644
+index 0000000..c9fbb8b
+--- /dev/null
++++ b/tv/src/dev/res/xml/network_security_config.xml
+@@ -0,0 +1,9 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++  Dev builds allow cleartext everywhere (see the dev manifest). Once a
++  network security config is set, android:usesCleartextTraffic is ignored, so
++  the dev overlay of the config has to say it itself.
++-->
++<network-security-config>
++    <base-config cleartextTrafficPermitted="true" />
++</network-security-config>
+diff --git a/tv/src/main/AndroidManifest.xml b/tv/src/main/AndroidManifest.xml
+index 335dfc5..7438fb0 100644
+--- a/tv/src/main/AndroidManifest.xml
++++ b/tv/src/main/AndroidManifest.xml
+@@ -86,6 +86,7 @@
+         android:appCategory="audio"
+         android:banner="@drawable/tv_banner"
+         android:usesCleartextTraffic="false"
++        android:networkSecurityConfig="@xml/network_security_config"
+         android:dataExtractionRules="@xml/data_extraction_rules"
+         android:fullBackupContent="@xml/backup_rules"
+         android:icon="@mipmap/ic_launcher"
+diff --git a/tv/src/main/res/xml/network_security_config.xml b/tv/src/main/res/xml/network_security_config.xml
+new file mode 100644
+index 0000000..54af75e
+--- /dev/null
++++ b/tv/src/main/res/xml/network_security_config.xml
+@@ -0,0 +1,12 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++  Everything is https-only except ALSong, whose lyrics service has never
++  answered on TLS. The exception is for that one host and nothing under it,
++  so it replaces android:usesCleartextTraffic="false" without loosening it.
++-->
++<network-security-config>
++    <base-config cleartextTrafficPermitted="false" />
++    <domain-config cleartextTrafficPermitted="true">
++        <domain includeSubdomains="false">lyrics.alsong.co.kr</domain>
++    </domain-config>
++</network-security-config>
