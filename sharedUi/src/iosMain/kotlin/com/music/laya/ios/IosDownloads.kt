@@ -46,6 +46,25 @@ import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
+import platform.Foundation.CFBridgingRelease
+import platform.Foundation.CFBridgingRetain
+import platform.CoreFoundation.CFURLRef
+import platform.AudioToolbox.kAudioFilePropertyEstimatedDuration
+import platform.AudioToolbox.kAudioFileReadPermission
+import platform.AudioToolbox.AudioFileClose
+import platform.AudioToolbox.AudioFileGetProperty
+import platform.AudioToolbox.AudioFileOpenURL
+import platform.AudioToolbox.AudioFileIDVar
+import kotlinx.cinterop.UIntVar
+import kotlinx.cinterop.DoubleVar
+import kotlinx.cinterop.sizeOf
+import kotlinx.cinterop.value
+import kotlinx.cinterop.ptr
+import kotlinx.cinterop.memScoped
+import kotlinx.cinterop.alloc
+import kotlin.math.roundToLong
+import platform.CoreMedia.CMTimeGetSeconds
+import platform.AVFoundation.AVURLAsset
 import com.music.laya.download.FlacFromMp4
 import okio.BufferedSink
 import okio.FileSystem
@@ -100,14 +119,19 @@ internal object IosDownloads {
     private const val CHUNK_BYTES = 2L * 1024 * 1024
 
     @Serializable
-    private class Entry(
+    private data class Entry(
         val id: String, val title: String, val artist: String, val file: String,
         val artwork: String? = null, val thumb: String? = null, val duration: String? = null,
         val album: String? = null, val albumId: String? = null, val artistId: String? = null,
         val explicit: Boolean? = null, val video: Boolean = false, val badge: String? = null, val added: Double = 0.0,
     )
 
-    private class Route(val ext: String, val badge: String?, val fetch: suspend (BufferedSink, (Long, Long) -> Unit) -> Unit)
+    private class Route(
+        val ext: String, val badge: String?,
+        /** The length the stream states, where it states one (googlevideo's `dur=`): saved as is, no file read. */
+        val seconds: Double? = null,
+        val fetch: suspend (BufferedSink, (Long, Long) -> Unit) -> Unit,
+    )
 
     private val fs = FileSystem.SYSTEM
     private val json = Json { ignoreUnknownKeys = true }
@@ -178,8 +202,65 @@ internal object IosDownloads {
 
     /** The Downloads page, newest first. */
     fun page(): DetailPage {
+        fillDurations()
         val songs = saved.value.values.filter(::onDisk).sortedByDescending { it.added }.map(::localSong)
         return DetailPage(DOWNLOADS_BROWSE_ID, blocking { getString(Res.string.downloads) }, blocking { getPluralString(Res.plurals.song_count_plural, songs.size, songs.size) }, songs.firstOrNull()?.thumbnailUrl, UiState.Success(songs))
+    }
+
+    /** Ids whose length has been checked already this session, so each file is opened for it once. */
+    private val durationTried = mutableSetOf<String>()
+
+    /**
+     * A song saved from a row that carried no length (the player, the queue, some search rows) was stored
+     * without one, and Downloads showed its row bare: filled in from the file and kept in the index. Also
+     * repairs what an earlier build stored for YouTube's AAC, AVFoundation's doubled reading (see [fileDuration]).
+     */
+    private fun fillDurations() {
+        val filled = saved.value.values
+            .filter { e ->
+                durationTried.add(e.id) && onDisk(e) &&
+                    (e.duration == null || (e.file.endsWith(".m4a") && e.duration == format(avFoundationSeconds(fileOf(e)))))
+            }
+            .mapNotNull { e -> fileDuration(fileOf(e))?.takeIf { it != e.duration }?.let { e.copy(duration = it) } }
+        if (filled.isNotEmpty()) writeIndex(saved.value + filled.associateBy { it.id })
+    }
+
+    /**
+     * The length of the audio file at [path] as "m:ss" (or "h:mm:ss"), or null when nothing can tell. Offline.
+     *
+     * AudioToolbox first, as the player does for a downloaded file (AudioEngine.swift, fileLength): AVFoundation
+     * reads YouTube's fragmented MP4 as about twice the track (GitHub #77). AVFoundation only for what
+     * AudioToolbox can't open, a Dolby Atmos .m4a say, which it reads correctly.
+     */
+    private fun fileDuration(path: Path): String? =
+        format(audioToolboxSeconds(path)) ?: format(avFoundationSeconds(path))
+
+    private fun avFoundationSeconds(path: Path): Double =
+        CMTimeGetSeconds(AVURLAsset.URLAssetWithURL(NSURL.fileURLWithPath(path.toString()), null).duration)
+
+    private fun audioToolboxSeconds(path: Path): Double = memScoped {
+        val url = CFBridgingRetain(NSURL.fileURLWithPath(path.toString())) as CFURLRef? ?: return 0.0
+        try {
+            val file = alloc<AudioFileIDVar>()
+            if (AudioFileOpenURL(url, kAudioFileReadPermission.toByte(), 0u, file.ptr) != 0) return 0.0
+            try {
+                val seconds = alloc<DoubleVar>()
+                val size = alloc<UIntVar>().apply { value = sizeOf<DoubleVar>().toUInt() }
+                if (AudioFileGetProperty(file.value, kAudioFilePropertyEstimatedDuration, size.ptr, seconds.ptr) != 0) 0.0
+                else seconds.value
+            } finally {
+                AudioFileClose(file.value)
+            }
+        } finally {
+            CFBridgingRelease(url)
+        }
+    }
+
+    private fun format(seconds: Double): String? {
+        if (!seconds.isFinite() || seconds <= 0.0) return null
+        val total = seconds.roundToLong()
+        fun two(n: Long) = n.toString().padStart(2, '0')
+        return if (total >= 3600) "${total / 3600}:${two(total % 3600 / 60)}:${two(total % 60)}" else "${total / 60}:${two(total % 60)}"
     }
 
     // ponytail: page() is called from composition and click handlers alike, so it reads its two labels synchronously.
@@ -256,9 +337,11 @@ internal object IosDownloads {
             fs.delete(tmp, mustExist = false)
         }
         val artwork = track.thumbnailUrl?.takeIf { it.startsWith("http") }?.let { saveArtwork(it, dir / "$name.jpg") }
+        // The track's own, then the stream's stated length; reading the file is the last resort.
+        val duration = track.durationText ?: route.seconds?.let(::format) ?: fileDuration(target)
         writeIndex(
             saved.value + (savedId to Entry(
-                savedId, track.title, track.artist, target.name, artwork?.name, track.thumbnailUrl, track.durationText,
+                savedId, track.title, track.artist, target.name, artwork?.name, track.thumbnailUrl, duration,
                 track.albumName ?: song.albumName, track.albumId ?: song.albumId, track.artistId ?: song.artistId,
                 track.isExplicit, track.isVideo, route.badge, NSDate().timeIntervalSince1970,
             )),
@@ -295,7 +378,8 @@ internal object IosDownloads {
         val ytId = youtubeSeedFor(song) ?: error(getString(Res.string.download_no_youtube_match))
         // m4a only: AVPlayer can't play the WebM/Opus rungs.
         val stream = StreamResolver.resolveForDownload(ytId, quality.maxKbps, requireM4a = true)
-        return Route("m4a", if (stream.kbps > 0) "AAC · ${stream.kbps} kbps" else null) { sink, progress -> fetchRanged(stream.url, sink, progress) }
+        val stated = Regex("[?&]dur=([0-9.]+)").find(stream.url)?.groupValues?.get(1)?.toDoubleOrNull()
+        return Route("m4a", if (stream.kbps > 0) "AAC · ${stream.kbps} kbps" else null, stated) { sink, progress -> fetchRanged(stream.url, sink, progress) }
     }
 
     /**
