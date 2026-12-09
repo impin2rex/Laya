@@ -950,4 +950,7 @@
     <string name="direct_source_stream">ソースから直接ストリーミング</string>
     <string name="direct_source_stream_subtitle">YouTube より上位のソースから最初の一音で再生し、曲の途中で切り替えません</string>
     <string name="direct_source_stream_in_party">「一緒に聴く」パーティー中はオフ</string>
+    <string name="start_radio">ラジオを開始</string>
+    <string name="radio_started">%1$s ラジオを開始しました</string>
+    <string name="couldnt_load_tracks">これらのトラックを読み込めませんでした</string>
 </resources>

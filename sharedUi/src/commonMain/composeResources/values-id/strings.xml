@@ -950,4 +950,7 @@
     <string name="direct_source_stream">Streaming langsung dari sumber</string>
     <string name="direct_source_stream_subtitle">Putar dari sumber di atas YouTube sejak nada pertama, tanpa beralih di tengah lagu</string>
     <string name="direct_source_stream_in_party">Nonaktif selama kamu di pesta Dengar bersama</string>
+    <string name="start_radio">Mulai radio</string>
+    <string name="radio_started">Radio %1$s dimulai</string>
+    <string name="couldnt_load_tracks">Tidak dapat memuat trek ini</string>
 </resources>

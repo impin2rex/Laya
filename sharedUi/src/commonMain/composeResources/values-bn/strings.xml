@@ -952,4 +952,7 @@
     <string name="direct_source_stream">সরাসরি সোর্স স্ট্রিম</string>
     <string name="direct_source_stream_subtitle">প্রথম সুর থেকেই YouTube-এর উপরের সোর্স থেকে চালান, গানের মাঝে বদল ছাড়াই</string>
     <string name="direct_source_stream_in_party">একসাথে শুনুন পার্টিতে থাকার সময় বন্ধ</string>
+    <string name="start_radio">রেডিও শুরু করুন</string>
+    <string name="radio_started">%1$s রেডিও শুরু হয়েছে</string>
+    <string name="couldnt_load_tracks">এই গানগুলি লোড করা যায়নি</string>
 </resources>

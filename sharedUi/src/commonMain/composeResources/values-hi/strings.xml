@@ -958,4 +958,7 @@
     <string name="direct_source_stream">सीधे सोर्स से स्ट्रीम</string>
     <string name="direct_source_stream_subtitle">पहले सुर से ही YouTube से ऊपर के सोर्स से चलाएं, गाने के बीच में बदलाव नहीं</string>
     <string name="direct_source_stream_in_party">साथ में सुनें पार्टी में रहते समय बंद</string>
+    <string name="start_radio">रेडियो शुरू करें</string>
+    <string name="radio_started">%1$s रेडियो शुरू हुआ</string>
+    <string name="couldnt_load_tracks">ये ट्रैक लोड नहीं हो सके</string>
 </resources>

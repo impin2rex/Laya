@@ -950,4 +950,7 @@
     <string name="direct_source_stream">直接从音源播放</string>
     <string name="direct_source_stream_subtitle">从第一个音符起就用排在 YouTube 之上的音源播放，不在歌曲中途切换</string>
     <string name="direct_source_stream_in_party">加入“一起听”派对时关闭</string>
+    <string name="start_radio">开启电台</string>
+    <string name="radio_started">已开启 %1$s 电台</string>
+    <string name="couldnt_load_tracks">无法加载这些曲目</string>
 </resources>

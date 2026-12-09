@@ -970,4 +970,7 @@
     <string name="direct_source_stream">Прямой поток из источника</string>
     <string name="direct_source_stream_subtitle">Воспроизводить из источников выше YouTube с первой ноты, без смены посреди трека</string>
     <string name="direct_source_stream_in_party">Выключено, пока вы в комнате «Слушать вместе»</string>
+    <string name="start_radio">Запустить радио</string>
+    <string name="radio_started">Радио %1$s запущено</string>
+    <string name="couldnt_load_tracks">Не удалось загрузить эти треки</string>
 </resources>

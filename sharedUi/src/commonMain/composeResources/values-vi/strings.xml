@@ -950,4 +950,7 @@
     <string name="direct_source_stream">Phát trực tiếp từ nguồn</string>
     <string name="direct_source_stream_subtitle">Phát từ các nguồn xếp trên YouTube ngay từ nốt đầu, không đổi giữa bài</string>
     <string name="direct_source_stream_in_party">Tắt khi bạn đang trong phòng Nghe cùng nhau</string>
+    <string name="start_radio">Phát radio</string>
+    <string name="radio_started">Đã bắt đầu radio %1$s</string>
+    <string name="couldnt_load_tracks">Không thể tải các bài hát này</string>
 </resources>

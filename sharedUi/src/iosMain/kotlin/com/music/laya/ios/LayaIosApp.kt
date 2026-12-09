@@ -34,6 +34,7 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Explore
@@ -1519,6 +1520,7 @@ fun LayaIosApp(engine: AudioEngine, onStatusBarLight: (Boolean) -> Unit = {}) {
                             onDismiss = { menuSong = null },
                             onPlayNext = { player.playNext(m) },
                             onAddToQueue = { player.addToQueue(m) },
+                            onStartRadio = { player.startRadio(m) },
                             // Pushed over whatever is under the player, which closes so the page is seen.
                             onOpenAlbum = { sheetMotion.close(); openDetail(it, m.albumName ?: m.title, m.artist, m.thumbnailUrl, BrowseType.ALBUM) },
                             onOpenArtist = { sheetMotion.close(); openDetail(it, m.artist, artistLabel, null, BrowseType.ARTIST) },
@@ -1692,6 +1694,14 @@ fun LayaIosApp(engine: AudioEngine, onStatusBarLight: (Boolean) -> Unit = {}) {
                                         windowWidth = maxWidth,
                                         windowHeight = maxHeight,
                         )
+                                        // The sheet is its own layer over the app, so the app's own SnackbarHost is
+                                        // hidden behind it: messages sent while the player is open (Radio started) show here.
+                                        SnackbarHost(
+                                            snackbar,
+                                            Modifier.align(Alignment.BottomCenter)
+                                                .windowInsetsPadding(WindowInsets.navigationBars)
+                                                .padding(bottom = 16.dp),
+                                        )
                                     }
                                 }
                             }

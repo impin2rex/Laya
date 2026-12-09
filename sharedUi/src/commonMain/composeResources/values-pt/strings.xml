@@ -958,4 +958,7 @@
     <string name="direct_source_stream">Transmissão direta da fonte</string>
     <string name="direct_source_stream_subtitle">Toca das fontes acima do YouTube desde a primeira nota, sem troca no meio da música</string>
     <string name="direct_source_stream_in_party">Desativado enquanto você estiver numa festa Ouvir junto</string>
+    <string name="start_radio">Iniciar rádio</string>
+    <string name="radio_started">Rádio %1$s iniciada</string>
+    <string name="couldnt_load_tracks">Não foi possível carregar essas faixas</string>
 </resources>

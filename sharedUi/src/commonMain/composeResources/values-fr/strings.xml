@@ -958,4 +958,7 @@
     <string name="direct_source_stream">Lecture directe depuis la source</string>
     <string name="direct_source_stream_subtitle">Lit depuis les sources au-dessus de YouTube dès la première note, sans changement en cours de morceau</string>
     <string name="direct_source_stream_in_party">Désactivé pendant une session Écouter ensemble</string>
+    <string name="start_radio">Lancer la radio</string>
+    <string name="radio_started">Radio %1$s démarrée</string>
+    <string name="couldnt_load_tracks">Impossible de charger ces titres</string>
 </resources>

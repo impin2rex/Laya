@@ -958,4 +958,7 @@
     <string name="direct_source_stream">Doğrudan kaynaktan akış</string>
     <string name="direct_source_stream_subtitle">YouTube\'un üstündeki kaynaklardan ilk notadan itibaren çal, şarkı ortasında geçiş yok</string>
     <string name="direct_source_stream_in_party">Birlikte dinle partisindeyken kapalı</string>
+    <string name="start_radio">Radyoyu başlat</string>
+    <string name="radio_started">%1$s radyosu başlatıldı</string>
+    <string name="couldnt_load_tracks">Bu parçalar yüklenemedi</string>
 </resources>

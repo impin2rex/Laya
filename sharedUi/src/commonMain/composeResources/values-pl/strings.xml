@@ -972,4 +972,7 @@
     <string name="direct_source_stream">Strumień prosto ze źródła</string>
     <string name="direct_source_stream_subtitle">Odtwarzaj ze źródeł powyżej YouTube od pierwszej nuty, bez zmiany w trakcie utworu</string>
     <string name="direct_source_stream_in_party">Wyłączone podczas imprezy Słuchajcie razem</string>
+    <string name="start_radio">Uruchom radio</string>
+    <string name="radio_started">Uruchomiono radio %1$s</string>
+    <string name="couldnt_load_tracks">Nie można załadować tych utworów</string>
 </resources>

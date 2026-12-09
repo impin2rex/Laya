@@ -958,4 +958,7 @@
     <string name="direct_source_stream">הזרמה ישירה מהמקור</string>
     <string name="direct_source_stream_subtitle">ניגון ממקורות שמעל YouTube מהצליל הראשון, בלי החלפה באמצע השיר</string>
     <string name="direct_source_stream_in_party">כבוי בזמן שאתה במסיבת להאזין ביחד</string>
+    <string name="start_radio">הפעל רדיו</string>
+    <string name="radio_started">רדיו %1$s הופעל</string>
+    <string name="couldnt_load_tracks">לא ניתן היה לטעון רצועות אלו</string>
 </resources>

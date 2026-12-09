@@ -82,8 +82,10 @@ import platform.Foundation.NSNotificationCenter
 import platform.Foundation.NSOperationQueue
 import com.music.laya.sharedui.resources.Res
 import com.music.laya.sharedui.resources.cant_cast_track
+import com.music.laya.sharedui.resources.couldnt_load_tracks
 import com.music.laya.sharedui.resources.couldnt_play_song
 import com.music.laya.sharedui.resources.no_better_copy
+import com.music.laya.sharedui.resources.radio_started
 import com.music.laya.sharedui.resources.switch_to_youtube_failed
 
 /** Android's rule: googlevideo in bounded ranges (it throttles one long read), any other host in one open request. */
@@ -94,6 +96,8 @@ private const val MAX_RECOVERIES = 3
 
 /** Most AutoPlay tracks queued ahead at once, same as Android's MAX_QUEUED_AUTOPLAY. */
 private const val MAX_AUTOPLAY = 10
+/** Tracks a started station opens with, same as Android's and the desktop's INITIAL_RADIO_TRACKS. */
+private const val INITIAL_RADIO_TRACKS = 24
 
 /** How long a source ranked above YouTube gets before a track starts on YouTube regardless (Android's SUBSTITUTE_TIMEOUT_MS). */
 private const val SUBSTITUTE_TIMEOUT_MS = 20_000L
@@ -452,6 +456,38 @@ class IosPlayer(private val engine: AudioEngine, private val scope: CoroutineSco
         engine.seekTo(ms)
         position.seeks++
         position.report(ms)
+    }
+
+    /**
+     * Starts the station YouTube Music builds around [song], as Android's song menu does. The radio is
+     * fetched before the queue is touched, so a failed request leaves what was playing alone. When [song]
+     * is already playing it keeps playing and the station replaces the queue around it.
+     */
+    fun startRadio(song: Song) {
+        val about = song.videoId
+        if (locked()) return TrackLog.w("Laya", "radio: refused, party controls are locked", about = about)
+        TrackLog.d("Laya", "radio: starting on '${song.title}' (queue ${queue.size}, index $index)", about = about)
+        scope.launch {
+            val seed = youtubeSeedFor(song) ?: song.videoId
+            val fetched = YtMusicRepository.radio(seed)
+            fetched.exceptionOrNull()?.let { TrackLog.w("Laya", "radio: fetch for $seed failed: ${it.message}", about = about) }
+            val related = fetched.getOrNull()
+                .orEmpty().filterNot { it.videoId == song.videoId }.take(INITIAL_RADIO_TRACKS)
+            TrackLog.d("Laya", "radio: seed $seed gave ${fetched.getOrNull()?.size ?: 0} tracks, ${related.size} kept", about = about)
+            if (related.isEmpty()) return@launch IosPlayerHost.showMessage(Res.string.couldnt_load_tracks)
+            val current = queue.getOrNull(index)
+            if (current?.videoId == song.videoId) intent {
+                queue = listOf(current) + related.map { it.asQueueEntry(QueueTier.CONTEXT) }
+                index = 0
+                queueChanged()
+            } else play(listOf(song.copy(radioName = song.title)) + related, 0)
+            TrackLog.d(
+                "Laya",
+                "radio: ${if (current?.videoId == song.videoId) "replaced the queue around" else "started"} the track; queue now ${queue.size}, index $index",
+                about = about,
+            )
+            IosPlayerHost.showMessage(Res.string.radio_started, song.title)
+        }
     }
 
     fun playNext(song: Song) = enqueue(song, next = true)

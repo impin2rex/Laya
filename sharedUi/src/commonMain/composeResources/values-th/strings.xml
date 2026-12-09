@@ -950,4 +950,7 @@
     <string name="direct_source_stream">สตรีมตรงจากแหล่งที่มา</string>
     <string name="direct_source_stream_subtitle">เล่นจากแหล่งที่อยู่เหนือ YouTube ตั้งแต่โน้ตแรก ไม่สลับกลางเพลง</string>
     <string name="direct_source_stream_in_party">ปิดอยู่ขณะอยู่ในปาร์ตี้ฟังด้วยกัน</string>
+    <string name="start_radio">เริ่มวิทยุ</string>
+    <string name="radio_started">เริ่มวิทยุ %1$s แล้ว</string>
+    <string name="couldnt_load_tracks">โหลดแทร็กเหล่านี้ไม่ได้</string>
 </resources>
