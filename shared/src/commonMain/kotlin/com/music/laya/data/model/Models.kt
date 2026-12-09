@@ -432,6 +432,8 @@ data class ShelfItem(
     val thumbnailUrl: String?,
     val videoId: String?,
     val browseId: String?,
+    /** The release's own artist (its menu's "Go to artist"), where a card names one. */
+    val artistId: String? = null,
 )
 
 /**

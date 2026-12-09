@@ -1194,10 +1194,16 @@ object YtMusicRepository {
      * shelves' linked full lists are fetched in place of their first cards.
      */
     suspend fun artistPage(browseId: String): Result<ArtistPage> = call("artist:$browseId") {
-        val parsed = InnertubeParser.parseArtistPage(Innertube.browse(browseId))
-        // No release shelves (Albums, Singles & EPs, Appears on: every card an MPRE… release): their full lists came
-        // back mostly other artists' records. Also takes the top-release card the pages pick from them.
-        val page = parsed.copy(sections = parsed.sections.filterNot { s -> s.items.all { it.browseId?.startsWith("MPRE") == true } })
+        val page = InnertubeParser.parseArtistPage(Innertube.browse(browseId))
+        // Albums / Singles & EPs (discography, MPAD…) also list label compilations the artist is only on, billed to
+        // someone else: K.K.'s "Studio Indipop", Arijit Singh's "Winter Vibes 2026". Keep the artist's own releases.
+        val ownIds = setOfNotNull(browseId, page.subscription?.channelId)
+        fun HomeShelf.ownReleases(): HomeShelf =
+            if (moreBrowseId?.startsWith("MPAD") != true) this
+            else items.filter { it.artistId == null || it.artistId in ownIds }
+                // None left: the page sits under an alias id the cards don't use, so filtering can't tell.
+                .ifEmpty { items }
+                .let { copy(items = it) }
         coroutineScope {
             val fullSongsDeferred = async {
                 page.moreSongsBrowseId?.let { playlistId ->
@@ -1222,7 +1228,7 @@ object YtMusicRepository {
                 }
             }
             val fullSongs = fullSongsDeferred.await()
-            val fullShelves = shelvesDeferred.awaitAll()
+            val fullShelves = shelvesDeferred.awaitAll().map { it.ownReleases() }
             val resolvedSongs = if (!fullSongs.isNullOrEmpty()) fullSongs else page.songs
             page.copy(songs = resolvedSongs, sections = fullShelves)
         }

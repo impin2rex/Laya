@@ -1502,6 +1502,10 @@ object InnertubeParser {
             thumbnailUrl = thumbnails.best(),
             videoId = videoId,
             browseId = resolvedBrowseId,
+            artistId = renderer.o("menu").o("menuRenderer").a("items")?.firstNotNullOfOrNull {
+                it.o("menuNavigationItemRenderer").o("navigationEndpoint").o("browseEndpoint").s("browseId")
+                    ?.takeIf { id -> id.startsWith("UC") }
+            },
         )
     }
 
