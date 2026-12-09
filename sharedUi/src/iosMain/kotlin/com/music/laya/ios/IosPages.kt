@@ -179,6 +179,7 @@ internal sealed interface IosPage {
     data object Spotify : IosPage
     data object Equalizer : IosPage
     data object Sources : IosPage
+    data object LyricsSources : IosPage
     data object ListenTogether : IosPage
     data object Replay : IosPage
     data object Recognize : IosPage

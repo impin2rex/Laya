@@ -953,4 +953,12 @@
     <string name="start_radio">ラジオを開始</string>
     <string name="radio_started">%1$s ラジオを開始しました</string>
     <string name="couldnt_load_tracks">これらのトラックを読み込めませんでした</string>
+    <string name="lyrics_sources_order">ソースはこの順番で試されます。ドラッグして並べ替えられます。音節単位の歌詞が優先されていない限り、歌詞が見つかった最初のソースが採用されます。</string>
+    <string name="prioritize_syllable_lyrics">音節単位の歌詞を優先</string>
+    <string name="prioritize_syllable_lyrics_subtitle">行単位で一致しても、単語ごとの歌詞を求めて検索を続けます</string>
+    <string name="reset_to_default">デフォルトに戻す</string>
+    <string name="paxsenix_api_key">PaxSenix API キー</string>
+    <string name="paxsenix_api_key_missing">PaxSenix API キー — 任意、未設定</string>
+    <string name="paxsenix_api_key_configured">PaxSenix API キー — 設定済み</string>
+    <string name="enabled">有効</string>
 </resources>

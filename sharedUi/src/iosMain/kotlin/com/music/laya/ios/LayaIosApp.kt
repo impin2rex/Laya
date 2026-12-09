@@ -183,6 +183,7 @@ import com.music.laya.ui.screens.SearchScreen
 import com.music.laya.ui.screens.EqualizerScreen
 import com.music.laya.ui.screens.SettingsScreen
 import com.music.laya.ui.screens.SourcesPage
+import com.music.laya.ui.screens.LyricsSourcesPage
 import com.music.laya.ui.screens.ListenTogetherScreen
 import com.music.laya.ui.screens.PartyPing
 import com.music.laya.data.listentogether.JamInviteLink
@@ -1127,6 +1128,7 @@ fun LayaIosApp(engine: AudioEngine, onStatusBarLight: (Boolean) -> Unit = {}) {
                                         onEqualizer = { stack = stack + IosPage.Equalizer },
                                         onOpenReplay = { replayLandingPage = ReplayStoryPage.INTRO; stack = stack + IosPage.Replay },
                                         onSources = { stack = stack + IosPage.Sources },
+                                        onLyricsSources = { stack = stack + IosPage.LyricsSources },
                                         onListenTogether = { stack = stack + IosPage.ListenTogether },
                                         onAccountScrobbling = { stack = stack + IosPage.Account },
                                         onSpotifyCanvasAuth = { stack = stack + IosPage.Account },
@@ -1149,6 +1151,9 @@ fun LayaIosApp(engine: AudioEngine, onStatusBarLight: (Boolean) -> Unit = {}) {
                                     IosPage.Sources -> SourcesPage(
                                         contentPadding = PaddingValues(top = 56.dp, bottom = barHeight),
                                         onVerify = { provider, configId -> verifying = provider to configId },
+                                    )
+                                    IosPage.LyricsSources -> LyricsSourcesPage(
+                                        contentPadding = PaddingValues(top = 56.dp, bottom = barHeight),
                                     )
                                     IosPage.Equalizer -> EqualizerScreen(
                                         contentPadding = PaddingValues(top = 56.dp, bottom = barHeight),

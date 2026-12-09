@@ -961,4 +961,12 @@
     <string name="start_radio">הפעל רדיו</string>
     <string name="radio_started">רדיו %1$s הופעל</string>
     <string name="couldnt_load_tracks">לא ניתן היה לטעון רצועות אלו</string>
+    <string name="lyrics_sources_order">המקורות נבדקים בסדר זה. גרור כדי לשנות סדר. המקור הראשון עם מילים מנצח, אלא אם ניתנת עדיפות למילים לפי הברות.</string>
+    <string name="prioritize_syllable_lyrics">תעדוף מילים לפי הברות</string>
+    <string name="prioritize_syllable_lyrics_subtitle">המשך לחפש מעבר להתאמה של שורה למילים מילה במילה</string>
+    <string name="reset_to_default">אפס לברירת מחדל</string>
+    <string name="paxsenix_api_key">מפתח API של PaxSenix</string>
+    <string name="paxsenix_api_key_missing">מפתח API של PaxSenix — אופציונלי, לא מוגדר</string>
+    <string name="paxsenix_api_key_configured">מפתח API של PaxSenix — מוגדר</string>
+    <string name="enabled">מופעל</string>
 </resources>

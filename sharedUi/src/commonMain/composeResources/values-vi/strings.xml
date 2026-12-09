@@ -953,4 +953,12 @@
     <string name="start_radio">Phát radio</string>
     <string name="radio_started">Đã bắt đầu radio %1$s</string>
     <string name="couldnt_load_tracks">Không thể tải các bài hát này</string>
+    <string name="lyrics_sources_order">Các nguồn được thử theo thứ tự này. Kéo để sắp xếp lại. Nguồn đầu tiên có lời sẽ được sử dụng, trừ khi ưu tiên lời đồng bộ từng từ.</string>
+    <string name="prioritize_syllable_lyrics">Ưu tiên lời đồng bộ từng từ</string>
+    <string name="prioritize_syllable_lyrics_subtitle">Tiếp tục tìm kiếm thay vì dừng lại ở lời đồng bộ từng dòng để tìm lời bài hát đồng bộ từng từ</string>
+    <string name="reset_to_default">Đặt lại về mặc định</string>
+    <string name="paxsenix_api_key">Khóa API PaxSenix</string>
+    <string name="paxsenix_api_key_missing">Khóa API PaxSenix — không bắt buộc, chưa cấu hình</string>
+    <string name="paxsenix_api_key_configured">Khóa API PaxSenix — đã cấu hình</string>
+    <string name="enabled">Đã bật</string>
 </resources>

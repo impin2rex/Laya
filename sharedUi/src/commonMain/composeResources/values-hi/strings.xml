@@ -961,4 +961,12 @@
     <string name="start_radio">रेडियो शुरू करें</string>
     <string name="radio_started">%1$s रेडियो शुरू हुआ</string>
     <string name="couldnt_load_tracks">ये ट्रैक लोड नहीं हो सके</string>
+    <string name="lyrics_sources_order">स्रोत इसी क्रम में आज़माए जाते हैं। क्रम बदलने के लिए खींचें। जब तक सिलेबल लिरिक्स को प्राथमिकता न दी जाए, लिरिक्स वाला पहला स्रोत इस्तेमाल होता है।</string>
+    <string name="prioritize_syllable_lyrics">सिलेबल लिरिक्स को प्राथमिकता दें</string>
+    <string name="prioritize_syllable_lyrics_subtitle">शब्द-दर-शब्द लिरिक्स के लिए लाइन-सिंक मैच के बाद भी खोजना जारी रखें</string>
+    <string name="reset_to_default">डिफ़ॉल्ट पर रीसेट करें</string>
+    <string name="paxsenix_api_key">PaxSenix API कुंजी</string>
+    <string name="paxsenix_api_key_missing">PaxSenix API कुंजी — वैकल्पिक, कॉन्फ़िगर नहीं की गई</string>
+    <string name="paxsenix_api_key_configured">PaxSenix API कुंजी — कॉन्फ़िगर की गई</string>
+    <string name="enabled">चालू</string>
 </resources>

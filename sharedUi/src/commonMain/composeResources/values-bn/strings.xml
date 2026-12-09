@@ -955,4 +955,12 @@
     <string name="start_radio">রেডিও শুরু করুন</string>
     <string name="radio_started">%1$s রেডিও শুরু হয়েছে</string>
     <string name="couldnt_load_tracks">এই গানগুলি লোড করা যায়নি</string>
+    <string name="lyrics_sources_order">এই ক্রমে সোর্সগুলি চেষ্টা করা হয়। ক্রম বদলাতে টেনে আনুন। সিলেবল লিরিক্সকে অগ্রাধিকার না দিলে, লিরিক্স পাওয়া প্রথম সোর্সটিই ব্যবহার হয়।</string>
+    <string name="prioritize_syllable_lyrics">সিলেবল লিরিক্সকে অগ্রাধিকার দিন</string>
+    <string name="prioritize_syllable_lyrics_subtitle">লাইন-সিঙ্ক লিরিক্স পেলেও শব্দ-ধরে-ধরে লিরিক্সের জন্য খোঁজা চালিয়ে যান</string>
+    <string name="reset_to_default">ডিফল্টে ফিরিয়ে দিন</string>
+    <string name="paxsenix_api_key">PaxSenix API কী</string>
+    <string name="paxsenix_api_key_missing">PaxSenix API কী — ঐচ্ছিক, সেট করা নেই</string>
+    <string name="paxsenix_api_key_configured">PaxSenix API কী — সেট করা আছে</string>
+    <string name="enabled">চালু</string>
 </resources>

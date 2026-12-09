@@ -961,4 +961,12 @@
     <string name="start_radio">Lancer la radio</string>
     <string name="radio_started">Radio %1$s démarrée</string>
     <string name="couldnt_load_tracks">Impossible de charger ces titres</string>
+    <string name="lyrics_sources_order">Les sources sont testées dans cet ordre. Faites-les glisser pour les réorganiser. La première source où les paroles sont trouvées l\'emporte, sauf si les paroles par syllabe sont prioritaires.</string>
+    <string name="prioritize_syllable_lyrics">Prioriser les paroles par syllabe</string>
+    <string name="prioritize_syllable_lyrics_subtitle">Continue de chercher au-delà d\'une correspondance synchronisée par ligne pour des paroles mot à mot</string>
+    <string name="reset_to_default">Réinitialiser par défaut</string>
+    <string name="paxsenix_api_key">Clé API PaxSenix</string>
+    <string name="paxsenix_api_key_missing">Clé API PaxSenix — optionnelle, non configurée</string>
+    <string name="paxsenix_api_key_configured">Clé API PaxSenix — configurée</string>
+    <string name="enabled">Activé</string>
 </resources>

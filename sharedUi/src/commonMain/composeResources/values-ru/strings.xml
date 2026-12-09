@@ -973,4 +973,12 @@
     <string name="start_radio">Запустить радио</string>
     <string name="radio_started">Радио %1$s запущено</string>
     <string name="couldnt_load_tracks">Не удалось загрузить эти треки</string>
+    <string name="lyrics_sources_order">Источники пробуются в этом порядке. Перетащите, чтобы изменить порядок. Побеждает первый источник с текстом, если только не приоритизирован текст по слогам.</string>
+    <string name="prioritize_syllable_lyrics">Приоритизировать текст по слогам</string>
+    <string name="prioritize_syllable_lyrics_subtitle">Продолжать поиск после нахождения совпадения по строкам, чтобы найти текст по словам</string>
+    <string name="reset_to_default">Сбросить по умолчанию</string>
+    <string name="paxsenix_api_key">Ключ API PaxSenix</string>
+    <string name="paxsenix_api_key_missing">Ключ API PaxSenix — необязателен, не настроен</string>
+    <string name="paxsenix_api_key_configured">Ключ API PaxSenix — настроен</string>
+    <string name="enabled">Включено</string>
 </resources>

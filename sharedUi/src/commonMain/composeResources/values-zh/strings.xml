@@ -953,4 +953,12 @@
     <string name="start_radio">开启电台</string>
     <string name="radio_started">已开启 %1$s 电台</string>
     <string name="couldnt_load_tracks">无法加载这些曲目</string>
+    <string name="lyrics_sources_order">系统会按此顺序尝试各个来源。拖动即可调整顺序。除非优先使用逐字歌词，否则会采用第一个找到歌词的来源。</string>
+    <string name="prioritize_syllable_lyrics">优先使用逐字歌词</string>
+    <string name="prioritize_syllable_lyrics_subtitle">即使已找到逐行同步的歌词，也继续搜索逐字歌词</string>
+    <string name="reset_to_default">恢复默认设置</string>
+    <string name="paxsenix_api_key">PaxSenix API 密钥</string>
+    <string name="paxsenix_api_key_missing">PaxSenix API 密钥 — 可选，未配置</string>
+    <string name="paxsenix_api_key_configured">PaxSenix API 密钥 — 已配置</string>
+    <string name="enabled">已启用</string>
 </resources>
