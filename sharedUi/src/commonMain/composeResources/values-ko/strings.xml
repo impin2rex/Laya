@@ -983,4 +983,10 @@
     <string name="connection_settings_row">연결</string>
     <string name="connection_language_ko">한국어</string>
     <string name="connection_language_en">English</string>
+
+    <string name="lyrics_manual_title">직접 검색</string>
+    <string name="lyrics_manual_song">곡 제목</string>
+    <string name="lyrics_manual_artist">아티스트</string>
+    <string name="lyrics_manual_search">가사 검색</string>
+    <string name="lyrics_manual_reset">원래 정보로</string>
 </resources>

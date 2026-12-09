@@ -97,6 +97,7 @@ import com.music.laya.data.model.ROW_ART_PX
 import com.music.laya.data.model.artworkAt
 import com.music.laya.data.lyrics.LyricLine
 import kotlinx.coroutines.flow.first
+import com.music.laya.data.lyrics.LyricsOverrides
 import com.music.laya.data.lyrics.LyricsPicks
 import com.music.laya.data.lyrics.LyricsRepository
 import com.music.laya.data.lyrics.LyricsSource
@@ -793,10 +794,12 @@ fun LayaIosApp(engine: AudioEngine, onStatusBarLight: (Boolean) -> Unit = {}) {
     var lyricsChecked by remember(song?.videoId) { mutableStateOf(false) }
     val durationKnown = player.durationMs > 0
     // Per-provider picker state, mirroring MainViewModel: hits are kept so choosing one is instant.
-    var providerStates by remember(song?.videoId) { mutableStateOf(LyricsSource.entries.associateWith { LyricsProviderState.NOT_FETCHED }) }
-    val providerHits = remember(song?.videoId) { mutableMapOf<LyricsSource, LyricsRepository.Result>() }
+    // A title and artist typed by hand in the lyrics drawer replace the track's tags for every provider.
+    val overrideVersion by LyricsOverrides.version.collectAsState()
+    var providerStates by remember(song?.videoId, overrideVersion) { mutableStateOf(LyricsSource.entries.associateWith { LyricsProviderState.NOT_FETCHED }) }
+    val providerHits = remember(song?.videoId, overrideVersion) { mutableMapOf<LyricsSource, LyricsRepository.Result>() }
     // A provider picked by hand for this track earlier, kept across leaving it and coming back.
-    var selectedProvider by remember(song?.videoId) { mutableStateOf(song?.let { LyricsPicks[it.videoId] }) }
+    var selectedProvider by remember(song?.videoId, overrideVersion) { mutableStateOf(if (LyricsOverrides[song?.videoId.orEmpty()] != null) null else song?.let { LyricsPicks[it.videoId] }) }
     fun showLyrics(r: LyricsRepository.Result) { lyrics = r.lines; lyricsSource = r.source; lyricsChecked = true }
     fun fetchProvider(s: LyricsSource?) { // null = the automatic lookup across all enabled providers
         val sg = song ?: return
@@ -805,8 +808,9 @@ fun LayaIosApp(engine: AudioEngine, onStatusBarLight: (Boolean) -> Unit = {}) {
             val sources = if (all) lyricsSourceSet.takeIf { syncedLyrics }.orEmpty() else setOf(s!!)
             // Switched off (or every source unticked): nothing to look up, as MainViewModel.loadLyrics.
             if (sources.isEmpty()) { lyrics = null; lyricsSource = null; lyricsChecked = true; return@launch }
+            val typed = LyricsOverrides[sg.videoId]
             val found = LyricsRepository.lyrics(
-                sg.videoId, sg.title, sg.artist, player.durationMs, sg.albumName, sources,
+                sg.videoId, typed?.title ?: sg.title, typed?.artist ?: sg.artist, player.durationMs, sg.albumName, sources,
                 if (all) AppSettings.lyricsSourceOrder.value else listOf(s!!), all && AppSettings.prioritizeSyllableSync.value,
                 onSourceStarted = { providerStates = providerStates + (it to LyricsProviderState.FETCHING) },
                 onSourceResult = { p, r ->
@@ -827,7 +831,7 @@ fun LayaIosApp(engine: AudioEngine, onStatusBarLight: (Boolean) -> Unit = {}) {
             }
         }
     }
-    LaunchedEffect(song?.videoId, durationKnown, syncedLyrics, lyricsSourceSet) {
+    LaunchedEffect(song?.videoId, durationKnown, syncedLyrics, lyricsSourceSet, overrideVersion) {
         if (song == null || !durationKnown) return@LaunchedEffect
         // The hand-picked provider alone, as MainViewModel.loadLyrics; the usual race only on a miss.
         val pick = selectedProvider?.takeIf { syncedLyrics && it in lyricsSourceSet }

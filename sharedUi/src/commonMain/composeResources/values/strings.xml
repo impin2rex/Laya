@@ -991,4 +991,10 @@
     <string name="connection_settings_row">Connection</string>
     <string name="connection_language_ko">한국어</string>
     <string name="connection_language_en">English</string>
+
+    <string name="lyrics_manual_title">Search by hand</string>
+    <string name="lyrics_manual_song">Song title</string>
+    <string name="lyrics_manual_artist">Artist</string>
+    <string name="lyrics_manual_search">Search lyrics</string>
+    <string name="lyrics_manual_reset">Use the track\'s own</string>
 </resources>

@@ -1,0 +1,252 @@
+diff --git a/shared/src/commonMain/kotlin/com/music/laya/data/lyrics/LyricsOverrides.kt b/shared/src/commonMain/kotlin/com/music/laya/data/lyrics/LyricsOverrides.kt
+new file mode 100644
+index 0000000..189d544
+--- /dev/null
++++ b/shared/src/commonMain/kotlin/com/music/laya/data/lyrics/LyricsOverrides.kt
+@@ -0,0 +1,31 @@
++package com.music.laya.data.lyrics
++
++import kotlinx.atomicfu.locks.SynchronizedObject
++import kotlinx.atomicfu.locks.synchronized
++import kotlinx.coroutines.flow.MutableStateFlow
++import kotlinx.coroutines.flow.update
++
++/**
++ * A title and artist typed by hand in the lyrics drawer, per track, for as long as the app runs: for the song whose
++ * tags don't match how the catalogues name it (a romanised title, a featuring credit, a Korean song filed under its
++ * Korean name). Every source is then asked with these instead of the track's own, and the lookup is redone.
++ */
++object LyricsOverrides {
++    data class Query(val title: String, val artist: String)
++
++    private val lock = SynchronizedObject()
++    private val queries = mutableMapOf<String, Query>()
++
++    /** Bumped on every change, so a player that keys its lookup on this one redoes it. */
++    val version = MutableStateFlow(0)
++
++    operator fun get(videoId: String): Query? = synchronized(lock) { queries[videoId] }
++
++    /** A blank [query] title clears the override and goes back to the track's own tags. */
++    operator fun set(videoId: String, query: Query?) {
++        synchronized(lock) {
++            if (query == null || query.title.isBlank()) queries.remove(videoId) else queries[videoId] = query
++        }
++        version.update { it + 1 }
++    }
++}
+diff --git a/sharedUi/src/commonMain/composeResources/values-ko/strings.xml b/sharedUi/src/commonMain/composeResources/values-ko/strings.xml
+index e102ab7..655fadc 100644
+--- a/sharedUi/src/commonMain/composeResources/values-ko/strings.xml
++++ b/sharedUi/src/commonMain/composeResources/values-ko/strings.xml
+@@ -983,4 +983,10 @@
+     <string name="connection_settings_row">연결</string>
+     <string name="connection_language_ko">한국어</string>
+     <string name="connection_language_en">English</string>
++
++    <string name="lyrics_manual_title">직접 검색</string>
++    <string name="lyrics_manual_song">곡 제목</string>
++    <string name="lyrics_manual_artist">아티스트</string>
++    <string name="lyrics_manual_search">가사 검색</string>
++    <string name="lyrics_manual_reset">원래 정보로</string>
+ </resources>
+diff --git a/sharedUi/src/commonMain/composeResources/values/strings.xml b/sharedUi/src/commonMain/composeResources/values/strings.xml
+index 97edddb..1890b06 100644
+--- a/sharedUi/src/commonMain/composeResources/values/strings.xml
++++ b/sharedUi/src/commonMain/composeResources/values/strings.xml
+@@ -991,4 +991,10 @@
+     <string name="connection_settings_row">Connection</string>
+     <string name="connection_language_ko">한국어</string>
+     <string name="connection_language_en">English</string>
++
++    <string name="lyrics_manual_title">Search by hand</string>
++    <string name="lyrics_manual_song">Song title</string>
++    <string name="lyrics_manual_artist">Artist</string>
++    <string name="lyrics_manual_search">Search lyrics</string>
++    <string name="lyrics_manual_reset">Use the track\'s own</string>
+ </resources>
+diff --git a/sharedUi/src/commonMain/kotlin/com/music/laya/ui/player/LyricsProviderSheet.kt b/sharedUi/src/commonMain/kotlin/com/music/laya/ui/player/LyricsProviderSheet.kt
+index 8db85b8..b2c1f69 100644
+--- a/sharedUi/src/commonMain/kotlin/com/music/laya/ui/player/LyricsProviderSheet.kt
++++ b/sharedUi/src/commonMain/kotlin/com/music/laya/ui/player/LyricsProviderSheet.kt
+@@ -9,6 +9,16 @@ import androidx.compose.foundation.layout.Column
+ import androidx.compose.foundation.layout.Row
+ import androidx.compose.foundation.layout.Spacer
+ import androidx.compose.foundation.layout.fillMaxWidth
++import androidx.compose.foundation.layout.height
++import androidx.compose.foundation.border
++import androidx.compose.foundation.shape.RoundedCornerShape
++import androidx.compose.foundation.text.BasicTextField
++import androidx.compose.foundation.text.KeyboardActions
++import androidx.compose.foundation.text.KeyboardOptions
++import androidx.compose.ui.graphics.SolidColor
++import androidx.compose.ui.text.input.ImeAction
++import com.music.laya.data.lyrics.LyricsOverrides
++import com.music.laya.data.model.Song
+ import androidx.compose.foundation.layout.padding
+ import androidx.compose.foundation.layout.size
+ import androidx.compose.foundation.layout.width
+@@ -59,6 +69,8 @@ internal fun LyricsProviderSheet(
+     onSelect: (LyricsSource) -> Unit,
+     onDismiss: () -> Unit,
+     modifier: Modifier = Modifier,
++    /** The playing track; with it the drawer offers a search by hand (title and artist) when the tags don't find it. */
++    manualSearchFor: Song? = null,
+ ) {
+     val savedOrder by PlayerSettings.lyricsSourceOrder.collectAsStateWithLifecycle()
+     val sources = remember(savedOrder) { LyricsSource.ordered(savedOrder) }
+@@ -77,6 +89,10 @@ internal fun LyricsProviderSheet(
+             modifier = Modifier.fillMaxWidth(),
+             verticalArrangement = Arrangement.spacedBy(6.dp),
+         ) {
++            if (manualSearchFor != null) {
++                ManualLyricsSearch(manualSearchFor, onDone = onDismiss)
++                Spacer(Modifier.height(6.dp))
++            }
+             sources.forEach { source ->
+                 LyricsProviderRow(
+                     source = source,
+@@ -183,3 +199,71 @@ private fun LyricsProviderRow(
+         }
+     }
+ }
++
++
++/** Title and artist fields over the track's own, and Search: asks every provider again with what was typed. */
++@Composable
++private fun ManualLyricsSearch(song: Song, onDone: () -> Unit) {
++    val current = LyricsOverrides[song.videoId]
++    var title by remember(song.videoId) { mutableStateOf(current?.title ?: song.title) }
++    var artist by remember(song.videoId) { mutableStateOf(current?.artist ?: song.artist) }
++    val haptics = rememberHaptics()
++    fun search() {
++        haptics.play(Haptic.Select)
++        LyricsOverrides[song.videoId] = LyricsOverrides.Query(title.trim(), artist.trim())
++        onDone()
++    }
++    Column(
++        Modifier.fillMaxWidth().clip(ROW_SHAPE).background(Color.White.copy(alpha = 0.05f)).padding(14.dp),
++        verticalArrangement = Arrangement.spacedBy(8.dp),
++    ) {
++        Text(
++            stringResource(Res.string.lyrics_manual_title),
++            style = MaterialTheme.typography.titleSmall,
++            color = Color.White,
++        )
++        ManualField(title, { title = it }, stringResource(Res.string.lyrics_manual_song), ImeAction.Next, ::search)
++        ManualField(artist, { artist = it }, stringResource(Res.string.lyrics_manual_artist), ImeAction.Search, ::search)
++        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
++            Box(
++                Modifier.weight(1f).height(44.dp).clip(CircleShape).background(Color.White)
++                    .clickable(enabled = title.isNotBlank(), onClick = ::search),
++                contentAlignment = Alignment.Center,
++            ) {
++                Text(
++                    stringResource(Res.string.lyrics_manual_search),
++                    color = Color.Black.copy(alpha = if (title.isNotBlank()) 1f else 0.4f),
++                    fontWeight = FontWeight.W700,
++                )
++            }
++            if (current != null) {
++                Box(
++                    Modifier.height(44.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.12f))
++                        .clickable { LyricsOverrides[song.videoId] = null; onDone() }.padding(horizontal = 16.dp),
++                    contentAlignment = Alignment.Center,
++                ) { Text(stringResource(Res.string.lyrics_manual_reset), color = Color.White) }
++            }
++        }
++    }
++}
++
++@Composable
++private fun ManualField(value: String, onChange: (String) -> Unit, hint: String, ime: ImeAction, onGo: () -> Unit) {
++    Box(
++        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
++            .border(1.dp, Color.White.copy(alpha = 0.22f), RoundedCornerShape(12.dp))
++            .padding(horizontal = 12.dp, vertical = 10.dp),
++    ) {
++        if (value.isEmpty()) Text(hint, color = Color.White.copy(alpha = 0.4f))
++        BasicTextField(
++            value = value,
++            onValueChange = onChange,
++            singleLine = true,
++            textStyle = MaterialTheme.typography.bodyLarge.copy(color = Color.White),
++            cursorBrush = SolidColor(Color.White),
++            keyboardOptions = KeyboardOptions(imeAction = ime),
++            keyboardActions = KeyboardActions(onSearch = { onGo() }),
++            modifier = Modifier.fillMaxWidth(),
++        )
++    }
++}
+diff --git a/sharedUi/src/commonMain/kotlin/com/music/laya/ui/player/NowPlayingScreen.kt b/sharedUi/src/commonMain/kotlin/com/music/laya/ui/player/NowPlayingScreen.kt
+index f618cc0..323d0b6 100644
+--- a/sharedUi/src/commonMain/kotlin/com/music/laya/ui/player/NowPlayingScreen.kt
++++ b/sharedUi/src/commonMain/kotlin/com/music/laya/ui/player/NowPlayingScreen.kt
+@@ -1649,6 +1649,7 @@ fun NowPlayingScreen(
+                 states = lyricsProviderStates,
+                 onSelect = onSelectLyricsProvider,
+                 onDismiss = { showLyricsProviders = false },
++                manualSearchFor = song,
+             )
+         }
+         if (showAudioPipeline) {
+diff --git a/sharedUi/src/commonMain/kotlin/com/music/laya/ui/player/PlayerSidePanels.kt b/sharedUi/src/commonMain/kotlin/com/music/laya/ui/player/PlayerSidePanels.kt
+index 7ff2c2b..7d668fc 100644
+--- a/sharedUi/src/commonMain/kotlin/com/music/laya/ui/player/PlayerSidePanels.kt
++++ b/sharedUi/src/commonMain/kotlin/com/music/laya/ui/player/PlayerSidePanels.kt
+@@ -130,6 +130,7 @@ fun LyricsSidePanel(
+                 states = lyricsProviderStates,
+                 onSelect = onSelectLyricsProvider,
+                 onDismiss = { showLyricsProviders = false },
++                manualSearchFor = song,
+             )
+         }
+     }
+diff --git a/sharedUi/src/iosMain/kotlin/com/music/laya/ios/LayaIosApp.kt b/sharedUi/src/iosMain/kotlin/com/music/laya/ios/LayaIosApp.kt
+index f450feb..8312f6a 100644
+--- a/sharedUi/src/iosMain/kotlin/com/music/laya/ios/LayaIosApp.kt
++++ b/sharedUi/src/iosMain/kotlin/com/music/laya/ios/LayaIosApp.kt
+@@ -97,6 +97,7 @@ import com.music.laya.data.model.ROW_ART_PX
+ import com.music.laya.data.model.artworkAt
+ import com.music.laya.data.lyrics.LyricLine
+ import kotlinx.coroutines.flow.first
++import com.music.laya.data.lyrics.LyricsOverrides
+ import com.music.laya.data.lyrics.LyricsPicks
+ import com.music.laya.data.lyrics.LyricsRepository
+ import com.music.laya.data.lyrics.LyricsSource
+@@ -793,10 +794,12 @@ fun LayaIosApp(engine: AudioEngine, onStatusBarLight: (Boolean) -> Unit = {}) {
+     var lyricsChecked by remember(song?.videoId) { mutableStateOf(false) }
+     val durationKnown = player.durationMs > 0
+     // Per-provider picker state, mirroring MainViewModel: hits are kept so choosing one is instant.
+-    var providerStates by remember(song?.videoId) { mutableStateOf(LyricsSource.entries.associateWith { LyricsProviderState.NOT_FETCHED }) }
+-    val providerHits = remember(song?.videoId) { mutableMapOf<LyricsSource, LyricsRepository.Result>() }
++    // A title and artist typed by hand in the lyrics drawer replace the track's tags for every provider.
++    val overrideVersion by LyricsOverrides.version.collectAsState()
++    var providerStates by remember(song?.videoId, overrideVersion) { mutableStateOf(LyricsSource.entries.associateWith { LyricsProviderState.NOT_FETCHED }) }
++    val providerHits = remember(song?.videoId, overrideVersion) { mutableMapOf<LyricsSource, LyricsRepository.Result>() }
+     // A provider picked by hand for this track earlier, kept across leaving it and coming back.
+-    var selectedProvider by remember(song?.videoId) { mutableStateOf(song?.let { LyricsPicks[it.videoId] }) }
++    var selectedProvider by remember(song?.videoId, overrideVersion) { mutableStateOf(if (LyricsOverrides[song?.videoId.orEmpty()] != null) null else song?.let { LyricsPicks[it.videoId] }) }
+     fun showLyrics(r: LyricsRepository.Result) { lyrics = r.lines; lyricsSource = r.source; lyricsChecked = true }
+     fun fetchProvider(s: LyricsSource?) { // null = the automatic lookup across all enabled providers
+         val sg = song ?: return
+@@ -805,8 +808,9 @@ fun LayaIosApp(engine: AudioEngine, onStatusBarLight: (Boolean) -> Unit = {}) {
+             val sources = if (all) lyricsSourceSet.takeIf { syncedLyrics }.orEmpty() else setOf(s!!)
+             // Switched off (or every source unticked): nothing to look up, as MainViewModel.loadLyrics.
+             if (sources.isEmpty()) { lyrics = null; lyricsSource = null; lyricsChecked = true; return@launch }
++            val typed = LyricsOverrides[sg.videoId]
+             val found = LyricsRepository.lyrics(
+-                sg.videoId, sg.title, sg.artist, player.durationMs, sg.albumName, sources,
++                sg.videoId, typed?.title ?: sg.title, typed?.artist ?: sg.artist, player.durationMs, sg.albumName, sources,
+                 if (all) AppSettings.lyricsSourceOrder.value else listOf(s!!), all && AppSettings.prioritizeSyllableSync.value,
+                 onSourceStarted = { providerStates = providerStates + (it to LyricsProviderState.FETCHING) },
+                 onSourceResult = { p, r ->
+@@ -827,7 +831,7 @@ fun LayaIosApp(engine: AudioEngine, onStatusBarLight: (Boolean) -> Unit = {}) {
+             }
+         }
+     }
+-    LaunchedEffect(song?.videoId, durationKnown, syncedLyrics, lyricsSourceSet) {
++    LaunchedEffect(song?.videoId, durationKnown, syncedLyrics, lyricsSourceSet, overrideVersion) {
+         if (song == null || !durationKnown) return@LaunchedEffect
+         // The hand-picked provider alone, as MainViewModel.loadLyrics; the usual race only on a miss.
+         val pick = selectedProvider?.takeIf { syncedLyrics && it in lyricsSourceSet }
