@@ -107,6 +107,11 @@ enum class LyricsSource(
         wordSynced = false,
         hidden = true,
     ),
+    ALSONG(
+        label = "ALSong",
+        detail = "Whole lines, hand-timed and strong on Korean music",
+        wordSynced = false,
+    ),
     KUGOU(
         label = "KuGou",
         detail = "Whole lines, strong outside the English catalogue",

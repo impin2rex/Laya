@@ -193,6 +193,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.Job
 import com.music.laya.sharedui.resources.search_addons_none
+import com.music.laya.ui.onboarding.ConnectionSetupScreen
 import com.music.laya.ui.onboarding.OnboardingScreen
 import androidx.compose.animation.EnterTransition
 import androidx.compose.material.icons.rounded.Settings
@@ -244,6 +245,9 @@ fun LayaIosApp(engine: AudioEngine, onStatusBarLight: (Boolean) -> Unit = {}) {
     val shuffle by AppSettings.shuffleEnabled.collectAsState()
     val autoplay by AppSettings.autoplay.collectAsState()
     val onboardingComplete by AppSettings.onboardingComplete.collectAsState()
+    val connectionSetupDone by AppSettings.connectionSetupDone.collectAsState()
+    // Settings > Connection reopens the first-run screen.
+    var connectionOpen by remember { mutableStateOf(false) }
     val swipeNext by AppSettings.swipeToPlayNext.collectAsState()
     val themeMode by AppSettings.themeMode.collectAsState()
     val systemFont by AppSettings.systemFont.collectAsState()
@@ -848,7 +852,7 @@ fun LayaIosApp(engine: AudioEngine, onStatusBarLight: (Boolean) -> Unit = {}) {
     // plays the first addon hit (what tapping a row in the Addons tab does).
     LaunchedEffect(Unit) {
         val env = NSProcessInfo.processInfo.environment
-        if (env.keys.any { it.toString().startsWith("LAYA_") }) AppSettings.setOnboardingComplete() // hooks skip the intro
+        if (env.keys.any { it.toString().startsWith("LAYA_") }) { AppSettings.setOnboardingComplete(); AppSettings.connectionSetupDone.value = true } // hooks skip the intro
         if (env["LAYA_NERD"] != null) AppSettings.setShowNerdStats(true)
         (env["LAYA_CROSSFADE"] as? String)?.toIntOrNull()?.let(AppSettings::setCrossfadeSeconds)
         if (env["LAYA_AUTOMIX"] != null) AppSettings.setSmartFadeEnabled(env["LAYA_AUTOMIX"] == "1")
@@ -1127,6 +1131,7 @@ fun LayaIosApp(engine: AudioEngine, onStatusBarLight: (Boolean) -> Unit = {}) {
                                         onOpenReplay = { replayLandingPage = ReplayStoryPage.INTRO; stack = stack + IosPage.Replay },
                                         onSources = { stack = stack + IosPage.Sources },
                                         onListenTogether = { stack = stack + IosPage.ListenTogether },
+                                        onConnection = { connectionOpen = true },
                                         onAccountScrobbling = { stack = stack + IosPage.Account },
                                         onSpotifyCanvasAuth = { stack = stack + IosPage.Account },
                                         onEditSignatureApi = { editingSignatureApi = true },
@@ -1503,6 +1508,36 @@ fun LayaIosApp(engine: AudioEngine, onStatusBarLight: (Boolean) -> Unit = {}) {
                             onNameChosen = {}, // Phase 6: Listen Together nickname
                             onSignIn = { showLogin = true },
                             onFinish = AppSettings::setOnboardingComplete,
+                        )
+                    }
+
+                    // Before the welcome on a first run (it draws over it), and from Settings > Connection.
+                    AnimatedVisibility(
+                        visible = !connectionSetupDone || connectionOpen,
+                        enter = EnterTransition.None,
+                        exit = slideOutVertically { it },
+                    ) {
+                        val wgScope by AppSettings.proxyScope.collectAsState()
+                        val wgConf by AppSettings.wireGuardConf.collectAsState()
+                        val wgCustom by AppSettings.customProxy.collectAsState()
+                        ConnectionSetupScreen(
+                            initialScope = wgScope,
+                            initialConf = wgConf,
+                            initialCustomProxy = wgCustom,
+                            tunnelUp = if (wgConf.isBlank()) null else IosConnection.native?.tunnelUp(),
+                            onPickFile = { done ->
+                                IosConnection.native?.pickConf(object : ConfSink {
+                                    override fun deliver(text: String?) = done(text)
+                                }) ?: done(null)
+                            },
+                            readClipboard = IosConnection::clipboardText,
+                            language = IosConnection.language(),
+                            onApply = { newScope, conf, custom, lang, restart ->
+                                AppSettings.setConnection(newScope, conf, custom)
+                                IosConnection.setLanguage(lang)
+                                connectionOpen = false
+                                if (restart) IosConnection.exitSoon()
+                            },
                         )
                     }
 

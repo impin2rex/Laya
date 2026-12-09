@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Dev builds allow cleartext everywhere (see the dev manifest). Once a
+  network security config is set, android:usesCleartextTraffic is ignored, so
+  the dev overlay of the config has to say it itself.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>

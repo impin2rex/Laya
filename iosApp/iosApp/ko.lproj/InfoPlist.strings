@@ -1,0 +1,4 @@
+"NSMicrophoneUsageDescription" = "음성으로 검색하거나 주변에서 재생 중인 노래를 인식할 때 Laya가 마이크로 소리를 듣습니다.";
+"NSSpeechRecognitionUsageDescription" = "말한 내용을 노래, 아티스트, 앨범, 플레이리스트 검색어로 바꾸기 위해 Laya가 사용합니다.";
+"NSPhotoLibraryAddUsageDescription" = "저장을 누르면 Laya가 Replay와 가사 카드를 사진 보관함에 저장합니다.";
+"NSLocalNetworkUsageDescription" = "Wi-Fi에 있는 Chromecast와 Google Cast 스피커를 찾아 음악을 재생할 수 있게 하려고 Laya가 사용합니다.";

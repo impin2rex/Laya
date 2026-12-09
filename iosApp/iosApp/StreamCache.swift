@@ -191,6 +191,7 @@ final class StreamCache {
                 let config = URLSessionConfiguration.default
                 config.timeoutIntervalForRequest = 20
                 config.httpMaximumConnectionsPerHost = 1
+                NetProxy.apply(to: config)
                 let ops = OperationQueue()
                 ops.underlyingQueue = cache.queue
                 ops.maxConcurrentOperationCount = 1

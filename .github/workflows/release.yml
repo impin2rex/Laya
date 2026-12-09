@@ -342,6 +342,12 @@ jobs:
 
       - run: chmod +x gradlew
 
+      # wireguard-go (native/wgproxy) is built into a framework by XcodeGen's preGenCommand.
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.24'
+
       - name: Generate Xcode project
         run: |
           xcodebuild -version

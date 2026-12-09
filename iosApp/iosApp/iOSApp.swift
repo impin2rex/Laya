@@ -11,6 +11,9 @@ struct iOSApp: App {
     static let castNative = CastNativeImpl()
 
     init() {
+        // The tunnel first: Kotlin's network clients read whether it is up when they are created.
+        WireGuardTunnel.startIfNeeded()
+        IosConnection.shared.native = WireGuardNativeImpl()
         IosKaraoke.shared.native = KaraokeNativeImpl()
         IosAutomix.shared.native = AutomixNativeImpl()
         IosLyricsVideo.shared.native = LyricsVideoNativeImpl()

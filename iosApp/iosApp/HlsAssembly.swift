@@ -75,6 +75,7 @@ enum HlsAssembly {
         let config = URLSessionConfiguration.ephemeral
         config.timeoutIntervalForRequest = 30
         config.httpMaximumConnectionsPerHost = window
+        NetProxy.apply(to: config)
         let session = URLSession(configuration: config)
         var ok = true
         defer {
