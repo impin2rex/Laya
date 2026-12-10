@@ -30,6 +30,7 @@ object DesktopStrings {
         DesktopLanguage("id", "Bahasa Indonesia"),
         DesktopLanguage("it", "Italiano"),
         DesktopLanguage("ja", "日本語"),
+        DesktopLanguage("ko", "한국어"),
         DesktopLanguage("pl", "Polski"),
         DesktopLanguage("pt", "Português"),
         DesktopLanguage("ru", "Русский"),
@@ -132,7 +133,7 @@ object DesktopStrings {
         val m10 = n % 10
         val m100 = n % 100
         return when (lang) {
-            "ja", "zh", "th", "vi", "id" -> "other"
+            "ja", "ko", "zh", "th", "vi", "id" -> "other"
             "fr" -> if (n == 0 || n == 1) "one" else "other"
             "hi", "bn" -> if (n == 0 || n == 1) "one" else "other"
             "he" -> when (n) { 1 -> "one"; 2 -> "two"; else -> "other" }
