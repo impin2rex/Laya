@@ -433,6 +433,8 @@ fun TvLockup(
     aspectRatio: Float = 1f,
     onLongClick: (() -> Unit)? = null,
     overlay: (@Composable BoxScope.() -> Unit)? = null,
+    /** The service a playlist lives on, as a small mark before its title (see playlistSourceLogo). */
+    source: org.jetbrains.compose.resources.DrawableResource? = null,
 ) {
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
@@ -465,14 +467,20 @@ fun TvLockup(
                 .padding(top = 8.dp),
             horizontalAlignment = if (circle) Alignment.CenterHorizontally else Alignment.Start,
         ) {
-            Text(
-                text = title,
-                style = TvType.CardTitle,
-                color = if (focused) TvGlass.TextPrimary else TvGlass.TextPrimary.copy(alpha = 0.86f),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                textAlign = if (circle) TextAlign.Center else TextAlign.Start,
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (source != null) {
+                    com.music.laya.ui.components.SourceBadge(source, size = 12.dp, tint = TvGlass.TextSecondary)
+                    Spacer(Modifier.width(5.dp))
+                }
+                Text(
+                    text = title,
+                    style = TvType.CardTitle,
+                    color = if (focused) TvGlass.TextPrimary else TvGlass.TextPrimary.copy(alpha = 0.86f),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    textAlign = if (circle) TextAlign.Center else TextAlign.Start,
+                )
+            }
             if (!subtitle.isNullOrBlank()) {
                 Text(
                     text = subtitle,

@@ -654,8 +654,8 @@
     <string name="playlist">плейлист</string>
     <string name="open">Открыть</string>
     <string name="open_playlist">Открыть плейлист</string>
-    <string name="pin">Закрепить</string>
-    <string name="unpin">Открепить</string>
+    <string name="pin">Закрепить в библиотеке</string>
+    <string name="unpin">Открепить в библиотеке</string>
     <string name="rename">Переименовать</string>
     <string name="downloading">Загрузка</string>
     <string name="delete_playlist">Удалить плейлист</string>
@@ -1488,6 +1488,12 @@
     <string name="direct_source_stream">Прямой поток из источника</string>
     <string name="direct_source_stream_subtitle">Воспроизводить из источников выше YouTube с первой ноты, без смены посреди трека</string>
     <string name="direct_source_stream_in_party">Выключено, пока вы в комнате «Слушать вместе»</string>
+    <string name="youtube_music">YouTube Music</string>
+    <string name="spotify_no_match">Песен без совпадения в Spotify: %1$d</string>
+    <string name="spotify_like_sync">Синхронизировать лайки со Spotify</string>
+    <string name="spotify_like_sync_summary">♡ также сохраняет в «Любимые треки» Spotify и удаляет оттуда</string>
+    <string name="spotify_like_no_match">Лайк только в YouTube Music: нет совпадения в Spotify</string>
+    <string name="spotify_like_failed">Не удалось обновить «Любимые треки» Spotify</string>
     <string name="home_customize">Настроить главную</string>
     <string name="home_customize_button">Настроить</string>
     <string name="home_customize_body">Отметьте разделы, которые показывает главная, и перетащите их в нужном порядке.</string>
@@ -1496,4 +1502,14 @@
     <string name="home_spotify_charts">Чарты Spotify</string>
     <string name="home_spotify_for_you">Рекомендации Spotify</string>
     <string name="home_spotify_sign_in">Войдите в Spotify, чтобы добавить это</string>
+    <string name="save_to">Сохранить в</string>
+    <string name="saved_to_spotify_account">Сохраняется в вашем аккаунте Spotify</string>
+    <string name="cover_photo">Обложка</string>
+    <string name="add_photo">Добавить фото</string>
+    <string name="spotify_playlist_created">«%1$s» создан в Spotify</string>
+    <string name="spotify_playlist_failed">Не удалось создать плейлист в Spotify</string>
+    <string name="spotify_cover_failed">Плейлист создан, но Spotify не принял фото</string>
+    <string name="crop_photo">Обрезать фото</string>
+    <string name="add_songs">Добавить треки</string>
+    <string name="search_for_songs">Поиск треков</string>
 </resources>

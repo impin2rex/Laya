@@ -298,6 +298,7 @@
     <string name="lyrics_share_making_video">動画を作成中…</string>
     <string name="top_result">トップ結果</string>
     <string name="something_went_wrong">問題が発生しました</string>
+    <string name="done">完了</string>
     <string name="home_customize">ホームをカスタマイズ</string>
     <string name="home_customize_button">カスタマイズ</string>
     <string name="home_customize_body">ホームに表示するセクションにチェックを入れ、ドラッグして好きな順に並べ替えます。</string>

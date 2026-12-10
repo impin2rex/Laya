@@ -296,6 +296,10 @@
     <string name="tv_home_dial_unpin">เลิกปักหมุด</string>
     <string name="tv_home_dial_more">ตัวเลือกเพิ่มเติม</string>
     <string name="tv_settings_home_dial_grid">3 × %1$d</string>
+    <string name="tv_spotify_sign_in_here">ลงชื่อเข้าใช้บนทีวีเครื่องนี้</string>
+    <string name="tv_spotify_paste_cookie">หรือวางคุกกี้ sp_dc</string>
+    <string name="tv_spotify_connect">เชื่อมต่อ</string>
+    <string name="tv_blurb_spotify">เพลย์ลิสต์ Spotify ของคุณในคลังเพลง, Spotify Canvas ด้านหลังหน้ากำลังเล่น และเพลงที่ถูกใจซิงค์ตรงกัน</string>
     <string name="tv_home_section_shown">แสดง</string>
     <string name="tv_home_section_hidden">ซ่อน</string>
 </resources>

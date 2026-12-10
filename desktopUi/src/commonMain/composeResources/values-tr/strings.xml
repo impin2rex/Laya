@@ -299,6 +299,7 @@
     <string name="lyrics_share_making_video">Video hazırlanıyor…</string>
     <string name="top_result">En iyi sonuç</string>
     <string name="something_went_wrong">Bir şeyler ters gitti</string>
+    <string name="done">Tamam</string>
     <string name="home_customize">Ana sayfayı özelleştir</string>
     <string name="home_customize_button">Özelleştir</string>
     <string name="home_customize_body">Ana sayfada gösterilecek bölümleri işaretle ve istediğin sıraya sürükle.</string>

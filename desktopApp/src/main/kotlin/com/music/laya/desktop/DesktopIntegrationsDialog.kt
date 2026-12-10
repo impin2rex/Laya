@@ -1,5 +1,6 @@
 package com.music.laya.desktop
 
+import com.music.laya.data.settings.AppSettings
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -148,6 +149,14 @@ private fun SpotifySection(spotify: DesktopSpotifyConnection) {
             },
         )
         if (spotify.connected) {
+            DesktopCardRule()
+            val likeSync by AppSettings.spotifyLikeSync.collectAsState()
+            PanelSwitchRow(
+                title = DesktopStrings["spotify_like_sync", "Sync likes with Spotify"],
+                subtitle = DesktopStrings["spotify_like_sync_summary", "♡ also saves to and removes from Spotify Liked Songs"],
+                checked = likeSync,
+                onCheckedChange = AppSettings::setSpotifyLikeSync,
+            )
             DesktopCardRule()
             PanelActionRow(
                 title = DesktopStrings["d_your_playlists", "Your playlists"],

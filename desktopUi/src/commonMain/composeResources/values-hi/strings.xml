@@ -299,6 +299,7 @@
     <string name="lyrics_share_making_video">वीडियो बनाया जा रहा है…</string>
     <string name="top_result">शीर्ष परिणाम</string>
     <string name="something_went_wrong">कुछ गड़बड़ हो गई</string>
+    <string name="done">हो गया</string>
     <string name="home_customize">होम कस्टमाइज़ करें</string>
     <string name="home_customize_button">कस्टमाइज़ करें</string>
     <string name="home_customize_body">होम पर दिखने वाले सेक्शन चुनें और उन्हें अपनी पसंद के क्रम में खींचें।</string>

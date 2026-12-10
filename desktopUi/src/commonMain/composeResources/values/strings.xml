@@ -299,6 +299,7 @@
     <string name="lyrics_share_making_video">Making the video…</string>
     <string name="top_result">Top result</string>
     <string name="something_went_wrong">Something went wrong</string>
+    <string name="done">Done</string>
     <string name="home_customize">Customize Home</string>
     <string name="home_customize_button">Customize</string>
     <string name="home_customize_body">Tick the sections Home shows and drag them into the order you like.</string>

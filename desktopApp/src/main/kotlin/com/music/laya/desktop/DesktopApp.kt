@@ -1,5 +1,14 @@
 package com.music.laya.desktop
 
+import androidx.compose.material.icons.rounded.Add
+import com.music.laya.ui.addsongs.AddSongsDialog
+import com.music.laya.data.DetailFilter
+import androidx.compose.ui.draw.rotate
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.ArrowUpward
+import androidx.compose.material.icons.automirrored.rounded.Sort
+import com.music.laya.data.detailOrder
+import com.music.laya.data.settings.SongSort
 import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.material.icons.rounded.Storage
@@ -323,8 +332,13 @@ import com.music.laya.data.model.isSameTrackAs
 import com.music.laya.data.model.playingRowMatcher
 import com.music.laya.data.model.isUnresolvedSpotify
 import com.music.laya.data.spotify.SPOTIFY_PAGE_PREFIX
+import com.music.laya.data.spotify.SpotifyAccount
+import com.music.laya.data.spotify.libraryPlaylists
 import com.music.laya.data.spotify.SpotifyLibrary
+import com.music.laya.ui.screens.spotifyShelfItems
+import com.music.laya.ui.screens.liveLibraryShelf
 import com.music.laya.sharedui.resources.Res as SharedRes
+import com.music.laya.sharedui.resources.ic_youtube_music
 import com.music.laya.sharedui.resources.spotify_logo
 import com.music.laya.data.model.withoutRepeatsOf
 import com.music.laya.data.settings.AutomixPerformanceMode
@@ -632,6 +646,8 @@ fun LayaDesktopApp() {
     val libraryGridState = rememberLazyGridState()
     /** A Library shelf's "Show all", open as a grid in place of the page. */
     var libraryShowAll by remember { mutableStateOf<HomeShelf?>(null) }
+    // Add songs is open for the playlist page showing.
+    var addingSongs by remember { mutableStateOf(false) }
     /** What the Spotify grid is waiting on, or why it is empty; null once its playlists are in. */
     var spotifyLibraryStatus by remember { mutableStateOf<String?>(null) }
     var spotifyImportOpen by remember { mutableStateOf(false) }
@@ -683,7 +699,8 @@ fun LayaDesktopApp() {
     var downloads by remember { mutableStateOf(persistence.downloads()) }
     var localSongs by remember { mutableStateOf<List<Song>>(emptyList()) }
     val downloadQueue by DesktopDownloadQueue.active.collectAsState()
-    val downloadInProgress = downloadQueue.keys
+    // Finished rows stay in the queue for the manager; only what is still going counts as in progress.
+    val downloadInProgress = downloadQueue.filterValues { it.state !is DesktopDownloadState.Done }.keys
     var playlists by remember { mutableStateOf(persistence.playlists()) }
     var statsRevision by remember { mutableStateOf(0L) }
     var replayPeriod by remember { mutableStateOf(DesktopReplayPeriod.ALL_TIME) }
@@ -759,6 +776,20 @@ fun LayaDesktopApp() {
     // sign-in window.
     var spotifySignInJob by remember { mutableStateOf<Job?>(null) }
     var spotifySignInError by remember { mutableStateOf<String?>(null) }
+    // The Spotify account's profile and playlists, for the Library, the picker and the account menu.
+    val spotifyProfile by SpotifyAccount.profile.collectAsState()
+    val spotifySignedIn by SpotifyAccount.connected.collectAsState()
+    val spotifyPlaylists by SpotifyAccount.playlists.collectAsState()
+    LaunchedEffect(spotifyCanvasCookie) { SpotifyAccount.refresh(spotifyCanvasCookie.isNotBlank()) }
+    // The heart mirrored to Spotify's Liked Songs (Integrations › Spotify), as on the phone: the playing song is asked
+    // about once and shows liked if Spotify has it; rate() below carries likes and un-likes across.
+    val spotifyLikes = spotifyCanvasCookie.isNotBlank() && spotifyProfile != null &&
+        AppSettings.spotifyLikeSync.collectAsState().value
+    LaunchedEffect(liveQueue.current?.videoId, spotifyLikes) {
+        if (spotifyLikes) liveQueue.current?.takeIf { it.localUri == null }?.let { SpotifyAccount.checkLiked(it) }
+    }
+    val likedOnSpotify by SpotifyAccount.likedOnSpotify.collectAsState()
+    LaunchedEffect(likedOnSpotify) { (likedOnSpotify - likedIds).takeIf { it.isNotEmpty() }?.let { likedIds = likedIds + it } }
     var showNerdStats by remember { mutableStateOf(persistence.boolean("show_nerd_stats", false)) }
     var showBestPart by remember { mutableStateOf(persistence.boolean("show_best_part", false)) }
     var syncedLyrics by remember {
@@ -805,17 +836,19 @@ fun LayaDesktopApp() {
     // The add-to-playlist dialog intentionally keeps only playlists owned by the account. The
     // sidebar is a library browser instead, so it shows the complete paged shelf: owned, saved,
     // and YouTube's built-in playlists such as Liked Music.
-    val sidebarAccountPlaylists = remember(libraryState) {
+    // The signed-in Spotify account's playlists follow YouTube's; they open as Spotify pages (see openShelfItem).
+    val sidebarAccountPlaylists = remember(libraryState, spotifyPlaylists) {
         (libraryState as? UiState.Success)?.data?.shelves
             ?.firstOrNull { it.title == PLAYLISTS_SHELF }
             ?.items
             ?.filter { it.browseId != null }
-            .orEmpty()
+            .orEmpty() + spotifyShelfItems(spotifyPlaylists)
     }
 
     fun reloadLibrary() {
         libraryState = UiState.Loading
         sessionRevision++
+        scope.launch { SpotifyAccount.refresh(spotifyCanvasCookie.isNotBlank()) }
     }
 
     /** Edits the Playlists shelf in place, without re-fetching it. */
@@ -1104,6 +1137,21 @@ fun LayaDesktopApp() {
 
     /** Applies a rating locally and carries it to the account. */
     fun rate(song: Song, status: LikeStatus) {
+        val wasLiked = song.videoId in likedIds
+        // A like adds to Spotify's Liked Songs, clearing one removes it; a dislike never reaches Spotify.
+        if (status == LikeStatus.LIKE || (status == LikeStatus.INDIFFERENT && wasLiked)) {
+            scope.launch {
+                when (SpotifyAccount.syncLike(song.videoId, status == LikeStatus.LIKE, song)) {
+                    SpotifyAccount.LikeSync.NO_MATCH -> DesktopPlayerHost.showMessage(
+                        DesktopStrings["spotify_like_no_match", "Liked on YouTube Music only: no Spotify match"],
+                    )
+                    SpotifyAccount.LikeSync.FAILED -> DesktopPlayerHost.showMessage(
+                        DesktopStrings["spotify_like_failed", "Could not update Spotify Liked Songs"],
+                    )
+                    else -> Unit
+                }
+            }
+        }
         likedIds = if (status == LikeStatus.LIKE) likedIds + song.videoId else likedIds - song.videoId
         dislikedIds = if (status == LikeStatus.DISLIKE) {
             dislikedIds + song.videoId
@@ -1291,11 +1339,9 @@ fun LayaDesktopApp() {
     fun shareCollection(collection: DesktopCollection) {
         if (isLocalPlaylist(collection)) return
         val id = collection.browseId
-        val url = when (collection.type) {
-            BrowseType.PLAYLIST -> "https://music.youtube.com/playlist?list=${id.removePrefix("VL")}"
-            BrowseType.ALBUM -> "https://music.youtube.com/browse/$id"
-            else -> return
-        }
+        if (collection.type != BrowseType.PLAYLIST && collection.type != BrowseType.ALBUM) return
+        // A Spotify playlist shares Spotify's own link, as on the phone.
+        val url = com.music.laya.data.spotify.releaseShareUrl(id, collection.type == BrowseType.PLAYLIST) ?: return
         DesktopExternalLinks.copy(url)
         DesktopTrackLog.log("copied a link to '${collection.title}'")
     }
@@ -1581,6 +1627,19 @@ fun LayaDesktopApp() {
     }
 
     /** Creates a playlist — on the account when there is one, otherwise here. */
+    fun openPlaylist(playlist: DesktopPlaylist) {
+        showCollection(
+            DesktopCollection(
+                browseId = playlist.id,
+                title = playlist.title,
+                subtitle = DesktopStrings.plural("d_playlist_songs", playlist.songs.size, "Playlist • %1\$d song", "Playlist • %1\$d songs"),
+                thumbnailUrl = playlist.songs.firstOrNull()?.thumbnailUrl,
+                type = BrowseType.PLAYLIST,
+                songs = playlist.songs,
+            ),
+        )
+    }
+
     fun createPlaylist(title: String, privacy: PlaylistPrivacy) {
         val name = title.trim()
         if (name.isBlank()) return
@@ -1588,9 +1647,12 @@ fun LayaDesktopApp() {
         // A track from another source cannot go in an account playlist, so the playlist made to
         // hold it is one kept here.
         if (!DesktopYouTubeAuth.isSignedIn || seeds.any { !DesktopSearchClient.isVideoId(it.videoId) }) {
-            playlists = playlists + DesktopPlaylist(title = name, songs = seeds.distinctBy(Song::videoId))
+            val made = DesktopPlaylist(title = name, songs = seeds.distinctBy(Song::videoId))
+            playlists = playlists + made
             persistence.savePlaylists(playlists)
             closePlaylistDialogs()
+            // Lands on what was just made, as every platform does.
+            openPlaylist(made)
             return
         }
         playlistBusy = true
@@ -1619,6 +1681,7 @@ fun LayaDesktopApp() {
                         listOf(card) + items.filterNot { it.browseId == card.browseId }
                     }
                     libraryStale = true
+                    openCollection("VL$playlistId", BrowseItem("VL$playlistId", name, "", seeds.firstOrNull()?.thumbnailUrl, BrowseType.PLAYLIST))
                 }
                 .onFailure {
                     playlistBusy = false
@@ -1627,18 +1690,6 @@ fun LayaDesktopApp() {
         }
     }
 
-    fun openPlaylist(playlist: DesktopPlaylist) {
-        showCollection(
-            DesktopCollection(
-                browseId = playlist.id,
-                title = playlist.title,
-                subtitle = DesktopStrings.plural("d_playlist_songs", playlist.songs.size, "Playlist • %1\$d song", "Playlist • %1\$d songs"),
-                thumbnailUrl = playlist.songs.firstOrNull()?.thumbnailUrl,
-                type = BrowseType.PLAYLIST,
-                songs = playlist.songs,
-            ),
-        )
-    }
 
     /**
      * Keeps an imported Spotify playlist where the phone does: on the account when signed in,
@@ -1704,6 +1755,61 @@ fun LayaDesktopApp() {
                     DesktopTrackLog.log("playlist: could not add ${added.size} track(s): ${it.message}")
                     playlistBusy = false
                     playlistError = it.message ?: "Could not add to ${playlist.title}"
+                }
+        }
+    }
+
+    /** Matches the tracks to Spotify's and adds them; the ones with no match are named, keeping the dialog open. */
+    /** A playlist on the Spotify account, seeded with what's being added and given [cover] as its photo. */
+    fun createSpotifyPlaylist(title: String, public: Boolean, cover: ByteArray?) {
+        val name = title.trim()
+        if (name.isBlank()) return
+        playlistBusy = true
+        playlistError = null
+        scope.launch {
+            val made = runCatching { SpotifyAccount.create(name, public, playlistSongs()) }.getOrElse {
+                DesktopTrackLog.log("spotify: could not create '$name': ${it.message}")
+                playlistBusy = false
+                playlistError = DesktopStrings["spotify_playlist_failed", "Couldn't create the Spotify playlist"]
+                return@launch
+            }
+            val coverFailure = cover?.let { jpeg -> runCatching { SpotifyAccount.setCover(made.id, jpeg) }.exceptionOrNull() }
+            // Lands on what was just made, as every platform does; a refused photo still leaves the playlist.
+            openCollection(SPOTIFY_PAGE_PREFIX + made.id, BrowseItem(SPOTIFY_PAGE_PREFIX + made.id, made.name, made.owner.orEmpty(), null, BrowseType.PLAYLIST))
+            if (coverFailure != null) {
+                DesktopTrackLog.log("spotify: '$name' made, but its cover was refused: ${coverFailure.message}")
+                // The playlist exists; the dialog stays up only to say the photo didn't go with it.
+                playlistBusy = false
+                playlistError = DesktopStrings["spotify_cover_failed", "Playlist created, but Spotify didn't take the photo"]
+                return@launch
+            }
+            closePlaylistDialogs()
+        }
+    }
+
+    fun addToSpotifyPlaylist(playlist: com.music.laya.data.spotify.SpotifyPlaylist) {
+        val added = playlistSongs()
+        if (added.isEmpty()) return
+        playlistBusy = true
+        playlistError = null
+        scope.launch {
+            runCatching { SpotifyAccount.add(playlist.id, added) }
+                .onSuccess { result ->
+                    if (result.unmatched.isEmpty()) {
+                        closePlaylistDialogs()
+                    } else {
+                        playlistBusy = false
+                        playlistError = DesktopStrings.format(
+                            "spotify_no_match",
+                            result.unmatched.size,
+                            fallback = "%1\$d songs had no Spotify match",
+                        )
+                    }
+                }
+                .onFailure {
+                    DesktopTrackLog.log("spotify: could not add ${added.size} track(s): ${it.message}")
+                    playlistBusy = false
+                    playlistError = it.message ?: "Could not add to ${playlist.name}"
                 }
         }
     }
@@ -2828,7 +2934,7 @@ fun LayaDesktopApp() {
                 .onSuccess { found ->
                     spotifyLibraryStatus = null
                     if (libraryShowAll?.title == SPOTIFY_SHELF) {
-                        libraryShowAll = HomeShelf(SPOTIFY_SHELF, found.map { it.toShelfItem() })
+                        libraryShowAll = HomeShelf(SPOTIFY_SHELF, spotifyShelfItems(found))
                     }
                 }
                 .onFailure {
@@ -2837,6 +2943,13 @@ fun LayaDesktopApp() {
                 }
         }
     }
+
+    // An open Spotify page the account may edit; read after [spotifyPlaylists] so it follows the list.
+    val ownsSpotifyPage = spotifyPlaylists.isNotEmpty() &&
+        openedCollection?.browseId?.let(SpotifyAccount::ownsPage) == true
+    // Liked Songs can lose rows but is not renamed or deleted.
+    val ownsSpotifyPlaylist = ownsSpotifyPage &&
+        openedCollection?.browseId != SPOTIFY_PAGE_PREFIX + SpotifyLibrary.LIKED_ID
 
     // What Integrations shows of the Spotify account, and what its rows do.
     val spotifyConnection = DesktopSpotifyConnection(
@@ -3279,7 +3392,9 @@ fun LayaDesktopApp() {
         playlistBusy = true
         playlistError = null
         scope.launch {
-            DesktopSearchClient.renamePlaylist(collection.playlistId, title)
+            val spotifyId = collection.browseId.takeIf { it.startsWith(SPOTIFY_PAGE_PREFIX) }?.removePrefix(SPOTIFY_PAGE_PREFIX)
+            (spotifyId?.let { runCatching { SpotifyAccount.rename(it, title) } }
+                ?: DesktopSearchClient.renamePlaylist(collection.playlistId, title))
                 .onSuccess {
                     // Renamed in place as well as re-fetched: the page that ordered it is still on
                     // screen showing the old name, and the library reload behind it takes a moment.
@@ -3290,8 +3405,8 @@ fun LayaDesktopApp() {
                     editPlaylistShelf { items ->
                         items.map { if (it.browseId == collection.browseId) it.copy(title = title) else it }
                     }
+                    // Renamed in every list that shows it; nothing to re-fetch.
                     closePlaylistDialogs()
-                    libraryStale = true
                 }
                 .onFailure {
                     playlistBusy = false
@@ -3305,15 +3420,18 @@ fun LayaDesktopApp() {
         playlistBusy = true
         playlistError = null
         scope.launch {
-            DesktopSearchClient.deletePlaylist(collection.playlistId)
+            val spotifyId = collection.browseId.takeIf { it.startsWith(SPOTIFY_PAGE_PREFIX) }?.removePrefix(SPOTIFY_PAGE_PREFIX)
+            (spotifyId?.let { runCatching { SpotifyAccount.delete(it) } }
+                ?: DesktopSearchClient.deletePlaylist(collection.playlistId))
                 .onSuccess {
                     closePlaylistDialogs()
                     // Its page is the one open, and a deleted playlist has nothing left to show.
                     if (openedCollection?.browseId == collection.browseId) openedCollection = null
+                    // Dropped from every list that shows it; nothing to re-fetch.
                     editPlaylistShelf { items -> items.filterNot { it.browseId == collection.browseId } }
-                    libraryStale = true
                 }
                 .onFailure {
+                    DesktopTrackLog.log("playlist: could not delete '${collection.title}': ${it.message}")
                     playlistBusy = false
                     playlistError = it.message ?: "Could not delete the playlist"
                 }
@@ -3325,10 +3443,13 @@ fun LayaDesktopApp() {
         val collection = openedCollection ?: return
         val setVideoId = song.setVideoId ?: return
         scope.launch {
-            DesktopSearchClient.removeFromPlaylist(
-                collection.playlistId,
-                listOf(setVideoId to song.videoId),
-            ).onSuccess {
+            // A Spotify page's rows carry their track uri in setVideoId.
+            val spotifyId = collection.browseId.takeIf { it.startsWith(SPOTIFY_PAGE_PREFIX) }?.removePrefix(SPOTIFY_PAGE_PREFIX)
+            (spotifyId?.let { runCatching { SpotifyAccount.remove(it, listOf(setVideoId)) } }
+                ?: DesktopSearchClient.removeFromPlaylist(
+                    collection.playlistId,
+                    listOf(setVideoId to song.videoId),
+                )).onSuccess {
                 val current = openedCollection
                 if (current != null && current.browseId == collection.browseId) {
                     openedCollection = current.copy(
@@ -3927,10 +4048,12 @@ fun LayaDesktopApp() {
                         sidePanel = overlays.sidePanel,
                         // Only while the session works: a stored account whose sign-in has lapsed is not signed in,
                         // and its photo beside the "Sign in" card said otherwise.
-                        accountAvatar = if (!youtubeSignedIn) null else activeAccount?.profiles?.firstOrNull { it.profileId == activeProfileId }?.avatar?.takeIf { it.isNotBlank() }
+                        accountAvatar = (if (!youtubeSignedIn) null else activeAccount?.profiles?.firstOrNull { it.profileId == activeProfileId }?.avatar?.takeIf { it.isNotBlank() })
+                            ?: spotifyProfile?.imageUrl
                             ?: activeAccount?.avatar?.takeIf { it.isNotBlank() }
                             ?: activeAccount?.profiles?.firstOrNull()?.avatar?.takeIf { it.isNotBlank() },
                         onOpenAccounts = { DesktopTrackLog.log("accounts: opening the switcher"); overlays.accounts = true },
+                        onOpenDownloads = { overlays.downloadManager = true },
                         canGoBack = navHistory.isNotEmpty(),
                         onBack = ::goBack,
                     )
@@ -4262,6 +4385,9 @@ fun LayaDesktopApp() {
                             },
                             onOpenSettings = { overlays.accounts = false; openSettings() },
                             onDismiss = { overlays.accounts = false },
+                            spotify = spotifyProfile,
+                            spotifyConnected = spotifyCanvasCookie.isNotBlank(),
+                            onOpenSpotify = { overlays.accounts = false; openSettings(); overlays.settingsPage = DesktopSettingsPage.INTEGRATIONS },
                         )
                     }
 
@@ -4336,8 +4462,30 @@ fun LayaDesktopApp() {
                             error = playlistError,
                             onPickAccount = ::addToAccountPlaylist,
                             onPickLocal = ::addToPlaylist,
+                            spotifyPlaylists = spotifyPlaylists.filter(SpotifyAccount::owns),
+                            onPickSpotify = ::addToSpotifyPlaylist,
                             onCreate = ::createPlaylist,
+                            onCreateSpotify = if (spotifySignedIn) ::createSpotifyPlaylist else null,
                             onDismiss = ::closePlaylistDialogs,
+                        )
+                    }
+                    openedCollection?.takeIf { addingSongs }?.let { page ->
+                        AddSongsDialog(
+                            browseId = page.browseId,
+                            alreadyIn = page.songs.mapTo(HashSet()) { it.videoId },
+                            title = DesktopStrings["add_songs", "Add songs"],
+                            placeholder = DesktopStrings["search_for_songs", "Search for songs"],
+                            doneLabel = DesktopStrings["done", "Done"],
+                            onAdded = { song, rowId ->
+                                // On the page at once, at the end where the service puts it.
+                                openedCollection = openedCollection
+                                    ?.takeIf { it.browseId == page.browseId }
+                                    ?.let { it.copy(songs = it.songs + song.copy(setVideoId = rowId)) }
+                                    ?: openedCollection
+                                libraryStale = true
+                            },
+                            onDismiss = { addingSongs = false },
+                            artwork = { url, modifier -> DesktopArtwork(url, modifier) },
                         )
                     }
                     if (overlays.rename) {
@@ -4352,6 +4500,7 @@ fun LayaDesktopApp() {
                     if (overlays.delete) {
                         DesktopDeletePlaylistDialog(
                             title = openedCollection?.title.orEmpty(),
+                            spotify = openedCollection?.browseId?.startsWith(SPOTIFY_PAGE_PREFIX) == true,
                             busy = playlistBusy,
                             error = playlistError,
                             onDelete = ::deleteOpenPlaylist,
@@ -4760,17 +4909,29 @@ fun LayaDesktopApp() {
                             collection = openedCollection!!,
                             loadingMore = collectionLoadingMore,
                             onLoadMore = ::loadMoreCollectionSongs,
-                            onRename = { overlays.rename = true }.takeIf { openedCollection?.owned == true },
+                            onRename = { overlays.rename = true }.takeIf { openedCollection?.owned == true || ownsSpotifyPlaylist },
+                            onAddSongs = { addingSongs = true }.takeIf {
+                                openedCollection?.type == BrowseType.PLAYLIST && (openedCollection?.owned == true || ownsSpotifyPlaylist)
+                            },
                             onShare = openedCollection
                                 ?.takeIf { it.type == BrowseType.ALBUM || it.type == BrowseType.PLAYLIST }
                                 ?.takeUnless(::isLocalPlaylist)
                                 ?.let { collection -> { shareCollection(collection) } },
-                            onDelete = { overlays.delete = true }.takeIf { openedCollection?.owned == true },
+                            // Pin only what the Library lists (a local playlist always is); Unpin for anything pinned.
+                            pinId = openedCollection
+                                ?.takeIf { it.type == BrowseType.PLAYLIST }
+                                ?.let { if (isLocalPlaylist(it)) LOCAL_PLAYLIST_PREFIX + it.browseId else it.browseId }
+                                ?.takeIf { id ->
+                                    id.startsWith(LOCAL_PLAYLIST_PREFIX) || id in AppSettings.pinnedPlaylists.value ||
+                                        (libraryState as? UiState.Success)?.data?.shelves.orEmpty().any { shelf -> shelf.items.any { it.browseId == id } } ||
+                                        spotifyPlaylists.any { "$SPOTIFY_PAGE_PREFIX${it.id}" == id }
+                                },
+                            onDelete = { overlays.delete = true }.takeIf { openedCollection?.owned == true || ownsSpotifyPlaylist },
                             onReorder = { overlays.reorder = true }.takeIf {
                                 openedCollection?.owned == true && openedCollection?.type == BrowseType.PLAYLIST
                             },
                             onRemoveFromPlaylist = ::removeFromOpenPlaylist
-                                .takeIf { openedCollection?.owned == true },
+                                .takeIf { openedCollection?.owned == true || ownsSpotifyPage },
                             likedIds = likedIds,
                             onPlaySongs = { songs, index ->
                                 playSongs(songs, index, openedCollection?.let { collectionSource(it) })
@@ -4791,8 +4952,22 @@ fun LayaDesktopApp() {
                         )
                         destination == DesktopDestination.LISTEN_NOW -> HomeScreen(
                             state = homeState,
+                            customizable = true,
+                            onSpotifySignIn = {
+                                // Straight to Spotify's sign-in window where this computer has one, else Integrations.
+                                if (DesktopWebSignIn.available) {
+                                    if (spotifySignInJob == null) signInToSpotify()
+                                } else {
+                                    openSettings()
+                                    overlays.settingsPage = DesktopSettingsPage.INTEGRATIONS
+                                }
+                            },
+                            libraryPlaylists = libraryDeviceItems + (libraryState as? UiState.Success)?.data?.shelves.orEmpty().libraryPlaylists(),
                             listState = homeListState,
-                            onItemClick = { item, shelfTitle -> openShelfItem(item, shelfTitle) },
+                            onItemClick = { item, shelfTitle ->
+                                // Your playlists holds this computer's own, which open from the Library's route.
+                                if (item.browseId?.startsWith(LOCAL_PLAYLIST_PREFIX) == true) openLibraryItem(item) else openShelfItem(item, shelfTitle)
+                            },
                             onRetry = ::loadHome,
                             refreshing = false,
                             onRefresh = ::loadHome,
@@ -4993,7 +5168,16 @@ fun LayaDesktopApp() {
                                 )
                             }
                             LibraryGridPage(
-                                shelf = libraryShowAll!!,
+                                // Live, not the copy taken on opening: a rename, delete or new playlist shows at once.
+                                shelf = libraryShowAll!!.let { shown ->
+                                    // The Spotify grid on its own; any other (Playlists: the account's, then Spotify's,
+                                    // pinned first, as the Library row) rebuilt the phones' way.
+                                    if (shown.title == SPOTIFY_SHELF) {
+                                        if (spotifyPlaylists.isEmpty()) shown else HomeShelf(SPOTIFY_SHELF, spotifyShelfItems(spotifyPlaylists))
+                                    } else {
+                                        liveLibraryShelf(shown, libraryState, spotifyShelfItems(spotifyPlaylists))
+                                    }
+                                },
                                 gridState = libraryGridState,
                                 onItemClick = ::openLibraryItem,
                                 onItemLongPress = { item -> if (item.videoId != null) openMenu(item.toSong()) },
@@ -5046,6 +5230,7 @@ fun LayaDesktopApp() {
                             links = libraryLinks,
                             deviceItems = libraryDeviceItems,
                             showTitle = false,
+                            spotifyPlaylists = remember(spotifyPlaylists) { spotifyShelfItems(spotifyPlaylists) },
                         )
                         destination == DesktopDestination.RECOGNIZE -> com.music.laya.ui.screens.RecognitionScreen(
                             onListen = { com.music.laya.data.recognition.MusicRecognizer.start() },
@@ -5130,6 +5315,7 @@ private fun DesktopTopBar(
     sidePanel: DesktopSidePanel?,
     accountAvatar: String?,
     onOpenAccounts: () -> Unit,
+    onOpenDownloads: () -> Unit,
     /** The app's one way back — every page's own arrow was folded into this. */
     canGoBack: Boolean,
     onBack: () -> Unit,
@@ -5388,6 +5574,8 @@ private fun DesktopTopBar(
                             modifier = Modifier.size(19.dp),
                         )
                     }
+                    // Android's download indicator, left of the account photo while a batch is going or unseen.
+                    DesktopDownloadsButton(onClick = onOpenDownloads)
                     DesktopAccountButton(avatar = accountAvatar, onClick = onOpenAccounts)
                 }
             }
@@ -5550,7 +5738,7 @@ private fun DesktopSidebar(
             if (DOWNLOADS_KEY !in hiddenSidebar) {
                 DesktopSidebarItem(
                     LayaIcons.Download,
-                    if (queued.isEmpty()) "Downloads" else "Downloads · ${queued.size}",
+                    queued.count { it.value.state !is DesktopDownloadState.Done }.let { if (it == 0) "Downloads" else "Downloads · $it" },
                     destination == DesktopDestination.DOWNLOADS,
                     onClick = { onDestinationSelected(DesktopDestination.DOWNLOADS) },
                     onHide = { DesktopSidebarVisibility.hide(DOWNLOADS_KEY, "Downloads") },
@@ -5579,6 +5767,8 @@ private fun DesktopSidebar(
                         Icons.AutoMirrored.Rounded.PlaylistPlay,
                         playlist.title,
                         openedCollectionId == playlist.browseId,
+                        badge = if (playlist.browseId?.startsWith(SPOTIFY_PAGE_PREFIX) == true) SharedRes.drawable.spotify_logo
+                        else SharedRes.drawable.ic_youtube_music,
                         onClick = { onOpenAccountPlaylist(playlist) },
                         onHide = {
                             DesktopSidebarVisibility.hide("account:${playlist.browseId}", playlist.title)
@@ -5630,6 +5820,8 @@ private fun DesktopSidebarItem(
     icon: androidx.compose.ui.graphics.vector.ImageVector,
     label: String,
     selected: Boolean,
+    /** Small source logo (Spotify / YouTube Music) drawn at the row's end. */
+    badge: org.jetbrains.compose.resources.DrawableResource? = null,
     /** When set, a right-click offers to hide the row — see [DesktopSidebarVisibility]. */
     onHide: (() -> Unit)? = null,
     onClick: () -> Unit,
@@ -5668,7 +5860,13 @@ private fun DesktopSidebarItem(
                 style = MaterialTheme.typography.bodyMedium,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
             )
+            if (badge != null) {
+                Spacer(Modifier.width(6.dp))
+                // Both logos are one-colour masks: tinted like the label, so they match each other and the theme.
+                Icon(painterResource(badge), null, tint = if (selected) Color.White else DesktopSecondary, modifier = Modifier.size(13.dp))
+            }
         }
         if (onHide != null) {
             DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
@@ -8117,11 +8315,15 @@ private fun DesktopCollectionPage(
     onLoadMore: () -> Unit,
     /** The three edits only a playlist's owner is offered. */
     onRename: (() -> Unit)?,
+    /** Opens Add songs, for the same playlists as [onRename]; an empty one also shows it beside Play. */
+    onAddSongs: (() -> Unit)? = null,
     onDelete: (() -> Unit)?,
     /** Opens the drag-into-order sheet; only a playlist the account owns can be rearranged. */
     onReorder: (() -> Unit)?,
     /** Copies the release's own YouTube Music link; null for anything with no link to share. */
     onShare: (() -> Unit)?,
+    /** The id a pin is kept under (the Library card's), null for anything but a playlist. */
+    pinId: String?,
     onRemoveFromPlaylist: ((Song) -> Unit)?,
     likedIds: Set<String>,
     onPlaySongs: (List<Song>, Int) -> Unit,
@@ -8135,10 +8337,19 @@ private fun DesktopCollectionPage(
     downloadInProgress: Set<String>,
     contentPadding: PaddingValues,
 ) {
-    val songs = collection.songs
+    // The phone's per-page song sort (AppSettings.detailSongSorts): rows, Play and Shuffle all follow it,
+    // while each row keeps its own number from the release's running order.
+    val songSorts by AppSettings.detailSongSorts.collectAsState()
+    val songSort = songSorts[collection.browseId] ?: SongSort.DEFAULT
+    val order = remember(collection.songs, songSort) { collection.songs.detailOrder(songSort) }
+    // Keyed on the rows too: a Spotify match swaps a row in place, leaving an equal order that alone wouldn't redraw.
+    val songs = remember(collection.songs, order) { order.map { collection.songs[it] } }
     // The phone's "search this list": a filter over the rows already loaded.
     var searching by remember(collection.browseId) { mutableStateOf(false) }
     var listQuery by remember(collection.browseId) { mutableStateOf("") }
+    // Published for the Spotify matcher, which resolves only what the filter shows (see DetailFilter).
+    LaunchedEffect(collection.browseId, listQuery) { DetailFilter.set(collection.browseId, listQuery) }
+    DisposableEffect(collection.browseId) { onDispose { DetailFilter.set(collection.browseId, "") } }
     val shownSongs = remember(songs, listQuery) {
         val needle = listQuery.trim()
         songs.withIndex().filter { (_, song) ->
@@ -8264,6 +8475,10 @@ private fun DesktopCollectionPage(
                                     if (!searching) listQuery = ""
                                 },
                             )
+                            if (songs.isEmpty() && onAddSongs != null) {
+                                DesktopCircleButton(Icons.Rounded.Add, DesktopStrings["add_songs", "Add songs"], onClick = onAddSongs)
+                            }
+                            if (collection.type != BrowseType.ARTIST) DesktopSongSortButton(collection.browseId, songSort)
                             Box {
                                 DesktopCircleButton(Icons.Rounded.MoreHoriz, DesktopStrings["more", "More"], onClick = { moreOpen = true })
                                 DropdownMenu(expanded = moreOpen, onDismissRequest = { moreOpen = false }) {
@@ -8282,6 +8497,34 @@ private fun DesktopCollectionPage(
                                             onClick = {
                                                 moreOpen = false
                                                 share()
+                                            },
+                                        )
+                                    }
+                                    // The phone's Pin: a pinned playlist leads the Library and the Home dials.
+                                    pinId?.let { id ->
+                                        val pinned by AppSettings.pinnedPlaylists.collectAsState()
+                                        val isPinned = id in pinned
+                                        DropdownMenuItem(
+                                            text = { Text(if (isPinned) DesktopStrings["unpin", "Unpin"] else DesktopStrings["pin", "Pin"]) },
+                                            leadingIcon = { Icon(LayaIcons.Pin, null) },
+                                            onClick = {
+                                                moreOpen = false
+                                                if (!AppSettings.togglePinnedPlaylist(id) && !isPinned) {
+                                                    DesktopPlayerHost.showMessage(
+                                                        DesktopStrings["pinned_playlist_limit", "You can pin up to %1\$d playlists"]
+                                                            .replace("%1\$d", AppSettings.MAX_PINNED_PLAYLISTS.toString()),
+                                                    )
+                                                }
+                                            },
+                                        )
+                                    }
+                                    onAddSongs?.let { addSongs ->
+                                        DropdownMenuItem(
+                                            text = { Text(DesktopStrings["add_songs", "Add songs"]) },
+                                            leadingIcon = { Icon(Icons.Rounded.Add, null) },
+                                            onClick = {
+                                                moreOpen = false
+                                                addSongs()
                                             },
                                         )
                                     }
@@ -8348,7 +8591,7 @@ private fun DesktopCollectionPage(
                     onAddToPlaylist = onAddToPlaylist,
                     downloaded = song.videoId in downloadedIds,
                     downloadInProgress = song.videoId in downloadInProgress,
-                    number = index + 1,
+                    number = order[index] + 1,
                     onRemove = onRemoveFromPlaylist?.takeIf { song.setVideoId != null },
                 )
             }
@@ -9204,7 +9447,6 @@ private fun DesktopHomeSettingsGroup() {
     val rows by AppSettings.homeDialRows.collectAsState()
     val tileStyle by AppSettings.homeDialTileStyle.collectAsState()
     val labels by AppSettings.homeDialLabels.collectAsState()
-    val pinIcon by AppSettings.homeDialPinIcon.collectAsState()
     val newTags by AppSettings.homeDialNewReleaseTags.collectAsState()
     val hidden by AppSettings.hiddenFromDial.collectAsState()
     SettingsGroup(DesktopStrings["settings_home", "Home"]) {
@@ -9241,7 +9483,6 @@ private fun DesktopHomeSettingsGroup() {
             HomeDialTileStyle.entries.indexOf(tileStyle),
         ) { AppSettings.setHomeDialTileStyle(HomeDialTileStyle.entries[it]) }
         SettingsToggle(DesktopStrings["settings_home_dial_labels", "Show tile titles"], "", labels, AppSettings::setHomeDialLabels)
-        SettingsToggle(DesktopStrings["settings_home_dial_pin_icon", "Show pin badges"], "", pinIcon, AppSettings::setHomeDialPinIcon)
         SettingsToggle(DesktopStrings["settings_home_dial_new_tags", "Mark new releases"], "", newTags, AppSettings::setHomeDialNewReleaseTags)
         if (hidden.isNotEmpty()) {
             SettingsNavigationRow(
@@ -9398,3 +9639,53 @@ internal object DesktopShortcuts {
 
 /** How soon a sign-in that couldn't be checked (offline at launch) is checked again. */
 private const val UNVERIFIED_RECHECK_MS = 60_000L
+
+/**
+ * The phone's sort button on a release page: Date added is one row whose arrow says the direction (up newest
+ * first) and a click flips it, leaving the menu up; the rest pick and close. Saved per page, as on the phone.
+ */
+@Composable
+private fun DesktopSongSortButton(browseId: String, selected: SongSort) {
+    var open by remember { mutableStateOf(false) }
+    Box {
+        DesktopCircleButton(
+            Icons.AutoMirrored.Rounded.Sort,
+            DesktopStrings["sort_songs", "Sort songs"],
+            onClick = { open = true },
+        )
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            val dateActive = selected == SongSort.DATE_ADDED_ASC || selected == SongSort.DATE_ADDED_DESC
+            DropdownMenuItem(
+                text = { Text(DesktopStrings["sort_date_added_toggle", "Date added"]) },
+                trailingIcon = if (dateActive) ({
+                    Icon(
+                        Icons.Rounded.ArrowUpward,
+                        null,
+                        tint = DesktopAccent,
+                        modifier = Modifier.rotate(if (selected == SongSort.DATE_ADDED_ASC) 180f else 0f),
+                    )
+                }) else null,
+                onClick = {
+                    AppSettings.setDetailSongSort(
+                        browseId,
+                        if (selected == SongSort.DATE_ADDED_DESC) SongSort.DATE_ADDED_ASC else SongSort.DATE_ADDED_DESC,
+                    )
+                },
+            )
+            listOf(
+                SongSort.DEFAULT to DesktopStrings["sort_default", "Default order"],
+                SongSort.TITLE_ASC to DesktopStrings["sort_title_ascending", "Alphabetical (A to Z)"],
+                SongSort.TITLE_DESC to DesktopStrings["sort_title_descending", "Alphabetical (Z to A)"],
+            ).forEach { (option, label) ->
+                DropdownMenuItem(
+                    text = { Text(label) },
+                    trailingIcon = if (option == selected) ({ Icon(Icons.Rounded.Check, null, tint = DesktopAccent) }) else null,
+                    onClick = {
+                        AppSettings.setDetailSongSort(browseId, option)
+                        open = false
+                    },
+                )
+            }
+        }
+    }
+}

@@ -112,6 +112,9 @@ import java.util.Locale
  * identity the file doesn't carry, so those rows drop out regardless of
  * [signedIn].
  *
+ * [spotifyConnected] brings back just the playlist rows for a guest: the
+ * Spotify account's playlists are a place to add to without YouTube's.
+ *
  * [showSleepTimer] and [onShare] are the player's extras: a sleep timer isn't a
  * property of some row in a list, so it only appears where it means something.
  *
@@ -131,6 +134,9 @@ fun SongActionsSheet(
     song: Song,
     signedIn: Boolean,
     likeStatus: LikeStatus,
+    spotifyConnected: Boolean = false,
+    /** Spotify like sync is on: the Like row is offered signed out of YouTube too (Spotify alone takes it). */
+    spotifyLikes: Boolean = false,
     onPlayNext: () -> Unit,
     onAddToQueue: () -> Unit,
     onStartRadio: () -> Unit,
@@ -278,21 +284,25 @@ fun SongActionsSheet(
             GroupSeparator(palette)
         }
 
-        if (signedIn && !isOffline) {
-            ActionRow(
-                icon = if (liked) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
-                label = if (liked) stringResource(R.string.remove_from_liked) else stringResource(R.string.like),
-                tint = if (liked) palette.accent else null,
-                accent = palette.accent,
-                onClick = onToggleLike,
-            )
-            ActionRow(
-                icon = if (disliked) Icons.Rounded.ThumbDown else Icons.Rounded.ThumbDownOffAlt,
-                label = if (disliked) stringResource(R.string.undo_dislike) else stringResource(R.string.dislike),
-                tint = if (disliked) palette.accent else null,
-                accent = palette.accent,
-                onClick = onToggleDislike,
-            )
+        if ((signedIn || spotifyConnected) && !isOffline) {
+            if (signedIn || spotifyLikes) {
+                ActionRow(
+                    icon = if (liked) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
+                    label = if (liked) stringResource(R.string.remove_from_liked) else stringResource(R.string.like),
+                    tint = if (liked) palette.accent else null,
+                    accent = palette.accent,
+                    onClick = onToggleLike,
+                )
+            }
+            if (signedIn) {
+                ActionRow(
+                    icon = if (disliked) Icons.Rounded.ThumbDown else Icons.Rounded.ThumbDownOffAlt,
+                    label = if (disliked) stringResource(R.string.undo_dislike) else stringResource(R.string.dislike),
+                    tint = if (disliked) palette.accent else null,
+                    accent = palette.accent,
+                    onClick = onToggleDislike,
+                )
+            }
             ActionRow(
                 icon = Icons.AutoMirrored.Rounded.PlaylistAdd,
                 label = stringResource(R.string.add_to_playlist),
@@ -307,7 +317,7 @@ fun SongActionsSheet(
                     onClick = it,
                 )
             }
-            onRemoveFromHistory?.let {
+            onRemoveFromHistory?.takeIf { signedIn }?.let {
                 ActionRow(
                     icon = Icons.Rounded.History,
                     label = stringResource(R.string.remove_from_history),

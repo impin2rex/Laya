@@ -301,6 +301,7 @@
     <string name="lyrics_share_making_video">Tworzenie wideo…</string>
     <string name="top_result">Najlepszy wynik</string>
     <string name="something_went_wrong">Coś poszło nie tak</string>
+    <string name="done">Gotowe</string>
     <string name="home_customize">Dostosuj ekran główny</string>
     <string name="home_customize_button">Dostosuj</string>
     <string name="home_customize_body">Zaznacz sekcje widoczne na ekranie głównym i przeciągnij je w wybranej kolejności.</string>

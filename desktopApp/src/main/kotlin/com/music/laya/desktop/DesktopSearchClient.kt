@@ -192,7 +192,8 @@ data class DesktopCollection(
 
 internal fun browseTypeOf(browseId: String): BrowseType = when {
     browseId.startsWith("MPREb_") || browseId.startsWith("OLAK5uy_") -> BrowseType.ALBUM
-    browseId.startsWith("VL") -> BrowseType.PLAYLIST
+    browseId.startsWith("VL") || browseId.startsWith("PL") ||
+        browseId.startsWith(com.music.laya.data.spotify.SPOTIFY_PAGE_PREFIX) -> BrowseType.PLAYLIST
     browseId.startsWith("UC") -> BrowseType.ARTIST
     else -> BrowseType.OTHER
 }

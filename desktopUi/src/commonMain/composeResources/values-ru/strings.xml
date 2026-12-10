@@ -301,6 +301,7 @@
     <string name="lyrics_share_making_video">Создаём видео…</string>
     <string name="top_result">Лучший результат</string>
     <string name="something_went_wrong">Что-то пошло не так</string>
+    <string name="done">Готово</string>
     <string name="home_customize">Настроить главную</string>
     <string name="home_customize_button">Настроить</string>
     <string name="home_customize_body">Отметьте разделы, которые показывает главная, и перетащите их в нужном порядке.</string>

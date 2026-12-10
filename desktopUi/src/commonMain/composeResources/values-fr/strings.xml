@@ -299,6 +299,7 @@
     <string name="lyrics_share_making_video">Création de la vidéo…</string>
     <string name="top_result">Meilleur résultat</string>
     <string name="something_went_wrong">Un problème est survenu</string>
+    <string name="done">Terminé</string>
     <string name="home_customize">Personnaliser l'accueil</string>
     <string name="home_customize_button">Personnaliser</string>
     <string name="home_customize_body">Cochez les sections affichées sur l'accueil et faites-les glisser dans l'ordre souhaité.</string>

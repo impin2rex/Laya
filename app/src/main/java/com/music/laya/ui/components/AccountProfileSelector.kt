@@ -42,12 +42,20 @@ import com.music.laya.R
 import com.music.laya.auth.GoogleAccountSession
 import com.music.laya.auth.YouTubeProfile
 import com.music.laya.data.settings.AppSettings
+import com.music.laya.data.spotify.SpotifyProfile
+import com.music.laya.sharedui.resources.Res
+import com.music.laya.sharedui.resources.spotify_logo
+import org.jetbrains.compose.resources.painterResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.materials.ExperimentalHazeMaterialsApi
 import dev.chrisbanes.haze.materials.HazeMaterials
 
-/** Shared compact selector for every visible YouTube account avatar. */
+/**
+ * Shared compact selector for every visible YouTube account avatar, and the
+ * Spotify account beside them (Melo's account menu): [onOpenSpotify] goes to
+ * its settings when [spotifyConnected], else to its sign-in.
+ */
 @OptIn(ExperimentalHazeMaterialsApi::class)
 @Composable
 fun AccountProfileSelector(
@@ -61,6 +69,9 @@ fun AccountProfileSelector(
     onOpenSettings: () -> Unit,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
+    spotifyConnected: Boolean = false,
+    spotifyProfile: SpotifyProfile? = null,
+    onOpenSpotify: () -> Unit = {},
 ) {
     var managing by remember { mutableStateOf(false) }
     val reduceDynamicBlur by AppSettings.reduceDynamicBlur.collectAsStateWithLifecycle()
@@ -107,6 +118,7 @@ fun AccountProfileSelector(
                         managing, { onSelect(account, profile); onDismiss() }, { onRemoveAccount(account) })
                 }
                 }
+                item { SpotifyRow(spotifyConnected, spotifyProfile) { onOpenSpotify(); onDismiss() } }
                 item { SelectorAction(Icons.Rounded.Add, stringResource(R.string.add_account), onAddAccount) }
                 item { SelectorAction(Icons.Rounded.ManageAccounts, stringResource(R.string.manage_accounts)) { managing = !managing } }
                 item { SelectorAction(Icons.Rounded.Settings, stringResource(R.string.settings), onOpenSettings) }
@@ -130,6 +142,21 @@ fun AccountProfileSelector(
         }
         if (selected && !managing) Icon(Icons.Rounded.Check, stringResource(R.string.selected_account), tint = MaterialTheme.colorScheme.primary)
         if (managing) Text(stringResource(R.string.sign_out), color = MaterialTheme.colorScheme.error)
+    }
+}
+
+@Composable private fun SpotifyRow(connected: Boolean, profile: SpotifyProfile?, onClick: () -> Unit) {
+    Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable(role = Role.Button, onClick = onClick)
+        .padding(horizontal = 20.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        val photo = profile?.imageUrl.takeIf { connected }
+        if (photo != null) AsyncImage(photo, null, Modifier.size(32.dp).clip(MaterialTheme.shapes.extraLarge))
+        else Icon(painterResource(Res.drawable.spotify_logo), null, Modifier.size(32.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        Spacer(Modifier.width(12.dp)); Column(Modifier.weight(1f)) {
+            Text(stringResource(R.string.spotify), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(profile?.displayName?.takeIf { connected } ?: stringResource(if (connected) R.string.connected else R.string.not_connected),
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
     }
 }
 

@@ -577,8 +577,8 @@
     <string name="playlist">playlista</string>
     <string name="open">Otwórz</string>
     <string name="open_playlist">Otwórz playlistę</string>
-    <string name="pin">Przypnij</string>
-    <string name="unpin">Odepnij</string>
+    <string name="pin">Przypnij w bibliotece</string>
+    <string name="unpin">Odepnij z biblioteki</string>
     <string name="rename">Zmień nazwę</string>
     <string name="downloading">Pobieranie</string>
     <string name="delete_playlist">Usuń playlistę</string>
@@ -1493,6 +1493,12 @@
     <string name="direct_source_stream">Strumień prosto ze źródła</string>
     <string name="direct_source_stream_subtitle">Odtwarzaj ze źródeł powyżej YouTube od pierwszej nuty, bez zmiany w trakcie utworu</string>
     <string name="direct_source_stream_in_party">Wyłączone podczas imprezy Słuchajcie razem</string>
+    <string name="youtube_music">YouTube Music</string>
+    <string name="spotify_no_match">Utwory bez dopasowania w Spotify: %1$d</string>
+    <string name="spotify_like_sync">Synchronizuj polubienia ze Spotify</string>
+    <string name="spotify_like_sync_summary">♡ zapisuje też w Polubionych utworach Spotify i usuwa z nich</string>
+    <string name="spotify_like_no_match">Polubiono tylko w YouTube Music: brak dopasowania w Spotify</string>
+    <string name="spotify_like_failed">Nie udało się zaktualizować Polubionych utworów Spotify</string>
     <string name="home_customize">Dostosuj ekran główny</string>
     <string name="home_customize_button">Dostosuj</string>
     <string name="home_customize_body">Zaznacz sekcje widoczne na ekranie głównym i przeciągnij je w wybranej kolejności.</string>
@@ -1501,4 +1507,14 @@
     <string name="home_spotify_charts">Listy przebojów Spotify</string>
     <string name="home_spotify_for_you">Rekomendacje Spotify</string>
     <string name="home_spotify_sign_in">Zaloguj się do Spotify, aby to dodać</string>
+    <string name="save_to">Zapisz w</string>
+    <string name="saved_to_spotify_account">Zapisywana na Twoim koncie Spotify</string>
+    <string name="cover_photo">Zdjęcie okładki</string>
+    <string name="add_photo">Dodaj zdjęcie</string>
+    <string name="spotify_playlist_created">Utworzono „%1$s” w Spotify</string>
+    <string name="spotify_playlist_failed">Nie udało się utworzyć playlisty w Spotify</string>
+    <string name="spotify_cover_failed">Playlista utworzona, ale Spotify nie przyjął zdjęcia</string>
+    <string name="crop_photo">Przytnij zdjęcie</string>
+    <string name="add_songs">Dodaj utwory</string>
+    <string name="search_for_songs">Szukaj utworów</string>
 </resources>

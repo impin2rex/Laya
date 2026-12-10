@@ -296,6 +296,10 @@
     <string name="tv_home_dial_unpin">取消置頂</string>
     <string name="tv_home_dial_more">更多選項</string>
     <string name="tv_settings_home_dial_grid">3 × %1$d</string>
+    <string name="tv_spotify_sign_in_here">在這台電視上登入</string>
+    <string name="tv_spotify_paste_cookie">或貼上 sp_dc Cookie</string>
+    <string name="tv_spotify_connect">連結</string>
+    <string name="tv_blurb_spotify">在音樂庫中查看你的 Spotify 播放列表，在正在播放頁面背後顯示 Spotify Canvas，並同步你的喜歡。</string>
     <string name="tv_home_section_shown">已顯示</string>
     <string name="tv_home_section_hidden">已隱藏</string>
 </resources>

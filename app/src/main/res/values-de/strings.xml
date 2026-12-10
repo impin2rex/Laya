@@ -629,8 +629,8 @@
     <string name="playlist">Playlist</string>
     <string name="open">Öffnen</string>
     <string name="open_playlist">Playlist öffnen</string>
-    <string name="pin">Anheften</string>
-    <string name="unpin">Lösen</string>
+    <string name="pin">In Bibliothek anheften</string>
+    <string name="unpin">Aus Bibliothek lösen</string>
     <string name="rename">Umbenennen</string>
     <string name="downloading">Wird heruntergeladen</string>
     <string name="delete_playlist">Playlist löschen</string>
@@ -1456,6 +1456,12 @@
     <string name="direct_source_stream">Direkt von der Quelle streamen</string>
     <string name="direct_source_stream_subtitle">Ab dem ersten Ton von Quellen über YouTube abspielen, ohne Wechsel mitten im Song</string>
     <string name="direct_source_stream_in_party">Aus, solange du in einer „Gemeinsam hören“-Party bist</string>
+    <string name="youtube_music">YouTube Music</string>
+    <string name="spotify_no_match">%1$d Songs hatten keinen Spotify-Treffer</string>
+    <string name="spotify_like_sync">Likes mit Spotify synchronisieren</string>
+    <string name="spotify_like_sync_summary">♡ speichert auch in Spotify-Lieblingssongs und entfernt von dort</string>
+    <string name="spotify_like_no_match">Nur auf YouTube Music geliked: kein Spotify-Treffer</string>
+    <string name="spotify_like_failed">Spotify-Lieblingssongs konnten nicht aktualisiert werden</string>
     <string name="home_customize">Startseite anpassen</string>
     <string name="home_customize_button">Anpassen</string>
     <string name="home_customize_body">Hake die Bereiche an, die die Startseite zeigt, und ziehe sie in die gewünschte Reihenfolge.</string>
@@ -1464,4 +1470,14 @@
     <string name="home_spotify_charts">Spotify Charts</string>
     <string name="home_spotify_for_you">Spotify-Empfehlungen</string>
     <string name="home_spotify_sign_in">Melde dich bei Spotify an, um das hinzuzufügen</string>
+    <string name="save_to">Speichern in</string>
+    <string name="saved_to_spotify_account">Wird in deinem Spotify-Konto gespeichert</string>
+    <string name="cover_photo">Titelbild</string>
+    <string name="add_photo">Foto hinzufügen</string>
+    <string name="spotify_playlist_created">„%1$s“ auf Spotify erstellt</string>
+    <string name="spotify_playlist_failed">Spotify-Playlist konnte nicht erstellt werden</string>
+    <string name="spotify_cover_failed">Playlist erstellt, aber Spotify hat das Foto nicht übernommen</string>
+    <string name="crop_photo">Foto zuschneiden</string>
+    <string name="add_songs">Songs hinzufügen</string>
+    <string name="search_for_songs">Nach Songs suchen</string>
 </resources>

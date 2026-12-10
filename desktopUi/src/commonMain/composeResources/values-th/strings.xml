@@ -298,6 +298,7 @@
     <string name="lyrics_share_making_video">กำลังสร้างวิดีโอ…</string>
     <string name="top_result">ผลลัพธ์ยอดนิยม</string>
     <string name="something_went_wrong">เกิดข้อผิดพลาดบางอย่าง</string>
+    <string name="done">เสร็จสิ้น</string>
     <string name="home_customize">ปรับแต่งหน้าหลัก</string>
     <string name="home_customize_button">ปรับแต่ง</string>
     <string name="home_customize_body">เลือกส่วนที่จะแสดงในหน้าหลัก แล้วลากเพื่อจัดลำดับตามต้องการ</string>

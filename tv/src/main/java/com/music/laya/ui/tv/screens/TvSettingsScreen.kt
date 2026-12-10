@@ -86,7 +86,7 @@ private val TV_SETTINGS_SECTIONS = listOf(
     R.string.tv_settings_section_app to listOf(TvSettingsPage.ACCOUNT, TvSettingsPage.CONNECTIONS, TvSettingsPage.GENERAL),
 )
 
-private enum class SettingsSheet { Theme, RefreshRate, Equalizer, Reverb, Scrobbling, LyricsSources, Sources, SignatureApi, Update, About }
+private enum class SettingsSheet { Spotify, Theme, RefreshRate, Equalizer, Reverb, Scrobbling, LyricsSources, Sources, SignatureApi, Update, About }
 
 
 /**
@@ -104,6 +104,9 @@ fun TvSettingsScreen(
     TvChromePinned()
     val signedIn by viewModel.signedIn.collectAsState()
     val account by viewModel.account.collectAsState()
+    val spotifyToken by AppSettings.spotifySpdcToken.collectAsState()
+    val spotifyFirst by AppSettings.prioritizeSpotifyCanvas.collectAsState()
+    val spotifyProfile by com.music.laya.data.spotify.SpotifyAccount.profile.collectAsState()
 
     val automix by AppSettings.smartFadeEnabled.collectAsState()
     val crossfade by AppSettings.crossfadeSeconds.collectAsState()
@@ -229,6 +232,18 @@ fun TvSettingsScreen(
                     value = if (signedIn) account?.name ?: stringResource(R.string.tv_signed_in) else stringResource(R.string.tv_sign_in),
                     onFocused = { blurb = context.getString(R.string.tv_blurb_account) },
                     onClick = onOpenAccount,
+                )
+            }
+            item {
+                TvListRow(
+                    title = stringResource(R.string.spotify),
+                    value = if (spotifyToken.isNotBlank()) {
+                        spotifyProfile?.displayName ?: stringResource(R.string.connected)
+                    } else {
+                        stringResource(R.string.tv_sign_in)
+                    },
+                    onFocused = { blurb = context.getString(R.string.tv_blurb_spotify) },
+                    onClick = { sheet = SettingsSheet.Spotify },
                 )
             }
 
@@ -395,6 +410,16 @@ fun TvSettingsScreen(
                     onFocused = { blurb = context.getString(R.string.tv_blurb_motion_artwork_lyrics) },
                     onClick = { TvSettings.setTvLyricsCanvasEnabled(!lyricsCanvas) },
                 )
+            }
+            if (canvas && spotifyToken.isNotBlank()) {
+                item {
+                    TvListRow(
+                        title = stringResource(R.string.prioritize_spotify_canvas),
+                        value = onOff(spotifyFirst),
+                        onFocused = { blurb = context.getString(R.string.prioritize_spotify_canvas_subtitle) },
+                        onClick = { AppSettings.setPrioritizeSpotifyCanvas(!spotifyFirst) },
+                    )
+                }
             }
             item {
                 TvListRow(
@@ -621,6 +646,7 @@ fun TvSettingsScreen(
         SettingsSheet.RefreshRate -> TvRefreshRateDialog(onDismiss = { sheet = null })
         SettingsSheet.Equalizer -> TvEqualizerDialog(onDismiss = { sheet = null })
         SettingsSheet.Reverb -> TvReverbDialog(onDismiss = { sheet = null })
+        SettingsSheet.Spotify -> com.music.laya.ui.tv.dialogs.TvSpotifyDialog(onDismiss = { sheet = null })
         SettingsSheet.Scrobbling -> TvScrobbleDialog(onDismiss = { sheet = null })
         SettingsSheet.LyricsSources -> TvLyricsSourcesDialog(onDismiss = { sheet = null })
         SettingsSheet.Sources -> com.music.laya.ui.tv.dialogs.TvSourcesDialog(onDismiss = { sheet = null })

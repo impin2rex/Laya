@@ -579,8 +579,8 @@
     <string name="playlist">playlist</string>
     <string name="open">Abrir</string>
     <string name="open_playlist">Abrir playlist</string>
-    <string name="pin">Fixar</string>
-    <string name="unpin">Desafixar</string>
+    <string name="pin">Fixar na biblioteca</string>
+    <string name="unpin">Desafixar da biblioteca</string>
     <string name="rename">Renomear</string>
     <string name="downloading">Baixando</string>
     <string name="delete_playlist">Excluir playlist</string>
@@ -1458,6 +1458,12 @@
     <string name="direct_source_stream">Transmissão direta da fonte</string>
     <string name="direct_source_stream_subtitle">Toca das fontes acima do YouTube desde a primeira nota, sem troca no meio da música</string>
     <string name="direct_source_stream_in_party">Desativado enquanto você estiver numa festa Ouvir junto</string>
+    <string name="youtube_music">YouTube Music</string>
+    <string name="spotify_no_match">%1$d músicas sem correspondência no Spotify</string>
+    <string name="spotify_like_sync">Sincronizar curtidas com o Spotify</string>
+    <string name="spotify_like_sync_summary">♡ também salva e remove nas Músicas Curtidas do Spotify</string>
+    <string name="spotify_like_no_match">Curtida só no YouTube Music: sem correspondência no Spotify</string>
+    <string name="spotify_like_failed">Não foi possível atualizar as Músicas Curtidas do Spotify</string>
     <string name="home_customize">Personalizar Início</string>
     <string name="home_customize_button">Personalizar</string>
     <string name="home_customize_body">Marque as seções que o Início mostra e arraste para a ordem que preferir.</string>
@@ -1466,4 +1472,14 @@
     <string name="home_spotify_charts">Paradas do Spotify</string>
     <string name="home_spotify_for_you">Recomendações do Spotify</string>
     <string name="home_spotify_sign_in">Entre no Spotify para adicionar isto</string>
+    <string name="save_to">Salvar em</string>
+    <string name="saved_to_spotify_account">Salva na sua conta do Spotify</string>
+    <string name="cover_photo">Foto de capa</string>
+    <string name="add_photo">Adicionar foto</string>
+    <string name="spotify_playlist_created">“%1$s” criada no Spotify</string>
+    <string name="spotify_playlist_failed">Não foi possível criar a playlist no Spotify</string>
+    <string name="spotify_cover_failed">Playlist criada, mas o Spotify não aceitou a foto</string>
+    <string name="crop_photo">Cortar foto</string>
+    <string name="add_songs">Adicionar músicas</string>
+    <string name="search_for_songs">Buscar músicas</string>
 </resources>

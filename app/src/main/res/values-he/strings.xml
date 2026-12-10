@@ -578,8 +578,8 @@
     <string name="playlist">רשימת השמעה</string>
     <string name="open">פתח</string>
     <string name="open_playlist">פתח רשימת השמעה</string>
-    <string name="pin">נעץ</string>
-    <string name="unpin">בטל נעיצה</string>
+    <string name="pin">נעץ בספרייה</string>
+    <string name="unpin">בטל נעיצה בספרייה</string>
     <string name="rename">שנה שם</string>
     <string name="downloading">מוריד</string>
     <string name="delete_playlist">מחק רשימת השמעה</string>
@@ -1458,6 +1458,12 @@
     <string name="direct_source_stream">הזרמה ישירה מהמקור</string>
     <string name="direct_source_stream_subtitle">ניגון ממקורות שמעל YouTube מהצליל הראשון, בלי החלפה באמצע השיר</string>
     <string name="direct_source_stream_in_party">כבוי בזמן שאתה במסיבת להאזין ביחד</string>
+    <string name="youtube_music">YouTube Music</string>
+    <string name="spotify_no_match">ל-%1$d שירים לא נמצאה התאמה ב-Spotify</string>
+    <string name="spotify_like_sync">סנכרון לייקים עם Spotify</string>
+    <string name="spotify_like_sync_summary">♡ שומר גם ב-Spotify Liked Songs ומסיר משם</string>
+    <string name="spotify_like_no_match">סומן בלייק ב-YouTube Music בלבד: אין התאמה ב-Spotify</string>
+    <string name="spotify_like_failed">לא ניתן לעדכן את Spotify Liked Songs</string>
     <string name="home_customize">התאמת מסך הבית</string>
     <string name="home_customize_button">התאמה</string>
     <string name="home_customize_body">סמנו את הקטעים שיוצגו במסך הבית וגררו אותם לסדר הרצוי.</string>
@@ -1466,4 +1472,14 @@
     <string name="home_spotify_charts">Spotify Charts</string>
     <string name="home_spotify_for_you">המלצות Spotify</string>
     <string name="home_spotify_sign_in">התחברו ל-Spotify כדי להוסיף את זה</string>
+    <string name="save_to">שמירה ב-</string>
+    <string name="saved_to_spotify_account">נשמר בחשבון Spotify שלך</string>
+    <string name="cover_photo">תמונת שער</string>
+    <string name="add_photo">הוספת תמונה</string>
+    <string name="spotify_playlist_created">‏“%1$s” נוצר ב-Spotify</string>
+    <string name="spotify_playlist_failed">לא ניתן ליצור את הפלייליסט ב-Spotify</string>
+    <string name="spotify_cover_failed">הפלייליסט נוצר, אבל Spotify לא קיבל את התמונה</string>
+    <string name="crop_photo">חיתוך תמונה</string>
+    <string name="add_songs">הוספת שירים</string>
+    <string name="search_for_songs">חיפוש שירים</string>
 </resources>

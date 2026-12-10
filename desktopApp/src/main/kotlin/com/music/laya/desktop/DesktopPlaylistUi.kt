@@ -1,5 +1,14 @@
 package com.music.laya.desktop
 
+import androidx.compose.ui.graphics.ImageBitmap
+import com.music.laya.ui.crop.CoverCropDialog
+import androidx.compose.foundation.Image
+import androidx.compose.material.icons.rounded.AddPhotoAlternate
+import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.graphics.toComposeImageBitmap
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.layout.ContentScale
+import org.jetbrains.compose.resources.painterResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
@@ -70,7 +79,14 @@ import com.music.laya.data.model.PlaylistPrivacy
 import com.music.laya.data.model.Song
 import com.music.laya.data.model.UiState
 import com.music.laya.data.model.UserPlaylist
+import com.music.laya.data.spotify.SpotifyPlaylist
+import com.music.laya.sharedui.resources.Res as SharedRes
+import com.music.laya.sharedui.resources.ic_logo
+import com.music.laya.sharedui.resources.ic_youtube_music
+import com.music.laya.sharedui.resources.spotify_logo
+import com.music.laya.ui.components.SourceBadge
 import com.music.laya.ui.components.contextClick
+import org.jetbrains.compose.resources.DrawableResource
 import com.music.laya.ui.icons.LayaIcons
 
 /** Where a track goes: one of the account's playlists, a local one, or a new one. */
@@ -89,6 +105,11 @@ internal fun DesktopPlaylistDialog(
     onPickLocal: (DesktopPlaylist) -> Unit,
     onCreate: (String, PlaylistPrivacy) -> Unit,
     onDismiss: () -> Unit,
+    /** The Spotify account's own playlists (Liked Songs first); any track can go in, matched to Spotify's. */
+    spotifyPlaylists: List<SpotifyPlaylist> = emptyList(),
+    onPickSpotify: (SpotifyPlaylist) -> Unit = {},
+    /** Makes it on Spotify instead: name, public, cover JPEG. Null (signed out of Spotify) hides the choice. */
+    onCreateSpotify: ((String, Boolean, ByteArray?) -> Unit)? = null,
 ) {
     var creating by remember { mutableStateOf(songs.isEmpty()) }
 
@@ -102,6 +123,7 @@ internal fun DesktopPlaylistDialog(
                 busy = busy,
                 error = error,
                 onCreate = onCreate,
+                onCreateSpotify = onCreateSpotify,
             )
             return@DesktopDialogFrame
         }
@@ -131,13 +153,13 @@ internal fun DesktopPlaylistDialog(
         }
         val account = if (canUseAccount) accountPlaylists else emptyList()
         when {
-            busy && account.isEmpty() && localPlaylists.isEmpty() -> Box(
+            busy && account.isEmpty() && localPlaylists.isEmpty() && spotifyPlaylists.isEmpty() -> Box(
                 Modifier.fillMaxWidth().height(96.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 CircularProgressIndicator(color = DesktopAccent, modifier = Modifier.size(22.dp))
             }
-            account.isEmpty() && localPlaylists.isEmpty() -> Text(
+            account.isEmpty() && localPlaylists.isEmpty() && spotifyPlaylists.isEmpty() -> Text(
                 when {
                     !signedIn -> "No playlists on this computer yet. Sign in to see the ones on your account."
                     // Signed in, but this track cannot go on the account — so offering to sign in
@@ -159,7 +181,21 @@ internal fun DesktopPlaylistDialog(
                             playlist.title,
                             subtitle = playlist.subtitle,
                             enabled = !busy,
+                            badge = SharedRes.drawable.ic_youtube_music,
                         ) { onPickAccount(playlist) }
+                    }
+                }
+                if (spotifyPlaylists.isNotEmpty()) {
+                    item(key = "heading:spotify") { DialogSectionHeading(DesktopStrings["spotify", "Spotify"]) }
+                    items(spotifyPlaylists.size, key = { "spotify:" + spotifyPlaylists[it].id }) { index ->
+                        val playlist = spotifyPlaylists[index]
+                        DialogAction(
+                            LayaIcons.Queue,
+                            playlist.name,
+                            subtitle = playlist.owner.orEmpty(),
+                            enabled = !busy,
+                            badge = SharedRes.drawable.spotify_logo,
+                        ) { onPickSpotify(playlist) }
                     }
                 }
                 if (localPlaylists.isNotEmpty()) {
@@ -171,6 +207,7 @@ internal fun DesktopPlaylistDialog(
                             playlist.title,
                             subtitle = "${playlist.songs.size} songs",
                             enabled = !busy,
+                            badge = SharedRes.drawable.ic_logo,
                         ) { onPickLocal(playlist) }
                     }
                 }
@@ -188,15 +225,26 @@ private fun NewPlaylistForm(
     busy: Boolean,
     error: String?,
     onCreate: (String, PlaylistPrivacy) -> Unit,
+    onCreateSpotify: ((String, Boolean, ByteArray?) -> Unit)?,
 ) {
     var name by remember { mutableStateOf("") }
     var privacy by remember { mutableStateOf(PlaylistPrivacy.PRIVATE) }
+    // Spotify has no Unlisted, and takes a cover photo.
+    var toSpotify by remember { mutableStateOf(false) }
+    var cover by remember { mutableStateOf<ImageBitmap?>(null) }
+    // A picked photo waiting in the cropper.
+    var cropping by remember { mutableStateOf<ImageBitmap?>(null) }
     val focusRequester = remember { FocusRequester() }
     // The form exists to be typed into; opening it already focused saves the click that would
     // otherwise always follow.
     LaunchedEffect(Unit) { focusRequester.requestFocus() }
 
-    val submit = { if (name.isNotBlank() && !busy) onCreate(name.trim(), privacy) }
+    val submit = {
+        if (name.isNotBlank() && !busy) {
+            if (toSpotify && onCreateSpotify != null) onCreateSpotify(name.trim(), privacy == PlaylistPrivacy.PUBLIC, cover?.let(::spotifyCoverJpeg))
+            else onCreate(name.trim(), privacy)
+        }
+    }
 
     Row(
         Modifier.fillMaxWidth().padding(start = if (onBack != null) 8.dp else 22.dp, end = 22.dp, top = 16.dp),
@@ -215,7 +263,11 @@ private fun NewPlaylistForm(
                 color = Color.White,
             )
             Text(
-                if (signedIn) "Saved to your YouTube Music account" else "Saved on this computer",
+                when {
+                    toSpotify -> DesktopStrings["saved_to_spotify_account", "Saved to your Spotify account"]
+                    signedIn -> "Saved to your YouTube Music account"
+                    else -> "Saved on this computer"
+                },
                 style = MaterialTheme.typography.bodySmall,
                 color = DesktopSecondary,
             )
@@ -257,14 +309,74 @@ private fun NewPlaylistForm(
         }
     }
 
-    if (signedIn) {
+    if (onCreateSpotify != null) {
+        DialogSectionHeading(DesktopStrings["save_to", "Save to"])
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 22.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            PrivacyPill(
+                painterResource(SharedRes.drawable.ic_youtube_music),
+                if (signedIn) DesktopStrings["youtube_music", "YouTube Music"] else "This computer",
+                !toSpotify,
+            ) { toSpotify = false }
+            PrivacyPill(painterResource(SharedRes.drawable.spotify_logo), DesktopStrings["spotify", "Spotify"], toSpotify) {
+                toSpotify = true
+                if (privacy == PlaylistPrivacy.UNLISTED) privacy = PlaylistPrivacy.PRIVATE
+            }
+        }
+    }
+
+    if (signedIn || toSpotify) {
         DialogSectionHeading("Who can see it")
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 22.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            PlaylistPrivacy.entries.forEach { option ->
-                PrivacyPill(option.icon, option.label, option == privacy) { privacy = option }
+            PlaylistPrivacy.entries.filter { !toSpotify || it != PlaylistPrivacy.UNLISTED }.forEach { option ->
+                PrivacyPill(rememberVectorPainter(option.icon), option.label, option == privacy) { privacy = option }
+            }
+        }
+    }
+
+    cropping?.let { picked ->
+        CoverCropDialog(
+            image = picked,
+            title = DesktopStrings["crop_photo", "Crop photo"],
+            cancelLabel = DesktopStrings["cancel", "Cancel"],
+            doneLabel = DesktopStrings["done", "Done"],
+            onCancel = { cropping = null },
+            onDone = { cropped, _ -> cover = cropped; cropping = null },
+        )
+    }
+
+    if (toSpotify) {
+        DialogSectionHeading(DesktopStrings["cover_photo", "Cover photo"])
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .desktopHoverFill(corner = 0.dp)
+                .clickable { pickCoverPhoto()?.let { cropping = it } }
+                .padding(horizontal = 22.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(
+                Modifier.size(56.dp).clip(RoundedCornerShape(8.dp)).background(Color.White.copy(alpha = 0.08f)),
+                contentAlignment = Alignment.Center,
+            ) {
+                val bitmap = cover
+                if (bitmap != null) {
+                    Image(bitmap, DesktopStrings["cover_photo", "Cover photo"], Modifier.size(56.dp), contentScale = ContentScale.Crop)
+                } else {
+                    Icon(Icons.Rounded.AddPhotoAlternate, null, tint = DesktopSecondary)
+                }
+            }
+            Spacer(Modifier.width(14.dp))
+            Text(DesktopStrings["add_photo", "Add photo"], color = Color.White, modifier = Modifier.weight(1f))
+            if (cover != null) {
+                IconButton(onClick = { cover = null }) {
+                    Icon(Icons.Rounded.Close, DesktopStrings["clear", "Clear"], tint = DesktopSecondary, modifier = Modifier.size(18.dp))
+                }
             }
         }
     }
@@ -334,6 +446,8 @@ internal fun DesktopRenamePlaylistDialog(
 @Composable
 internal fun DesktopDeletePlaylistDialog(
     title: String,
+    /** A Spotify playlist, which leaves the Spotify account instead. */
+    spotify: Boolean,
     busy: Boolean,
     error: String?,
     onDelete: () -> Unit,
@@ -342,7 +456,7 @@ internal fun DesktopDeletePlaylistDialog(
     DesktopDialogFrame(onDismiss = onDismiss) {
         DialogHeading(
             "Delete playlist",
-            "“$title” will be removed from your YouTube Music account, on every " +
+            "“$title” will be removed from your ${if (spotify) "Spotify" else "YouTube Music"} account, on every " +
                 "device. The songs in it are not deleted.",
         )
         error?.let { DialogError(it) }
@@ -675,6 +789,8 @@ private fun DialogAction(
     label: String,
     subtitle: String = "",
     enabled: Boolean = true,
+    /** The service the playlist lives on, marked after its name. */
+    badge: DrawableResource? = null,
     onClick: () -> Unit,
 ) {
     Row(
@@ -689,7 +805,13 @@ private fun DialogAction(
         Icon(icon, null, tint = Color.White.copy(alpha = 0.85f), modifier = Modifier.size(18.dp))
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
-            Text(label, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(label, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                badge?.let {
+                    Spacer(Modifier.width(6.dp))
+                    SourceBadge(it)
+                }
+            }
             if (subtitle.isNotBlank()) {
                 Text(
                     subtitle,
@@ -728,7 +850,7 @@ private fun DialogButtons(
 }
 
 @Composable
-private fun PrivacyPill(icon: ImageVector, label: String, selected: Boolean, onClick: () -> Unit) {
+private fun PrivacyPill(icon: Painter, label: String, selected: Boolean, onClick: () -> Unit) {
     Row(
         Modifier
             .clip(RoundedCornerShape(20.dp))

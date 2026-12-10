@@ -596,8 +596,12 @@ private fun TvTopBar(
                 .height(21.dp)
                 .aspectRatio(219.55f / 281.52f),
         )
+        // Signed in to Spotify alone, its photo stands in, as on the phone.
+        val spotifyConnected = com.music.laya.data.settings.AppSettings.spotifySpdcToken.collectAsState().value.isNotBlank()
+        val spotifyPhoto = com.music.laya.data.spotify.SpotifyAccount.profile.collectAsState().value?.imageUrl
+            ?.takeIf { spotifyConnected }
         TvAvatarButton(
-            imageUrl = if (signedIn) avatarUrl else null,
+            imageUrl = if (signedIn) avatarUrl ?: spotifyPhoto else spotifyPhoto,
             onClick = onOpenAccount,
             modifier = Modifier.align(Alignment.CenterEnd).then(downToContent),
         )

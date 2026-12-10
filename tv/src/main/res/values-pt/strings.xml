@@ -298,6 +298,10 @@
     <string name="tv_home_dial_unpin">Desafixar</string>
     <string name="tv_home_dial_more">Mais opções</string>
     <string name="tv_settings_home_dial_grid">3 × %1$d</string>
+    <string name="tv_spotify_sign_in_here">Entrar nesta TV</string>
+    <string name="tv_spotify_paste_cookie">Ou cole o cookie sp_dc</string>
+    <string name="tv_spotify_connect">Conectar</string>
+    <string name="tv_blurb_spotify">Suas playlists do Spotify na Biblioteca, Spotify Canvas atrás da tela Tocando agora e curtidas sincronizadas.</string>
     <string name="tv_home_section_shown">Visíveis</string>
     <string name="tv_home_section_hidden">Ocultas</string>
 </resources>

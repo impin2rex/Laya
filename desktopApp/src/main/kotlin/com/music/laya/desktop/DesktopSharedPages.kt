@@ -75,8 +75,8 @@ internal object DesktopAppUiHost : AppUiHost {
         _homeRecentsViewType.value = value
     }
 
-    /** Nothing is pinned here: the desktop has no pin action to put anything first. */
-    override val pinnedPlaylists: StateFlow<List<String>> = MutableStateFlow(emptyList())
+    /** The phone's pins: the Library lists these first, and the release page's overflow toggles them. */
+    override val pinnedPlaylists: StateFlow<List<String>> = com.music.laya.data.settings.AppSettings.pinnedPlaylists
 
     private val _librarySort = MutableStateFlow(
         runCatching { LibrarySort.valueOf(persistence.string(KEY_LIBRARY_SORT, LibrarySort.DEFAULT.name)) }

@@ -653,8 +653,8 @@
     <string name="playlist_action">Danh sách phát</string>
     <string name="open">Mở</string>
     <string name="open_playlist">Mở danh sách phát</string>
-    <string name="pin">Ghim</string>
-    <string name="unpin">Bỏ ghim</string>
+    <string name="pin">Ghim vào Thư viện</string>
+    <string name="unpin">Bỏ ghim khỏi Thư viện</string>
     <string name="rename">Đổi tên</string>
     <string name="downloading">Đang tải xuống</string>
     <string name="delete_playlist">Xóa danh sách phát</string>
@@ -1373,6 +1373,12 @@
     <string name="direct_source_stream">Phát trực tiếp từ nguồn</string>
     <string name="direct_source_stream_subtitle">Phát từ các nguồn xếp trên YouTube ngay từ nốt đầu, không đổi giữa bài</string>
     <string name="direct_source_stream_in_party">Tắt khi bạn đang trong phòng Nghe cùng nhau</string>
+    <string name="youtube_music">YouTube Music</string>
+    <string name="spotify_no_match">%1$d bài hát không khớp trên Spotify</string>
+    <string name="spotify_like_sync">Đồng bộ lượt thích với Spotify</string>
+    <string name="spotify_like_sync_summary">♡ cũng lưu vào và xóa khỏi Bài hát đã thích của Spotify</string>
+    <string name="spotify_like_no_match">Chỉ thích trên YouTube Music: không khớp trên Spotify</string>
+    <string name="spotify_like_failed">Không thể cập nhật Bài hát đã thích của Spotify</string>
     <string name="home_customize">Tùy chỉnh Trang chủ</string>
     <string name="home_customize_button">Tùy chỉnh</string>
     <string name="home_customize_body">Chọn các mục hiển thị trên Trang chủ và kéo để sắp xếp theo ý bạn.</string>
@@ -1381,4 +1387,14 @@
     <string name="home_spotify_charts">Spotify Charts</string>
     <string name="home_spotify_for_you">Đề xuất từ Spotify</string>
     <string name="home_spotify_sign_in">Đăng nhập Spotify để thêm mục này</string>
+    <string name="save_to">Lưu vào</string>
+    <string name="saved_to_spotify_account">Lưu vào tài khoản Spotify của bạn</string>
+    <string name="cover_photo">Ảnh bìa</string>
+    <string name="add_photo">Thêm ảnh</string>
+    <string name="spotify_playlist_created">Đã tạo “%1$s” trên Spotify</string>
+    <string name="spotify_playlist_failed">Không thể tạo danh sách phát Spotify</string>
+    <string name="spotify_cover_failed">Đã tạo danh sách phát, nhưng Spotify không nhận ảnh</string>
+    <string name="crop_photo">Cắt ảnh</string>
+    <string name="add_songs">Thêm bài hát</string>
+    <string name="search_for_songs">Tìm bài hát</string>
 </resources>

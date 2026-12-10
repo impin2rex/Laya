@@ -297,6 +297,10 @@
     <string name="tv_home_dial_unpin">अनपिन करें</string>
     <string name="tv_home_dial_more">और विकल्प</string>
     <string name="tv_settings_home_dial_grid">3 × %1$d</string>
+    <string name="tv_spotify_sign_in_here">इस टीवी पर साइन इन करें</string>
+    <string name="tv_spotify_paste_cookie">या sp_dc कुकी पेस्ट करें</string>
+    <string name="tv_spotify_connect">कनेक्ट करें</string>
+    <string name="tv_blurb_spotify">लाइब्रेरी में आपकी Spotify प्लेलिस्ट, अभी चल रहे गाने के पीछे Spotify Canvas, और लाइक सिंक में।</string>
     <string name="tv_home_section_shown">दिख रहे हैं</string>
     <string name="tv_home_section_hidden">छिपे हैं</string>
 </resources>

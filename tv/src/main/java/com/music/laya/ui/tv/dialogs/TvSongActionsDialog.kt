@@ -71,6 +71,7 @@ import com.music.laya.playback.commitRadioQueue
 import com.music.laya.playback.playSongs
 import com.music.laya.playback.toMediaItem
 import com.music.laya.ui.MainViewModel
+import com.music.laya.ui.asUserPlaylist
 import com.music.laya.ui.tv.components.TvActivityIndicator
 import com.music.laya.ui.tv.components.TvArtwork
 import com.music.laya.ui.tv.components.TvDialog
@@ -403,12 +404,19 @@ fun TvAddToPlaylistDialog(
     onDismiss: () -> Unit,
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
-    val playlists by viewModel.playlists.collectAsState()
+    val ytPlaylists by viewModel.playlists.collectAsState()
+    // The Spotify account's own playlists (and Liked Songs) take songs too, matched to Spotify's tracks.
+    val spotifyPlaylists by com.music.laya.data.spotify.SpotifyAccount.playlists.collectAsState()
+    val spotifyProfile by com.music.laya.data.spotify.SpotifyAccount.profile.collectAsState()
+    val playlists = remember(ytPlaylists, spotifyPlaylists, spotifyProfile) {
+        ytPlaylists + spotifyPlaylists.filter(com.music.laya.data.spotify.SpotifyAccount::owns)
+            .map { it.asUserPlaylist() }
+    }
     val loading by viewModel.playlistsLoading.collectAsState()
     var creating by remember { mutableStateOf(false) }
     var name by remember { mutableStateOf("") }
     var result by remember { mutableStateOf<String?>(null) }
-    LaunchedEffect(Unit) { if (playlists.isEmpty()) viewModel.loadPlaylists() }
+    LaunchedEffect(Unit) { if (ytPlaylists.isEmpty()) viewModel.loadPlaylists() }
 
     val done = result
     when {
@@ -467,9 +475,10 @@ fun TvAddToPlaylistDialog(
                         title = playlist.title,
                         value = playlist.subtitle.takeIf { it.isNotBlank() },
                         onClick = {
-                            viewModel.addToPlaylists(listOf(playlist), song) { added, already, _ ->
+                            viewModel.addToPlaylists(listOf(playlist), song) { added, already, _, unmatched ->
                                 result = when {
                                     added > 0 -> context.getString(R.string.tv_added_to, playlist.title)
+                                    unmatched > 0 -> context.getString(R.string.spotify_no_match, unmatched)
                                     already > 0 -> context.getString(R.string.tv_already_in, playlist.title)
                                     else -> context.getString(R.string.tv_couldnt_add_to, playlist.title)
                                 }

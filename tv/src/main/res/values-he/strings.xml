@@ -298,6 +298,10 @@
     <string name="tv_home_dial_unpin">ביטול הצמדה</string>
     <string name="tv_home_dial_more">אפשרויות נוספות</string>
     <string name="tv_settings_home_dial_grid">3 × %1$d</string>
+    <string name="tv_spotify_sign_in_here">התחברות במכשיר הטלוויזיה הזה</string>
+    <string name="tv_spotify_paste_cookie">או הדביקו את עוגיית sp_dc</string>
+    <string name="tv_spotify_connect">התחברות</string>
+    <string name="tv_blurb_spotify">הפלייליסטים שלך ב-Spotify בספרייה, Spotify Canvas מאחורי הניגון הנוכחי, ולייקים מסונכרנים.</string>
     <string name="tv_home_section_shown">מוצגים</string>
     <string name="tv_home_section_hidden">מוסתרים</string>
 </resources>

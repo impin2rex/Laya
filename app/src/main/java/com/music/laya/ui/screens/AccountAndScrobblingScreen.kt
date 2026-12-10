@@ -1,5 +1,6 @@
 package com.music.laya.ui.screens
 
+import androidx.compose.material.icons.rounded.Favorite
 import com.music.laya.auth.clearSpotifyWebSession
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.HorizontalDivider
@@ -68,6 +69,7 @@ fun AccountAndScrobblingScreen(
     val discordUsername by AppSettings.discordUsername.collectAsStateWithLifecycle()
     val discordRpcEnabled by AppSettings.discordRpcEnabled.collectAsStateWithLifecycle()
     val spotifyConnected by AppSettings.spotifySpdcToken.collectAsStateWithLifecycle()
+    val spotifyProfile by com.music.laya.data.spotify.SpotifyAccount.profile.collectAsStateWithLifecycle()
 
     Column(
         modifier = modifier
@@ -114,13 +116,33 @@ fun AccountAndScrobblingScreen(
         ) {
             SettingsRow(
                 iconPainter = painterResource(Res.drawable.spotify_logo),
+                // The account's photo once signed in (Melo's), the logo when it has none.
+                imageUrl = spotifyProfile?.imageUrl.takeIf { spotifyConnected.isNotBlank() },
                 title = stringResource(R.string.spotify),
-                subtitle = stringResource(
+                subtitle = spotifyProfile?.displayName?.takeIf { spotifyConnected.isNotBlank() } ?: stringResource(
                     if (spotifyConnected.isNotBlank()) R.string.connected else R.string.tap_to_connect,
                 ),
                 onClick = onOpenSpotify,
             )
             if (spotifyConnected.isNotBlank()) {
+                RowDivider()
+                val likeSync by AppSettings.spotifyLikeSync.collectAsStateWithLifecycle()
+                SettingsRow(
+                    icon = Icons.Rounded.Favorite,
+                    title = stringResource(R.string.spotify_like_sync),
+                    subtitle = stringResource(R.string.spotify_like_sync_summary),
+                    trailing = {
+                        Switch(
+                            checked = likeSync,
+                            onCheckedChange = AppSettings::setSpotifyLikeSync,
+                            colors = SwitchDefaults.colors(
+                                checkedTrackColor = MaterialTheme.colorScheme.primary,
+                                checkedBorderColor = MaterialTheme.colorScheme.primary,
+                            ),
+                        )
+                    },
+                    onClick = { AppSettings.setSpotifyLikeSync(!likeSync) },
+                )
                 FullWidthDivider()
                 DestructiveRow(
                     label = stringResource(R.string.spotify_disconnect),

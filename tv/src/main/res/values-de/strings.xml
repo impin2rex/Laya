@@ -297,6 +297,10 @@
     <string name="tv_home_dial_unpin">Lösen</string>
     <string name="tv_home_dial_more">Weitere Optionen</string>
     <string name="tv_settings_home_dial_grid">3 × %1$d</string>
+    <string name="tv_spotify_sign_in_here">Auf diesem TV anmelden</string>
+    <string name="tv_spotify_paste_cookie">Oder den sp_dc-Cookie einfügen</string>
+    <string name="tv_spotify_connect">Verbinden</string>
+    <string name="tv_blurb_spotify">Deine Spotify-Playlists in der Bibliothek, Spotify Canvas hinter der Wiedergabe und synchron gehaltene Likes.</string>
     <string name="tv_home_section_shown">Angezeigt</string>
     <string name="tv_home_section_hidden">Ausgeblendet</string>
 </resources>

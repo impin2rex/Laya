@@ -629,8 +629,8 @@
     <string name="playlist">प्लेलिस्ट</string>
     <string name="open">खोलें</string>
     <string name="open_playlist">प्लेलिस्ट खोलें</string>
-    <string name="pin">पिन करें</string>
-    <string name="unpin">अनपिन करें</string>
+    <string name="pin">लाइब्रेरी में पिन करें</string>
+    <string name="unpin">लाइब्रेरी से अनपिन करें</string>
     <string name="rename">नाम बदलें</string>
     <string name="downloading">डाउनलोड हो रहा है</string>
     <string name="delete_playlist">प्लेलिस्ट मिटाएं</string>
@@ -1456,6 +1456,12 @@
     <string name="direct_source_stream">सीधे सोर्स से स्ट्रीम</string>
     <string name="direct_source_stream_subtitle">पहले सुर से ही YouTube से ऊपर के सोर्स से चलाएं, गाने के बीच में बदलाव नहीं</string>
     <string name="direct_source_stream_in_party">साथ में सुनें पार्टी में रहते समय बंद</string>
+    <string name="youtube_music">YouTube Music</string>
+    <string name="spotify_no_match">%1$d गानों का Spotify पर कोई मैच नहीं मिला</string>
+    <string name="spotify_like_sync">लाइक Spotify के साथ सिंक करें</string>
+    <string name="spotify_like_sync_summary">♡ Spotify Liked Songs में भी सेव और उससे हटाता है</string>
+    <string name="spotify_like_no_match">सिर्फ़ YouTube Music पर लाइक किया: Spotify पर कोई मैच नहीं</string>
+    <string name="spotify_like_failed">Spotify Liked Songs अपडेट नहीं हो सके</string>
     <string name="home_customize">होम कस्टमाइज़ करें</string>
     <string name="home_customize_button">कस्टमाइज़ करें</string>
     <string name="home_customize_body">होम पर दिखने वाले सेक्शन चुनें और उन्हें अपनी पसंद के क्रम में खींचें।</string>
@@ -1464,4 +1470,14 @@
     <string name="home_spotify_charts">Spotify चार्ट</string>
     <string name="home_spotify_for_you">Spotify सुझाव</string>
     <string name="home_spotify_sign_in">इसे जोड़ने के लिए Spotify में साइन इन करें</string>
+    <string name="save_to">यहाँ सेव करें</string>
+    <string name="saved_to_spotify_account">आपके Spotify खाते में सेव होगी</string>
+    <string name="cover_photo">कवर फ़ोटो</string>
+    <string name="add_photo">फ़ोटो जोड़ें</string>
+    <string name="spotify_playlist_created">Spotify पर “%1$s” बनाई गई</string>
+    <string name="spotify_playlist_failed">Spotify प्लेलिस्ट नहीं बन सकी</string>
+    <string name="spotify_cover_failed">प्लेलिस्ट बन गई, लेकिन Spotify ने फ़ोटो नहीं ली</string>
+    <string name="crop_photo">फ़ोटो क्रॉप करें</string>
+    <string name="add_songs">गाने जोड़ें</string>
+    <string name="search_for_songs">गाने खोजें</string>
 </resources>

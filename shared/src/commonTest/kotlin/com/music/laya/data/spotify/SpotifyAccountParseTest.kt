@@ -1,0 +1,36 @@
+package com.music.laya.data.spotify
+
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonObject
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+class SpotifyAccountParseTest {
+    private fun parse(text: String) = Json.parseToJsonElement(text).jsonObject
+
+    @Test fun profileTakesIdFromUriAndLargestAvatar() {
+        val p = parseProfile(parse("""{"data":{"me":{"profile":{"uri":"spotify:user:abc","name":"Rex","username":"abc",
+            "avatar":{"sources":[{"url":"s","width":64},{"url":"L","width":300}]}}}}}"""))!!
+        assertEquals("abc", p.id); assertEquals("Rex", p.displayName); assertEquals("L", p.imageUrl)
+        assertEquals(null, parseProfile(parse("""{"data":{"me":{"profile":{"uri":"spotify:user:x","name":"","avatar":null}}}}"""))!!.imageUrl)
+    }
+
+    @Test fun countryAndSaved() {
+        assertEquals("IN", parseCountry(parse("""{"data":{"me":{"account":{"country":"in"}}}}""")))
+        assertEquals(true, parseSaved(parse("""{"data":{"lookup":[{"__typename":"Track","data":{"saved":true}}]}}""")))
+        assertEquals(null, parseSaved(parse("""{"data":{}}""")))
+    }
+
+    @Test fun searchReadsTracks() {
+        val songs = parseSearchTracks(parse("""{"data":{"searchV2":{"tracksV2":{"items":[{"item":{"data":{
+            "uri":"spotify:track:t1","name":"Song","artists":{"items":[{"profile":{"name":"A"}},{"profile":{"name":"B"}}]},
+            "albumOfTrack":{"name":"Al"},"duration":{"totalMilliseconds":185000}}}}]}}}}"""))
+        assertEquals("t1", songs.single().videoId); assertEquals("A, B", songs.single().artist); assertEquals("3:05", songs.single().durationText)
+    }
+
+    @Test fun hashesReadQueriesAndMutations() {
+        val h = "a".repeat(64); val m = "b".repeat(64)
+        assertEquals(mapOf("home" to h, "addToLibrary" to m),
+            WebPlayerHashes.parse("""x=new P.l("home","query","$h",null),y=new P.l("addToLibrary","mutation","$m",null)"""))
+    }
+}

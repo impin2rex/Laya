@@ -110,6 +110,12 @@ fun TvNowPlayingScreen(
     val lyricsChecked by viewModel.lyricsChecked.collectAsState()
     val likeOverrides by LikeState.overrides.collectAsState()
     val isLiked = likeOverrides[song.videoId] == LikeStatus.LIKE
+    // With like sync on, Spotify's Liked Songs fills the heart too (the phone's MainActivity does the same).
+    val spotifyLikes = AppSettings.spotifyLikeSync.collectAsState().value &&
+        com.music.laya.data.spotify.SpotifyAccount.profile.collectAsState().value != null
+    LaunchedEffect(song.videoId, spotifyLikes) {
+        if (spotifyLikes && song.localUri == null) com.music.laya.data.spotify.SpotifyAccount.checkLiked(song)
+    }
     val shuffle by com.music.laya.playback.QueueShuffle.enabled.collectAsState()
     val autoplay by AppSettings.autoplay.collectAsState()
 

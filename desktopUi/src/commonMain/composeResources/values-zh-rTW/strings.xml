@@ -298,6 +298,7 @@
     <string name="lyrics_share_making_video">正在製作影片…</string>
     <string name="top_result">最佳結果</string>
     <string name="something_went_wrong">出了點問題</string>
+    <string name="done">完成</string>
     <string name="home_customize">自訂首頁</string>
     <string name="home_customize_button">自訂</string>
     <string name="home_customize_body">勾選首頁要顯示的區塊，並拖曳調整順序。</string>
