@@ -51,7 +51,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 
 /** Android's DownloadSession.State, read off the queue: this sitting's batch and whether its outcome was seen. */
-private class Batch(val items: List<DesktopDownloadItem>, unseen: Boolean) {
+internal class Batch(val items: List<DesktopDownloadItem>, unseen: Boolean) {
     val waiting = items.count { !it.state.settled }
     val failed = items.count { it.state is DesktopDownloadState.Failed }
     val finished = items.count { it.state is DesktopDownloadState.Done }
@@ -257,7 +257,7 @@ private fun RowAction(icon: ImageVector, label: String, onClick: () -> Unit) {
 }
 
 /** Counts, as Android's: what a percentage can't say is that thirty-nine of forty arrived and one did not. */
-private fun Batch.summary(): String {
+internal fun Batch.summary(): String {
     val parts = listOfNotNull(
         waiting.takeIf { it > 0 }?.let { DesktopStrings.plural("download_waiting_count", it, "%1\$d waiting", "%1\$d waiting") },
         finished.takeIf { it > 0 }?.let { DesktopStrings.plural("download_done_count", it, "%1\$d downloaded", "%1\$d downloaded") },
