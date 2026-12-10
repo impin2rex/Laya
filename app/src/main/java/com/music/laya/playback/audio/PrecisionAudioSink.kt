@@ -13,7 +13,6 @@ import com.music.laya.data.settings.AppSettings
 import com.music.laya.BuildConfig
 import com.music.laya.playback.AudioOutputStatus
 import com.music.laya.playback.KaraokeProcessor
-import com.music.laya.playback.audio.usb.DirectAudioOutput
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 
@@ -65,7 +64,6 @@ class PrecisionAudioSink(
     private val delegate: AudioSink,
     val dspChain: DspChain,
     private val enableFloatOutput: Boolean,
-    val directAudioOutput: DirectAudioOutput? = null,
     private val preferredOutputEncodingProvider: ((Format) -> PcmEncoding?)? = null,
     /**
      * Whether this sink is the one the listener can currently hear.

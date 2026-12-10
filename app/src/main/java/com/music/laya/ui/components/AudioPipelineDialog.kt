@@ -74,6 +74,7 @@ import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
+import com.music.laya.playback.audio.bitperfect.BitPerfectOutput
 import com.music.laya.sharedui.resources.Res as SharedRes
 import com.music.laya.sharedui.resources.reverb
 
@@ -99,14 +100,16 @@ private val PIPELINE_ICON_TINT = Color.White.copy(alpha = 0.6f)
  *    can carry. [outputExact] is the sink's own verdict on that; see
  *    `PrecisionAudioSink.publishOutputExactness`.
  *
- * This used to be gated behind a Bit-perfect mode that turned the DSP stages
- * off for you. The mode is gone — with every stage already idle the samples
- * were bit-exact without it, so the toggle mostly duplicated the Output
- * precision preference — but the readout is not, because "is it exact right
- * now" is worth answering whether or not there is a switch that forces it.
+ * Exactness here stops at the app and at integer sample values: Android's
+ * mixer may still resample what leaves it. The exclusive output ([bitPerfect],
+ * set under Settings → Bit-perfect output) is the one path where the samples
+ * reach the DAC unchanged, and every DSP stage is bypassed there.
  */
 private fun bitExactVerdict(
+    bitPerfect: BitPerfectOutput.Status,
     dsd: Boolean,
+    /** The source codec's name when it is a lossy one (Opus, AAC, MP3…); null for lossless or unknown. */
+    lossyCodec: String? = null,
     outputExact: Boolean,
     outputExactDetail: String?,
     loudnessActive: Boolean,
@@ -119,6 +122,20 @@ private fun bitExactVerdict(
     // here, so the PCM conversion is a deviation every DSD track carries,
     // whatever the stages after it do.
     dsd -> "No — DSD converted to PCM"
+    // The checks below can only say Laya changed nothing after the decoder.
+    // A lossy stream was already missing data before it got there, so a
+    // clean pass-through of it is not "bit-exact" to anything that matters.
+    lossyCodec != null -> "No — lossy source ($lossyCodec)"
+    bitPerfect.active && bitPerfect.dacLimited ->
+        "No — ${bitPerfect.sourceBits}-bit / ${rateText(bitPerfect.sourceRateHz)} converted to " +
+            "${bitPerfect.deviceName}'s max"
+    // Every DSP stage is bypassed on the exclusive output, so the only
+    // question left is whether the samples are integer-exact.
+    bitPerfect.active && bitPerfect.exact && bitPerfect.verified ->
+        "Yes — integer-exact to ${bitPerfect.deviceName}"
+    // The Android mixer request cannot be read back through public APIs.
+    bitPerfect.active && bitPerfect.exact -> "Unverified — Android mixer request"
+    bitPerfect.active -> "No — source isn't lossless PCM"
     loudnessActive -> "No — loudness normalization"
     eqActive -> "No — equalizer"
     spatialActive -> "No — spatial audio"
@@ -154,6 +171,7 @@ fun AudioPipelineDialog(
     val eqEnabled by AppSettings.equalizerEnabled.collectAsStateWithLifecycle()
     val eqPreset by AppSettings.equalizerPreset.collectAsStateWithLifecycle()
     val spatialAudio by AppSettings.spatialAudio.collectAsStateWithLifecycle()
+    val bitPerfect by BitPerfectOutput.status.collectAsStateWithLifecycle()
     val reverbEnabled by AppSettings.reverbEnabled.collectAsStateWithLifecycle()
     val reverb by AppSettings.reverb.collectAsStateWithLifecycle()
     val karaokeEnabled by com.music.laya.playback.Karaoke.enabled.collectAsStateWithLifecycle()
@@ -323,7 +341,11 @@ fun AudioPipelineDialog(
             // as what it is rather than as a resample, and its output
             // side is the PCM it produced, not the DSD rate.
             val inRate = dsdRateHz ?: nerdStats?.sampleRateHz
-            val outRate = if (dsdRateHz != null) DsdFormat.PCM_RATE else outputStatus.actualSampleRateHz
+            val outRate = when {
+                dsdRateHz != null -> DsdFormat.PCM_RATE
+                bitPerfect.active -> bitPerfect.sampleRateHz
+                else -> outputStatus.actualSampleRateHz
+            }
             val isPassthrough = inRate != null && outRate != null && inRate == outRate
             val ioRateText = if (inRate != null && outRate != null) {
                 "${rateText(inRate)} → ${rateText(outRate)}"
@@ -440,11 +462,15 @@ fun AudioPipelineDialog(
                     stringResource(R.string.pipeline_bit_exact),
                     bitExactVerdict(
                         dsd = dsdRateHz != null,
+                        lossyCodec = nerdStats?.mimeType
+                            ?.takeUnless(NerdStats::isLosslessMime)
+                            ?.let { NerdStats.codecLabel(it) ?: it },
                         outputExact = outputStatus.outputExact,
                         outputExactDetail = outputStatus.outputExactDetail,
                         loudnessActive = loudnessNormalization && outputStatus.loudnessGainDb != null,
                         eqActive = eqEnabled,
                         spatialActive = spatialAudio,
+                        bitPerfect = bitPerfect,
                         reverbActive = reverbEnabled,
                         karaokeActive = karaokeEnabled,
                     ),
@@ -480,11 +506,10 @@ fun AudioPipelineDialog(
             ) {
                 PipelineRow(stringResource(R.string.pipeline_device_name), deviceName)
                 PipelineRow("Route", outputStatus.routeKind.name)
-                PipelineRow("Transport", outputStatus.transportType.label)
+                PipelineRow("Transport", bitPerfect.driver.takeIf { bitPerfect.active } ?: outputStatus.transportType.label)
 
                 val directStatusText = when {
-                    outputStatus.transportType == com.music.laya.playback.audio.TransportType.DIRECT_USB ->
-                        "Active (Direct Userspace USB)"
+                    bitPerfect.active -> "Active (${bitPerfect.driver}, bypasses mixer)"
                     outputStatus.directPlaybackActual ->
                         "Active (Direct AudioTrack, Bypasses Mixer)"
                     outputStatus.directPlaybackRejected ->
@@ -495,11 +520,28 @@ fun AudioPipelineDialog(
                         "Not Supported (Mixed Path)"
                 }
                 PipelineRow("Direct", directStatusText)
-                PipelineRow("AudioTrack", audioTrackText)
+                // Bit-perfect is on but this track took the ordinary path: say
+                // why here, and let the verdict above judge that path as it is.
+                if (!bitPerfect.active && bitPerfect.fallbackReason != null) {
+                    PipelineRow(
+                        "Bit-perfect",
+                        when (bitPerfect.fallbackReason) {
+                            BitPerfectOutput.REASON_LOSSY_SOURCE -> "Skipped — lossy stream"
+                            BitPerfectOutput.REASON_PHONE_UNSUPPORTED ->
+                                "Not supported by this phone's Android USB mode; use the direct driver"
+                            BitPerfectOutput.REASON_USB_PERMISSION -> "No USB access to the DAC yet"
+                            else -> "Unavailable (${bitPerfect.fallbackReason})"
+                        },
+                    )
+                }
+                PipelineRow(
+                    if (bitPerfect.active) "Output" else "AudioTrack",
+                    if (bitPerfect.active) "PCM${bitPerfect.outputBits} / ${rateText(bitPerfect.sampleRateHz)}" else audioTrackText,
+                )
 
                 val mixerText = when {
-                    outputStatus.transportType == com.music.laya.playback.audio.TransportType.DIRECT_USB ->
-                        "Direct (Bypasses System Mixer)"
+                    bitPerfect.active ->
+                        if (bitPerfect.dacLimited) "Bypassed (DAC max)" else "Bypassed (bit-perfect)"
                     outputStatus.directPlaybackActual ->
                         "Direct path active; endpoint format not independently verified"
                     outputStatus.systemMixerRateHz != null -> {

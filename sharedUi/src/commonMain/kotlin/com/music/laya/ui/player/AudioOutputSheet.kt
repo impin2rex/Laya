@@ -47,6 +47,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -264,6 +265,8 @@ private fun AudioPipelineRow(onClick: () -> Unit) {
 private fun ReverbRow() {
     val haptics = rememberHaptics()
     val enabled by PlayerSettings.reverbEnabled.collectAsStateWithLifecycle()
+    // Bit-perfect output skips every effect, so the switch would do nothing.
+    val locked by PlayerPlatform.host.bitPerfectReady.collectAsStateWithLifecycle()
     val toggle = { on: Boolean ->
         haptics.play(if (on) Haptic.ToggleOn else Haptic.ToggleOff)
         PlayerSettings.setReverbEnabled(on)
@@ -271,10 +274,12 @@ private fun ReverbRow() {
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .alpha(if (locked) 0.38f else 1f)
             .clip(ROW_SHAPE)
             .background(Color.White.copy(alpha = if (enabled) 0.10f else 0.05f))
             .toggleable(
                 value = enabled,
+                enabled = !locked,
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
                 role = Role.Switch,
@@ -310,10 +315,10 @@ private fun ReverbRow() {
             )
             Spacer(Modifier.height(2.dp))
             Text(
-                text = stringResource(Res.string.reverb_subtitle),
+                text = stringResource(if (locked) Res.string.bit_perfect_effect_locked else Res.string.reverb_subtitle),
                 style = MaterialTheme.typography.labelMedium,
                 color = Color.White.copy(alpha = 0.55f),
-                maxLines = 1,
+                maxLines = if (locked) 2 else 1,
                 overflow = TextOverflow.Ellipsis,
             )
         }

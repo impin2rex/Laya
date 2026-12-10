@@ -1579,9 +1579,10 @@ internal fun KaraokeToggleButton(enabled: Boolean) {
     val neural by Karaoke.neural.collectAsStateWithLifecycle()
     val cast by PlayerPlatform.host.castState.collectAsStateWithLifecycle()
     val watch by PlayerPlatform.host.watchOutput.collectAsStateWithLifecycle()
-    val remote = cast.connectedName != null || watch.active
+    val bitPerfect by PlayerPlatform.host.bitPerfectReady.collectAsStateWithLifecycle()
+    val remote = cast.connectedName != null || watch.active || bitPerfect
     val monoMessage = stringResource(Res.string.karaoke_mono)
-    val remoteMessage = stringResource(Res.string.karaoke_remote)
+    val remoteMessage = stringResource(if (bitPerfect) Res.string.bit_perfect_effect_locked else Res.string.karaoke_remote)
     val preparing = on && !neural && !remote
     // Seeded with the state as found, so the disc fading back in over a mono
     // track doesn't repeat what was already said.

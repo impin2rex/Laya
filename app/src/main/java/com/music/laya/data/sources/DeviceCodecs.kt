@@ -1,5 +1,6 @@
 package com.music.laya.data.sources
 
+import com.music.laya.playback.audio.bitperfect.BitPerfectOutput
 import android.media.MediaCodecList
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.mediacodec.MediaCodecUtil
@@ -96,6 +97,17 @@ object DeviceCodecs {
      */
     val playsDolbyAtmos: Boolean
         get() = forced ?: probed ?: probe().also { probed = it }
+
+    /**
+     * Whether sources should be offered Dolby Atmos at all: this phone can
+     * decode it and no bit-perfect output is ready to take the music.
+     * Bit-perfect output carries stereo PCM only and bypasses the mixer where
+     * Atmos is rendered, so an Atmos track would only fall back to normal
+     * output; the stereo lossless version plays bit-perfect instead. The
+     * listener's own Atmos switch is checked by each caller, as before.
+     */
+    val atmosPlayable: Boolean
+        get() = playsDolbyAtmos && !BitPerfectOutput.ready.value
 
     /**
      * Yes on anything that cannot be established.

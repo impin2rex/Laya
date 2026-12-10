@@ -1,6 +1,18 @@
 package com.music.laya.ui.screens
 
 import com.music.laya.sharedui.resources.*
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.material.icons.rounded.Usb
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.changedToUpIgnoreConsumed
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.positionChange
+import androidx.compose.ui.input.pointer.positionChanged
+import com.music.laya.data.settings.BitPerfectMode
+import kotlin.math.abs
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
@@ -223,6 +235,16 @@ fun SettingsScreen(
     val theme by AppSettings.themeMode.collectAsStateWithLifecycle()
     val outputPcmMode by AppSettings.outputPcmMode.collectAsStateWithLifecycle()
     val preferUsbDac by AppSettings.preferUsbDac.collectAsStateWithLifecycle()
+    val bitPerfectMode by AppSettings.bitPerfectMode.collectAsStateWithLifecycle()
+    val usbAllowFixedVolume by AppSettings.usbAllowFixedVolume.collectAsStateWithLifecycle()
+    val convertForLimitedDac by AppSettings.convertForLimitedDac.collectAsStateWithLifecycle()
+    // Android only; null hides the section. Ready means lossless tracks will go
+    // to the exclusive output, so the rows it bypasses fade.
+    val bitPerfect = host.bitPerfect?.collectAsStateWithLifecycle()?.value
+    val bitPerfectReady = bitPerfect?.ready == true
+    var pickingBitPerfect by remember { mutableStateOf(false) }
+    var confirmBitPerfect by remember { mutableStateOf<BitPerfectMode?>(null) }
+    var confirmFixedVolume by remember { mutableStateOf(false) }
     val loudnessNormalization by AppSettings.loudnessNormalization.collectAsStateWithLifecycle()
     val loudnessOffOnSpeaker by AppSettings.loudnessOffOnSpeaker.collectAsStateWithLifecycle()
     val outputStatus = host.audioOutput.collectAsStateWithLifecycle().value
@@ -458,30 +480,32 @@ fun SettingsScreen(
             if (dolbyAtmosSupported != null) {
                 val dolbyAtmosTitle = stringResource(Res.string.dolby_atmos)
                 row(dolbyAtmosTitle, "surround", "e-ac-3") {
-                    SettingsRow(
-                        iconPainter = painterResource(Res.drawable.ic_dolby_atmos),
-                        title = dolbyAtmosTitle,
-                        subtitle = stringResource(
-                            if (dolbyAtmosSupported) {
-                                Res.string.dolby_atmos_subtitle
-                            } else {
-                                Res.string.dolby_atmos_unavailable
+                    BypassedByBitPerfect(bitPerfectReady) {
+                        SettingsRow(
+                            iconPainter = painterResource(Res.drawable.ic_dolby_atmos),
+                            title = dolbyAtmosTitle,
+                            subtitle = stringResource(
+                                if (dolbyAtmosSupported) {
+                                    Res.string.dolby_atmos_subtitle
+                                } else {
+                                    Res.string.dolby_atmos_unavailable
+                                },
+                            ),
+                            enabled = dolbyAtmosSupported,
+                            trailing = {
+                                Switch(
+                                    checked = dolbyAtmos && dolbyAtmosSupported,
+                                    onCheckedChange = AppSettings::setDolbyAtmos,
+                                    enabled = dolbyAtmosSupported,
+                                    colors = SwitchDefaults.colors(
+                                        checkedTrackColor = MaterialTheme.colorScheme.primary,
+                                        checkedBorderColor = MaterialTheme.colorScheme.primary,
+                                    ),
+                                )
                             },
-                        ),
-                        enabled = dolbyAtmosSupported,
-                        trailing = {
-                            Switch(
-                                checked = dolbyAtmos && dolbyAtmosSupported,
-                                onCheckedChange = AppSettings::setDolbyAtmos,
-                                enabled = dolbyAtmosSupported,
-                                colors = SwitchDefaults.colors(
-                                    checkedTrackColor = MaterialTheme.colorScheme.primary,
-                                    checkedBorderColor = MaterialTheme.colorScheme.primary,
-                                ),
-                            )
-                        },
-                        onClick = { AppSettings.setDolbyAtmos(!dolbyAtmos) },
-                    )
+                            onClick = { AppSettings.setDolbyAtmos(!dolbyAtmos) },
+                        )
+                    }
                 }
             }
         }
@@ -525,7 +549,12 @@ fun SettingsScreen(
             }
         }
 
-        SearchableSettingsGroup(search, SettingsCategory.PLAYBACK, header = stringResource(Res.string.playback)) {
+        SearchableSettingsGroup(
+            search,
+            SettingsCategory.PLAYBACK,
+            header = stringResource(Res.string.playback),
+            footer = stringResource(Res.string.bit_perfect_bypassed_footer).takeIf { bitPerfectReady },
+        ) {
             val preferMusicOnlyTitle = stringResource(Res.string.prefer_music_only)
             // Not an engine option: both phones' players decide a music video's picture by it.
             row(preferMusicOnlyTitle, "video", "audio", "music video") {
@@ -608,33 +637,106 @@ fun SettingsScreen(
                         badge = stringResource(Res.string.connected).takeIf { outputStatus.isUsb },
                     )
                 }
+                if (bitPerfect != null) {
+                    val bitPerfectTitle = stringResource(Res.string.bit_perfect_output)
+                    row(bitPerfectTitle, "usb", "dac", "exclusive", "hi-res", "bitperfect") {
+                        // The mode and the device it names can both be long, so they
+                        // go under the title rather than beside it.
+                        SettingsRow(
+                            icon = Icons.Rounded.Usb,
+                            title = bitPerfectTitle,
+                            subtitleContent = {
+                                Column {
+                                    Text(
+                                        text = bitPerfectSubtitle(bitPerfectMode, bitPerfect),
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                    Text(
+                                        text = bitPerfectMode.localizedLabel(),
+                                        modifier = Modifier.padding(top = 2.dp),
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        fontWeight = FontWeight.Medium,
+                                        color = MaterialTheme.colorScheme.primary,
+                                    )
+                                }
+                            },
+                            onClick = { pickingBitPerfect = true },
+                        )
+                    }
+                    // The DAC's own attenuator: the only volume direct USB has, since
+                    // nothing upstream may scale a sample.
+                    bitPerfect.dacVolume?.let { volume ->
+                        val dacVolumeTitle = stringResource(Res.string.dac_volume)
+                        row(dacVolumeTitle, "volume", "usb", "dac", divided = false) {
+                            SliderRow(
+                                icon = Icons.AutoMirrored.Rounded.VolumeUp,
+                                title = dacVolumeTitle,
+                                subtitle = stringResource(Res.string.dac_volume_subtitle),
+                                value = "${oneDecimal(volume.currentDb)} dB",
+                                sliderValue = volume.currentDb.toFloat(),
+                                onSliderValue = { host.setDacVolumeDb(it.toDouble()) },
+                                valueRange = volume.minDb.toFloat()..volume.maxDb.toFloat(),
+                                steps = 0,
+                            )
+                        }
+                    }
+                    if (bitPerfectMode == BitPerfectMode.USB_DIRECT) {
+                        val fixedVolumeTitle = stringResource(Res.string.usb_allow_fixed_volume)
+                        row(fixedVolumeTitle, "volume", "usb", "dac", divided = false) {
+                            SettingsSubRow(
+                                title = fixedVolumeTitle,
+                                subtitle = stringResource(Res.string.usb_allow_fixed_volume_subtitle),
+                                checked = usbAllowFixedVolume,
+                                onCheckedChange = { on ->
+                                    if (on) confirmFixedVolume = true else AppSettings.setUsbAllowFixedVolume(false)
+                                },
+                            )
+                        }
+                    }
+                    if (bitPerfectMode != BitPerfectMode.OFF && bitPerfectMode in bitPerfect.supported) {
+                        val convertTitle = stringResource(Res.string.convert_for_limited_dac)
+                        row(convertTitle, "convert", "resample", "usb", "dac", "bitperfect", divided = false) {
+                            SettingsSubRow(
+                                title = convertTitle,
+                                subtitle = stringResource(Res.string.convert_for_limited_dac_subtitle),
+                                checked = convertForLimitedDac,
+                                onCheckedChange = AppSettings::setConvertForLimitedDac,
+                            )
+                        }
+                    }
+                }
             }
             val loudnessTitle = stringResource(Res.string.loudness_normalization)
             row(loudnessTitle, "loudness", "volume", "normalize", "replaygain", "lufs", available = engineOptions) {
-                SettingsRow(
-                    icon = Icons.AutoMirrored.Rounded.VolumeUp,
-                    title = loudnessTitle,
-                    subtitle = stringResource(Res.string.loudness_normalization_subtitle),
-                    trailing = {
-                        Switch(
-                            checked = loudnessNormalization,
-                            onCheckedChange = AppSettings::setLoudnessNormalization,
-                            colors = SwitchDefaults.colors(
-                                checkedTrackColor = MaterialTheme.colorScheme.primary,
-                                checkedBorderColor = MaterialTheme.colorScheme.primary,
-                            ),
-                        )
-                    },
-                    onClick = { AppSettings.setLoudnessNormalization(!loudnessNormalization) },
-                )
+                BypassedByBitPerfect(bitPerfectReady) {
+                    SettingsRow(
+                        icon = Icons.AutoMirrored.Rounded.VolumeUp,
+                        title = loudnessTitle,
+                        subtitle = stringResource(Res.string.loudness_normalization_subtitle),
+                        trailing = {
+                            Switch(
+                                checked = loudnessNormalization,
+                                onCheckedChange = AppSettings::setLoudnessNormalization,
+                                colors = SwitchDefaults.colors(
+                                    checkedTrackColor = MaterialTheme.colorScheme.primary,
+                                    checkedBorderColor = MaterialTheme.colorScheme.primary,
+                                ),
+                            )
+                        },
+                        onClick = { AppSettings.setLoudnessNormalization(!loudnessNormalization) },
+                    )
+                }
             }
             val loudnessSpeakerTitle = stringResource(Res.string.loudness_off_on_speaker)
             row(loudnessSpeakerTitle, "loudness", "speaker", "normalize", available = engineOptions) {
-                SettingsSubRow(
-                    title = loudnessSpeakerTitle,
-                    checked = loudnessOffOnSpeaker,
-                    onCheckedChange = AppSettings::setLoudnessOffOnSpeaker,
-                )
+                BypassedByBitPerfect(bitPerfectReady) {
+                    SettingsSubRow(
+                        title = loudnessSpeakerTitle,
+                        checked = loudnessOffOnSpeaker,
+                        onCheckedChange = AppSettings::setLoudnessOffOnSpeaker,
+                    )
+                }
             }
             // Automix decides its own length from each pair of tracks —
             // tempo, key, structure — so it replaces the manual slider rather
@@ -642,139 +744,151 @@ fun SettingsScreen(
             if (!smartFade) {
                 val crossfadeTitle = stringResource(Res.string.crossfade)
                 row(crossfadeTitle, "fade", "gapless", available = crossfadeOption) {
-                    SliderRow(
-                        icon = Icons.Rounded.Waves,
-                        title = crossfadeTitle,
-                        subtitle = stringResource(Res.string.crossfade_subtitle),
-                        value = if (crossfade == 0) stringResource(Res.string.off) else "${crossfade}s",
-                        sliderValue = crossfade.toFloat(),
-                        onSliderValue = { AppSettings.setCrossfadeSeconds(it.roundToInt()) },
-                        valueRange = 0f..12f,
-                        steps = 11,
-                    )
+                    BypassedByBitPerfect(bitPerfectReady) {
+                        SliderRow(
+                            icon = Icons.Rounded.Waves,
+                            title = crossfadeTitle,
+                            subtitle = stringResource(Res.string.crossfade_subtitle),
+                            value = if (crossfade == 0) stringResource(Res.string.off) else "${crossfade}s",
+                            sliderValue = crossfade.toFloat(),
+                            onSliderValue = { AppSettings.setCrossfadeSeconds(it.roundToInt()) },
+                            valueRange = 0f..12f,
+                            steps = 11,
+                        )
+                    }
                 }
             }
             val automixTitle = stringResource(Res.string.automix)
             row(automixTitle, "crossfade", "smart fade", "mix", available = automixOption) {
-                SettingsRow(
-                    icon = Icons.Rounded.AutoAwesome,
-                    title = automixTitle,
-                    subtitle = if (smartFade) {
-                        stringResource(Res.string.automix_enabled_subtitle)
-                    } else {
-                        stringResource(Res.string.automix_disabled_subtitle)
-                    },
-                    trailing = {
-                        Switch(
-                            checked = smartFade,
-                            onCheckedChange = AppSettings::setSmartFadeEnabled,
-                            colors = SwitchDefaults.colors(
-                                checkedTrackColor = MaterialTheme.colorScheme.primary,
-                                checkedBorderColor = MaterialTheme.colorScheme.primary,
-                            ),
-                        )
-                    },
-                    onClick = { AppSettings.setSmartFadeEnabled(!smartFade) },
-                )
+                BypassedByBitPerfect(bitPerfectReady) {
+                    SettingsRow(
+                        icon = Icons.Rounded.AutoAwesome,
+                        title = automixTitle,
+                        subtitle = if (smartFade) {
+                            stringResource(Res.string.automix_enabled_subtitle)
+                        } else {
+                            stringResource(Res.string.automix_disabled_subtitle)
+                        },
+                        trailing = {
+                            Switch(
+                                checked = smartFade,
+                                onCheckedChange = AppSettings::setSmartFadeEnabled,
+                                colors = SwitchDefaults.colors(
+                                    checkedTrackColor = MaterialTheme.colorScheme.primary,
+                                    checkedBorderColor = MaterialTheme.colorScheme.primary,
+                                ),
+                            )
+                        },
+                        onClick = { AppSettings.setSmartFadeEnabled(!smartFade) },
+                    )
+                }
             }
             val automixPerformanceTitle = stringResource(Res.string.automix_performance)
             row(automixPerformanceTitle, "cpu", "battery", available = automixOption) {
-                SettingsRow(
-                    icon = Icons.Rounded.Tune,
-                    title = automixPerformanceTitle,
-                    subtitle = stringResource(Res.string.automix_performance_subtitle),
-                    value = automixPerformance.localizedLabel(),
-                    onClick = { pickingAutomixPerformance = true },
-                )
+                BypassedByBitPerfect(bitPerfectReady) {
+                    SettingsRow(
+                        icon = Icons.Rounded.Tune,
+                        title = automixPerformanceTitle,
+                        subtitle = stringResource(Res.string.automix_performance_subtitle),
+                        value = automixPerformance.localizedLabel(),
+                        onClick = { pickingAutomixPerformance = true },
+                    )
+                }
             }
             val skipSilenceTitle = stringResource(Res.string.skip_silence)
             row(skipSilenceTitle, "silence") {
-                SettingsRow(
-                    icon = Icons.AutoMirrored.Rounded.VolumeOff,
-                    title = skipSilenceTitle,
-                    // Silence skipping is Media3's own processor, and
-                    // `DefaultAudioSink.configure` appends that processor list
-                    // only on its 16-bit branch — the float branch gets the
-                    // format converter and nothing else. So on a float track
-                    // this switch really does nothing, and the row says so
-                    // rather than letting someone toggle it and wonder. The
-                    // equaliser is unaffected: it runs upstream of that sink.
-                    subtitle = if (outputStatus?.isFloat == true) {
-                        stringResource(Res.string.skip_silence_float_subtitle)
-                    } else {
-                        stringResource(Res.string.skip_silence_subtitle)
-                    },
-                    trailing = {
-                        Switch(
-                            checked = skipSilence,
-                            onCheckedChange = AppSettings::setSkipSilence,
-                            colors = SwitchDefaults.colors(
-                                checkedTrackColor = MaterialTheme.colorScheme.primary,
-                                checkedBorderColor = MaterialTheme.colorScheme.primary,
-                            ),
-                        )
-                    },
-                    onClick = { AppSettings.setSkipSilence(!skipSilence) },
-                )
+                BypassedByBitPerfect(bitPerfectReady) {
+                    SettingsRow(
+                        icon = Icons.AutoMirrored.Rounded.VolumeOff,
+                        title = skipSilenceTitle,
+                        // Silence skipping is Media3's own processor, and
+                        // `DefaultAudioSink.configure` appends that processor list
+                        // only on its 16-bit branch — the float branch gets the
+                        // format converter and nothing else. So on a float track
+                        // this switch really does nothing, and the row says so
+                        // rather than letting someone toggle it and wonder. The
+                        // equaliser is unaffected: it runs upstream of that sink.
+                        subtitle = if (outputStatus?.isFloat == true) {
+                            stringResource(Res.string.skip_silence_float_subtitle)
+                        } else {
+                            stringResource(Res.string.skip_silence_subtitle)
+                        },
+                        trailing = {
+                            Switch(
+                                checked = skipSilence,
+                                onCheckedChange = AppSettings::setSkipSilence,
+                                colors = SwitchDefaults.colors(
+                                    checkedTrackColor = MaterialTheme.colorScheme.primary,
+                                    checkedBorderColor = MaterialTheme.colorScheme.primary,
+                                ),
+                            )
+                        },
+                        onClick = { AppSettings.setSkipSilence(!skipSilence) },
+                    )
+                }
             }
             val spatialAudioTitle = stringResource(Res.string.spatial_audio)
             row(spatialAudioTitle, "surround", "3d") {
-                SettingsRow(
-                    icon = Icons.Rounded.SurroundSound,
-                    title = spatialAudioTitle,
-                    // Widening a JOC stream would fight the object-based mix
-                    // Dolby has already spatialized, so the service holds this
-                    // off for the duration of an Atmos track — see
-                    // `PlaybackService.applySpatialAudioEnabled`. Said on the
-                    // row because the switch stays where the listener left it,
-                    // and a switch reading "on" over an effect that is not
-                    // running is the same silent lie the equaliser screen used
-                    // to tell.
-                    subtitle = if (playingDolbyAtmos) {
-                        stringResource(Res.string.spatial_audio_atmos_subtitle)
-                    } else {
-                        stringResource(Res.string.spatial_audio_subtitle)
-                    },
-                    trailing = {
-                        Switch(
-                            checked = spatialAudio,
-                            onCheckedChange = AppSettings::setSpatialAudio,
-                            colors = SwitchDefaults.colors(
-                                checkedTrackColor = MaterialTheme.colorScheme.primary,
-                                checkedBorderColor = MaterialTheme.colorScheme.primary,
-                            ),
-                        )
-                    },
-                    onClick = { AppSettings.setSpatialAudio(!spatialAudio) },
-                )
+                BypassedByBitPerfect(bitPerfectReady) {
+                    SettingsRow(
+                        icon = Icons.Rounded.SurroundSound,
+                        title = spatialAudioTitle,
+                        // Widening a JOC stream would fight the object-based mix
+                        // Dolby has already spatialized, so the service holds this
+                        // off for the duration of an Atmos track — see
+                        // `PlaybackService.applySpatialAudioEnabled`. Said on the
+                        // row because the switch stays where the listener left it,
+                        // and a switch reading "on" over an effect that is not
+                        // running is the same silent lie the equaliser screen used
+                        // to tell.
+                        subtitle = if (playingDolbyAtmos) {
+                            stringResource(Res.string.spatial_audio_atmos_subtitle)
+                        } else {
+                            stringResource(Res.string.spatial_audio_subtitle)
+                        },
+                        trailing = {
+                            Switch(
+                                checked = spatialAudio,
+                                onCheckedChange = AppSettings::setSpatialAudio,
+                                colors = SwitchDefaults.colors(
+                                    checkedTrackColor = MaterialTheme.colorScheme.primary,
+                                    checkedBorderColor = MaterialTheme.colorScheme.primary,
+                                ),
+                            )
+                        },
+                        onClick = { AppSettings.setSpatialAudio(!spatialAudio) },
+                    )
+                }
             }
             // The switch and the room together, the room only while the
             // switch is on — the player's audio-output sheet carries the same
             // switch for flipping it mid-song, and this is where it is tuned.
             val reverbTitle = stringResource(Res.string.reverb)
             row(reverbTitle, "room", "hall", "plate", "cathedral", "ambience") {
-                SettingsRow(
-                    icon = Icons.Rounded.Waves,
-                    title = reverbTitle,
-                    subtitle = stringResource(Res.string.reverb_subtitle),
-                    trailing = {
-                        Switch(
-                            checked = reverbEnabled,
-                            onCheckedChange = AppSettings::setReverbEnabled,
-                            colors = SwitchDefaults.colors(
-                                checkedTrackColor = MaterialTheme.colorScheme.primary,
-                                checkedBorderColor = MaterialTheme.colorScheme.primary,
-                            ),
-                        )
-                    },
-                    onClick = { AppSettings.setReverbEnabled(!reverbEnabled) },
-                )
-                AnimatedVisibility(visible = reverbEnabled) {
-                    ReverbControls(
-                        settings = reverb,
-                        onChange = AppSettings::setReverb,
-                        modifier = Modifier.padding(start = ROW_INSET, end = ROW_INSET, bottom = 14.dp),
+                BypassedByBitPerfect(bitPerfectReady) {
+                    SettingsRow(
+                        icon = Icons.Rounded.Waves,
+                        title = reverbTitle,
+                        subtitle = stringResource(Res.string.reverb_subtitle),
+                        trailing = {
+                            Switch(
+                                checked = reverbEnabled,
+                                onCheckedChange = AppSettings::setReverbEnabled,
+                                colors = SwitchDefaults.colors(
+                                    checkedTrackColor = MaterialTheme.colorScheme.primary,
+                                    checkedBorderColor = MaterialTheme.colorScheme.primary,
+                                ),
+                            )
+                        },
+                        onClick = { AppSettings.setReverbEnabled(!reverbEnabled) },
                     )
+                    AnimatedVisibility(visible = reverbEnabled) {
+                        ReverbControls(
+                            settings = reverb,
+                            onChange = AppSettings::setReverb,
+                            modifier = Modifier.padding(start = ROW_INSET, end = ROW_INSET, bottom = 14.dp),
+                        )
+                    }
                 }
             }
             // The system panel is not listed here as well. A device with a
@@ -784,12 +898,14 @@ fun SettingsScreen(
             if (onEqualizer != null) {
                 val equalizerTitle = stringResource(Res.string.equalizer)
                 row(equalizerTitle, "eq", "bass", "treble") {
-                    SettingsRow(
-                        icon = Icons.Rounded.Tune,
-                        title = equalizerTitle,
-                        subtitle = stringResource(Res.string.equalizer_subtitle),
-                        onClick = onEqualizer,
-                    )
+                    BypassedByBitPerfect(bitPerfectReady) {
+                        SettingsRow(
+                            icon = Icons.Rounded.Tune,
+                            title = equalizerTitle,
+                            subtitle = stringResource(Res.string.equalizer_subtitle),
+                            onClick = onEqualizer,
+                        )
+                    }
                 }
             }
         }
@@ -1181,7 +1297,6 @@ fun SettingsScreen(
         val homeDialRows by AppSettings.homeDialRows.collectAsStateWithLifecycle()
         val homeDialTileStyle by AppSettings.homeDialTileStyle.collectAsStateWithLifecycle()
         val homeDialLabels by AppSettings.homeDialLabels.collectAsStateWithLifecycle()
-        val homeDialPinIcon by AppSettings.homeDialPinIcon.collectAsStateWithLifecycle()
         val homeDialNewReleaseTags by AppSettings.homeDialNewReleaseTags.collectAsStateWithLifecycle()
         val hiddenFromDial by AppSettings.hiddenFromDial.collectAsStateWithLifecycle()
         SearchableSettingsGroup(search, SettingsCategory.HOME, header = stringResource(Res.string.settings_home)) {
@@ -1266,14 +1381,6 @@ fun SettingsScreen(
                         title = dialLabelsTitle,
                         checked = homeDialLabels,
                         onCheckedChange = AppSettings::setHomeDialLabels,
-                    )
-                }
-                val dialPinIconTitle = stringResource(Res.string.settings_home_dial_pin_icon)
-                row(dialPinIconTitle, "pin", "badge", divided = false) {
-                    SettingsSubRow(
-                        title = dialPinIconTitle,
-                        checked = homeDialPinIcon,
-                        onCheckedChange = AppSettings::setHomeDialPinIcon,
                     )
                 }
                 val dialNewTagsTitle = stringResource(Res.string.settings_home_dial_new_tags)
@@ -1865,6 +1972,58 @@ fun SettingsScreen(
         }
     }
 
+    if (pickingBitPerfect && bitPerfect != null) {
+        ModalBottomSheet(
+            onDismissRequest = { pickingBitPerfect = false },
+            containerColor = MaterialTheme.colorScheme.background,
+        ) {
+            BitPerfectSheet(
+                selected = bitPerfectMode,
+                supported = bitPerfect.supported,
+                onSelect = { mode ->
+                    pickingBitPerfect = false
+                    // Leaving the mode needs no warning; entering it hands
+                    // volume to the DAC, at full scale.
+                    if (mode == BitPerfectMode.OFF) AppSettings.setBitPerfectMode(mode) else confirmBitPerfect = mode
+                },
+            )
+        }
+    }
+
+    confirmBitPerfect?.let { mode ->
+        AlertDialog(
+            onDismissRequest = { confirmBitPerfect = null },
+            title = { Text(stringResource(Res.string.bit_perfect_confirm_title)) },
+            text = { Text(stringResource(Res.string.bit_perfect_confirm_message)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    AppSettings.setBitPerfectMode(mode)
+                    confirmBitPerfect = null
+                }) { Text(stringResource(Res.string.enable)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmBitPerfect = null }) { Text(stringResource(Res.string.cancel)) }
+            },
+        )
+    }
+
+    if (confirmFixedVolume) {
+        AlertDialog(
+            onDismissRequest = { confirmFixedVolume = false },
+            title = { Text(stringResource(Res.string.usb_allow_fixed_volume_confirm_title)) },
+            text = { Text(stringResource(Res.string.usb_allow_fixed_volume_confirm_message)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    AppSettings.setUsbAllowFixedVolume(true)
+                    confirmFixedVolume = false
+                }) { Text(stringResource(Res.string.enable)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmFixedVolume = false }) { Text(stringResource(Res.string.cancel)) }
+            },
+        )
+    }
+
     if (pickingAutomixPerformance) {
         ModalBottomSheet(
             onDismissRequest = { pickingAutomixPerformance = false },
@@ -2223,6 +2382,182 @@ private fun QualitySheet(
 
 /** CPU budget picker for the background models that prepare Automix. */
 @Composable
+private fun BitPerfectSheet(
+    selected: BitPerfectMode,
+    supported: Set<BitPerfectMode>,
+    onSelect: (BitPerfectMode) -> Unit,
+) {
+    val haptics = LocalHapticFeedback.current
+    Column(Modifier.fillMaxWidth().padding(bottom = 24.dp)) {
+        Row(
+            modifier = Modifier.padding(start = 22.dp, end = 22.dp, bottom = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(
+                imageVector = Icons.Rounded.Usb,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onBackground,
+                modifier = Modifier.size(22.dp),
+            )
+            Spacer(Modifier.width(14.dp))
+            Column {
+                Text(
+                    text = stringResource(Res.string.bit_perfect_output),
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.onBackground,
+                )
+                Text(
+                    text = stringResource(Res.string.bit_perfect_sheet_warning),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+        HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outline)
+        BitPerfectMode.entries.forEach { mode ->
+            val enabled = mode in supported
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .alpha(if (enabled) 1f else 0.38f)
+                    .clickable(enabled = enabled) {
+                        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        onSelect(mode)
+                    }
+                    .padding(horizontal = 22.dp, vertical = 14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        text = mode.localizedLabel(),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onBackground,
+                    )
+                    Text(
+                        text = mode.description(enabled),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                if (mode == selected) {
+                    Spacer(Modifier.width(12.dp))
+                    Icon(
+                        Icons.Rounded.Check,
+                        contentDescription = stringResource(Res.string.selected),
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(22.dp),
+                    )
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Fades a row the bit-perfect output bypasses, and swallows taps and sideways
+ * drags on it while still letting a vertical drag scroll the list.
+ */
+@Composable
+private fun BypassedByBitPerfect(bypassed: Boolean, content: @Composable () -> Unit) {
+    val alpha by animateFloatAsState(if (bypassed) 0.38f else 1f, label = "bypassed")
+    // A Column, not a Box: a row can be several stacked pieces (a title row
+    // and its control), and a Box would draw them over one another.
+    Column(
+        Modifier
+            .alpha(alpha)
+            .then(
+                if (bypassed) {
+                    Modifier.pointerInput(Unit) {
+                        awaitEachGesture {
+                            awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial).consume()
+                            var sideways: Boolean? = null
+                            var travel = Offset.Zero
+                            do {
+                                val event = awaitPointerEvent(PointerEventPass.Initial)
+                                event.changes.forEach { change ->
+                                    when {
+                                        change.changedToUpIgnoreConsumed() -> change.consume()
+                                        change.positionChanged() -> {
+                                            travel += change.positionChange()
+                                            if (sideways == null && travel.getDistance() > viewConfiguration.touchSlop / 2) {
+                                                sideways = abs(travel.x) > abs(travel.y)
+                                            }
+                                            if (sideways == true) change.consume()
+                                        }
+                                    }
+                                }
+                            } while (event.changes.any { it.pressed })
+                        }
+                    }
+                } else {
+                    Modifier
+                },
+            ),
+    ) {
+        content()
+    }
+}
+
+@Composable
+private fun BitPerfectMode.localizedLabel(): String = stringResource(
+    when (this) {
+        BitPerfectMode.OFF -> Res.string.off
+        BitPerfectMode.USB_ANDROID -> Res.string.bit_perfect_mode_usb_android
+        BitPerfectMode.DAP_EXCLUSIVE -> Res.string.bit_perfect_mode_dap_exclusive
+        BitPerfectMode.USB_DIRECT -> Res.string.bit_perfect_mode_usb_direct
+    },
+)
+
+@Composable
+private fun BitPerfectMode.description(supported: Boolean): String = stringResource(
+    when {
+        this == BitPerfectMode.USB_ANDROID && !supported -> Res.string.bit_perfect_requires_android_14
+        this == BitPerfectMode.DAP_EXCLUSIVE && !supported -> Res.string.bit_perfect_requires_android_8_1
+        this == BitPerfectMode.OFF -> Res.string.bit_perfect_mode_off_subtitle
+        this == BitPerfectMode.USB_ANDROID -> Res.string.bit_perfect_mode_usb_android_subtitle
+        this == BitPerfectMode.USB_DIRECT -> Res.string.bit_perfect_mode_usb_direct_subtitle
+        else -> Res.string.bit_perfect_mode_dap_exclusive_subtitle
+    },
+)
+
+/**
+ * What the exclusive output is doing now, rather than what was asked of it:
+ * a mode can be on while the playing track still goes through the mixer.
+ */
+@Composable
+private fun bitPerfectSubtitle(mode: BitPerfectMode, status: BitPerfectUi): String = when {
+    mode == BitPerfectMode.OFF || mode !in status.supported -> mode.description(mode in status.supported)
+    status.active && status.dacLimited -> stringResource(
+        Res.string.bit_perfect_status_dac_limited,
+        status.deviceName.orEmpty(),
+        oneDecimal(status.sampleRateHz / 1000.0),
+        status.outputBits,
+    )
+    status.active && !status.exact -> stringResource(
+        Res.string.bit_perfect_status_inexact,
+        status.deviceName.orEmpty(),
+    )
+    status.active -> stringResource(
+        Res.string.bit_perfect_status_active,
+        status.deviceName.orEmpty(),
+        oneDecimal(status.sampleRateHz / 1000.0),
+        status.outputBits,
+    )
+    status.fallbackReason == "lossy_source" -> stringResource(Res.string.bit_perfect_status_lossy)
+    status.fallbackReason == "phone_unsupported" -> stringResource(Res.string.bit_perfect_status_phone_unsupported)
+    status.fallbackReason == "usb_permission" -> stringResource(Res.string.bit_perfect_status_usb_permission)
+    status.fallbackReason != null -> stringResource(Res.string.bit_perfect_status_unavailable, status.fallbackReason)
+    else -> stringResource(Res.string.bit_perfect_status_waiting)
+}
+
+/** One decimal place without String.format, which common code doesn't have: 44.1, -12.5. */
+private fun oneDecimal(value: Double): String {
+    val tenths = (value * 10).roundToInt()
+    val sign = if (tenths < 0) "-" else ""
+    return "$sign${abs(tenths) / 10}.${abs(tenths) % 10}"
+}
+
+@Composable
 private fun AutomixPerformanceSheet(
     selected: AutomixPerformanceMode,
     onSelect: (AutomixPerformanceMode) -> Unit,
@@ -2578,6 +2913,8 @@ fun SettingsRow(
     iconPainter: Painter? = null,
     onClick: (() -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null,
+    /** A round picture (an account's photo) in place of the icon; the icon stays when it's null. */
+    imageUrl: String? = null,
 ) {
     Row(
         modifier = Modifier
@@ -2588,7 +2925,14 @@ fun SettingsRow(
             .padding(horizontal = ROW_INSET, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (iconPainter != null) {
+        if (imageUrl != null) {
+            AsyncImage(
+                model = imageUrl,
+                contentDescription = null,
+                contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                modifier = Modifier.size(ICON_SIZE).clip(androidx.compose.foundation.shape.CircleShape),
+            )
+        } else if (iconPainter != null) {
             Icon(
                 painter = iconPainter,
                 contentDescription = null,

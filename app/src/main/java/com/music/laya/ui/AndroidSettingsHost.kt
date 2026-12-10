@@ -1,12 +1,10 @@
 package com.music.laya.ui
 
-import android.app.NotificationManager
 import android.os.PowerManager
 import androidx.compose.material.icons.rounded.BatteryChargingFull
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Layers
-import androidx.compose.material.icons.rounded.OpenInFull
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -100,6 +98,11 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.combine
+import com.music.laya.playback.audio.bitperfect.BitPerfectOutput
+import com.music.laya.data.settings.BitPerfectMode
+import com.music.laya.ui.screens.BitPerfectUi
+import com.music.laya.ui.screens.DacVolumeUi
 import kotlinx.coroutines.launch
 
 object AndroidSettingsHost : SettingsHost {
@@ -119,6 +122,32 @@ object AndroidSettingsHost : SettingsHost {
         .stateIn(scope, SharingStarted.Eagerly, PartyInfo(null, 0))
 
     override val hasDirectSourceStream: Boolean get() = true
+    override val bitPerfect: StateFlow<BitPerfectUi> = combine(
+        BitPerfectOutput.status,
+        BitPerfectOutput.ready,
+        BitPerfectOutput.hardwareVolume,
+    ) { status, ready, volume ->
+        BitPerfectUi(
+            supported = BitPerfectMode.entries.filterTo(mutableSetOf()) {
+                when (it) {
+                    BitPerfectMode.OFF, BitPerfectMode.USB_DIRECT -> true
+                    BitPerfectMode.USB_ANDROID -> Build.VERSION.SDK_INT >= 34
+                    BitPerfectMode.DAP_EXCLUSIVE -> Build.VERSION.SDK_INT >= 27
+                }
+            },
+            ready = ready,
+            active = status.active,
+            deviceName = status.deviceName,
+            sampleRateHz = status.sampleRateHz,
+            outputBits = status.outputBits,
+            exact = status.exact,
+            dacLimited = status.dacLimited,
+            fallbackReason = status.fallbackReason,
+            dacVolume = volume?.let { DacVolumeUi(it.minDb, it.maxDb, it.currentDb) },
+        )
+    }.stateIn(scope, SharingStarted.Eagerly, BitPerfectUi(supported = emptySet()))
+
+    override fun setDacVolumeDb(db: Double) = BitPerfectOutput.setHardwareVolume(db)
 
     override val audioOutput: StateFlow<AudioOutputInfo?> = AudioOutputStatus.current
         .map(::outputInfo)
@@ -366,17 +395,13 @@ private fun LockScreenPlayerRow() {
 /** What the lock-screen player is allowed, as the setup sheet shows it. */
 private data class LockScreenGrants(
     val overlay: Boolean,
-    /** Always true before Android 14, where the manifest entry is the grant. */
-    val fullScreen: Boolean,
     val battery: Boolean,
 ) {
-    val all get() = overlay && fullScreen && battery
+    val all get() = overlay && battery
 
     companion object {
         fun of(context: Context) = LockScreenGrants(
             overlay = Settings.canDrawOverlays(context),
-            fullScreen = Build.VERSION.SDK_INT < 34 ||
-                context.getSystemService(NotificationManager::class.java)?.canUseFullScreenIntent() == true,
             battery = context.getSystemService(PowerManager::class.java)
                 ?.isIgnoringBatteryOptimizations(context.packageName) == true,
         )
@@ -415,14 +440,6 @@ private fun LockScreenSetup(grants: LockScreenGrants, onClose: () -> Unit) {
             R.string.lock_screen_setup_overlay_subtitle,
             granted = grants.overlay,
         ) { open(Settings.ACTION_MANAGE_OVERLAY_PERMISSION) }
-        if (Build.VERSION.SDK_INT >= 34) {
-            SetupRow(
-                Icons.Rounded.OpenInFull,
-                R.string.lock_screen_setup_full_screen,
-                R.string.lock_screen_setup_full_screen_subtitle,
-                granted = grants.fullScreen,
-            ) { open(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT) }
-        }
         SetupRow(
             Icons.Rounded.BatteryChargingFull,
             R.string.lock_screen_setup_battery,
