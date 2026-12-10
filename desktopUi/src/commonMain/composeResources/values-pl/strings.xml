@@ -301,4 +301,20 @@
     <string name="lyrics_share_making_video">Tworzenie wideo…</string>
     <string name="top_result">Najlepszy wynik</string>
     <string name="something_went_wrong">Coś poszło nie tak</string>
+    <string name="done">Gotowe</string>
+    <string name="home_customize">Dostosuj ekran główny</string>
+    <string name="home_customize_button">Dostosuj</string>
+    <string name="home_customize_body">Zaznacz sekcje widoczne na ekranie głównym i przeciągnij je w wybranej kolejności.</string>
+    <string name="home_customize_reset">Przywróć domyślne</string>
+    <string name="home_your_playlists">Twoje playlisty</string>
+    <string name="home_spotify_charts">Listy przebojów Spotify</string>
+    <string name="home_spotify_for_you">Rekomendacje Spotify</string>
+    <string name="home_spotify_sign_in">Zaloguj się do Spotify, aby to dodać</string>
+    <string name="home_customize_shown">Widoczne</string>
+    <string name="home_customize_hidden">Ukryte</string>
+    <string name="home_customize_shown_empty">Brak widocznych sekcji. Dodaj jedną z listy poniżej.</string>
+    <string name="home_customize_hidden_empty">Wszystkie sekcje są widoczne.</string>
+    <string name="home_source_youtube">YouTube Music</string>
+    <string name="home_source_library">Twoja biblioteka</string>
+    <string name="home_source_spotify">Spotify</string>
 </resources>

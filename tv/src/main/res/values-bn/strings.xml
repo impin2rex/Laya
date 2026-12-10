@@ -296,4 +296,11 @@
     <string name="tv_home_dial_remove">ডায়াল থেকে সরান</string>
     <string name="tv_home_dial_unpin">আনপিন করুন</string>
     <string name="tv_home_dial_more">আরও বিকল্প</string>
+    <string name="tv_settings_home_dial_grid">3 × %1$d</string>
+    <string name="tv_spotify_sign_in_here">এই টিভিতে সাইন ইন করুন</string>
+    <string name="tv_spotify_paste_cookie">অথবা sp_dc কুকি পেস্ট করুন</string>
+    <string name="tv_spotify_connect">সংযুক্ত করুন</string>
+    <string name="tv_blurb_spotify">লাইব্রেরিতে আপনার Spotify প্লেলিস্ট, এখন চলছে-র পেছনে Spotify Canvas, আর লাইকগুলো সিঙ্কে।</string>
+    <string name="tv_home_section_shown">দেখানো হচ্ছে</string>
+    <string name="tv_home_section_hidden">লুকানো</string>
 </resources>

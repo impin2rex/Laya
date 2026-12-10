@@ -10,6 +10,27 @@ class PartyInfo(val code: String?, val memberCount: Int)
 /** One line describing the audio output ("sink · device · 48 kHz · PCM 16"), and the two facts rows branch on. */
 class AudioOutputInfo(val summary: String, val isUsb: Boolean, val isFloat: Boolean)
 
+/**
+ * What the bit-perfect output is doing, for Settings: the modes this phone can
+ * use, whether lossless tracks will go to it ([ready] fades the rows it
+ * bypasses), and the playing track's verdict.
+ */
+class BitPerfectUi(
+    val supported: Set<com.music.laya.data.settings.BitPerfectMode>,
+    val ready: Boolean = false,
+    val active: Boolean = false,
+    val deviceName: String? = null,
+    val sampleRateHz: Int = 0,
+    val outputBits: Int = 0,
+    val exact: Boolean = true,
+    val dacLimited: Boolean = false,
+    val fallbackReason: String? = null,
+    /** The DAC's own volume while direct USB output holds it; null otherwise. */
+    val dacVolume: DacVolumeUi? = null,
+)
+
+class DacVolumeUi(val minDb: Double, val maxDb: Double, val currentDb: Double)
+
 class RefreshRates(val supported: List<Int>, val selected: Int, val openBatterySettings: () -> Unit)
 
 class LocalMusicFolder(val label: String?, val pick: () -> Unit)
@@ -37,6 +58,10 @@ interface SettingsHost {
     val hasExportDownloads: Boolean get() = true
     /** Whether this platform's player implements Direct Source Stream (Android only). */
     val hasDirectSourceStream: Boolean get() = false
+    /** null hides Bit-perfect output and its rows (iOS); see [BitPerfectUi]. */
+    val bitPerfect: StateFlow<BitPerfectUi>? get() = null
+    /** Sets the DAC's own attenuator while direct USB output holds it. */
+    fun setDacVolumeDb(db: Double) {}
     val hasSongCache: Boolean get() = false
     /** false hides "Show cache folder": only Android lists cached songs as a library folder. */
     val hasCacheFolder: Boolean get() = false

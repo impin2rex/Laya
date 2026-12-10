@@ -295,4 +295,11 @@
     <string name="tv_home_dial_remove">Hapus dari dial</string>
     <string name="tv_home_dial_unpin">Lepas sematan</string>
     <string name="tv_home_dial_more">Opsi lainnya</string>
+    <string name="tv_settings_home_dial_grid">3 × %1$d</string>
+    <string name="tv_spotify_sign_in_here">Masuk di TV ini</string>
+    <string name="tv_spotify_paste_cookie">Atau tempel cookie sp_dc</string>
+    <string name="tv_spotify_connect">Hubungkan</string>
+    <string name="tv_blurb_spotify">Playlist Spotify Anda di Perpustakaan, Spotify Canvas di balik Sedang Diputar, dan suka tetap sinkron.</string>
+    <string name="tv_home_section_shown">Ditampilkan</string>
+    <string name="tv_home_section_hidden">Disembunyikan</string>
 </resources>

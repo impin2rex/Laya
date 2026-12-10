@@ -13,7 +13,6 @@ package com.music.laya.playback.audio
 import android.media.AudioFormat
 import com.music.laya.data.settings.OutputPcmMode
 import com.music.laya.playback.AudioRouting
-import com.music.laya.playback.audio.usb.DirectUsbProbeResult
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -101,78 +100,22 @@ class OutputNegotiatorTest {
     }
 
     @Test
-    fun usbPcm16DacProvidesAuthoritativeDiagnosticFallbackReason() {
-        val portronicsProbe = DirectUsbProbeResult(
-            isViable = false,
-            productName = "Portronics iKonnect C Pro",
-            vendorId = 0x001F,
-            productId = 0x0B21,
-            uacVersion = 1,
-            hasPermission = false,
-            endpointOutAddress = 3,
-            maxPacketSize = 384,
-            altSettingCount = 1,
-            isInterfaceClaimed = false,
-            supportedBitDepths = listOf(16, 24, 32),
-            maxCalculatedSampleRate = 96000,
-            diagnosticReason = "Direct USB requires USB host permission for 'Portronics iKonnect C Pro' (managed by Android ALSA driver)",
-        )
-
+    fun usbWithoutBitPerfectSettingNeverMentionsPermission() {
         val result = OutputNegotiator.negotiate(
             source = flac96kHz24BitSource,
             decoderName = "c2.android.flac.decoder",
             sampleRateHz = 96000,
             channelCount = 2,
             routeKind = AudioRouting.Kind.USB,
-            deviceName = "Portronics iKonnect C Pro",
-            advertisedEncodings = listOf(AudioFormat.ENCODING_PCM_16BIT),
-            advertisedSampleRates = listOf(8000, 48000),
-            requestedMode = OutputPcmMode.FLOAT_32,
-            directUsbProbe = portronicsProbe,
-            knownSystemMixerRateHz = 48000,
-        )
-
-        assertEquals(TransportType.AUDIO_TRACK, result.output.transport)
-        assertEquals(PcmEncoding.PCM_16BIT, result.output.encoding)
-        assertEquals(FallbackReason.DIRECT_USB_UNAVAILABLE, result.output.fallbackReason)
-        assertEquals(portronicsProbe.diagnosticReason, result.output.fallbackDetail)
-        assertFalse(result.isSampleRatePreserved)
-    }
-
-    @Test
-    fun viableDirectUsbUsesDirectUsbTransportAndFloatEncoding() {
-        val uac2Probe = DirectUsbProbeResult(
-            isViable = true,
-            productName = "HiFi UAC2 DAC",
-            vendorId = 0x1234,
-            productId = 0x5678,
-            uacVersion = 2,
-            hasPermission = true,
-            endpointOutAddress = 1,
-            maxPacketSize = 1024,
-            altSettingCount = 2,
-            isInterfaceClaimed = true,
-            supportedBitDepths = listOf(16, 24, 32),
-            maxCalculatedSampleRate = 192000,
-            diagnosticReason = "UAC2 device ready for direct userspace transfer",
-        )
-
-        val result = OutputNegotiator.negotiate(
-            source = flac96kHz24BitSource,
-            decoderName = "c2.android.flac.decoder",
-            sampleRateHz = 96000,
-            channelCount = 2,
-            routeKind = AudioRouting.Kind.USB,
-            deviceName = "HiFi UAC2 DAC",
+            deviceName = "TANCHJIM BUNNY DSP",
             advertisedEncodings = listOf(AudioFormat.ENCODING_PCM_16BIT),
             advertisedSampleRates = listOf(48000),
             requestedMode = OutputPcmMode.FLOAT_32,
-            directUsbProbe = uac2Probe,
+            knownSystemMixerRateHz = 48000,
         )
 
-        assertEquals(TransportType.DIRECT_USB, result.output.transport)
-        assertEquals(PcmEncoding.PCM_FLOAT, result.output.encoding)
-        assertEquals(FallbackReason.NONE, result.output.fallbackReason)
+        assertEquals(FallbackReason.ROUTE_LIMITATION, result.output.fallbackReason)
+        assertFalse(result.output.fallbackDetail.orEmpty().contains("permission"))
     }
 
     @Test

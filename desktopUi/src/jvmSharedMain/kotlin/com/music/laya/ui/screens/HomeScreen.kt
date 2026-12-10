@@ -43,6 +43,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import com.music.laya.data.settings.AppSettings
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import com.music.laya.data.arrangedForHome
+import com.music.laya.data.spotify.SpotifyAccount
+import com.music.laya.data.spotify.SpotifyHomeFeed
+import com.music.laya.data.spotify.withLayaSections
+import com.music.laya.sharedui.resources.home_spotify_charts
+import com.music.laya.sharedui.resources.home_your_playlists
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -146,8 +155,33 @@ fun HomeScreen(
     isPlaying: Boolean = false,
     /** Home's dials (the desktop's Speed Dial), drawn above the feed; null for none. */
     dials: (@Composable () -> Unit)? = null,
+    /** Home's own feed, not Explore's: its sections follow Customize Home, with the Customize pill at its end. */
+    customizable: Boolean = false,
+    /** The library's playlists (YouTube's and this computer's), for Home's Your playlists row; Spotify's are added here. */
+    libraryPlaylists: List<ShelfItem> = emptyList(),
+    /** Opens the Spotify sign-in, for an inactive Spotify row tapped in Customize Home. */
+    onSpotifySignIn: () -> Unit = {},
 ) {
     val recentsViewType by AppUi.host.homeRecentsViewType.collectAsStateWithLifecycle()
+    val sectionOrder by AppSettings.homeSectionOrder.collectAsStateWithLifecycle()
+    val hiddenSections by AppSettings.homeHiddenSections.collectAsStateWithLifecycle()
+    var customizing by remember { mutableStateOf(false) }
+    // Laya's own rows join the feed: the account's playlists, Spotify's charts, and Spotify's Home when signed in.
+    val spotifyPlaylists by SpotifyAccount.playlists.collectAsStateWithLifecycle()
+    val spotifyConnected by SpotifyAccount.connected.collectAsStateWithLifecycle()
+    val spotifyCharts by SpotifyHomeFeed.charts.collectAsStateWithLifecycle()
+    val spotifyHome by SpotifyHomeFeed.sections.collectAsStateWithLifecycle()
+    if (customizable) LaunchedEffect(spotifyConnected) { SpotifyHomeFeed.refresh(spotifyConnected) }
+    val yourPlaylistsTitle = stringResource(Res.string.home_your_playlists)
+    val chartsTitle = stringResource(Res.string.home_spotify_charts)
+    val fullFeed = (state as? UiState.Success)?.data?.let { shelves ->
+        if (customizable) {
+            shelves.withLayaSections(libraryPlaylists, spotifyPlaylists, spotifyCharts, spotifyHome, yourPlaylistsTitle, chartsTitle)
+        } else shelves
+    }
+    val feed = if (customizable && fullFeed != null) {
+        UiState.Success(fullFeed.arrangedForHome(sectionOrder, hiddenSections))
+    } else state
 
     PullToRefresh(
         refreshing = refreshing,
@@ -178,7 +212,7 @@ fun HomeScreen(
                 }
             }
             if (dials != null) item(key = "home_dials") { dials() }
-            when (state) {
+            when (feed) {
                 is UiState.Loading -> {
                     if (recentlyPlayedLoading) {
                         recentlyPlayedSkeleton(listLayout = recentsViewType == LibraryViewType.LIST)
@@ -191,7 +225,7 @@ fun HomeScreen(
                     }
                 }
                 is UiState.Error -> item {
-                    MessageState(state.message, actionLabel = stringResource(Res.string.retry), onAction = onRetry)
+                    MessageState(feed.message, actionLabel = stringResource(Res.string.retry), onAction = onRetry)
                 }
                 is UiState.Success -> {
                     if (recentlyPlayedLoading) {
@@ -201,7 +235,7 @@ fun HomeScreen(
                     // Recently Played lands, every real shelf must retain its
                     // compact-card layout instead of briefly becoming a hero.
                     itemsIndexedShelves(
-                        shelves = state.data,
+                        shelves = feed.data,
                         onItemClick = onItemClick,
                         onItemLongPress = onItemLongPress,
                         currentSong = currentSong,
@@ -219,9 +253,20 @@ fun HomeScreen(
                         },
                     )
                     if (loadingMore) feedMoreSkeleton()
+                    if (customizable) {
+                        item(key = "home_customize") { HomeCustomizePill(onClick = { customizing = true }) }
+                    }
                 }
             }
         }
+    }
+    if (customizing) {
+        HomeCustomizeSheet(
+            shelves = fullFeed.orEmpty(),
+            spotifyConnected = spotifyConnected,
+            onSpotifySignIn = onSpotifySignIn,
+            onDismiss = { customizing = false },
+        )
     }
 
     if (onLoadMore != null && state is UiState.Success) {
@@ -261,7 +306,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.itemsIndexedShelves(
     shelves.forEachIndexed { index, shelf ->
         item(key = shelf.title + index) {
             val openItem: (ShelfItem) -> Unit = { item -> onItemClick(item, shelf.title) }
-            if (index == 0 && shelf.title.equals(RECENTS_TITLE, ignoreCase = true)) {
+            if (shelf.title.equals(RECENTS_TITLE, ignoreCase = true)) {
                 RecentShelf(
                     shelf = shelf,
                     onItemClick = openItem,
@@ -776,6 +821,7 @@ private fun HeroShelf(
                         modifier = Modifier.width(cardWidth),
                         isCurrent = isCurrentItem(item),
                         isPlaying = isCurrentItem(item) && isPlaying,
+                        source = if (shelf.sourceBadges) com.music.laya.ui.components.playlistSourceLogo(item.browseId) else null,
                     )
                 }
             }
@@ -793,6 +839,7 @@ private fun HeroCard(
     modifier: Modifier = Modifier,
     isCurrent: Boolean = false,
     isPlaying: Boolean = false,
+    source: org.jetbrains.compose.resources.DrawableResource? = null,
 ) {
     Box(
         modifier = modifier
@@ -821,13 +868,20 @@ private fun HeroCard(
                 )
                 .padding(start = 16.dp, end = 16.dp, top = 34.dp, bottom = 14.dp),
         ) {
-            Text(
-                text = item.title,
-                style = MaterialTheme.typography.titleLarge,
-                color = if (isCurrent) PlayingAccent else Color.White,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = item.title,
+                    style = MaterialTheme.typography.titleLarge,
+                    color = if (isCurrent) PlayingAccent else Color.White,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false),
+                )
+                source?.let {
+                    Spacer(Modifier.width(6.dp))
+                    com.music.laya.ui.components.SourceBadge(it, tint = Color.White.copy(alpha = 0.85f))
+                }
+            }
             if (item.subtitle.isNotBlank()) {
                 val displaySubtitle = localizeCardSubtitle(item.subtitle)
                 Text(
@@ -874,6 +928,7 @@ internal fun Shelf(
                     onLongPress = onItemLongPress?.let { { it(item) } },
                     isCurrent = isCurrentItem(item),
                     isPlaying = isCurrentItem(item) && isPlaying,
+                    source = if (shelf.sourceBadges) com.music.laya.ui.components.playlistSourceLogo(item.browseId) else null,
                 )
             }
         }
@@ -983,6 +1038,8 @@ internal fun ShelfCard(
     isPinned: Boolean = false,
     isCurrent: Boolean = false,
     isPlaying: Boolean = false,
+    /** The service a Library playlist lives on — see [com.music.laya.ui.components.playlistSourceLogo]. */
+    source: org.jetbrains.compose.resources.DrawableResource? = null,
 ) {
     Column(
         modifier = modifier
@@ -1074,6 +1131,10 @@ internal fun ShelfCard(
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f, fill = false),
             )
+            source?.let {
+                Spacer(Modifier.width(6.dp))
+                com.music.laya.ui.components.SourceBadge(it)
+            }
         }
         val displaySubtitle = localizeCardSubtitle(item.subtitle)
         Text(

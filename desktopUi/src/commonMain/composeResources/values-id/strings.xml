@@ -298,4 +298,20 @@
     <string name="lyrics_share_making_video">Membuat video…</string>
     <string name="top_result">Hasil teratas</string>
     <string name="something_went_wrong">Terjadi kesalahan</string>
+    <string name="done">Selesai</string>
+    <string name="home_customize">Sesuaikan Beranda</string>
+    <string name="home_customize_button">Sesuaikan</string>
+    <string name="home_customize_body">Centang bagian yang tampil di Beranda dan seret ke urutan yang Anda suka.</string>
+    <string name="home_customize_reset">Setel ulang ke default</string>
+    <string name="home_your_playlists">Playlist Anda</string>
+    <string name="home_spotify_charts">Spotify Charts</string>
+    <string name="home_spotify_for_you">Rekomendasi Spotify</string>
+    <string name="home_spotify_sign_in">Masuk ke Spotify untuk menambahkan ini</string>
+    <string name="home_customize_shown">Ditampilkan</string>
+    <string name="home_customize_hidden">Disembunyikan</string>
+    <string name="home_customize_shown_empty">Tidak ada bagian yang ditampilkan. Tambahkan dari daftar di bawah.</string>
+    <string name="home_customize_hidden_empty">Semua bagian ditampilkan.</string>
+    <string name="home_source_youtube">YouTube Music</string>
+    <string name="home_source_library">Perpustakaan Anda</string>
+    <string name="home_source_spotify">Spotify</string>
 </resources>

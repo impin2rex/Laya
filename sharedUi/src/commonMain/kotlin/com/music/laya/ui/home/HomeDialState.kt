@@ -57,7 +57,6 @@ fun rememberHomeDials(
     val source by AppSettings.homeDialSource.collectAsStateWithLifecycle()
     val withArtists by AppSettings.homeArtistDial.collectAsStateWithLifecycle()
     val hidden by AppSettings.hiddenFromDial.collectAsStateWithLifecycle()
-    val pinnedIds by AppSettings.pinnedPlaylists.collectAsStateWithLifecycle()
     val artistOrder by AppSettings.homeArtistDialOrder.collectAsStateWithLifecycle()
     val rows by AppSettings.homeDialRows.collectAsStateWithLifecycle()
     val round by HomeDialRounds.round.collectAsStateWithLifecycle()
@@ -72,9 +71,6 @@ fun rememberHomeDials(
     }
     val mostPlayed = remember(stats) { stats?.songs.orEmpty().map { it.song.toShelfItem() } }
     val libraryItems = remember(library) { library?.shelves.orEmpty().flatMap { it.items } }
-    val pins = remember(pinnedIds, libraryItems) {
-        pinnedIds.mapNotNull { id -> libraryItems.firstOrNull { it.browseId == id } }
-    }
     val key = "$source|$withArtists"
     val live = remember(source, shelves, recents, mostPlayed, hidden, withArtists) {
         SpeedDial.pool(source, shelves, recents, mostPlayed, hidden, withArtists)
@@ -96,21 +92,21 @@ fun rememberHomeDials(
 
     val newReleases = remember(shelves) { SpeedDial.newReleaseIds(shelves) }
     val pageSize = rows * SpeedDial.COLUMNS
-    val speedDial = remember(chipShelves, pins, dealtSpeed, saved, live, hidden, newReleases, pageSize, key) {
+    val speedDial = remember(chipShelves, dealtSpeed, saved, live, hidden, newReleases, pageSize, key) {
         if (chipShelves != null) {
             SpeedDial.category(chipShelves, hidden).map { DialEntry(it) }
         } else {
             val round = dealtSpeed?.takeIf { it.key == key }?.items ?: saved ?: live
-            val dialPins = (if (withArtists) pins.filterNot { it.dialKind == DialKind.ARTIST } else pins)
-            SpeedDial.entries(dialPins, round.filterNot { it.dialId in hidden }, live, pageSize, newReleases)
+            // Pins belong to the Library only; the dial is the round's deal.
+            SpeedDial.entries(emptyList(), round.filterNot { it.dialId in hidden }, live, pageSize, newReleases)
         }
     }
     val artists = remember(stats, libraryItems, shelves, hidden, artistOrder) {
         ArtistDial.tiles(stats?.artists.orEmpty(), libraryItems, shelves.flatMap { it.items }, hidden, artistOrder)
             .map { DialEntry(it) }
     }
-    val lucky = remember(recents, mostPlayed, shelves, pins) {
-        (recents + mostPlayed + shelves.filter { SpeedDial.shelfRank(it.title) <= 3 }.flatMap { it.items } + pins)
+    val lucky = remember(recents, mostPlayed, shelves) {
+        (recents + mostPlayed + shelves.filter { SpeedDial.shelfRank(it.title) <= 3 }.flatMap { it.items })
             .filter { it.dialKind == DialKind.TRACK || it.dialKind == DialKind.PLAYLIST }
             .distinctBy { it.dialId }
     }

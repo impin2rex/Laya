@@ -20,6 +20,8 @@ sealed interface AppRoute {
     data object ListenTogether : AppRoute
     data object WearOs : AppRoute
     data object Equalizer : AppRoute
+    /** Lyrics sources, as a page — the same one iOS shows (sharedUi's LyricsSourcesPage). */
+    data object LyricsSources : AppRoute
     data object Replay : AppRoute
     data object History : AppRoute
     data object Discord : AppRoute

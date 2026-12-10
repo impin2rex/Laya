@@ -61,14 +61,16 @@ class DesktopDownloadQueueTest {
     }
 
     @Test
-    fun `the summary line says what the queue is doing`() {
-        assertEquals("Nothing downloading", summary(total = 0, failed = 0, busy = false))
-        assertEquals("1 track", summary(total = 1, failed = 0, busy = true))
-        assertEquals("4 tracks", summary(total = 4, failed = 0, busy = true))
-        assertEquals("1 download failed", summary(total = 1, failed = 1, busy = false))
-        assertEquals("3 downloads failed", summary(total = 3, failed = 3, busy = false))
-        // Still going, so the count is what matters rather than the failures behind it.
-        assertEquals("5 tracks", summary(total = 5, failed = 1, busy = true))
+    fun `the summary line says what the batch is doing`() {
+        fun batch(vararg states: DesktopDownloadState) =
+            Batch(states.mapIndexed { i, s -> DesktopDownloadItem(song("$i"), s, i.toLong()) }, unseen = true)
+        val failed = DesktopDownloadState.Failed("offline")
+        assertEquals("Nothing downloading", batch().summary())
+        assertEquals("2 waiting", batch(DesktopDownloadState.Queued, DesktopDownloadState.Queued).summary())
+        // Still going: each count, the finished and failed ones too.
+        assertEquals("1 waiting · 1 done", batch(DesktopDownloadState.Queued, DesktopDownloadState.Done).summary())
+        assertEquals("1 done · 1 failed", batch(DesktopDownloadState.Done, failed).summary())
+        assertEquals("All 3 songs downloaded", batch(DesktopDownloadState.Done, DesktopDownloadState.Done, DesktopDownloadState.Done).summary())
     }
 
     @Test

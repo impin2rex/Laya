@@ -54,6 +54,7 @@ import com.music.laya.playback.QueueBuilder
 import com.music.laya.playback.manualCurve
 import com.music.laya.playback.toneCurve
 import com.music.laya.playback.QueueEdits
+import com.music.laya.playback.QueueSource
 import com.music.laya.playback.QueueTimeline
 import com.music.laya.playback.QueueTimeline.asQueueEntry
 import com.music.laya.ui.player.RepeatModes
@@ -82,8 +83,10 @@ import platform.Foundation.NSNotificationCenter
 import platform.Foundation.NSOperationQueue
 import com.music.laya.sharedui.resources.Res
 import com.music.laya.sharedui.resources.cant_cast_track
+import com.music.laya.sharedui.resources.couldnt_load_tracks
 import com.music.laya.sharedui.resources.couldnt_play_song
 import com.music.laya.sharedui.resources.no_better_copy
+import com.music.laya.sharedui.resources.radio_started
 import com.music.laya.sharedui.resources.switch_to_youtube_failed
 
 /** Android's rule: googlevideo in bounded ranges (it throttles one long read), any other host in one open request. */
@@ -94,6 +97,8 @@ private const val MAX_RECOVERIES = 3
 
 /** Most AutoPlay tracks queued ahead at once, same as Android's MAX_QUEUED_AUTOPLAY. */
 private const val MAX_AUTOPLAY = 10
+/** Tracks a started station opens with, same as Android's and the desktop's INITIAL_RADIO_TRACKS. */
+private const val INITIAL_RADIO_TRACKS = 24
 
 /** How long a source ranked above YouTube gets before a track starts on YouTube regardless (Android's SUBSTITUTE_TIMEOUT_MS). */
 private const val SUBSTITUTE_TIMEOUT_MS = 20_000L
@@ -171,15 +176,18 @@ class IosPlayer(private val engine: AudioEngine, private val scope: CoroutineSco
     /** Sleep timer, as Android's SleepTimer: a minutes preset (null = off) or "pause when this track ends". */
     var sleepMinutes by mutableStateOf<Int?>(null); private set
     var sleepAfterTrack by mutableStateOf(false); private set
+    /** When a minutes timer fires, in NSDate seconds (Android's SleepTimer.deadline), for the menu's m:ss countdown. */
+    var sleepDeadline by mutableStateOf<Double?>(null); private set
     private var sleepJob: Job? = null
 
     fun startSleep(minutes: Int) {
         cancelSleep()
         sleepMinutes = minutes
+        sleepDeadline = NSDate().timeIntervalSinceReferenceDate + minutes * 60.0
         sleepJob = scope.launch { delay(minutes * 60_000L); cancelSleep(); pauseOut() }
     }
     fun startSleepAfterTrack() { cancelSleep(); sleepAfterTrack = true; syncTransition() }
-    fun cancelSleep() { sleepJob?.cancel(); sleepJob = null; sleepMinutes = null; sleepAfterTrack = false; syncTransition() }
+    fun cancelSleep() { sleepJob?.cancel(); sleepJob = null; sleepMinutes = null; sleepDeadline = null; sleepAfterTrack = false; syncTransition() }
 
     private var startJob: Job? = null
     private var nextJob: Job? = null
@@ -420,6 +428,15 @@ class IosPlayer(private val engine: AudioEngine, private val scope: CoroutineSco
         }
     }
 
+    /**
+     * Android's playRadio for a one-off tap (Home, Explore): just [song], labelled with [source], ahead of whatever
+     * the listener queued themselves; autoplay carries on from it.
+     */
+    fun playOneOff(song: Song, source: QueueSource) = intent {
+        queue = QueueTimeline.buildOneOffQueue(queue, index, song, source)
+        start(0)
+    }
+
     /** Where Next goes: the following track, wrapping to the top under Repeat all. */
     private fun manualNext() = when {
         index + 1 < queue.size -> index + 1
@@ -454,13 +471,49 @@ class IosPlayer(private val engine: AudioEngine, private val scope: CoroutineSco
         position.report(ms)
     }
 
-    fun playNext(song: Song) = enqueue(song, next = true)
-    fun addToQueue(song: Song) = enqueue(song, next = false)
+    /**
+     * Starts the station YouTube Music builds around [song], as Android's song menu does. The radio is
+     * fetched before the queue is touched, so a failed request leaves what was playing alone. When [song]
+     * is already playing it keeps playing and the station replaces the queue around it.
+     */
+    fun startRadio(song: Song) {
+        val about = song.videoId
+        if (locked()) return TrackLog.w("Laya", "radio: refused, party controls are locked", about = about)
+        TrackLog.d("Laya", "radio: starting on '${song.title}' (queue ${queue.size}, index $index)", about = about)
+        scope.launch {
+            val seed = youtubeSeedFor(song) ?: song.videoId
+            val fetched = YtMusicRepository.radio(seed)
+            fetched.exceptionOrNull()?.let { TrackLog.w("Laya", "radio: fetch for $seed failed: ${it.message}", about = about) }
+            val related = fetched.getOrNull()
+                .orEmpty().filterNot { it.videoId == song.videoId }.take(INITIAL_RADIO_TRACKS)
+            TrackLog.d("Laya", "radio: seed $seed gave ${fetched.getOrNull()?.size ?: 0} tracks, ${related.size} kept", about = about)
+            if (related.isEmpty()) return@launch IosPlayerHost.showMessage(Res.string.couldnt_load_tracks)
+            val current = queue.getOrNull(index)
+            if (current?.videoId == song.videoId) intent {
+                queue = listOf(current) + related.map { it.asQueueEntry(QueueTier.CONTEXT) }
+                index = 0
+                queueChanged()
+            } else play(listOf(song.copy(radioName = song.title)) + related, 0)
+            TrackLog.d(
+                "Laya",
+                "radio: ${if (current?.videoId == song.videoId) "replaced the queue around" else "started"} the track; queue now ${queue.size}, index $index",
+                about = about,
+            )
+            IosPlayerHost.showMessage(Res.string.radio_started, song.title)
+        }
+    }
 
-    private fun enqueue(song: Song, next: Boolean) = intent {
-        if (queue.isEmpty()) return@intent play(listOf(song), 0)
+    fun playNext(song: Song) = enqueue(listOf(song), next = true)
+    fun addToQueue(song: Song) = enqueue(listOf(song), next = false)
+    /** A whole release, kept in its own order. */
+    fun playNext(songs: List<Song>) = enqueue(songs, next = true)
+    fun addToQueue(songs: List<Song>) = enqueue(songs, next = false)
+
+    private fun enqueue(songs: List<Song>, next: Boolean) = intent {
+        if (songs.isEmpty()) return@intent
+        if (queue.isEmpty()) return@intent play(songs, 0)
         val at = QueueTimeline.findUserQueueInsertionIndex(queue, index, next)
-        queue = queue.toMutableList().apply { add(at, song.asQueueEntry(QueueTier.USER_QUEUE)) }
+        queue = queue.toMutableList().apply { addAll(at, songs.map { it.asQueueEntry(QueueTier.USER_QUEUE) }) }
         queueChanged()
     }
 

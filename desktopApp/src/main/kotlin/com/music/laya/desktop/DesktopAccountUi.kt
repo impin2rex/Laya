@@ -48,7 +48,11 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.music.laya.data.spotify.SpotifyProfile
+import com.music.laya.sharedui.resources.Res as SharedRes
+import com.music.laya.sharedui.resources.spotify_logo
 import com.music.laya.ui.icons.LayaIcons
+import org.jetbrains.compose.resources.painterResource
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -115,6 +119,10 @@ internal fun DesktopAccountSelector(
     onRemoveAccount: (DesktopGoogleAccount) -> Unit,
     onOpenSettings: () -> Unit,
     onDismiss: () -> Unit,
+    /** The Spotify account beside the Google ones; its row opens the Spotify sign-in in Integrations. */
+    spotify: SpotifyProfile? = null,
+    spotifyConnected: Boolean = false,
+    onOpenSpotify: () -> Unit = {},
 ) {
     var managing by remember { mutableStateOf(false) }
     Box(Modifier.fillMaxSize()) {
@@ -205,6 +213,44 @@ internal fun DesktopAccountSelector(
                     }
                 }
                 item { DesktopSelectorAction(LayaIcons.Plus, "Add account", onAddAccount) }
+                item(key = "spotify") {
+                    Text(
+                        DesktopStrings["spotify", "Spotify"],
+                        style = MaterialTheme.typography.labelMedium,
+                        color = DesktopSecondary,
+                        modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 4.dp),
+                    )
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 56.dp)
+                            .clickable(onClick = onOpenSpotify)
+                            .padding(horizontal = 20.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        val photo = spotify?.imageUrl
+                        if (photo != null) {
+                            DesktopArtwork(photo, Modifier.size(38.dp).clip(CircleShape), contentScale = ContentScale.Crop, px = 128)
+                        } else {
+                            androidx.compose.foundation.Image(
+                                painterResource(SharedRes.drawable.spotify_logo),
+                                null,
+                                modifier = Modifier.size(38.dp).clip(CircleShape),
+                            )
+                        }
+                        Spacer(Modifier.width(12.dp))
+                        Text(
+                            spotify?.displayName ?: if (spotifyConnected) {
+                                DesktopStrings["connected", "Connected"]
+                            } else {
+                                DesktopStrings["not_connected", "Not connected"]
+                            },
+                            color = if (spotifyConnected) Color.White else DesktopSecondary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
                 if (accounts.isNotEmpty()) {
                     item {
                         DesktopSelectorAction(Icons.Rounded.ManageAccounts, "Manage accounts") {

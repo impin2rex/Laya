@@ -298,4 +298,20 @@
     <string name="lyrics_share_making_video">กำลังสร้างวิดีโอ…</string>
     <string name="top_result">ผลลัพธ์ยอดนิยม</string>
     <string name="something_went_wrong">เกิดข้อผิดพลาดบางอย่าง</string>
+    <string name="done">เสร็จสิ้น</string>
+    <string name="home_customize">ปรับแต่งหน้าหลัก</string>
+    <string name="home_customize_button">ปรับแต่ง</string>
+    <string name="home_customize_body">เลือกส่วนที่จะแสดงในหน้าหลัก แล้วลากเพื่อจัดลำดับตามต้องการ</string>
+    <string name="home_customize_reset">รีเซ็ตเป็นค่าเริ่มต้น</string>
+    <string name="home_your_playlists">เพลย์ลิสต์ของคุณ</string>
+    <string name="home_spotify_charts">Spotify Charts</string>
+    <string name="home_spotify_for_you">คำแนะนำจาก Spotify</string>
+    <string name="home_spotify_sign_in">ลงชื่อเข้าใช้ Spotify เพื่อเพิ่มส่วนนี้</string>
+    <string name="home_customize_shown">แสดง</string>
+    <string name="home_customize_hidden">ซ่อน</string>
+    <string name="home_customize_shown_empty">ไม่มีส่วนที่แสดง เพิ่มจากรายการด้านล่าง</string>
+    <string name="home_customize_hidden_empty">แสดงทุกส่วนแล้ว</string>
+    <string name="home_source_youtube">YouTube Music</string>
+    <string name="home_source_library">คลังเพลงของคุณ</string>
+    <string name="home_source_spotify">Spotify</string>
 </resources>

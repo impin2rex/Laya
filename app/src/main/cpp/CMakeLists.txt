@@ -59,3 +59,78 @@ target_link_options(laya_dsd PRIVATE "-Wl,-z,max-page-size=16384")
 add_library(laya_dst SHARED dsd/dst/decoder.c dsd/dst/jni.cpp)
 target_compile_options(laya_dst PRIVATE -O3 -fno-strict-aliasing -fvisibility=hidden)
 target_link_options(laya_dst PRIVATE "-Wl,-z,max-page-size=16384")
+
+# Bit-perfect output (see playback/audio/bitperfect). AAudio exclusive streams
+# through Oboe, built from a pinned release with its format/rate conversion
+# compiled out: a stream that needed converting is one this library rejects.
+# Oboe is Apache-2.0; exclusive_output.cpp is adapted from Mornye (LGPL-3.0).
+include(FetchContent)
+set(OBOE_DISABLE_CONVERSION ON CACHE BOOL "" FORCE)
+FetchContent_Declare(oboe
+    URL https://github.com/google/oboe/archive/refs/tags/1.11.0.tar.gz
+    URL_HASH SHA256=0ccf2110640a2b4489f1c93a404f2978656b434d8c5dc9cb6258f9cc95c79b15)
+FetchContent_MakeAvailable(oboe)
+
+add_library(laya_exclusive SHARED bitperfect/exclusive_output.cpp)
+target_compile_options(laya_exclusive PRIVATE -O2 -Wall -Wextra -fvisibility=hidden)
+target_link_libraries(laya_exclusive PRIVATE oboe ${log-lib})
+# Only JNI is public: Oboe is static, and its symbols must not keep otherwise
+# unused code alive or be exported from this library.
+target_link_options(laya_exclusive PRIVATE
+    "-Wl,-z,max-page-size=16384"
+    "-Wl,--gc-sections"
+    "-Wl,--version-script,${CMAKE_CURRENT_SOURCE_DIR}/bitperfect/exports.map")
+set_property(TARGET laya_exclusive APPEND PROPERTY LINK_DEPENDS
+    "${CMAKE_CURRENT_SOURCE_DIR}/bitperfect/exports.map")
+
+# Direct USB output: a userspace USB Audio Class driver on libusb, so a DAC
+# can be streamed to without Android's mixer on any Android version. libusb
+# (LGPL-2.1) is built from its pinned release using the source list and
+# config.h it ships for Android (android/jni/libusb.mk). The transport is
+# adapted from Mornye's Rust driver (LGPL-3.0).
+FetchContent_Declare(libusb
+    URL https://github.com/libusb/libusb/releases/download/v1.0.27/libusb-1.0.27.tar.bz2
+    URL_HASH SHA256=ffaa41d741a8a3bee244ac8e54a72ea05bf2879663c098c82fc5757853441575)
+FetchContent_MakeAvailable(libusb)
+add_library(laya_libusb STATIC
+    ${libusb_SOURCE_DIR}/libusb/core.c
+    ${libusb_SOURCE_DIR}/libusb/descriptor.c
+    ${libusb_SOURCE_DIR}/libusb/hotplug.c
+    ${libusb_SOURCE_DIR}/libusb/io.c
+    ${libusb_SOURCE_DIR}/libusb/sync.c
+    ${libusb_SOURCE_DIR}/libusb/strerror.c
+    ${libusb_SOURCE_DIR}/libusb/os/linux_usbfs.c
+    ${libusb_SOURCE_DIR}/libusb/os/events_posix.c
+    ${libusb_SOURCE_DIR}/libusb/os/threads_posix.c
+    ${libusb_SOURCE_DIR}/libusb/os/linux_netlink.c)
+target_include_directories(laya_libusb
+    PRIVATE ${libusb_SOURCE_DIR}/android ${libusb_SOURCE_DIR}/libusb/os
+    PUBLIC ${libusb_SOURCE_DIR}/libusb)
+target_compile_options(laya_libusb PRIVATE -O2 -fvisibility=hidden -pthread -w)
+set_target_properties(laya_libusb PROPERTIES POSITION_INDEPENDENT_CODE ON)
+
+add_library(laya_usb SHARED bitperfect/usb_transport.cpp)
+target_compile_options(laya_usb PRIVATE -O2 -Wall -Wextra -fvisibility=hidden)
+target_link_libraries(laya_usb PRIVATE laya_libusb ${log-lib})
+target_link_options(laya_usb PRIVATE
+    "-Wl,-z,max-page-size=16384"
+    "-Wl,--gc-sections"
+    "-Wl,--version-script,${CMAKE_CURRENT_SOURCE_DIR}/bitperfect/exports.map")
+set_property(TARGET laya_usb APPEND PROPERTY LINK_DEPENDS
+    "${CMAKE_CURRENT_SOURCE_DIR}/bitperfect/exports.map")
+
+# Host/emulator native tests are opt-in so ordinary app builds do not grow a
+# second test executable. The policy header has no libusb dependency.
+option(LAYA_BUILD_NATIVE_TESTS "Build Laya native regression tests" OFF)
+if(LAYA_BUILD_NATIVE_TESTS)
+    enable_testing()
+    add_executable(iso_packet_policy_test tests/iso_packet_policy_test.cpp)
+    target_include_directories(iso_packet_policy_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+    target_compile_options(iso_packet_policy_test PRIVATE -std=c++17 -Wall -Wextra)
+    add_test(NAME iso_packet_policy_test COMMAND iso_packet_policy_test)
+
+    add_executable(usb_stream_test bitperfect/tests/usb_stream_test.cpp)
+    target_include_directories(usb_stream_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/bitperfect)
+    target_compile_options(usb_stream_test PRIVATE -std=c++17 -Wall -Wextra)
+    add_test(NAME usb_stream_test COMMAND usb_stream_test)
+endif()

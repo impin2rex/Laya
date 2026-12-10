@@ -432,6 +432,8 @@ data class ShelfItem(
     val thumbnailUrl: String?,
     val videoId: String?,
     val browseId: String?,
+    /** The release's own artist (its menu's "Go to artist"), where a card names one. */
+    val artistId: String? = null,
 )
 
 /**
@@ -485,6 +487,13 @@ data class HomeShelf(
     val subtitle: String = "",
     val moreBrowseId: String? = null,
     val moreParams: String? = null,
+    /** Each card names the service its playlist lives on (Laya, Spotify, YouTube Music), as Library's do. */
+    val sourceBadges: Boolean = false,
+    /**
+     * Customize Home's name for this shelf when its title won't do: Laya's own rows, whose titles are translated,
+     * and Spotify's Home rows, which share one entry (their titles change). Null keys the shelf by its title.
+     */
+    val sectionKey: String? = null,
 )
 
 /**
@@ -603,6 +612,12 @@ data class DetailPage(
      * fetched with a session; see [SubscriptionState].
      */
     val subscription: SubscriptionState? = null,
+    /**
+     * Whether this playlist is one the account made, so it can be renamed,
+     * deleted and have rows removed. Null where the page didn't say. Android
+     * keeps this in MainViewModel.playlistOwned instead; iOS reads it here.
+     */
+    val owned: Boolean? = null,
 )
 
 /**

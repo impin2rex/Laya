@@ -1,34 +1,24 @@
 package com.music.laya.ui.components
 
-import com.music.laya.R
-
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.DragHandle
 import androidx.compose.material3.Icon
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -40,286 +30,43 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.music.laya.data.lyrics.LyricsSource
-import com.music.laya.data.settings.AppSettings
+import com.music.laya.sharedui.resources.Res
+import com.music.laya.sharedui.resources.drag_to_reorder
 import com.music.laya.ui.player.edgeScrollSpeed
-import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.materials.ExperimentalHazeMaterialsApi
-import dev.chrisbanes.haze.materials.HazeMaterials
+import org.jetbrains.compose.resources.stringResource
 
 /**
- * Which lyric databases the player is allowed to ask.
- *
- * Same frosted iOS alert as [UpdateAvailableDialog], down to the shared
- * [ALERT_WIDTH]/[ALERT_CORNER] metrics and hairline [AlertRule]s, with the
- * action rows swapped for checkable ones. Checkmarks rather than Material
- * checkboxes: that is what a multiple-selection list looks like in this
- * lineage, and a column of square boxes would be the one Material thing left
- * on an otherwise Apple-shaped alert.
- *
- * The order shown is the order they are tried, and it is the user's to set:
- * drag a row by its handle to move it, which reorders independently of
- * whether the row is ticked — priority and participation are different
- * questions, and this is the one dialog for both.
- */
-@OptIn(ExperimentalHazeMaterialsApi::class)
-@Composable
-fun LyricsSourcesDialog(
-    hazeState: HazeState,
-    onDismiss: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val reduceDynamicBlur by AppSettings.reduceDynamicBlur.collectAsStateWithLifecycle()
-    val selected by AppSettings.lyricsSources.collectAsStateWithLifecycle()
-    val savedOrder by AppSettings.lyricsSourceOrder.collectAsStateWithLifecycle()
-    val prioritizeSyllableSync by AppSettings.prioritizeSyllableSync.collectAsStateWithLifecycle()
-    val paxSenixApiKey by AppSettings.paxSenixApiKey.collectAsStateWithLifecycle()
-    var showPaxSenixKeyDialog by remember { mutableStateOf(false) }
-    val shape = RoundedCornerShape(ALERT_CORNER)
-
-    Box(
-        modifier = modifier
-            .fillMaxSize()
-            .background(SCRIM_COLOR)
-            .clickable(
-                indication = null,
-                interactionSource = remember { MutableInteractionSource() },
-                onClick = onDismiss,
-            ),
-        contentAlignment = Alignment.Center,
-    ) {
-        Column(
-            modifier = Modifier
-                .width(ALERT_WIDTH)
-                .clip(shape)
-                .then(
-                    if (reduceDynamicBlur) {
-                        Modifier.background(MaterialTheme.colorScheme.surface)
-                    } else {
-                        Modifier.optimizedHazeEffect(
-                            state = hazeState,
-                            style = HazeMaterials.regular(MaterialTheme.colorScheme.surface),
-                        )
-                    },
-                )
-                // Swallows the tap before it reaches the scrim behind, so
-                // touching the card itself never dismisses it.
-                .clickable(
-                    indication = null,
-                    interactionSource = remember { MutableInteractionSource() },
-                    onClick = {},
-                ),
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 19.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                Text(
-                    text = stringResource(R.string.lyrics_sources),
-                    style = MaterialTheme.typography.bodyLarge.copy(
-                        fontSize = 17.sp,
-                        fontWeight = FontWeight.W600,
-                    ),
-                    color = MaterialTheme.colorScheme.onSurface,
-                    textAlign = TextAlign.Center,
-                )
-                Text(
-                    text = stringResource(R.string.lyrics_sources_order),
-                    modifier = Modifier.padding(top = 4.dp),
-                    style = MaterialTheme.typography.bodyMedium.copy(
-                        fontSize = 13.sp,
-                        lineHeight = 17.sp,
-                    ),
-                    color = MaterialTheme.colorScheme.onSurface,
-                    textAlign = TextAlign.Center,
-                )
-            }
-
-            // Capped and scrolled rather than laid out at full height: there
-            // are enough providers now that the card ran off both ends of a
-            // phone, taking Reset and Done with it. Still a plain Column
-            // inside — the drag measures itself against a fixed row pitch and
-            // a lazy list would recycle the row being dragged out from under
-            // the finger. The cap and its scroll state live inside
-            // [ReorderableSourceList] itself, since the edge auto-scroll needs
-            // both.
-            ReorderableSourceList(
-                order = savedOrder,
-                selected = selected,
-                onReorder = AppSettings::setLyricsSourceOrder,
-                onToggle = { source ->
-                    val checked = source in selected
-                    // The last one standing can't be unchecked — an empty
-                    // list is indistinguishable from switching lyrics off,
-                    // and there is already a switch for that a row above
-                    // this dialog.
-                    if (checked && selected.size <= 1) return@ReorderableSourceList
-                    AppSettings.setLyricsSources(
-                        if (checked) selected - source else selected + source,
-                    )
-                },
-            )
-
-            AlertRule()
-            AlertAction(
-                label = stringResource(
-                    if (paxSenixApiKey.isBlank()) R.string.paxsenix_api_key_missing
-                    else R.string.paxsenix_api_key_configured,
-                ),
-                emphasised = false,
-                onClick = { showPaxSenixKeyDialog = true },
-            )
-            AlertRule()
-            SyllableSyncToggle(
-                checked = prioritizeSyllableSync,
-                onToggle = { AppSettings.setPrioritizeSyllableSync(!prioritizeSyllableSync) },
-            )
-
-            AlertRule()
-            AlertAction(
-                label = stringResource(R.string.reset_to_default),
-                emphasised = false,
-                onClick = AppSettings::resetLyricsSourceSettings,
-            )
-            AlertRule()
-            AlertAction(label = stringResource(R.string.done), emphasised = true, onClick = onDismiss)
-        }
-    }
-
-    if (showPaxSenixKeyDialog) {
-        var input by remember(paxSenixApiKey) { mutableStateOf(paxSenixApiKey) }
-        AlertDialog(
-            onDismissRequest = { showPaxSenixKeyDialog = false },
-            title = { Text(stringResource(R.string.paxsenix_api_key)) },
-            text = {
-                OutlinedTextField(
-                    value = input,
-                    onValueChange = { input = it },
-                    singleLine = true,
-                    visualTransformation = PasswordVisualTransformation(),
-                    keyboardOptions = KeyboardOptions(
-                        keyboardType = KeyboardType.Password,
-                        imeAction = ImeAction.Done,
-                    ),
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            },
-            confirmButton = {
-                TextButton(onClick = {
-                    AppSettings.setPaxSenixApiKey(input)
-                    showPaxSenixKeyDialog = false
-                }) { Text(stringResource(R.string.save)) }
-            },
-            dismissButton = {
-                TextButton(onClick = { showPaxSenixKeyDialog = false }) {
-                    Text(stringResource(R.string.cancel))
-                }
-            },
-        )
-    }
-}
-
-/**
- * Whether a merely line-synced answer is good enough on its own, or worth
- * holding out on for a word-synced one further down the priority order —
- * see the note on [AppSettings.prioritizeSyllableSync]. A single row rather
- * than one more entry in the checkable list above: this isn't a source to
- * ask or not, it's a rule about what to do once one has answered.
+ * A list for anything (the phone's ReorderableSourceList, generalised): rows ticked by [selected], dragged by their handles into a new
+ * order. With [keepOne] the last ticked row can't be unticked (a source list needs one); Customize Home lets
+ * every section go.
  */
 @Composable
-private fun SyllableSyncToggle(checked: Boolean, onToggle: () -> Unit) {
-    val interactionSource = remember { MutableInteractionSource() }
-    val pressed by interactionSource.collectIsPressedAsState()
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = ACTION_HEIGHT)
-            .background(
-                if (pressed) MaterialTheme.colorScheme.onSurface.copy(alpha = 0.09f) else Color.Transparent,
-            )
-            .clickable(
-                indication = null,
-                interactionSource = interactionSource,
-                onClick = onToggle,
-            )
-            .padding(horizontal = 16.dp, vertical = 9.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(Modifier.weight(1f)) {
-            Text(
-                text = stringResource(R.string.prioritize_syllable_lyrics),
-                style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp),
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-            Text(
-                text = stringResource(R.string.prioritize_syllable_lyrics_subtitle),
-                style = MaterialTheme.typography.bodyMedium.copy(fontSize = 12.sp, lineHeight = 15.sp),
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f),
-            )
-        }
-        Spacer(Modifier.width(10.dp))
-        if (checked) {
-            Icon(
-                imageVector = Icons.Rounded.Check,
-                contentDescription = stringResource(R.string.enabled),
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(19.dp),
-            )
-        }
-    }
-}
-
-/**
- * The checkable, drag-reorderable list of sources.
- *
- * Reordering is entirely local until a drag ends — [liveOrder] tracks the
- * list as rows are dragged past each other, and only the finished order is
- * written back through [onReorder]. Writing on every intermediate swap would
- * mean [AppSettings] round-tripping the list back down through
- * [savedOrder][AppSettings.lyricsSourceOrder] on every frame of a drag, fighting
- * the gesture that produced it.
- *
- * The drag keeps exactly two numbers: how far the finger has come since it
- * went down ([totalDrag]), and which slot it went down on ([startIndex]).
- * Where to draw the row and which slot it belongs in are both *derived* from
- * those, so neither can drift from the other however many swaps happen on the
- * way. See [SWAP_THRESHOLD] for why the crossing point is past the halfway
- * mark rather than on it.
- *
- * Owns its own cap and scroll here — there are enough providers now that the
- * list runs off both ends of the card on a phone — rather than being scrolled
- * by a wrapper outside it, because the edge auto-scroll below needs the same
- * [ScrollState] the list is drawn with.
- */
-@Composable
-private fun ReorderableSourceList(
-    order: List<LyricsSource>,
-    selected: Set<LyricsSource>,
-    onReorder: (List<LyricsSource>) -> Unit,
-    onToggle: (LyricsSource) -> Unit,
+fun <T> ReorderableCheckList(
+    order: List<T>,
+    selected: Set<T>,
+    onReorder: (List<T>) -> Unit,
+    onToggle: (T) -> Unit,
+    label: (T) -> String,
+    detail: (T) -> String?,
+    maxHeight: Dp,
+    rowMinHeight: Dp,
+    divider: @Composable () -> Unit,
+    keepOne: Boolean = true,
+    /** A row that can't be ticked yet (a Spotify row, signed out): dimmed, unticked, and [onUnavailable] on tap. */
+    available: (T) -> Boolean = { true },
+    onUnavailable: (T) -> Unit = {},
 ) {
     var liveOrder by remember(order) { mutableStateOf(order) }
-    var draggedSource by remember { mutableStateOf<LyricsSource?>(null) }
+    var draggedSource by remember { mutableStateOf<T?>(null) }
 
     /** Distance the finger has covered since this gesture began, in pixels. */
     var totalDrag by remember { mutableStateOf(0f) }
@@ -428,7 +175,7 @@ private fun ReorderableSourceList(
 
     Column(
         modifier = Modifier
-            .heightIn(max = SOURCES_MAX_HEIGHT)
+            .heightIn(max = maxHeight)
             // Measured outside [verticalScroll] on purpose: inside it, this
             // would report the full, unclipped height of every row stacked up
             // rather than the capped card height, since verticalScroll gives
@@ -452,12 +199,13 @@ private fun ReorderableSourceList(
             // composable*, gesture and all, following that value from slot to
             // slot instead of being torn down and rebuilt in place.
             key(source) {
-                val checked = source in selected
+                val usable = available(source)
+                val checked = usable && source in selected
                 // The last one enabled can't be unticked — see the guard in
                 // [onToggle] — so it reads the same disabled way the toggle
                 // itself already treats it, rather than looking clickable and
                 // silently doing nothing.
-                val toggleable = !checked || selected.size > 1
+                val toggleable = usable && (!keepOne || !checked || selected.size > 1)
                 val dragging = source == draggedSource
                 Column(
                     modifier = Modifier
@@ -481,23 +229,23 @@ private fun ReorderableSourceList(
                             }
                         },
                 ) {
-                    AlertRule()
+                    divider()
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .heightIn(min = ACTION_HEIGHT)
+                            .heightIn(min = rowMinHeight)
                             .clickable(
-                                enabled = toggleable,
+                                enabled = toggleable || !usable,
                                 indication = null,
                                 interactionSource = remember { MutableInteractionSource() },
-                                onClick = { onToggle(source) },
+                                onClick = { if (usable) onToggle(source) else onUnavailable(source) },
                             )
                             .padding(start = 4.dp, end = 16.dp, top = 9.dp, bottom = 9.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.DragHandle,
-                            contentDescription = stringResource(R.string.drag_to_reorder),
+                            contentDescription = stringResource(Res.string.drag_to_reorder),
                             tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.35f),
                             modifier = Modifier
                                 .padding(horizontal = 6.dp)
@@ -538,26 +286,28 @@ private fun ReorderableSourceList(
                         )
                         Column(Modifier.weight(1f)) {
                             Text(
-                                text = source.label,
+                                text = label(source),
                                 style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp),
                                 color = MaterialTheme.colorScheme.onSurface
                                     .copy(alpha = if (toggleable) 1f else 0.5f),
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
-                            Text(
-                                text = source.detail,
-                                style = MaterialTheme.typography.bodyMedium.copy(fontSize = 12.sp),
-                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f),
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
+                            detail(source)?.let {
+                                Text(
+                                    text = it,
+                                    style = MaterialTheme.typography.bodyMedium.copy(fontSize = 12.sp),
+                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f),
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
                         }
                         Spacer(Modifier.width(10.dp))
                         if (checked) {
                             Icon(
                                 imageVector = Icons.Rounded.Check,
-                                contentDescription = stringResource(R.string.enabled),
+                                contentDescription = null,
                                 tint = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(19.dp),
                             )
@@ -583,9 +333,6 @@ private fun ReorderableSourceList(
  * to swallow the shake without the swap feeling reluctant.
  */
 private const val SWAP_THRESHOLD = 0.6f
-
-/** How tall the source list may get before it scrolls inside the card. */
-private val SOURCES_MAX_HEIGHT = 340.dp
 
 /**
  * Held within this of the top or bottom edge of the card, the list scrolls

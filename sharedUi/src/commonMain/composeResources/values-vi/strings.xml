@@ -950,4 +950,144 @@
     <string name="direct_source_stream">Phát trực tiếp từ nguồn</string>
     <string name="direct_source_stream_subtitle">Phát từ các nguồn xếp trên YouTube ngay từ nốt đầu, không đổi giữa bài</string>
     <string name="direct_source_stream_in_party">Tắt khi bạn đang trong phòng Nghe cùng nhau</string>
+    <string name="start_radio">Phát radio</string>
+    <string name="radio_started">Đã bắt đầu radio %1$s</string>
+    <string name="couldnt_load_tracks">Không thể tải các bài hát này</string>
+    <string name="lyrics_sources_order">Các nguồn được thử theo thứ tự này. Kéo để sắp xếp lại. Nguồn đầu tiên có lời sẽ được sử dụng, trừ khi ưu tiên lời đồng bộ từng từ.</string>
+    <string name="prioritize_syllable_lyrics">Ưu tiên lời đồng bộ từng từ</string>
+    <string name="prioritize_syllable_lyrics_subtitle">Tiếp tục tìm kiếm thay vì dừng lại ở lời đồng bộ từng dòng để tìm lời bài hát đồng bộ từng từ</string>
+    <string name="reset_to_default">Đặt lại về mặc định</string>
+    <string name="paxsenix_api_key">Khóa API PaxSenix</string>
+    <string name="paxsenix_api_key_missing">Khóa API PaxSenix — không bắt buộc, chưa cấu hình</string>
+    <string name="paxsenix_api_key_configured">Khóa API PaxSenix — đã cấu hình</string>
+    <string name="enabled">Đã bật</string>
+    <string name="playlist_name">Tên danh sách phát</string>
+    <string name="remove_from_playlist">Xóa khỏi danh sách phát này</string>
+    <string name="rename">Đổi tên</string>
+    <string name="delete_playlist">Xóa danh sách phát</string>
+    <string name="bit_perfect_output">Đầu ra bit-perfect</string>
+    <string name="bit_perfect_bypassed_footer">Đầu ra bit-perfect đã sẵn sàng nên các cài đặt bị làm mờ sẽ được bỏ qua và các phiên bản Dolby Atmos không được yêu cầu. Chúng hoạt động lại khi ngắt kết nối DAC hoặc tắt chế độ này.</string>
+    <string name="bit_perfect_sheet_warning">Gửi bản nhạc đến DAC mà không thay đổi. Bộ chỉnh âm, chuẩn hóa âm lượng, chuyển bài mượt, Automix, tốc độ phát và âm lượng của Laya được bỏ qua.</string>
+    <string name="bit_perfect_mode_off_subtitle">Âm thanh đi qua bộ trộn của Android và các hiệu ứng của Laya.</string>
+    <string name="bit_perfect_mode_usb_android">DAC USB</string>
+    <string name="bit_perfect_mode_usb_android_subtitle">Android 14 mở DAC ở tần số và độ sâu bit của từng bản nhạc, không trộn và không lấy mẫu lại.</string>
+    <string name="bit_perfect_requires_android_14">Yêu cầu Android 14 trở lên</string>
+    <string name="bit_perfect_mode_dap_exclusive">DAC tích hợp (AAudio độc quyền)</string>
+    <string name="bit_perfect_mode_dap_exclusive_subtitle">Dành cho máy nghe nhạc có DAC riêng. Mở đầu ra tai nghe hoặc line độc quyền ở tần số của từng bản nhạc. Không phải thiết bị nào cũng cho phép chế độ độc quyền.</string>
+    <string name="bit_perfect_requires_android_8_1">Yêu cầu Android 8.1 trở lên</string>
+    <string name="bit_perfect_mode_usb_direct">DAC USB (trình điều khiển trực tiếp)</string>
+    <string name="bit_perfect_mode_usb_direct_subtitle">Laya tự điều khiển DAC trên mọi phiên bản Android và đặt âm lượng ngay trên DAC. Cần quyền USB. Có thể to hơn nhiều so với đầu ra thông thường.</string>
+    <string name="dac_volume">Âm lượng DAC</string>
+    <string name="dac_volume_subtitle">Đặt trên chính DAC; nhạc không bị co giãn mức tín hiệu</string>
+    <string name="usb_allow_fixed_volume">Cho phép DAC không có điều khiển âm lượng</string>
+    <string name="usb_allow_fixed_volume_subtitle">Nếu không, DAC như vậy sẽ phát qua đầu ra thông thường</string>
+    <string name="usb_allow_fixed_volume_confirm_title">Phát ở mức tối đa?</string>
+    <string name="usb_allow_fixed_volume_confirm_message">Laya không thể đặt âm lượng cho loại DAC này, nên nó phát ở mức tối đa và chỉ núm vặn của chính DAC, nếu có, mới điều chỉnh độ to. Âm thanh có thể to đến mức nguy hiểm với tai nghe nhạy.</string>
+    <string name="convert_for_limited_dac">Chuyển đổi cho DAC cấu hình thấp</string>
+    <string name="convert_for_limited_dac_subtitle">Chuyển đổi các bản nhạc vượt giới hạn của DAC sang định dạng cao nhất của nó. Bản nhạc có thể mất nhiều thời gian hơn để bắt đầu và sẽ không bit-perfect so với bản gốc.</string>
+    <string name="bit_perfect_confirm_title">Bật đầu ra bit-perfect?</string>
+    <string name="bit_perfect_confirm_message">DAC nhận nhạc ở mức tối đa và các nút âm lượng của điện thoại có thể ngừng hoạt động. Hãy giảm âm lượng DAC hoặc bộ khuếch đại trước khi phát.</string>
+    <string name="bit_perfect_status_active">%1$s · %2$s kHz · %3$d-bit</string>
+    <string name="bit_perfect_status_dac_limited">%1$s · %2$s kHz · %3$d-bit · mức tối đa của DAC, đã chuyển đổi từ định dạng của bản nhạc này</string>
+    <string name="bit_perfect_status_inexact">%1$s · không chính xác: nguồn này không phải PCM lossless</string>
+    <string name="bit_perfect_status_waiting">Đang chờ bản nhạc lossless trên đầu ra được hỗ trợ</string>
+    <string name="bit_perfect_status_unavailable">Không khả dụng cho bản nhạc này (%1$s)</string>
+    <string name="pin">Ghim vào Thư viện</string>
+    <string name="unpin">Bỏ ghim khỏi Thư viện</string>
+    <string name="pinned_playlist_limit">Chỉ có thể ghim tối đa %1$d danh sách phát</string>
+    <string name="downloading">Đang tải xuống</string>
+    <string name="delete_download">Xóa bản tải xuống</string>
+    <string name="sort_default">Thứ tự mặc định</string>
+    <string name="sort_title_ascending">Theo thứ tự bảng chữ cái (A đến Z)</string>
+    <string name="sort_title_descending">Theo thứ tự bảng chữ cái (Z đến A)</string>
+    <string name="sort_date_added_toggle">Ngày thêm vào</string>
+    <string name="sort_songs">Sắp xếp bài hát</string>
+    <string name="settings_home_dial_grid">3 × %1$d</string>
+    <string name="delete_playlist_question">Xóa “%1$s”? Danh sách phát sẽ bị xóa khỏi tài khoản YouTube Music của bạn.</string>
+    <string name="bit_perfect_effect_locked">Tắt khi bật đầu ra bit-perfect. Tắt tại Cài đặt → Phát để dùng hiệu ứng.</string>
+    <string name="bit_perfect_status_lossy">Bài này là luồng nén mất dữ liệu nên phát như bình thường. Bài lossless (FLAC, Qobuz, tệp cục bộ) sẽ phát bit-perfect.</string>
+    <string name="bit_perfect_status_phone_unsupported">Điện thoại này không hỗ trợ chế độ USB bit-perfect của Android. Hãy dùng USB DAC (trình điều khiển trực tiếp).</string>
+    <string name="bit_perfect_status_usb_permission">Laya không có quyền truy cập USB vào DAC. Hãy rút ra cắm lại, rồi cho phép khi Android hỏi.</string>
+    <string name="youtube_music">YouTube Music</string>
+    <string name="spotify_no_match">%1$d bài hát không khớp trên Spotify</string>
+    <string name="not_connected">Chưa kết nối</string>
+    <string name="spotify_like_sync">Đồng bộ lượt thích với Spotify</string>
+    <string name="spotify_like_sync_summary">♡ cũng lưu vào và xóa khỏi Bài hát đã thích của Spotify</string>
+    <string name="spotify_like_no_match">Chỉ thích trên YouTube Music: không khớp trên Spotify</string>
+    <string name="spotify_like_failed">Không thể cập nhật Bài hát đã thích của Spotify</string>
+    <string name="home_customize">Tùy chỉnh Trang chủ</string>
+    <string name="home_customize_button">Tùy chỉnh</string>
+    <string name="home_customize_body">Chọn các mục hiển thị trên Trang chủ và kéo để sắp xếp theo ý bạn.</string>
+    <string name="home_customize_reset">Đặt lại mặc định</string>
+    <string name="home_your_playlists">Danh sách phát của bạn</string>
+    <string name="home_spotify_charts">Spotify Charts</string>
+    <string name="home_spotify_for_you">Đề xuất từ Spotify</string>
+    <string name="home_spotify_sign_in">Đăng nhập Spotify để thêm mục này</string>
+    <string name="home_customize_shown">Hiển thị</string>
+    <string name="home_customize_hidden">Đã ẩn</string>
+    <string name="home_customize_shown_empty">Chưa có mục nào hiển thị. Hãy thêm từ danh sách bên dưới.</string>
+    <string name="home_customize_hidden_empty">Tất cả mục đều đang hiển thị.</string>
+    <string name="home_source_youtube">YouTube Music</string>
+    <string name="home_source_library">Thư viện của bạn</string>
+    <string name="home_source_spotify">Spotify</string>
+    <string name="switch_account">Chuyển đổi tài khoản</string>
+    <string name="manage_accounts">Quản lý tài khoản</string>
+    <string name="selected_account">Tài khoản đã chọn</string>
+    <string name="personal">Cá nhân</string>
+    <string name="cancel_all">Hủy tất cả</string>
+    <string name="nothing_downloading">Không có nội dung đang tải</string>
+    <plurals name="download_waiting_count">
+        <item quantity="other">%1$d đang chờ</item>
+    </plurals>
+    <plurals name="download_done_count">
+        <item quantity="other">%1$d đã xong</item>
+    </plurals>
+    <plurals name="download_failed_count">
+        <item quantity="other">%1$d thất bại</item>
+    </plurals>
+    <plurals name="all_songs_downloaded">
+        <item quantity="other">Đã tải xuống tất cả %1$d bài hát</item>
+    </plurals>
+    <string name="open_playlist">Mở danh sách phát</string>
+    <string name="open">Mở</string>
+    <string name="queued">Đã thêm vào hàng đợi</string>
+    <string name="download_notification_title">Đang tải xuống</string>
+    <string name="saved_to_downloads">Đã lưu vào mục Tải xuống</string>
+    <string name="download">Tải xuống</string>
+    <string name="delete">Xóa</string>
+    <string name="delete_playlist_confirmation">Xóa “%1$s”? Nhấn lần nữa để xác nhận.</string>
+    <string name="delete_download_confirmation">Xóa “%1$s” khỏi thiết bị này? Nhấn lần nữa để xác nhận.</string>
+
+    <string name="pause_countdown">%1$s cho đến khi tạm dừng phát</string>
+
+    <string name="pause_after_song">Sẽ tạm dừng khi hết bài hát này</string>
+
+    <string name="pause_after_a_while">Tạm dừng phát sau một khoảng thời gian</string>
+
+    <string name="song_info_unavailable">Không có thông tin</string>
+
+    <string name="song_info_retry">Thử lại</string>
+
+    <string name="song_info_error">Không thể tải một số thông tin.</string>
+
+    <string name="one_hour">1 giờ</string>
+
+    <string name="running">Đang chạy</string>
+    <string name="downloading_progress">Đang tải xuống · %1$d%</string>
+    <string name="starting">Đang bắt đầu</string>
+    <string name="save_to">Lưu vào</string>
+    <string name="saved_to_spotify_account">Lưu vào tài khoản Spotify của bạn</string>
+    <string name="cover_photo">Ảnh bìa</string>
+    <string name="add_photo">Thêm ảnh</string>
+    <string name="spotify_playlist_created">Đã tạo “%1$s” trên Spotify</string>
+    <string name="spotify_playlist_failed">Không thể tạo danh sách phát Spotify</string>
+    <string name="spotify_cover_failed">Đã tạo danh sách phát, nhưng Spotify không nhận ảnh</string>
+    <string name="who_can_see_it">Ai có thể xem</string>
+    <string name="saved_to_youtube_music_account">Đã lưu vào tài khoản YouTube Music của bạn</string>
+    <string name="create_playlist">Tạo danh sách phát</string>
+    <string name="clear_name">Xóa tên</string>
+    <string name="crop_photo">Cắt ảnh</string>
+    <string name="delete_spotify_playlist_question">Xóa “%1$s”? Danh sách sẽ bị xóa khỏi tài khoản Spotify của bạn.</string>
+    <string name="add_songs">Thêm bài hát</string>
+    <string name="search_for_songs">Tìm bài hát</string>
 </resources>

@@ -1,5 +1,24 @@
 package com.music.laya.ui.components
 
+import androidx.compose.foundation.Image
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.platform.LocalContext
+import com.music.laya.ui.crop.CoverCropDialog
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.material.icons.rounded.AddPhotoAlternate
+import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.layout.ContentScale
+import com.music.laya.sharedui.resources.Res
+import com.music.laya.sharedui.resources.ic_youtube_music
+import com.music.laya.sharedui.resources.spotify_logo
+import org.jetbrains.compose.resources.painterResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -63,6 +82,7 @@ import com.music.laya.data.model.Song
 import com.music.laya.data.model.UserPlaylist
 import com.music.laya.data.model.artworkAt
 import com.music.laya.ui.components.thumbnailBorder
+import com.music.laya.ui.pageId
 import com.music.laya.ui.icons.LayaIcons
 import java.util.Locale
 
@@ -82,6 +102,9 @@ import java.util.Locale
  * Playlists are ticked rather than picked: one track often belongs in more
  * than one list, and a sheet that closed on the first tap meant opening it
  * again for each. [onAdd] gets every ticked playlist at once.
+ *
+ * [playlists] may mix YouTube Music's with the Spotify account's own; each
+ * row carries its service's mark so the two read apart.
  */
 @Composable
 fun PlaylistPickerSheet(
@@ -92,6 +115,8 @@ fun PlaylistPickerSheet(
     modifier: Modifier = Modifier,
     song: Song? = null,
     startCreating: Boolean = false,
+    /** Makes the playlist on Spotify instead: name, public, and the picked cover. Null (signed out) hides the choice. */
+    onCreateSpotify: ((String, Boolean, ImageBitmap?) -> Unit)? = null,
 ) {
     var creating by remember { mutableStateOf(startCreating) }
     // By id rather than by value: the list is re-fetched under an open sheet,
@@ -104,6 +129,7 @@ fun PlaylistPickerSheet(
             // form; the sheet's own dismiss is the way out.
             onBack = if (startCreating) null else ({ creating = false }),
             onCreate = onCreate,
+            onCreateSpotify = onCreateSpotify,
             modifier = modifier,
         )
         return
@@ -209,13 +235,19 @@ private fun PlaylistRow(playlist: UserPlaylist, selected: Boolean, onClick: () -
         )
         Spacer(Modifier.width(16.dp))
         Column(Modifier.weight(1f)) {
-            Text(
-                text = playlist.title,
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onBackground,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                playlistSourceLogo(playlist.pageId)?.let {
+                    SourceBadge(it)
+                    Spacer(Modifier.width(6.dp))
+                }
+                Text(
+                    text = playlist.title,
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onBackground,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
             if (playlist.subtitle.isNotBlank()) {
                 Text(
                     text = playlist.subtitle,
@@ -244,10 +276,21 @@ private fun PlaylistRow(playlist: UserPlaylist, selected: Boolean, onClick: () -
 private fun NewPlaylistForm(
     onBack: (() -> Unit)?,
     onCreate: (String, PlaylistPrivacy) -> Unit,
+    onCreateSpotify: ((String, Boolean, ImageBitmap?) -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     var name by remember { mutableStateOf("") }
     var privacy by remember { mutableStateOf(PlaylistPrivacy.PRIVATE) }
+    // Only offered while a Spotify account is signed in; Spotify has no Unlisted, and takes a cover photo.
+    var toSpotify by remember { mutableStateOf(false) }
+    var cover by remember { mutableStateOf<ImageBitmap?>(null) }
+    // A picked photo waiting in the cropper.
+    var cropping by remember { mutableStateOf<ImageBitmap?>(null) }
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val pickCover = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { picked ->
+        if (picked != null) scope.launch { cropping = withContext(Dispatchers.IO) { loadCoverPhoto(context, picked) } }
+    }
     val focusRequester = remember { FocusRequester() }
     val focusManager = LocalFocusManager.current
 
@@ -258,7 +301,11 @@ private fun NewPlaylistForm(
     val submit: () -> Unit = {
         if (name.isNotBlank()) {
             focusManager.clearFocus()
-            onCreate(name, privacy)
+            if (toSpotify && onCreateSpotify != null) {
+                onCreateSpotify(name, privacy == PlaylistPrivacy.PUBLIC, cover)
+            } else {
+                onCreate(name, privacy)
+            }
         }
     }
 
@@ -291,7 +338,9 @@ private fun NewPlaylistForm(
                     color = MaterialTheme.colorScheme.onBackground,
                 )
                 Text(
-                    text = stringResource(R.string.saved_to_youtube_music_account),
+                    text = stringResource(
+                        if (toSpotify) R.string.saved_to_spotify_account else R.string.saved_to_youtube_music_account,
+                    ),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -348,6 +397,32 @@ private fun NewPlaylistForm(
             }
         }
 
+        if (onCreateSpotify != null) {
+            SheetHeading(stringResource(R.string.save_to).uppercase(Locale.getDefault()))
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 22.dp, vertical = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                PrivacyPill(
+                    icon = painterResource(Res.drawable.ic_youtube_music),
+                    label = stringResource(R.string.youtube_music),
+                    selected = !toSpotify,
+                    onClick = { toSpotify = false },
+                )
+                PrivacyPill(
+                    icon = painterResource(Res.drawable.spotify_logo),
+                    label = stringResource(R.string.spotify),
+                    selected = toSpotify,
+                    onClick = {
+                        toSpotify = true
+                        if (privacy == PlaylistPrivacy.UNLISTED) privacy = PlaylistPrivacy.PRIVATE
+                    },
+                )
+            }
+        }
+
         SheetHeading(stringResource(R.string.who_can_see_it).uppercase(Locale.getDefault()))
         Row(
             modifier = Modifier
@@ -355,13 +430,76 @@ private fun NewPlaylistForm(
                 .padding(horizontal = 22.dp, vertical = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            PlaylistPrivacy.entries.forEach { option ->
-                PrivacyPill(
-                    icon = option.icon,
-                    label = option.label,
-                    selected = option == privacy,
-                    onClick = { privacy = option },
+            PlaylistPrivacy.entries
+                .filter { !toSpotify || it != PlaylistPrivacy.UNLISTED }
+                .forEach { option ->
+                    PrivacyPill(
+                        icon = rememberVectorPainter(option.icon),
+                        label = option.label,
+                        selected = option == privacy,
+                        onClick = { privacy = option },
+                    )
+                }
+        }
+
+        cropping?.let { picked ->
+            CoverCropDialog(
+                image = picked,
+                title = stringResource(R.string.crop_photo),
+                cancelLabel = stringResource(R.string.cancel),
+                doneLabel = stringResource(R.string.done),
+                onCancel = { cropping = null },
+                onDone = { cropped, _ -> cover = cropped; cropping = null },
+            )
+        }
+
+        if (toSpotify) {
+            SheetHeading(stringResource(R.string.cover_photo).uppercase(Locale.getDefault()))
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable {
+                        pickCover.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                    }
+                    .padding(horizontal = 22.dp, vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(64.dp)
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(MaterialTheme.colorScheme.surfaceVariant),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    cover?.let { bitmap ->
+                        Image(
+                            bitmap = bitmap,
+                            contentDescription = stringResource(R.string.cover_photo),
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.size(64.dp),
+                        )
+                    } ?: Icon(
+                            Icons.Rounded.AddPhotoAlternate,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                }
+                Spacer(Modifier.width(14.dp))
+                Text(
+                    text = stringResource(R.string.add_photo),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onBackground,
+                    modifier = Modifier.weight(1f),
                 )
+                if (cover != null) {
+                    IconButton(onClick = { cover = null }) {
+                        Icon(
+                            Icons.Rounded.Close,
+                            contentDescription = stringResource(R.string.clear),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
             }
         }
 
@@ -484,7 +622,7 @@ private val PlaylistPrivacy.icon: ImageVector
 /** The search filters' pill, carrying an icon ahead of its label. */
 @Composable
 private fun PrivacyPill(
-    icon: ImageVector,
+    icon: Painter,
     label: String,
     selected: Boolean,
     onClick: () -> Unit,
@@ -509,7 +647,7 @@ private fun PrivacyPill(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
-            imageVector = icon,
+            painter = icon,
             contentDescription = null,
             tint = content,
             modifier = Modifier.size(16.dp),

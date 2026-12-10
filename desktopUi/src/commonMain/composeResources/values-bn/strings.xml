@@ -293,4 +293,20 @@
     <string name="lyrics_share_making_video">ভিডিও তৈরি হচ্ছে…</string>
     <string name="top_result">সেরা ফলাফল</string>
     <string name="something_went_wrong">কিছু একটা সমস্যা হয়েছে</string>
+    <string name="done">সম্পন্ন</string>
+    <string name="home_customize">হোম কাস্টমাইজ করুন</string>
+    <string name="home_customize_button">কাস্টমাইজ</string>
+    <string name="home_customize_body">হোমে যে সেকশনগুলো দেখাবে সেগুলো টিক দিন এবং পছন্দমতো ক্রমে টেনে সাজান।</string>
+    <string name="home_customize_reset">ডিফল্টে ফিরুন</string>
+    <string name="home_your_playlists">আপনার প্লেলিস্ট</string>
+    <string name="home_spotify_charts">Spotify Charts</string>
+    <string name="home_spotify_for_you">Spotify সুপারিশ</string>
+    <string name="home_spotify_sign_in">এটি যোগ করতে Spotify-তে সাইন ইন করুন</string>
+    <string name="home_customize_shown">দেখানো হচ্ছে</string>
+    <string name="home_customize_hidden">লুকানো</string>
+    <string name="home_customize_shown_empty">কোনো সেকশন দেখানো হচ্ছে না। নিচের তালিকা থেকে একটি যোগ করুন।</string>
+    <string name="home_customize_hidden_empty">সব সেকশন দেখানো হচ্ছে।</string>
+    <string name="home_source_youtube">YouTube Music</string>
+    <string name="home_source_library">আপনার লাইব্রেরি</string>
+    <string name="home_source_spotify">Spotify</string>
 </resources>

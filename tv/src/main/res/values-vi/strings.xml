@@ -295,4 +295,11 @@
     <string name="tv_home_dial_remove">Xóa khỏi dial</string>
     <string name="tv_home_dial_unpin">Bỏ ghim</string>
     <string name="tv_home_dial_more">Tùy chọn khác</string>
+    <string name="tv_settings_home_dial_grid">3 × %1$d</string>
+    <string name="tv_spotify_sign_in_here">Đăng nhập trên TV này</string>
+    <string name="tv_spotify_paste_cookie">Hoặc dán cookie sp_dc</string>
+    <string name="tv_spotify_connect">Kết nối</string>
+    <string name="tv_blurb_spotify">Danh sách phát Spotify trong Thư viện, Spotify Canvas phía sau màn hình Đang phát, và lượt thích luôn đồng bộ.</string>
+    <string name="tv_home_section_shown">Hiển thị</string>
+    <string name="tv_home_section_hidden">Đã ẩn</string>
 </resources>

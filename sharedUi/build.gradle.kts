@@ -178,3 +178,5 @@ compose.resources {
     packageOfResClass = "com.music.laya.sharedui.resources"
     generateResClass = always
 }
+// UI shared as source with :desktopApp (the cover cropper, Add songs), which has no UI module in common with this one.
+kotlin.sourceSets.named("commonMain") { kotlin.srcDir("src/crossUi/kotlin") }

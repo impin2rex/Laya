@@ -1,5 +1,6 @@
 package com.music.laya.ui.components
 
+import com.music.laya.ui.keyboard.keyboardField
 import com.music.laya.ui.LocalPullToRefreshEnabled
 import com.music.laya.ui.AppUiHost
 import com.music.laya.ui.AppUi
@@ -973,7 +974,7 @@ fun PillTextField(
             visualTransformation = if (isPassword) PasswordVisualTransformation() else VisualTransformation.None,
             keyboardOptions = keyboardOptions,
             keyboardActions = keyboardActions,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.keyboardField().fillMaxWidth(),
         )
     }
 }

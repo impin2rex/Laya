@@ -26,7 +26,11 @@ import java.nio.ByteOrder
 @androidx.annotation.OptIn(UnstableApi::class)
 class PrecisionAudioSinkTest {
 
-    private class FakeAudioSink : AudioSink {
+    /**
+     * Internal rather than private: the routing sink's handover tests drive the
+     * same fake, and a second copy would drift from this one.
+     */
+    internal class FakeAudioSink : AudioSink {
         var configuredConfig: AudioSink.AudioSinkConfig? = null
         private var sinkListener: AudioSink.Listener? = null
         var flushed: Boolean = false
@@ -38,6 +42,9 @@ class PrecisionAudioSinkTest {
 
         var bytesToConsumePerCall: Int = Int.MAX_VALUE
         var lastHandledBuffer: ByteBuffer? = null
+
+        /** Bytes still unread in the buffer this sink was last handed. */
+        var lastHandledRemaining: Int = -1
         var handleBufferCallCount: Int = 0
         var lastPresentationTimeUs: Long = C.TIME_UNSET
         var lastEncodedAccessUnitCount: Int = 0
@@ -88,6 +95,7 @@ class PrecisionAudioSinkTest {
             lastEncodedAccessUnitCount = encodedAccessUnitCount
 
             val remaining = buffer.remaining()
+            lastHandledRemaining = remaining
             val consume = minOf(remaining, bytesToConsumePerCall)
             buffer.position(buffer.position() + consume)
 

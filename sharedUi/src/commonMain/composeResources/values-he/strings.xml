@@ -167,7 +167,7 @@
     <string name="recent_search_edit">עריכת “%1$s”</string>
     <string name="recent_search_remove">הסרת “%1$s” מהחיפושים האחרונים</string>
     <string name="recent_searches">חיפושים אחרונים</string>
-    <string name="replay_subtitle">השירים, האמנים, האלבומים והז\'אנרים המובילים שלך</string>
+    <string name="replay_subtitle">השירים, האמנים, האלבומים והז'אנרים המובילים שלך</string>
     <string name="retry">ניסיון חוזר</string>
     <string name="saved_to_youtube_music">נשמר ל-YouTube Music</string>
     <string name="search">חיפוש</string>
@@ -240,7 +240,7 @@
     <string name="recent_album">אלבום אחרון</string>
     <string name="close_search">סגור חיפוש</string>
     <string name="recent_ep">EP אחרון</string>
-    <string name="minutes_short">%1$d דק\'</string>
+    <string name="minutes_short">%1$d דק'</string>
     <string name="about_artist">אודות האמן</string>
     <string name="album">אלבום</string>
     <plurals name="track_count_plural">
@@ -396,8 +396,8 @@
     <string name="reduce_dynamic_blur_subtitle">מחליף אפקט זכוכית מטושטשת במילוי אחיד בכל האפליקציה</string>
     <string name="refresh_rate">קצב רענון</string>
     <string name="replay">Replay</string>
-    <string name="replay_genres_disabled_subtitle">תרשים הז\'אנרים של Replay נשאר מוסתר כל עוד זה כבוי</string>
-    <string name="replay_genres_enabled_subtitle">מבקש מ-Last.fm את הז\'אנרים של האמן. רק שם האמן נשלח.</string>
+    <string name="replay_genres_disabled_subtitle">תרשים הז'אנרים של Replay נשאר מוסתר כל עוד זה כבוי</string>
+    <string name="replay_genres_enabled_subtitle">מבקש מ-Last.fm את הז'אנרים של האמן. רק שם האמן נשלח.</string>
     <string name="settings">הגדרות</string>
     <string name="settings_search_empty">אין הגדרות שתואמות ל-“%1$s”</string>
     <string name="settings_search_hint">חיפוש בהגדרות</string>
@@ -406,7 +406,7 @@
     <string name="show_nerd_stats">הצגת נתונים לחנונים</string>
     <string name="show_nerd_stats_subtitle">קודק, קצב סיביות ותדר דגימה בנגן</string>
     <string name="show_queue_history">הצגת היסטוריית התור</string>
-    <string name="show_queue_history_subtitle">מציג עד 25 שירים שהושמעו מעל \"מתנגן עכשיו\" בתור</string>
+    <string name="show_queue_history_subtitle">מציג עד 25 שירים שהושמעו מעל "מתנגן עכשיו" בתור</string>
     <string name="signed_in">מחובר</string>
     <string name="skip_silence">דילוג על שקט</string>
     <string name="skip_silence_float_subtitle">לא זמין בפלט float של 32 סיביות</string>
@@ -442,7 +442,7 @@
     <string name="use_all_audio_folders_subtitle">מבטל את מגבלת התיקייה וסורק מוזיקה בכל המכשיר</string>
     <string name="wear_os_section">Laya ל-Wear OS</string>
     <string name="wifi">Wi-Fi</string>
-    <string name="work_out_genres">חישוב ז\'אנרים</string>
+    <string name="work_out_genres">חישוב ז'אנרים</string>
     <string name="your_data">הנתונים שלך</string>
     <string name="youtube_music_account">חשבון YouTube Music</string>
     <string name="sign_out">התנתקות</string>
@@ -639,7 +639,7 @@
     <string name="couldnt_draw_picture">לא ניתן ליצור תמונה</string>
     <string name="counted_on_device_with_laya">נספר במכשיר זה עם Laya</string>
     <string name="different_albums">אלבומים שונים</string>
-    <string name="genres_pending">ז\'אנרים יופיעו ככל שהיסטוריית ההאזנה שלך תגדל</string>
+    <string name="genres_pending">ז'אנרים יופיעו ככל שהיסטוריית ההאזנה שלך תגדל</string>
     <string name="hour_am">%1$d AM</string>
     <string name="hour_pm">%1$d PM</string>
     <string name="listen_most_around">אתה מאזין בעיקר סביב %1$s.</string>
@@ -659,7 +659,7 @@
     <string name="midday">אמצע היום</string>
     <string name="midnight">חצות</string>
     <string name="minutes">דקות</string>
-    <string name="minutes_grouped_short">%1$s דק\'</string>
+    <string name="minutes_grouped_short">%1$s דק'</string>
     <string name="minutes_listened">דקות שהואזנו</string>
     <string name="not_enough_listening">אין עדיין מספיק האזנה</string>
     <string name="not_enough_this_month">הפעל עוד כמה שירים החודש כדי לבטל את הנעילה של ה-Replay שלך.</string>
@@ -675,7 +675,7 @@
     <string name="replay_artist_start_week">כל השבוע, </string>
     <string name="replay_empty_description">האזן קצת יותר ו-Laya יהפוך את ההיסטוריה שלך ל-Replay.</string>
     <string name="replay_genre_end"> עיצבו את הצליל שלך.</string>
-    <string name="replay_genre_focus">הז\'אנרים שלך</string>
+    <string name="replay_genre_focus">הז'אנרים שלך</string>
     <string name="replay_genre_start">ביחד, </string>
     <string name="replay_habits_middle"> מתוך </string>
     <string name="replay_habits_start">חקרת </string>
@@ -710,8 +710,8 @@
     <string name="top_albums">האלבומים המובילים</string>
     <string name="top_artist">אמן מוביל</string>
     <string name="top_artists">האמנים המובילים</string>
-    <string name="top_genre">ז\'אנר מוביל</string>
-    <string name="top_genres">הז\'אנרים המובילים</string>
+    <string name="top_genre">ז'אנר מוביל</string>
+    <string name="top_genres">הז'אנרים המובילים</string>
     <string name="top_song">שיר מוביל</string>
     <string name="when_you_listen_the_most">מתי אתה מאזין הכי הרבה</string>
     <string name="your_biggest_day">היום הגדול ביותר שלך: %1$s</string>
@@ -958,4 +958,148 @@
     <string name="direct_source_stream">הזרמה ישירה מהמקור</string>
     <string name="direct_source_stream_subtitle">ניגון ממקורות שמעל YouTube מהצליל הראשון, בלי החלפה באמצע השיר</string>
     <string name="direct_source_stream_in_party">כבוי בזמן שאתה במסיבת להאזין ביחד</string>
+    <string name="start_radio">הפעל רדיו</string>
+    <string name="radio_started">רדיו %1$s הופעל</string>
+    <string name="couldnt_load_tracks">לא ניתן היה לטעון רצועות אלו</string>
+    <string name="lyrics_sources_order">המקורות נבדקים בסדר זה. גרור כדי לשנות סדר. המקור הראשון עם מילים מנצח, אלא אם ניתנת עדיפות למילים לפי הברות.</string>
+    <string name="prioritize_syllable_lyrics">תעדוף מילים לפי הברות</string>
+    <string name="prioritize_syllable_lyrics_subtitle">המשך לחפש מעבר להתאמה של שורה למילים מילה במילה</string>
+    <string name="reset_to_default">אפס לברירת מחדל</string>
+    <string name="paxsenix_api_key">מפתח API של PaxSenix</string>
+    <string name="paxsenix_api_key_missing">מפתח API של PaxSenix — אופציונלי, לא מוגדר</string>
+    <string name="paxsenix_api_key_configured">מפתח API של PaxSenix — מוגדר</string>
+    <string name="enabled">מופעל</string>
+    <string name="playlist_name">שם רשימת ההשמעה</string>
+    <string name="remove_from_playlist">הסר מרשימת השמעה זו</string>
+    <string name="rename">שנה שם</string>
+    <string name="delete_playlist">מחק רשימת השמעה</string>
+    <string name="bit_perfect_output">פלט Bit-perfect</string>
+    <string name="bit_perfect_bypassed_footer">פלט Bit-perfect מוכן, ולכן ההגדרות המעומעמות אינן פעילות ולא מתבקשות גרסאות Dolby Atmos. הן יפעלו שוב כשה-DAC ינותק או כשהמצב ייכבה.</string>
+    <string name="bit_perfect_sheet_warning">שולח את הרצועה ל-DAC ללא שינוי. האקולייזר, נרמול העוצמה, ה-Crossfade, ה-Automix, מהירות ההשמעה ועוצמת הקול של Laya אינם פעילים.</string>
+    <string name="bit_perfect_mode_off_subtitle">השמע עובר דרך המיקסר של Android והאפקטים של Laya.</string>
+    <string name="bit_perfect_mode_usb_android">USB DAC</string>
+    <string name="bit_perfect_mode_usb_android_subtitle">Android 14 פותח את ה-DAC בקצב ובעומק הסיביות של כל רצועה, ללא מיקס וללא דגימה מחדש.</string>
+    <string name="bit_perfect_requires_android_14">נדרש Android 14 ומעלה</string>
+    <string name="bit_perfect_mode_dap_exclusive">DAC מובנה (AAudio בלעדי)</string>
+    <string name="bit_perfect_mode_dap_exclusive_subtitle">לנגני מוזיקה עם DAC משלהם. פותח את יציאת האוזניות או הקו באופן בלעדי בקצב של כל רצועה. לא כל מכשיר מאפשר מצב בלעדי.</string>
+    <string name="bit_perfect_requires_android_8_1">נדרש Android 8.1 ומעלה</string>
+    <string name="bit_perfect_mode_usb_direct">USB DAC (מנהל התקן ישיר)</string>
+    <string name="bit_perfect_mode_usb_direct_subtitle">Laya מפעיל את ה-DAC בעצמו, בכל גרסת Android, וקובע את עוצמת הקול ב-DAC. מבקש הרשאת USB. עשוי להישמע חזק בהרבה מהפלט הרגיל.</string>
+    <string name="dac_volume">עוצמת קול של ה-DAC</string>
+    <string name="dac_volume_subtitle">נקבעת ב-DAC עצמו; המוזיקה אינה משתנה</string>
+    <string name="usb_allow_fixed_volume">אפשר רכיבי DAC ללא בקרת עוצמה</string>
+    <string name="usb_allow_fixed_volume_subtitle">אחרת, DAC כזה ינגן דרך הפלט הרגיל</string>
+    <string name="usb_allow_fixed_volume_confirm_title">לנגן בעוצמה מלאה?</string>
+    <string name="usb_allow_fixed_volume_confirm_message">Laya לא יכול לקבוע את עוצמת הקול של DAC מסוג זה, ולכן הוא מנגן בעוצמה מלאה ורק הכפתור שלו עצמו, אם יש כזה, שולט בעוצמה. הצליל עלול להיות חזק באופן מסוכן עם אוזניות רגישות.</string>
+    <string name="convert_for_limited_dac">המרה לרכיבי DAC מוגבלים</string>
+    <string name="convert_for_limited_dac_subtitle">ממיר רצועות שמעל למגבלת ה-DAC שלך לפורמט הגבוה ביותר שלו. ייתכן שהרצועות יתחילו לאט יותר, והן לא יהיו Bit-perfect ביחס למקור.</string>
+    <string name="bit_perfect_confirm_title">להפעיל פלט Bit-perfect?</string>
+    <string name="bit_perfect_confirm_message">ה-DAC מקבל את המוזיקה בעוצמה מלאה, וייתכן שכפתורי עוצמת הקול של הטלפון יפסיקו לעבוד. יש להנמיך את ה-DAC או המגבר לפני ההשמעה.</string>
+    <string name="bit_perfect_status_active">%1$s · %2$s kHz · %3$d-bit</string>
+    <string name="bit_perfect_status_dac_limited">%1$s · %2$s kHz · %3$d-bit · מקסימום ה-DAC, הומר מהפורמט של הרצועה</string>
+    <string name="bit_perfect_status_inexact">%1$s · לא מדויק: המקור הזה אינו PCM ללא אובדן</string>
+    <string name="bit_perfect_status_waiting">ממתין לרצועת Lossless ביציאה נתמכת</string>
+    <string name="bit_perfect_status_unavailable">לא זמין עבור רצועה זו (%1$s)</string>
+    <string name="pin">נעץ בספרייה</string>
+    <string name="unpin">בטל נעיצה בספרייה</string>
+    <string name="pinned_playlist_limit">ניתן לנעוץ רק %1$d רשימות השמעה</string>
+    <string name="downloading">מוריד</string>
+    <string name="delete_download">מחק הורדה</string>
+    <string name="sort_default">סדר ברירת מחדל</string>
+    <string name="sort_title_ascending">אלפביתי (א עד ת)</string>
+    <string name="sort_title_descending">אלפביתי (ת עד א)</string>
+    <string name="sort_date_added_toggle">תאריך הוספה</string>
+    <string name="sort_songs">מיין שירים</string>
+    <string name="settings_home_dial_grid">3 × %1$d</string>
+    <string name="delete_playlist_question">למחוק את “%1$s”? הוא יוסר מחשבון ה-YouTube Music שלך.</string>
+    <string name="bit_perfect_effect_locked">כבוי כשפלט Bit-perfect פעיל. כבו אותו בהגדרות ← ניגון כדי להשתמש באפקטים.</string>
+    <string name="bit_perfect_status_lossy">הרצועה הזו היא סטרים עם אובדן נתונים, ולכן היא מתנגנת כרגיל. רק רצועות Lossless (FLAC, Qobuz, קבצים מקומיים) מתנגנות ב-Bit-perfect.</string>
+    <string name="bit_perfect_status_phone_unsupported">הטלפון הזה לא מציע מצב USB Bit-perfect של Android. השתמשו ב-USB DAC (דרייבר ישיר) במקום.</string>
+    <string name="bit_perfect_status_usb_permission">ל-Laya אין גישת USB ל-DAC. נתקו אותו וחברו מחדש, ואשרו גישה כש-Android ישאל.</string>
+    <string name="youtube_music">YouTube Music</string>
+    <string name="spotify_no_match">ל-%1$d שירים לא נמצאה התאמה ב-Spotify</string>
+    <string name="not_connected">לא מחובר</string>
+    <string name="spotify_like_sync">סנכרון לייקים עם Spotify</string>
+    <string name="spotify_like_sync_summary">♡ שומר גם ב-Spotify Liked Songs ומסיר משם</string>
+    <string name="spotify_like_no_match">סומן בלייק ב-YouTube Music בלבד: אין התאמה ב-Spotify</string>
+    <string name="spotify_like_failed">לא ניתן לעדכן את Spotify Liked Songs</string>
+    <string name="home_customize">התאמת מסך הבית</string>
+    <string name="home_customize_button">התאמה</string>
+    <string name="home_customize_body">סמנו את הקטעים שיוצגו במסך הבית וגררו אותם לסדר הרצוי.</string>
+    <string name="home_customize_reset">איפוס לברירת מחדל</string>
+    <string name="home_your_playlists">הפלייליסטים שלך</string>
+    <string name="home_spotify_charts">Spotify Charts</string>
+    <string name="home_spotify_for_you">המלצות Spotify</string>
+    <string name="home_spotify_sign_in">התחברו ל-Spotify כדי להוסיף את זה</string>
+    <string name="home_customize_shown">מוצגים</string>
+    <string name="home_customize_hidden">מוסתרים</string>
+    <string name="home_customize_shown_empty">אין קטעים מוצגים. הוסיפו אחד מהרשימה למטה.</string>
+    <string name="home_customize_hidden_empty">כל הקטעים מוצגים.</string>
+    <string name="home_source_youtube">YouTube Music</string>
+    <string name="home_source_library">הספרייה שלך</string>
+    <string name="home_source_spotify">Spotify</string>
+    <string name="switch_account">החלף חשבון</string>
+    <string name="manage_accounts">נהל חשבונות</string>
+    <string name="selected_account">חשבון נבחר</string>
+    <string name="personal">אישי</string>
+    <string name="cancel_all">ביטול הכול</string>
+    <string name="nothing_downloading">שום דבר לא יורד</string>
+    <plurals name="download_waiting_count">
+        <item quantity="one">%1$d ממתינה</item>
+        <item quantity="other">%1$d ממתינות</item>
+    </plurals>
+    <plurals name="download_done_count">
+        <item quantity="one">%1$d הסתיימה</item>
+        <item quantity="other">%1$d הסתיימו</item>
+    </plurals>
+    <plurals name="download_failed_count">
+        <item quantity="one">%1$d נכשלה</item>
+        <item quantity="other">%1$d נכשלו</item>
+    </plurals>
+    <plurals name="all_songs_downloaded">
+        <item quantity="one">כל השיר ה-%1$d ירד</item>
+        <item quantity="other">כל %1$d השירים ירדו</item>
+    </plurals>
+    <string name="open_playlist">פתח רשימת השמעה</string>
+    <string name="open">פתח</string>
+    <string name="queued">בתור</string>
+    <string name="download_notification_title">מוריד</string>
+    <string name="saved_to_downloads">נשמר בהורדות</string>
+    <string name="download">הורד</string>
+    <string name="delete">מחק</string>
+    <string name="delete_playlist_confirmation">למחוק את “%1$s”? הקש שוב לאישור.</string>
+    <string name="delete_download_confirmation">להסיר את “%1$s” מהמכשיר? הקש שוב לאישור.</string>
+
+    <string name="pause_countdown">%1$s עד להשהיית ההפעלה</string>
+
+    <string name="pause_after_song">מושהה כששיר זה יסתיים</string>
+
+    <string name="pause_after_a_while">השהה את ההפעלה לאחר זמן מה</string>
+
+    <string name="song_info_unavailable">לא זמין</string>
+
+    <string name="song_info_retry">ניסיון חוזר</string>
+
+    <string name="song_info_error">לא ניתן לטעון חלק מהמידע.</string>
+
+    <string name="one_hour">שעה אחת</string>
+
+    <string name="running">פועל</string>
+    <string name="downloading_progress">מוריד · %1$d%</string>
+    <string name="starting">מתחיל</string>
+    <string name="save_to">שמירה ב-</string>
+    <string name="saved_to_spotify_account">נשמר בחשבון Spotify שלך</string>
+    <string name="cover_photo">תמונת שער</string>
+    <string name="add_photo">הוספת תמונה</string>
+    <string name="spotify_playlist_created">‏“%1$s” נוצר ב-Spotify</string>
+    <string name="spotify_playlist_failed">לא ניתן ליצור את הפלייליסט ב-Spotify</string>
+    <string name="spotify_cover_failed">הפלייליסט נוצר, אבל Spotify לא קיבל את התמונה</string>
+    <string name="who_can_see_it">מי יכול לראות את זה</string>
+    <string name="saved_to_youtube_music_account">נשמר בחשבון ה-YouTube Music שלך</string>
+    <string name="create_playlist">צור רשימת השמעה</string>
+    <string name="clear_name">נקה שם</string>
+    <string name="crop_photo">חיתוך תמונה</string>
+    <string name="delete_spotify_playlist_question">למחוק את “%1$s”? הפלייליסט יוסר מחשבון Spotify שלך.</string>
+    <string name="add_songs">הוספת שירים</string>
+    <string name="search_for_songs">חיפוש שירים</string>
 </resources>

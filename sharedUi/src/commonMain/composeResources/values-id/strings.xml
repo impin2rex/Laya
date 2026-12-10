@@ -950,4 +950,144 @@
     <string name="direct_source_stream">Streaming langsung dari sumber</string>
     <string name="direct_source_stream_subtitle">Putar dari sumber di atas YouTube sejak nada pertama, tanpa beralih di tengah lagu</string>
     <string name="direct_source_stream_in_party">Nonaktif selama kamu di pesta Dengar bersama</string>
+    <string name="start_radio">Mulai radio</string>
+    <string name="radio_started">Radio %1$s dimulai</string>
+    <string name="couldnt_load_tracks">Tidak dapat memuat trek ini</string>
+    <string name="lyrics_sources_order">Sumber dicoba dalam urutan ini. Seret untuk mengatur ulang urutannya. Sumber pertama yang memiliki lirik akan digunakan, kecuali lirik per suku kata diprioritaskan.</string>
+    <string name="prioritize_syllable_lyrics">Prioritaskan lirik per suku kata</string>
+    <string name="prioritize_syllable_lyrics_subtitle">Terus mencari melebihi kecocokan tersinkron per baris untuk mendapatkan lirik kata demi kata</string>
+    <string name="reset_to_default">Setel ulang ke default</string>
+    <string name="paxsenix_api_key">Kunci API PaxSenix</string>
+    <string name="paxsenix_api_key_missing">Kunci API PaxSenix — opsional, belum dikonfigurasi</string>
+    <string name="paxsenix_api_key_configured">Kunci API PaxSenix — sudah dikonfigurasi</string>
+    <string name="enabled">Aktif</string>
+    <string name="playlist_name">Nama playlist</string>
+    <string name="remove_from_playlist">Hapus dari playlist ini</string>
+    <string name="rename">Ganti nama</string>
+    <string name="delete_playlist">Hapus playlist</string>
+    <string name="bit_perfect_output">Output bit-perfect</string>
+    <string name="bit_perfect_bypassed_footer">Output bit-perfect sudah siap, jadi pengaturan yang redup dilewati dan versi Dolby Atmos tidak diminta. Semuanya berfungsi lagi saat DAC dilepas atau mode dimatikan.</string>
+    <string name="bit_perfect_sheet_warning">Mengirim trek ke DAC tanpa perubahan. Equalizer, normalisasi kenyaringan, crossfade, Automix, kecepatan putar, dan volume Laya dilewati.</string>
+    <string name="bit_perfect_mode_off_subtitle">Audio melewati mixer Android dan efek Laya.</string>
+    <string name="bit_perfect_mode_usb_android">DAC USB</string>
+    <string name="bit_perfect_mode_usb_android_subtitle">Android 14 membuka DAC pada rate dan kedalaman bit masing-masing trek, tanpa mixing atau resampling.</string>
+    <string name="bit_perfect_requires_android_14">Memerlukan Android 14 atau lebih baru</string>
+    <string name="bit_perfect_mode_dap_exclusive">DAC bawaan (AAudio eksklusif)</string>
+    <string name="bit_perfect_mode_dap_exclusive_subtitle">Untuk pemutar musik dengan DAC sendiri. Membuka output headphone atau line secara eksklusif pada rate masing-masing trek. Tidak semua perangkat memberikan mode eksklusif.</string>
+    <string name="bit_perfect_requires_android_8_1">Memerlukan Android 8.1 atau lebih baru</string>
+    <string name="bit_perfect_mode_usb_direct">DAC USB (driver langsung)</string>
+    <string name="bit_perfect_mode_usb_direct_subtitle">Laya mengendalikan DAC sendiri, di versi Android apa pun, dan mengatur volumenya di DAC. Meminta izin USB. Bisa jauh lebih keras daripada output normal.</string>
+    <string name="dac_volume">Volume DAC</string>
+    <string name="dac_volume_subtitle">Diatur di DAC itu sendiri; musik tidak diskalakan</string>
+    <string name="usb_allow_fixed_volume">Izinkan DAC tanpa kontrol volume</string>
+    <string name="usb_allow_fixed_volume_subtitle">Jika tidak, DAC seperti itu memutar lewat output normal</string>
+    <string name="usb_allow_fixed_volume_confirm_title">Putar pada skala penuh?</string>
+    <string name="usb_allow_fixed_volume_confirm_message">Laya tidak bisa mengatur volume DAC jenis ini, jadi DAC memutar pada skala penuh dan hanya kenopnya sendiri, jika ada, yang mengatur kenyaringan. Ini bisa sangat keras dan berbahaya dengan headphone sensitif.</string>
+    <string name="convert_for_limited_dac">Konversi untuk DAC spesifikasi rendah</string>
+    <string name="convert_for_limited_dac_subtitle">Mengonversi trek di atas batas DAC Anda ke format tertingginya. Trek mungkin lebih lama dimulai dan tidak akan bit-perfect terhadap aslinya.</string>
+    <string name="bit_perfect_confirm_title">Aktifkan output bit-perfect?</string>
+    <string name="bit_perfect_confirm_message">DAC menerima musik pada skala penuh, dan tombol volume ponsel mungkin berhenti berfungsi. Kecilkan DAC atau amplifier sebelum memutar.</string>
+    <string name="bit_perfect_status_active">%1$s · %2$s kHz · %3$d-bit</string>
+    <string name="bit_perfect_status_dac_limited">%1$s · %2$s kHz · %3$d-bit · maksimum DAC, dikonversi dari format trek ini</string>
+    <string name="bit_perfect_status_inexact">%1$s · tidak persis: sumber ini bukan PCM lossless</string>
+    <string name="bit_perfect_status_waiting">Menunggu trek lossless pada output yang didukung</string>
+    <string name="bit_perfect_status_unavailable">Tidak tersedia untuk trek ini (%1$s)</string>
+    <string name="pin">Sematkan di Perpustakaan</string>
+    <string name="unpin">Lepas sematan dari Perpustakaan</string>
+    <string name="pinned_playlist_limit">Hanya %1$d playlist yang dapat disematkan</string>
+    <string name="downloading">Mengunduh</string>
+    <string name="delete_download">Hapus unduhan</string>
+    <string name="sort_default">Urutan default</string>
+    <string name="sort_title_ascending">Alfabet (A ke Z)</string>
+    <string name="sort_title_descending">Alfabet (Z ke A)</string>
+    <string name="sort_date_added_toggle">Tanggal ditambahkan</string>
+    <string name="sort_songs">Urutkan lagu</string>
+    <string name="settings_home_dial_grid">3 × %1$d</string>
+    <string name="delete_playlist_question">Hapus “%1$s”? Playlist akan dihapus dari akun YouTube Music Anda.</string>
+    <string name="bit_perfect_effect_locked">Nonaktif saat output bit-perfect aktif. Matikan di Pengaturan → Pemutaran untuk memakai efek.</string>
+    <string name="bit_perfect_status_lossy">Lagu ini adalah stream lossy, jadi diputar seperti biasa. Lagu lossless (FLAC, Qobuz, file lokal) diputar bit-perfect.</string>
+    <string name="bit_perfect_status_phone_unsupported">Ponsel ini tidak menyediakan mode USB bit-perfect Android. Gunakan USB DAC (driver langsung) sebagai gantinya.</string>
+    <string name="bit_perfect_status_usb_permission">Laya tidak punya akses USB ke DAC. Cabut lalu colok kembali, lalu izinkan akses saat Android bertanya.</string>
+    <string name="youtube_music">YouTube Music</string>
+    <string name="spotify_no_match">%1$d lagu tidak ditemukan di Spotify</string>
+    <string name="not_connected">Tidak terhubung</string>
+    <string name="spotify_like_sync">Sinkronkan suka dengan Spotify</string>
+    <string name="spotify_like_sync_summary">♡ juga menyimpan ke dan menghapus dari Spotify Liked Songs</string>
+    <string name="spotify_like_no_match">Hanya disukai di YouTube Music: tidak ada kecocokan di Spotify</string>
+    <string name="spotify_like_failed">Tidak dapat memperbarui Spotify Liked Songs</string>
+    <string name="home_customize">Sesuaikan Beranda</string>
+    <string name="home_customize_button">Sesuaikan</string>
+    <string name="home_customize_body">Centang bagian yang tampil di Beranda dan seret ke urutan yang Anda suka.</string>
+    <string name="home_customize_reset">Setel ulang ke default</string>
+    <string name="home_your_playlists">Playlist Anda</string>
+    <string name="home_spotify_charts">Spotify Charts</string>
+    <string name="home_spotify_for_you">Rekomendasi Spotify</string>
+    <string name="home_spotify_sign_in">Masuk ke Spotify untuk menambahkan ini</string>
+    <string name="home_customize_shown">Ditampilkan</string>
+    <string name="home_customize_hidden">Disembunyikan</string>
+    <string name="home_customize_shown_empty">Tidak ada bagian yang ditampilkan. Tambahkan dari daftar di bawah.</string>
+    <string name="home_customize_hidden_empty">Semua bagian ditampilkan.</string>
+    <string name="home_source_youtube">YouTube Music</string>
+    <string name="home_source_library">Perpustakaan Anda</string>
+    <string name="home_source_spotify">Spotify</string>
+    <string name="switch_account">Ganti akun</string>
+    <string name="manage_accounts">Kelola akun</string>
+    <string name="selected_account">Akun terpilih</string>
+    <string name="personal">Pribadi</string>
+    <string name="cancel_all">Batalkan semua</string>
+    <string name="nothing_downloading">Tidak ada yang sedang diunduh</string>
+    <plurals name="download_waiting_count">
+        <item quantity="other">%1$d menunggu</item>
+    </plurals>
+    <plurals name="download_done_count">
+        <item quantity="other">%1$d selesai</item>
+    </plurals>
+    <plurals name="download_failed_count">
+        <item quantity="other">%1$d gagal</item>
+    </plurals>
+    <plurals name="all_songs_downloaded">
+        <item quantity="other">Semua %1$d lagu diunduh</item>
+    </plurals>
+    <string name="open_playlist">Buka playlist</string>
+    <string name="open">Buka</string>
+    <string name="queued">Dalam antrean</string>
+    <string name="download_notification_title">Mengunduh</string>
+    <string name="saved_to_downloads">Disimpan ke Unduhan</string>
+    <string name="download">Unduh</string>
+    <string name="delete">Hapus</string>
+    <string name="delete_playlist_confirmation">Hapus “%1$s”? Ketuk lagi untuk konfirmasi.</string>
+    <string name="delete_download_confirmation">Hapus “%1$s” dari perangkat ini? Ketuk lagi untuk konfirmasi.</string>
+
+    <string name="pause_countdown">%1$s hingga pemutaran dijeda</string>
+
+    <string name="pause_after_song">Menjeda saat lagu ini berakhir</string>
+
+    <string name="pause_after_a_while">Jeda pemutaran setelah beberapa saat</string>
+
+    <string name="song_info_unavailable">Tidak tersedia</string>
+
+    <string name="song_info_retry">Coba lagi</string>
+
+    <string name="song_info_error">Sebagian informasi tidak dapat dimuat.</string>
+
+    <string name="one_hour">1 jam</string>
+
+    <string name="running">Berjalan</string>
+    <string name="downloading_progress">Mengunduh · %1$d%</string>
+    <string name="starting">Memulai</string>
+    <string name="save_to">Simpan ke</string>
+    <string name="saved_to_spotify_account">Disimpan ke akun Spotify kamu</string>
+    <string name="cover_photo">Foto sampul</string>
+    <string name="add_photo">Tambah foto</string>
+    <string name="spotify_playlist_created">“%1$s” dibuat di Spotify</string>
+    <string name="spotify_playlist_failed">Tidak dapat membuat playlist Spotify</string>
+    <string name="spotify_cover_failed">Playlist dibuat, tetapi Spotify tidak menerima fotonya</string>
+    <string name="who_can_see_it">Siapa yang dapat melihatnya</string>
+    <string name="saved_to_youtube_music_account">Disimpan ke akun YouTube Music Anda</string>
+    <string name="create_playlist">Buat playlist</string>
+    <string name="clear_name">Hapus nama</string>
+    <string name="crop_photo">Pangkas foto</string>
+    <string name="delete_spotify_playlist_question">Hapus “%1$s”? Playlist ini akan dihapus dari akun Spotify kamu.</string>
+    <string name="add_songs">Tambah lagu</string>
+    <string name="search_for_songs">Cari lagu</string>
 </resources>

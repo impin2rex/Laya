@@ -1,5 +1,17 @@
 package com.music.laya.ios
 
+import com.music.laya.ui.keyboard.dismissKeyboardOnTouchOutside
+import com.music.laya.ui.addsongs.AddSongsDialog
+import com.music.laya.sharedui.resources.add_songs
+import com.music.laya.sharedui.resources.search_for_songs
+import com.music.laya.sharedui.resources.done
+import com.music.laya.ui.components.lightweightLiquidGlass
+import com.music.laya.sharedui.resources.spotify_like_failed
+import com.music.laya.sharedui.resources.spotify_like_no_match
+import com.music.laya.sharedui.resources.search_this_list
+import com.music.laya.sharedui.resources.close_search
+import com.music.laya.ui.icons.LayaIcons
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
@@ -22,6 +34,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.ui.platform.LocalFocusManager
 import com.music.laya.data.settings.ThemeMode
+import com.music.laya.data.settings.SongSort
 import com.music.laya.ui.components.SearchField
 import com.music.laya.ui.components.VoiceSearchButton
 import com.music.laya.sharedui.resources.search
@@ -34,6 +47,8 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Explore
@@ -60,6 +75,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -171,6 +187,10 @@ import com.music.laya.ui.screens.SPOTIFY_BROWSE_ID
 import com.music.laya.ui.screens.SpotifyLibraryScreen
 import com.music.laya.data.model.isUnresolvedSpotify
 import com.music.laya.data.spotify.SPOTIFY_PAGE_PREFIX
+import com.music.laya.data.spotify.libraryPlaylists
+import com.music.laya.data.spotify.SpotifyAccount
+import com.music.laya.ui.screens.spotifyShelfItems
+import com.music.laya.ui.screens.liveLibraryShelf
 import com.music.laya.sharedui.resources.spotify
 import com.music.laya.sharedui.resources.downloads
 import com.music.laya.sharedui.resources.spotify_library_subtitle
@@ -182,6 +202,7 @@ import com.music.laya.ui.screens.SearchScreen
 import com.music.laya.ui.screens.EqualizerScreen
 import com.music.laya.ui.screens.SettingsScreen
 import com.music.laya.ui.screens.SourcesPage
+import com.music.laya.ui.screens.LyricsSourcesPage
 import com.music.laya.ui.screens.ListenTogetherScreen
 import com.music.laya.ui.screens.PartyPing
 import com.music.laya.data.listentogether.JamInviteLink
@@ -202,6 +223,7 @@ import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import platform.Foundation.NSProcessInfo
 import androidx.compose.material.icons.rounded.History
+import androidx.compose.material.icons.rounded.MoreHoriz
 import com.music.laya.data.LikeState
 import com.music.laya.data.model.LibraryPage
 import com.music.laya.sharedui.resources.Res
@@ -218,6 +240,7 @@ import com.music.laya.sharedui.resources.couldnt_find
 import com.music.laya.sharedui.resources.downloaded_songs
 import com.music.laya.sharedui.resources.listen_now
 import com.music.laya.sharedui.resources.something_went_wrong
+import com.music.laya.sharedui.resources.more
 
 private fun ShelfItem.toSong() = videoId?.let {
     Song(it, title, InnertubeParser.artistFromSubtitle(subtitle), thumbnailUrl)
@@ -237,9 +260,32 @@ fun LayaIosApp(engine: AudioEngine, onStatusBarLight: (Boolean) -> Unit = {}) {
     // Pushed pages (one global stack; a tab tap clears it) and the long-press menu.
     var stack by remember { mutableStateOf(emptyList<IosPage>()) }
     var menuSong by remember { mutableStateOf<Song?>(null) }
+    // The last song a hold lifted into the popup, with its row, so the popup can sink back after menuSong clears.
+    var lastHeldMenu by remember { mutableStateOf<Pair<Song, com.music.laya.ui.components.HeldItem>?>(null) }
+    // The row held to open menuSong, read as it opens (Android's songMenuOrigin): a hold lifts into the popup, a ⋮ or
+    // the player's menu keeps the sheet.
+    val menuSongHeld = remember(menuSong) { if (menuSong != null) com.music.laya.ui.components.LongPressOrigin.consume() else null }
     // The menu was opened on the account history page: it offers Remove from history.
     var menuFromHistory by remember { mutableStateOf(false) }
-    LaunchedEffect(menuSong) { if (menuSong == null) menuFromHistory = false }
+    // The menu was opened on one of the account's own playlists: it offers Remove from this playlist.
+    var menuPlaylist by remember { mutableStateOf<DetailPage?>(null) }
+    LaunchedEffect(menuSong) { if (menuSong == null) { menuFromHistory = false; menuPlaylist = null } }
+    // The own-playlist page whose Rename / Delete dialog is up.
+    var renamingPlaylist by remember { mutableStateOf<DetailPage?>(null) }
+    var newPlaylistOpen by remember { mutableStateOf(false) }
+    // The songs a new playlist starts with, when it's made from Add to playlist.
+    var newPlaylistSongs by remember { mutableStateOf(emptyList<Song>()) }
+    var deletingPlaylist by remember { mutableStateOf<DetailPage?>(null) }
+    // The playlist page Add songs is open for.
+    var addingSongsTo by remember { mutableStateOf<String?>(null) }
+    // A Spotify Library card held down: its overflow, as the page's.
+    // A held (or ⋮'d) album / playlist / artist card: Android's BrowseActionsSheet, lifted with the card when held.
+    var cardMenu by remember { mutableStateOf<DetailPage?>(null) }
+    var cardMenuHeld by remember { mutableStateOf<com.music.laya.ui.components.HeldItem?>(null) }
+    val detailSongSorts by AppSettings.detailSongSorts.collectAsState()
+    // The filter box under a release's header (Android's detailSearching), opened from the top bar; closed per page.
+    var detailSearching by remember { mutableStateOf(false) }
+    LaunchedEffect((stack.lastOrNull() as? IosPage.Detail)?.page?.browseId) { detailSearching = false }
     val repeat by AppSettings.repeatMode.collectAsState()
     val shuffle by AppSettings.shuffleEnabled.collectAsState()
     val autoplay by AppSettings.autoplay.collectAsState()
@@ -268,7 +314,25 @@ fun LayaIosApp(engine: AudioEngine, onStatusBarLight: (Boolean) -> Unit = {}) {
     // The source being verified, and its row: closed without a session, the switch goes back off.
     var verifying by remember { mutableStateOf<Pair<com.music.laya.data.sources.lossless.LosslessProvider, String>?>(null) }
     val spotifyConnected = AppSettings.spotifySpdcToken.collectAsState().value.isNotBlank()
+    // Add to playlist's "New playlist": the form, with these songs, or sign-in when there's no account to save to.
+    val newPlaylistWith: (List<Song>) -> Unit = { songs ->
+        if (signedIn || spotifyConnected) { newPlaylistSongs = songs; newPlaylistOpen = true } else showLogin = true
+    }
+    // The Spotify account's profile and playlists (Library, Add to playlist, the pill) follow its sign-in.
+    LaunchedEffect(spotifyConnected) { SpotifyAccount.refresh(spotifyConnected) }
+    val spotifyPlaylists by SpotifyAccount.playlists.collectAsState()
+    val spotifyProfile by SpotifyAccount.profile.collectAsState()
+    // The heart mirrored to Spotify's Liked Songs (Account › Spotify), as Android's spotifyLikes; works signed out of
+    // YouTube too. The playing song is asked about once, and shows liked if Spotify has it.
+    val spotifyLikes = spotifyConnected && spotifyProfile != null && AppSettings.spotifyLikeSync.collectAsState().value
+    LaunchedEffect(player.song?.videoId, spotifyLikes) {
+        if (spotifyLikes) player.song?.let { SpotifyAccount.checkLiked(it) }
+    }
     var showSpotifyLogin by remember { mutableStateOf(false) }
+    var accountsOpen by remember { mutableStateOf(false) }
+    // The release page's glass menus, drawn over the app (outside the backdrop) so their glass has something to sample.
+    var sortMenuFor by remember { mutableStateOf<String?>(null) }
+    var downloadsOpen by remember { mutableStateOf(false) }
     var showSpotifyImport by remember { mutableStateOf(false) }
     var editingSignatureApi by remember { mutableStateOf(false) }
     var editingPartyServer by remember { mutableStateOf(false) }
@@ -365,6 +429,10 @@ fun LayaIosApp(engine: AudioEngine, onStatusBarLight: (Boolean) -> Unit = {}) {
 
     // Library: same calls MainViewModel.fetchLibrary makes (liked songs beyond page one are synced into LikeState).
     var library by remember { mutableStateOf<UiState<LibraryPage>>(UiState.Loading) }
+    // What the Library lists: the only playlists Pin is offered for (see libraryPlaylistIds).
+    val libraryIds = remember(library, spotifyPlaylists) {
+        com.music.laya.ui.screens.libraryPlaylistIds((library as? UiState.Success)?.data, spotifyPlaylists)
+    }
     var libraryRefreshing by remember { mutableStateOf(false) }
     var homeRefreshing by remember { mutableStateOf(false) }
     suspend fun loadLibrary() {
@@ -422,6 +490,58 @@ fun LayaIosApp(engine: AudioEngine, onStatusBarLight: (Boolean) -> Unit = {}) {
                 getString(if (removed) Res.string.history_removed else Res.string.history_remove_failed)
         }
     }
+    // Edits to the account's own playlists, as MainViewModel's: each open page of it is changed in place, and the
+    // Library card too, since a library re-fetched straight after an edit still answers with the old state.
+    fun editPlaylistPages(browseId: String, change: (DetailPage) -> DetailPage) {
+        stack = stack.map { if (it is IosPage.Detail && it.page.browseId == browseId) IosPage.Detail(change(it.page)) else it }
+    }
+    fun editPlaylistShelf(edit: (List<ShelfItem>) -> List<ShelfItem>) {
+        val page = (library as? UiState.Success)?.data ?: return
+        library = UiState.Success(page.copy(shelves = page.shelves.map {
+            if (it.title == YtMusicRepository.PLAYLISTS_SHELF) it.copy(items = edit(it.items)) else it
+        }))
+    }
+    fun playlistEditFailed() = scope.launch { IosPlayerHost.messages.value = getString(Res.string.something_went_wrong) }
+    fun renamePlaylist(page: DetailPage, name: String) = scope.launch {
+        // A Spotify playlist: SpotifyAccount renames its Library card itself.
+        if (page.browseId.startsWith(SPOTIFY_PAGE_PREFIX)) {
+            runCatching { SpotifyAccount.rename(page.browseId.removePrefix(SPOTIFY_PAGE_PREFIX), name) }
+                .onSuccess { editPlaylistPages(page.browseId) { it.copy(title = name) } }
+                .onFailure { playlistEditFailed() }
+            return@launch
+        }
+        YtMusicRepository.renamePlaylist(page.browseId.removePrefix("VL"), name).onSuccess {
+            editPlaylistPages(page.browseId) { it.copy(title = name) }
+            editPlaylistShelf { items -> items.map { if (it.browseId == page.browseId) it.copy(title = name) else it } }
+        }.onFailure { playlistEditFailed() }
+    }
+    fun deletePlaylist(page: DetailPage) = scope.launch {
+        if (page.browseId.startsWith(SPOTIFY_PAGE_PREFIX)) {
+            runCatching { SpotifyAccount.delete(page.browseId.removePrefix(SPOTIFY_PAGE_PREFIX)) }
+                .onSuccess { stack = stack.filterNot { it is IosPage.Detail && it.page.browseId == page.browseId } }
+                .onFailure { playlistEditFailed() }
+            return@launch
+        }
+        YtMusicRepository.deletePlaylist(page.browseId.removePrefix("VL")).onSuccess {
+            stack = stack.filterNot { it is IosPage.Detail && it.page.browseId == page.browseId }
+            editPlaylistShelf { items -> items.filterNot { it.browseId == page.browseId } }
+        }.onFailure { playlistEditFailed() }
+    }
+    fun removeFromPlaylist(page: DetailPage, song: Song) {
+        val setVideoId = song.setVideoId ?: return
+        scope.launch {
+            // A Spotify page's row carries its track uri in setVideoId, matched to YouTube or not.
+            val removed = if (page.browseId.startsWith(SPOTIFY_PAGE_PREFIX)) {
+                runCatching { SpotifyAccount.remove(page.browseId.removePrefix(SPOTIFY_PAGE_PREFIX), listOf(setVideoId)) }
+            } else YtMusicRepository.removeFromPlaylist(page.browseId.removePrefix("VL"), listOf(setVideoId to song.videoId))
+            removed.onSuccess {
+                editPlaylistPages(page.browseId) { p ->
+                    val songs = (p.songs as? UiState.Success)?.data ?: return@editPlaylistPages p
+                    p.copy(songs = UiState.Success(songs.filterNot { it.setVideoId == setVideoId }))
+                }
+            }.onFailure { playlistEditFailed() }
+        }
+    }
     fun openHistory() {
         // The last fetch shows at once; the fresh one replaces it.
         val cached = YtMusicRepository.cachedHistory()?.takeIf { it.isNotEmpty() }
@@ -436,6 +556,16 @@ fun LayaIosApp(engine: AudioEngine, onStatusBarLight: (Boolean) -> Unit = {}) {
         }
     }
 
+    // Mirrors a rating to Spotify's Liked Songs, when like sync is on (Android's MainViewModel.setLike).
+    fun syncSpotifyLike(id: String, liked: Boolean) {
+        scope.launch {
+            when (SpotifyAccount.syncLike(id, liked, player.song?.takeIf { it.videoId == id })) {
+                SpotifyAccount.LikeSync.NO_MATCH -> IosPlayerHost.showMessage(Res.string.spotify_like_no_match)
+                SpotifyAccount.LikeSync.FAILED -> IosPlayerHost.showMessage(Res.string.spotify_like_failed)
+                else -> Unit
+            }
+        }
+    }
     // Likes: optimistic via LikeState, rolled back if YouTube refuses (MainViewModel.setLike).
     val likes by LikeState.overrides.collectAsState()
     fun isLiked(id: String) = likes[id] == LikeStatus.LIKE
@@ -443,7 +573,9 @@ fun LayaIosApp(engine: AudioEngine, onStatusBarLight: (Boolean) -> Unit = {}) {
         val previous = likes[id] ?: LikeStatus.INDIFFERENT
         val next = if (previous == LikeStatus.LIKE) LikeStatus.INDIFFERENT else LikeStatus.LIKE
         LikeState.set(id, next)
-        scope.launch { YtMusicRepository.rate(id, next).onFailure { LikeState.set(id, previous) } }
+        if (signedIn) scope.launch { YtMusicRepository.rate(id, next).onFailure { LikeState.set(id, previous) } }
+        // A like adds to Spotify's Liked Songs, clearing one removes it; a dislike never reaches Spotify.
+        if (next == LikeStatus.LIKE || previous == LikeStatus.LIKE) syncSpotifyLike(id, next == LikeStatus.LIKE)
     }
     fun isDisliked(id: String) = likes[id] == LikeStatus.DISLIKE
     fun toggleDislike(id: String) {
@@ -635,8 +767,9 @@ fun LayaIosApp(engine: AudioEngine, onStatusBarLight: (Boolean) -> Unit = {}) {
         stack = stack + IosPage.Detail(base)
         if (id.startsWith(SPOTIFY_PAGE_PREFIX)) {
             scope.launch {
-                loadSpotifyPage(id) { change ->
-                    val open = stack.any { it is IosPage.Detail && it.page.browseId == id }
+                fun isOpen() = stack.any { it is IosPage.Detail && it.page.browseId == id }
+                loadSpotifyPage(id, ::isOpen) { change ->
+                    val open = isOpen()
                     if (open) stack = stack.map { if (it is IosPage.Detail && it.page.browseId == id) IosPage.Detail(change(it.page)) else it }
                     open
                 }
@@ -676,6 +809,31 @@ fun LayaIosApp(engine: AudioEngine, onStatusBarLight: (Boolean) -> Unit = {}) {
     }
     fun openShelfItem(item: ShelfItem) {
         item.browseId?.let { openDetail(it, item.title, item.subtitle, item.thumbnailUrl) }
+    }
+    /** Android's openBrowseMenu: the popup when this was a hold, else the sheet. */
+    fun openCardMenu(id: String, title: String, subtitle: String, thumb: String?, type: BrowseType) {
+        cardMenuHeld = com.music.laya.ui.components.LongPressOrigin.consume()
+        val base = if (id == DOWNLOADS_BROWSE_ID) IosDownloads.page() else loadingPage(id, title, subtitle, thumb, type)
+        cardMenu = base
+        // As Android's resolvePlaylistOwnership: only the playlist's own page says whose it is, so Rename / Delete
+        // arrive once it has answered (its tracks come along, which makes the actions instant).
+        if (base.type == BrowseType.PLAYLIST && signedIn && !id.startsWith(SPOTIFY_PAGE_PREFIX) && !id.startsWith("local:")) {
+            scope.launch {
+                val loaded = loadDetail(base)
+                if (cardMenu?.browseId == id) cardMenu = cardMenu?.copy(owned = loaded.owned, songs = loaded.songs)
+            }
+        }
+    }
+    /** A held shelf card: a track's own menu, else the release's. */
+    fun shelfMenu(item: ShelfItem) {
+        val song = item.toSong()
+        if (song != null) menuSong = song
+        else item.browseId?.let { openCardMenu(it, item.title, item.subtitle, item.thumbnailUrl, BrowseType.OTHER) }
+    }
+    fun openCard(page: DetailPage) = when {
+        page.browseId == DOWNLOADS_BROWSE_ID -> stack = stack + IosPage.Detail(IosDownloads.page())
+        page.browseId == SPOTIFY_BROWSE_ID -> stack = stack + IosPage.Spotify
+        else -> openDetail(page.browseId, page.title, page.subtitle, page.thumbnailUrl, page.type)
     }
     fun swipe(song: Song) = if (swipeNext) player.playNext(song) else player.addToQueue(song)
 
@@ -1012,7 +1170,8 @@ fun LayaIosApp(engine: AudioEngine, onStatusBarLight: (Boolean) -> Unit = {}) {
         val ambient = com.music.laya.ui.theme.rememberAmbientBackground(com.music.laya.ui.theme.ambientIdleColors(clearIcon = false))
         val appBackdrop = rememberLayerBackdrop(onDraw = remember(windowBackground) { { drawRect(windowBackground); drawContent() } })
         CompositionLocalProvider(LocalLiquidGlassEnabled provides true, LocalAppBackdrop provides appBackdrop, LocalImageSharer provides IosImageSharer, com.music.laya.ui.share.LocalVideoSharer provides IosVideoSharer) {
-            Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+            // A touch anywhere but the text box being typed in puts the keyboard away, as iOS apps do.
+            Surface(Modifier.fillMaxSize().dismissKeyboardOnTouchOutside(), color = MaterialTheme.colorScheme.background) {
                 // In landscape the notch and Dynamic Island sit on a side edge; keep pages, tab bar and mini player clear of it.
                 BoxWithConstraints(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))) {
                     val noPadding = PaddingValues(bottom = barHeight)
@@ -1027,7 +1186,10 @@ fun LayaIosApp(engine: AudioEngine, onStatusBarLight: (Boolean) -> Unit = {}) {
                             when (if (top == null) tab else -1) {
                             -1 -> {
                                 when (top) {
-                                    is IosPage.Detail -> key(top) {
+                                    // Remembered outside key(top): a page edited in place (a row removed, a rename,
+                                    // more tracks loading) is a new IosPage.Detail and would otherwise jump back to the top.
+                                    is IosPage.Detail -> { val detailList = remember(top.page.browseId, stack.size) { LazyListState() }
+                                    key(top) {
                                         var activeShelf by remember { mutableStateOf<HomeShelf?>(null) }
                                         // The Downloads page is rebuilt as songs are saved or deleted.
                                         val downloaded by IosDownloads.savedIds.collectAsState()
@@ -1047,6 +1209,7 @@ fun LayaIosApp(engine: AudioEngine, onStatusBarLight: (Boolean) -> Unit = {}) {
                                         }
                                         DetailScreen(
                                             page = page,
+                                            onAddSongs = if (page.type == BrowseType.PLAYLIST && page.editable(signedIn)) ({ addingSongsTo = page.browseId }) else null,
                                             // Both are the account's, so a guest isn't shown the buttons.
                                             onToggleLibrary = page.library?.takeIf { signedIn }?.let { lib ->
                                                 { toggle(!lib.saved, { saved = it }) { YtMusicRepository.setSaved(lib.playlistId, !lib.saved) } }
@@ -1064,7 +1227,7 @@ fun LayaIosApp(engine: AudioEngine, onStatusBarLight: (Boolean) -> Unit = {}) {
                                                     player.play(playable, playable.indexOf(picked).coerceAtLeast(0))
                                                 }
                                             },
-                                            onSongLongPress = { menuSong = it },
+                                            onSongLongPress = { menuSong = it; menuPlaylist = page.takeIf { (signedIn && it.owned == true) || SpotifyAccount.ownsPage(it.browseId) } },
                                             onSongSwipe = ::swipe,
                                             onShuffle = { songs ->
                                                 if (songs.isNotEmpty()) {
@@ -1075,13 +1238,20 @@ fun LayaIosApp(engine: AudioEngine, onStatusBarLight: (Boolean) -> Unit = {}) {
                                             onSectionItemClick = { item ->
                                                 item.browseId?.let { openDetail(it, item.title, item.subtitle, item.thumbnailUrl, BrowseType.ALBUM) }
                                             },
+                                            onSectionItemLongPress = { item ->
+                                                item.browseId?.let { openCardMenu(it, item.title, item.subtitle, item.thumbnailUrl, BrowseType.ALBUM) }
+                                            },
                                             onArtistClick = { id, name -> openDetail(id, name, artistLabel, null, BrowseType.ARTIST) },
                                             onAddSuggested = {}, // needs sign-in
                                             contentPadding = noPadding,
                                             activeShelf = activeShelf,
                                             onActiveShelfChange = { activeShelf = it },
+                                            listState = detailList,
+                                            songSort = detailSongSorts[page.browseId] ?: SongSort.DEFAULT,
+                                            searching = detailSearching,
+                                            onSearchingChange = { detailSearching = it },
                                         )
-                                    }
+                                    } }
                                     is IosPage.Mood -> MoodGenrePlaylistsScreen(
                                         title = top.item.title,
                                         state = top.shelves,
@@ -1126,6 +1296,7 @@ fun LayaIosApp(engine: AudioEngine, onStatusBarLight: (Boolean) -> Unit = {}) {
                                         onEqualizer = { stack = stack + IosPage.Equalizer },
                                         onOpenReplay = { replayLandingPage = ReplayStoryPage.INTRO; stack = stack + IosPage.Replay },
                                         onSources = { stack = stack + IosPage.Sources },
+                                        onLyricsSources = { stack = stack + IosPage.LyricsSources },
                                         onListenTogether = { stack = stack + IosPage.ListenTogether },
                                         onAccountScrobbling = { stack = stack + IosPage.Account },
                                         onSpotifyCanvasAuth = { stack = stack + IosPage.Account },
@@ -1148,6 +1319,9 @@ fun LayaIosApp(engine: AudioEngine, onStatusBarLight: (Boolean) -> Unit = {}) {
                                     IosPage.Sources -> SourcesPage(
                                         contentPadding = PaddingValues(top = 56.dp, bottom = barHeight),
                                         onVerify = { provider, configId -> verifying = provider to configId },
+                                    )
+                                    IosPage.LyricsSources -> LyricsSourcesPage(
+                                        contentPadding = PaddingValues(top = 56.dp, bottom = barHeight),
                                     )
                                     IosPage.Equalizer -> EqualizerScreen(
                                         contentPadding = PaddingValues(top = 56.dp, bottom = barHeight),
@@ -1184,10 +1358,11 @@ fun LayaIosApp(engine: AudioEngine, onStatusBarLight: (Boolean) -> Unit = {}) {
                                         },
                                     )
                                     is IosPage.ShowAll -> LibraryGridPage(
-                                        shelf = top.shelf,
+                                        // Live, not the copy the page was opened with: a rename or delete shows at once.
+                                        shelf = liveLibraryShelf(top.shelf, library, spotifyShelfItems(spotifyPlaylists)),
                                         gridState = rememberLazyGridState(),
                                         onItemClick = { it.toSong()?.let { s -> player.play(listOf(s), 0) } ?: openShelfItem(it) },
-                                        onItemLongPress = { it.toSong()?.let { s -> menuSong = s } },
+                                        onItemLongPress = ::shelfMenu,
                                         contentPadding = PaddingValues(top = 56.dp, bottom = barHeight),
                                     )
                                     null -> Unit
@@ -1195,19 +1370,18 @@ fun LayaIosApp(engine: AudioEngine, onStatusBarLight: (Boolean) -> Unit = {}) {
                             }
                             0 -> HomeScreen(
                                 state = home,
+                                customizable = true,
+                                onSpotifySignIn = { showSpotifyLogin = true },
+                                libraryPlaylists = (library as? UiState.Success)?.data?.shelves.orEmpty().libraryPlaylists(),
                                 listState = homeList,
                                 onItemClick = { item, shelfTitle ->
-                                    // The tapped card plus the rest of its shelf's tracks as the queue.
-                                    val shelf = (home as? UiState.Success)?.data?.firstOrNull { it.title == shelfTitle }
-                                    val tracks = shelf?.items?.songs().orEmpty()
+                                    // Android's playRadio: the tapped track alone, named after its shelf, ahead of
+                                    // what the listener queued; autoplay follows.
                                     val tapped = item.toSong()
-                                    when {
-                                        tapped == null -> openShelfItem(item)
-                                        else -> player.play(tracks.ifEmpty { listOf(tapped) },
-                                            tracks.indexOfFirst { it.videoId == tapped.videoId }.coerceAtLeast(0))
-                                    }
+                                    if (tapped == null) openShelfItem(item)
+                                    else player.playOneOff(tapped, com.music.laya.playback.QueueSource(shelfTitle, com.music.laya.data.model.PlaybackSourceType.HOME))
                                 },
-                                onItemLongPress = { it.toSong()?.let { s -> menuSong = s } },
+                                onItemLongPress = ::shelfMenu,
                                 onRetry = { scope.launch { home = UiState.Loading; loadHome() } },
                                 refreshing = homeRefreshing,
                                 onRefresh = { scope.launch { homeRefreshing = true; loadHome(); homeRefreshing = false } },
@@ -1258,6 +1432,7 @@ fun LayaIosApp(engine: AudioEngine, onStatusBarLight: (Boolean) -> Unit = {}) {
                                 listState = mixesList,
                                 // A mix opens as the playlist it is, as its card does on Home.
                                 onItemClick = ::openShelfItem,
+                                onItemLongPress = ::shelfMenu,
                                 onRetry = { scope.launch { mixes = UiState.Loading; loadMixes() } },
                                 onSignIn = { showLogin = true },
                                 moodStations = moodStations,
@@ -1275,8 +1450,10 @@ fun LayaIosApp(engine: AudioEngine, onStatusBarLight: (Boolean) -> Unit = {}) {
                                     else if (it.browseId == DOWNLOADS_BROWSE_ID) stack = stack + IosPage.Detail(IosDownloads.page())
                                     else it.toSong()?.let { s -> player.play(listOf(s), 0) } ?: openShelfItem(it)
                                 },
-                                onShelfItemLongPress = { it.toSong()?.let { s -> menuSong = s } },
-                                onNewPlaylist = {},
+                                onShelfItemLongPress = ::shelfMenu,
+                                spotifyPlaylists = spotifyShelfItems(spotifyPlaylists),
+                                // Android's tile: the new-playlist sheet, or sign-in when there's no account to save to.
+                                onNewPlaylist = { newPlaylistWith(emptyList()) },
                                 onShowAll = { stack = stack + IosPage.ShowAll(it) },
                                 replay = {
                                     LibraryReplayEntry(
@@ -1290,7 +1467,14 @@ fun LayaIosApp(engine: AudioEngine, onStatusBarLight: (Boolean) -> Unit = {}) {
                                 onSignIn = { showLogin = true },
                                 onRetry = { scope.launch { library = UiState.Loading; loadLibrary() } },
                                 refreshing = libraryRefreshing,
-                                onRefresh = { scope.launch { libraryRefreshing = true; loadLibrary(); libraryRefreshing = false } },
+                                onRefresh = {
+                                    scope.launch {
+                                        libraryRefreshing = true
+                                        launch { SpotifyAccount.refresh(spotifyConnected) }
+                                        loadLibrary()
+                                        libraryRefreshing = false
+                                    }
+                                },
                                 pullState = libraryPull,
                                 contentPadding = noPadding,
                                 onImportSpotifyPlaylist = { if (signedIn) showSpotifyImport = true else showLogin = true },
@@ -1340,6 +1524,7 @@ fun LayaIosApp(engine: AudioEngine, onStatusBarLight: (Boolean) -> Unit = {}) {
                                     player.play(songs, i)
                                 },
                                 onSongLongPress = { menuSong = it },
+                                onBrowseLongPress = { openCardMenu(it.browseId, it.title, it.subtitle, it.thumbnailUrl, it.type) },
                                 onSongSwipe = ::swipe,
                                 onTopResultPlay = { focusManager.clearFocus(); recordSong(it); player.play(listOf(it), 0) },
                                 onTopResultPlaylist = { recordSong(it); menuSong = it },
@@ -1444,8 +1629,11 @@ fun LayaIosApp(engine: AudioEngine, onStatusBarLight: (Boolean) -> Unit = {}) {
                                     } else Spacer(Modifier.weight(1f))
                                     IosTopPill(
                                         account = account,
+                                        spotify = spotifyProfile,
                                         onHistory = if (tab == 3 && signedIn) ({ openHistory() }) else null,
-                                        onAccount = { stack = stack + IosPage.Settings },
+                                        // As on Android: the accounts menu once there is an account, else straight to Settings.
+                                        onOpenAccounts = { if (signedIn || spotifyConnected) accountsOpen = true else stack = stack + IosPage.Settings },
+                                        onOpenDownloads = { downloadsOpen = true },
                                     )
                                 }
                             } else {
@@ -1456,14 +1644,72 @@ fun LayaIosApp(engine: AudioEngine, onStatusBarLight: (Boolean) -> Unit = {}) {
                                         if (!(onSettings && com.music.laya.ui.screens.SettingsPages.closePage())) stack = stack.dropLast(1)
                                     },
                                     modifier = Modifier.align(Alignment.TopStart).then(if (onDetail) Modifier.windowInsetsPadding(WindowInsets.statusBars) else Modifier).padding(8.dp)
-                                        .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.7f), CircleShape),
+                                        // Glass, matching the actions pill opposite and Android's back button.
+                                        .lightweightLiquidGlass(CircleShape, fallbackColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.7f)),
                                 ) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back") }
+                                // Android's album / playlist overflow sheet: queue, download, share, pin, and Rename /
+                                // Delete on a playlist the account made. Off the live page, so a rename shows at once.
+                                (stack.last() as? IosPage.Detail)?.page?.takeIf { it.type != BrowseType.ARTIST }?.let { shown ->
+                                    // One glass pill for all three, as Android's top bar carries them.
+                                    Row(
+                                        Modifier.align(Alignment.TopEnd).windowInsetsPadding(WindowInsets.statusBars).padding(8.dp)
+                                            .lightweightLiquidGlass(CircleShape, fallbackColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.7f)),
+                                    ) {
+                                        // Android's "search this list", ahead of the sort as there.
+                                        IconButton(onClick = { detailSearching = !detailSearching }) {
+                                            Icon(
+                                                if (detailSearching) Icons.Rounded.Close else LayaIcons.Search,
+                                                stringResource(if (detailSearching) Res.string.close_search else Res.string.search_this_list),
+                                            )
+                                        }
+                                        // Android's sort button; a device folder (Downloads) keeps its own order.
+                                        if (!shown.browseId.startsWith("local:")) {
+                                            IosSongSortButton(onClick = { sortMenuFor = shown.browseId })
+                                        }
+                                        var open by remember { mutableStateOf(false) }
+                                        IconButton(onClick = { open = true }) { Icon(Icons.Rounded.MoreHoriz, stringResource(Res.string.more)) }
+                                        if (open) {
+                                            // The Downloads page is rebuilt from disk; read it fresh as the Detail branch does.
+                                            val page = if (shown.browseId == DOWNLOADS_BROWSE_ID) IosDownloads.page() else shown
+                                            val editable = page.editable(signedIn)
+                                            IosBrowseMenu(
+                                                page = page,
+                                                player = player,
+                                                onDismiss = { open = false },
+                                                onRename = if (editable) ({ renamingPlaylist = page }) else null,
+                                                onDelete = if (editable) ({ deletePlaylist(page) }) else null,
+                                                onAddSongs = if (editable && page.type == BrowseType.PLAYLIST) ({ addingSongsTo = page.browseId }) else null,
+                                                libraryIds = libraryIds,
+                                            )
+                                        }
+                                        // Android's download indicator, beside ••• on the same pill while a batch is going.
+                                        IosDownloadsButton(onClick = { downloadsOpen = true })
+                                    }
+                                }
+                                if ((stack.last() as? IosPage.Detail)?.page?.type == BrowseType.ARTIST) {
+                                    // Android's artist top bar: the download ring, then the account photo.
+                                    IosTopPill(
+                                        account = account,
+                                        spotify = spotifyProfile,
+                                        onHistory = null,
+                                        onOpenAccounts = { if (signedIn || spotifyConnected) accountsOpen = true else stack = stack + IosPage.Settings },
+                                        onOpenDownloads = { downloadsOpen = true },
+                                        modifier = Modifier.align(Alignment.TopEnd).windowInsetsPadding(WindowInsets.statusBars).padding(8.dp),
+                                    )
+                                }
                                 if (stack.last() === IosPage.ListenTogether) {
                                     PartyPing(Modifier.align(Alignment.TopEnd).padding(top = 24.dp, end = 20.dp))
                                 }
                                 if (stack.last() === IosPage.Replay) { // Android's Replay keeps the account in its top bar
                                     Box(Modifier.align(Alignment.TopEnd).windowInsetsPadding(WindowInsets.statusBars).padding(top = 8.dp, end = 8.dp)) {
-                                        IosTopPill(account = account, onHistory = null, onAccount = { stack = stack + IosPage.Settings })
+                                        IosTopPill(
+                                            account = account,
+                                            spotify = spotifyProfile,
+                                            onHistory = null,
+                                            // As on Android: the accounts menu once there is an account, else straight to Settings.
+                                            onOpenAccounts = { if (signedIn || spotifyConnected) accountsOpen = true else stack = stack + IosPage.Settings },
+                                        onOpenDownloads = { downloadsOpen = true },
+                                        )
                                     }
                                 }
                             }
@@ -1506,34 +1752,43 @@ fun LayaIosApp(engine: AudioEngine, onStatusBarLight: (Boolean) -> Unit = {}) {
                         )
                     }
 
-                    menuSong?.let { held ->
+                    // A held popup outlives menuSong by its way back into the row (Android keeps its last pair the same way).
+                    SideEffect { if (menuSong != null) lastHeldMenu = menuSongHeld?.let { menuSong!! to it } }
+                    val closingHeld = lastHeldMenu.takeIf { menuSong == null }
+                    (menuSong ?: closingHeld?.first)?.let { held ->
                         val pinnedOriginals by IosOriginalVersion.pinned.collectAsState()
                         // As Android's menu: a row from search, recents or a feed is looked up as the menu opens.
                         var menuLinks by remember(held.videoId) { mutableStateOf<Song?>(null) }
+                        var linksLoading by remember(held.videoId) { mutableStateOf(held.needsLinks()) }
                         LaunchedEffect(held.videoId) {
                             if (held.needsLinks()) menuLinks = YtMusicRepository.trackLinks(held.videoId).getOrNull()
+                            linksLoading = false
                         }
                         val m = remember(held, menuLinks) { held.withLinks(menuLinks) }
                         IosSongMenu(
                             song = m,
+                            held = menuSongHeld ?: closingHeld?.second,
+                            closing = menuSong == null,
+                            resolvingLinks = linksLoading,
                             onDismiss = { menuSong = null },
                             onPlayNext = { player.playNext(m) },
                             onAddToQueue = { player.addToQueue(m) },
+                            onStartRadio = { player.startRadio(m) },
                             // Pushed over whatever is under the player, which closes so the page is seen.
                             onOpenAlbum = { sheetMotion.close(); openDetail(it, m.albumName ?: m.title, m.artist, m.thumbnailUrl, BrowseType.ALBUM) },
                             onOpenArtist = { sheetMotion.close(); openDetail(it, m.artist, artistLabel, null, BrowseType.ARTIST) },
-                            liked = if (signedIn) isLiked(m.videoId) else null,
+                            liked = if (signedIn || spotifyLikes) isLiked(m.videoId) else null,
                             onToggleLike = { toggleLike(m.videoId) },
                             disliked = if (signedIn) isDisliked(m.videoId) else null,
                             onToggleDislike = { toggleDislike(m.videoId) },
-                            onAddToPlaylist = if (signedIn) ({ playlistTarget = m }) else null,
-                            onSongInfo = { infoTarget = m },
+                            onAddToPlaylist = if (signedIn || spotifyConnected) ({ playlistTarget = m }) else null,
                             onRemoveFromHistory = if (menuFromHistory && YtMusicRepository.canRemoveFromHistory(m.videoId)) {
                                 { removeFromHistory(listOf(m)) }
                             } else null,
+                            // Off the held row: the per-entry id a removal names is the playlist's, not the looked-up track's.
+                            onRemoveFromPlaylist = menuPlaylist?.takeIf { held.setVideoId != null }?.let { pl -> { removeFromPlaylist(pl, held) } },
                             // Android: sleep timer and Copy log are the player menu's own rows.
-                            sleepStatus = player.sleepMinutes?.let { "$it min" } ?: if (player.sleepAfterTrack) "End of track" else null,
-                            onSleepTimer = if (nowPlayingOpen) ({ sleepPicker = true }) else null,
+                            sleepPlayer = player.takeIf { nowPlayingOpen },
                             onRevertToOriginal = if (nowPlayingOpen && m.videoId == song?.videoId && player.playingFromSource &&
                                 m.videoId !in pinnedOriginals && IosDownloads.fileUrl(m.videoId) == null
                             ) ({ player.revertToOriginal() }) else null,
@@ -1546,9 +1801,94 @@ fun LayaIosApp(engine: AudioEngine, onStatusBarLight: (Boolean) -> Unit = {}) {
                             }) else null,
                         )
                     }
-                    playlistTarget?.let { IosPlaylistPicker(it, onDismiss = { playlistTarget = null }, notify = IosPlayerHost::showMessage) }
-                    queuePlaylistSongs?.let { IosPlaylistPicker(it, onDismiss = { queuePlaylistSongs = null }, notify = IosPlayerHost::showMessage) }
+                    playlistTarget?.let { song -> IosPlaylistPicker(song, onDismiss = { playlistTarget = null }, notify = IosPlayerHost::showMessage, onNewPlaylist = { newPlaylistWith(listOf(song)) }) }
+                    if (newPlaylistOpen) {
+                        IosNewPlaylistSheet(
+                            signedIn = signedIn,
+                            spotifyConnected = spotifyConnected,
+                            songs = newPlaylistSongs,
+                            onDismiss = { newPlaylistOpen = false; newPlaylistSongs = emptyList() },
+                            // Lands on what was just made, as every platform does.
+                            onCreated = { browseId, title ->
+                                scope.launch { loadLibrary() }
+                                openDetail(browseId, title, type = BrowseType.PLAYLIST)
+                            },
+                            notify = IosPlayerHost::showMessage,
+                        )
+                    }
+                    addingSongsTo?.let { browseId ->
+                        val shown = stack.lastOrNull { it is IosPage.Detail && it.page.browseId == browseId } as? IosPage.Detail
+                        AddSongsDialog(
+                            browseId = browseId,
+                            alreadyIn = (shown?.page?.songs as? UiState.Success)?.data.orEmpty().mapTo(HashSet()) { it.videoId },
+                            title = stringResource(Res.string.add_songs),
+                            placeholder = stringResource(Res.string.search_for_songs),
+                            doneLabel = stringResource(Res.string.done),
+                            onAdded = { song, rowId ->
+                                // On the page at once, at the end where the service puts it.
+                                editPlaylistPages(browseId) { p ->
+                                    p.copy(songs = UiState.Success((p.songs as? UiState.Success)?.data.orEmpty() + song.copy(setVideoId = rowId)))
+                                }
+                            },
+                            onDismiss = { addingSongsTo = null },
+                            artwork = { url, modifier ->
+                                coil3.compose.AsyncImage(model = url, contentDescription = null, contentScale = androidx.compose.ui.layout.ContentScale.Crop, modifier = modifier)
+                            },
+                        )
+                    }
+                    renamingPlaylist?.let { pl ->
+                        IosRenamePlaylistDialog(pl.title, onDismiss = { renamingPlaylist = null }) { renamePlaylist(pl, it) }
+                    }
+                    deletingPlaylist?.let { pl ->
+                        IosDeletePlaylistDialog(pl.title, spotify = pl.browseId.startsWith(SPOTIFY_PAGE_PREFIX), onDismiss = { deletingPlaylist = null }) { deletePlaylist(pl) }
+                    }
+                    queuePlaylistSongs?.let { songs -> IosPlaylistPicker(songs, onDismiss = { queuePlaylistSongs = null }, notify = IosPlayerHost::showMessage, onNewPlaylist = { newPlaylistWith(songs) }) }
+                    cardMenu?.takeIf { cardMenuHeld == null }?.let { page ->
+                        val editable = page.editable(signedIn)
+                        IosBrowseMenu(
+                            page = page,
+                            player = player,
+                            onDismiss = { cardMenu = null },
+                            onRename = if (editable) ({ renamingPlaylist = page }) else null,
+                            onDelete = if (editable) ({ deletePlaylist(page) }) else null,
+                            onOpen = { openCard(page) },
+                            libraryIds = libraryIds,
+                        )
+                    }
+                    // Android's HeldContextMenu: the held card lifts out, the page blurs, the actions hang off it.
+                    IosHeldContextMenu(
+                        item = cardMenu,
+                        held = cardMenuHeld,
+                        onDismiss = { cardMenu = null },
+                        onPreviewClick = { page -> cardMenu = null; openCard(page) },
+                    ) { page ->
+                        val editable = page.editable(signedIn)
+                        IosHeldMenuRows(rememberBrowseActions(
+                            page = page,
+                            player = player,
+                            onDismiss = { cardMenu = null },
+                            onRename = if (editable) ({ renamingPlaylist = page }) else null,
+                            onDelete = if (editable) ({ deletePlaylist(page) }) else null,
+                            onOpen = { openCard(page) },
+                            libraryIds = libraryIds,
+                        ))
+                    }
                     infoTarget?.let { IosSongInfoDialog(it, onDismiss = { infoTarget = null }) }
+                    sortMenuFor?.let { id ->
+                        IosSortMenu(id, detailSongSorts[id] ?: SongSort.DEFAULT, onDismiss = { sortMenuFor = null })
+                    }
+                    if (downloadsOpen) IosDownloadManager(onDismiss = { downloadsOpen = false })
+                    if (accountsOpen) {
+                        IosAccountSelector(
+                            spotify = spotifyProfile,
+                            spotifyConnected = spotifyConnected,
+                            onAddAccount = { showLogin = true },
+                            onRemoveAccount = { id -> accountsOpen = false; scope.launch { IosAuth.remove(id) } },
+                            onSpotify = { if (spotifyConnected) stack = stack + IosPage.Account else showSpotifyLogin = true },
+                            onSettings = { stack = stack + IosPage.Settings },
+                            onDismiss = { accountsOpen = false },
+                        )
+                    }
                     if (sleepPicker) IosSleepTimerDialog(player, onDismiss = { sleepPicker = false })
                     testSheet?.let { which ->
                         val haze = remember { dev.chrisbanes.haze.HazeState() }
@@ -1635,7 +1975,8 @@ fun LayaIosApp(engine: AudioEngine, onStatusBarLight: (Boolean) -> Unit = {}) {
                                         repeatMode = repeat,
                                         shuffleEnabled = shuffle,
                                         autoplayEnabled = autoplay,
-                                        signedIn = signedIn,
+                                        // Only the heart reads it; Spotify like sync offers it signed out of YouTube too.
+                                        signedIn = signedIn || spotifyLikes,
                                         accountName = account?.name,
                                         likeStatus = if (isLiked(song.videoId)) LikeStatus.LIKE else LikeStatus.INDIFFERENT,
                                         onToggleLike = { toggleLike(song.videoId) },
@@ -1657,7 +1998,7 @@ fun LayaIosApp(engine: AudioEngine, onStatusBarLight: (Boolean) -> Unit = {}) {
                                                 remove = { player.removeEntries(it) },
                                                 undo = { player.undoRemoval(it) },
                                                 moveToUserQueue = { player.moveToUserQueue(it) },
-                                                addToPlaylist = if (signedIn) ({ queuePlaylistSongs = it }) else null,
+                                                addToPlaylist = if (signedIn || spotifyConnected) ({ queuePlaylistSongs = it }) else null,
                                             )
                                         },
                                         onOpenMenu = { menuSong = song },
@@ -1692,6 +2033,14 @@ fun LayaIosApp(engine: AudioEngine, onStatusBarLight: (Boolean) -> Unit = {}) {
                                         windowWidth = maxWidth,
                                         windowHeight = maxHeight,
                         )
+                                        // The sheet is its own layer over the app, so the app's own SnackbarHost is
+                                        // hidden behind it: messages sent while the player is open (Radio started) show here.
+                                        SnackbarHost(
+                                            snackbar,
+                                            Modifier.align(Alignment.BottomCenter)
+                                                .windowInsetsPadding(WindowInsets.navigationBars)
+                                                .padding(bottom = 16.dp),
+                                        )
                                     }
                                 }
                             }

@@ -296,4 +296,11 @@
     <string name="tv_home_dial_remove">Dial\'dan kaldır</string>
     <string name="tv_home_dial_unpin">Sabitlemeyi kaldır</string>
     <string name="tv_home_dial_more">Diğer seçenekler</string>
+    <string name="tv_settings_home_dial_grid">3 × %1$d</string>
+    <string name="tv_spotify_sign_in_here">Bu TV\'de giriş yap</string>
+    <string name="tv_spotify_paste_cookie">Ya da sp_dc çerezini yapıştır</string>
+    <string name="tv_spotify_connect">Bağlan</string>
+    <string name="tv_blurb_spotify">Spotify çalma listelerin Kitaplık\'ta, Spotify Canvas Çalan Parça ekranının arkasında ve beğeniler senkronda.</string>
+    <string name="tv_home_section_shown">Gösterilen</string>
+    <string name="tv_home_section_hidden">Gizli</string>
 </resources>

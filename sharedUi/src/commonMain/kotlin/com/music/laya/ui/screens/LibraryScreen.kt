@@ -4,6 +4,7 @@ import com.music.laya.sharedui.resources.*
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import androidx.compose.ui.graphics.Color
+import com.music.laya.ui.components.playlistSourceLogo
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.background
@@ -38,6 +39,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -116,6 +118,11 @@ fun LibraryScreen(
     deviceItems: List<ShelfItem>,
     /** The big "Library" heading; the desktop's pages carry none. */
     showTitle: Boolean = true,
+    /**
+     * The signed-in Spotify account's playlists (see [spotifyShelfItems]), listed in Playlists after YouTube
+     * Music's as Melo merges them, each card marked with its service.
+     */
+    spotifyPlaylists: List<ShelfItem> = emptyList(),
 ) {
     val pinnedPlaylists by AppUi.host.pinnedPlaylists.collectAsStateWithLifecycle()
     val onDevice = stringResource(Res.string.on_device)
@@ -157,9 +164,11 @@ fun LibraryScreen(
             }
             if (!signedIn) {
                 item(key = "shelf:$PLAYLISTS") {
-                    val emptyPlaylists = HomeShelf(PLAYLISTS, emptyList())
+                    // Signed out of YouTube Music, a Spotify account's playlists still fill the row.
+                    val emptyPlaylists = HomeShelf(PLAYLISTS, spotifyPlaylists).pinnedFirst(pinnedPlaylists)
                     PlaylistShelf(
                         shelf = emptyPlaylists,
+                        pinnedPlaylists = pinnedPlaylists,
                         onItemClick = onShelfItemClick,
                         onItemLongPress = onShelfItemLongPress,
                         onNewPlaylist = onNewPlaylist,
@@ -186,12 +195,15 @@ fun LibraryScreen(
                     // is exactly the account most in need of the button that
                     // makes one — so the row is drawn either way, empty but
                     // for the tile that creates the first playlist.
-                    val shelves = state.data.shelves
+                    val shelves = state.data.shelves.map {
+                        if (it.title == PLAYLISTS) it.copy(items = it.items + spotifyPlaylists) else it
+                    }
                     if (shelves.none { it.title == PLAYLISTS }) {
                         item(key = "shelf:$PLAYLISTS") {
-                            val emptyPlaylists = HomeShelf(PLAYLISTS, emptyList())
+                            val emptyPlaylists = HomeShelf(PLAYLISTS, spotifyPlaylists).pinnedFirst(pinnedPlaylists)
                             PlaylistShelf(
                                 shelf = emptyPlaylists,
+                                pinnedPlaylists = pinnedPlaylists,
                                 onItemClick = onShelfItemClick,
                                 onItemLongPress = onShelfItemLongPress,
                                 onNewPlaylist = onNewPlaylist,
@@ -381,6 +393,7 @@ internal fun LibraryGridShelf(
                     onClick = { onItemClick(item) },
                     onLongPress = { onItemLongPress(item) },
                     isPinned = item.browseId != null && item.browseId in pinnedPlaylists,
+                    source = if (shelf.title == PLAYLISTS) playlistSourceLogo(item.browseId) else null,
                 )
             }
         }
@@ -439,6 +452,7 @@ fun LibraryGridPage(
                     onLongPress = { onItemLongPress(item) },
                     modifier = Modifier.fillMaxWidth(),
                     isPinned = item.browseId != null && item.browseId in pinnedPlaylists,
+                    source = if (shelf.title == PLAYLISTS) playlistSourceLogo(item.browseId) else null,
                 )
             }
         }
@@ -453,7 +467,7 @@ fun LibraryGridPage(
  * A no-op on any shelf that isn't Playlists: [pinned] only ever holds playlist
  * browse ids, so an album or artist shelf never has a card that matches.
  */
-private fun HomeShelf.pinnedFirst(pinned: List<String>): HomeShelf {
+internal fun HomeShelf.pinnedFirst(pinned: List<String>): HomeShelf {
     if (pinned.isEmpty()) return this
     val byId = items.filter { it.browseId != null }.associateBy { it.browseId }
     val pinnedItems = pinned.mapNotNull { byId[it] }
@@ -476,3 +490,38 @@ private fun HomeShelf.sortedForLibrary(sort: LibrarySort): HomeShelf = when (sor
 
 /** The library feed whose cards are the account's own — see [PlaylistShelf]. */
 private const val PLAYLISTS = YtMusicRepository.PLAYLISTS_SHELF
+
+/** The Spotify account's playlists as Library cards, opening as `spotify:playlist:` pages. */
+/**
+ * Every id the Library lists, YouTube Music's (and Laya's) and the Spotify account's. Pin is offered only for these:
+ * a pin moves a playlist to the top of this list and onto the Speed Dial, and draws it from here, so pinning
+ * anything else (a mix, a chart) would change nothing anywhere.
+ */
+fun libraryPlaylistIds(library: LibraryPage?, spotify: List<com.music.laya.data.spotify.SpotifyPlaylist>): Set<String> =
+    (library?.shelves.orEmpty().flatMap { it.items } + spotifyShelfItems(spotify)).mapNotNullTo(HashSet()) { it.browseId }
+
+fun spotifyShelfItems(playlists: List<com.music.laya.data.spotify.SpotifyPlaylist>): List<ShelfItem> = playlists.map {
+    ShelfItem(
+        title = it.name,
+        subtitle = it.owner ?: "Spotify",
+        thumbnailUrl = it.imageUrl,
+        videoId = null,
+        browseId = com.music.laya.data.spotify.SPOTIFY_PAGE_PREFIX + it.id,
+    )
+}
+
+/**
+ * [shown] (the shelf a See all page was opened with) as it stands now, so a rename, delete or new playlist shows on
+ * that page without a reload: Playlists rebuilt as the Library row builds it (the account's, then Spotify's
+ * [spotifyPlaylists], pinned first); any other shelf the [library] version of the same title, or [shown] if gone.
+ */
+@androidx.compose.runtime.Composable
+fun liveLibraryShelf(shown: HomeShelf, library: UiState<LibraryPage>, spotifyPlaylists: List<ShelfItem>): HomeShelf {
+    val pinned by com.music.laya.data.settings.AppSettings.pinnedPlaylists.collectAsState()
+    val current = (library as? UiState.Success)?.data?.shelves?.firstOrNull { it.title == shown.title }
+    return if (shown.title == PLAYLISTS) {
+        HomeShelf(PLAYLISTS, current?.items.orEmpty() + spotifyPlaylists).pinnedFirst(pinned)
+    } else {
+        current ?: shown
+    }
+}

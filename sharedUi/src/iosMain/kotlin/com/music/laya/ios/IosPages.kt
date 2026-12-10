@@ -1,5 +1,25 @@
 package com.music.laya.ios
 
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import com.music.laya.ui.components.liquidGlass
+import com.music.laya.sharedui.resources.personal
+import com.music.laya.sharedui.resources.selected_account
+import com.music.laya.sharedui.resources.manage_accounts
+import com.music.laya.sharedui.resources.switch_account
+import androidx.compose.material.icons.rounded.ManageAccounts
+import com.music.laya.sharedui.resources.spotify_like_sync_summary
+import com.music.laya.sharedui.resources.spotify_like_sync
+import com.music.laya.data.visibleOrder
+import com.music.laya.data.DetailFilter
+import com.music.laya.data.model.SPOTIFY_PENDING_PREFIX
+import com.music.laya.data.settings.SongSort
+import com.music.laya.data.spotify.matchSpotifyRows
 import androidx.compose.runtime.LaunchedEffect
 import com.music.laya.ui.components.ExplicitSongTitle
 import com.music.laya.data.aifilter.AiSongs
@@ -10,6 +30,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.rounded.History
+import androidx.compose.material.icons.rounded.RemoveCircleOutline
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.Alignment
@@ -27,6 +48,7 @@ import androidx.compose.material.icons.automirrored.rounded.PlaylistPlay
 import androidx.compose.material.icons.automirrored.rounded.QueueMusic
 import androidx.compose.material.icons.automirrored.rounded.PlaylistAdd
 import androidx.compose.material.icons.rounded.Album
+import androidx.compose.material.icons.rounded.Radio
 import androidx.compose.material.icons.rounded.Bedtime
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.HighQuality
@@ -57,23 +79,33 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.unit.dp
 import com.music.laya.data.model.Account
-import com.music.laya.data.model.SPOTIFY_MISSING_PREFIX
-import com.music.laya.data.model.SPOTIFY_PENDING_PREFIX
 import com.music.laya.data.spotify.SPOTIFY_PAGE_PREFIX
-import com.music.laya.data.spotify.SpotifyImporter
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material.icons.rounded.Settings
+import com.music.laya.data.spotify.SpotifyProfile
+import org.jetbrains.compose.resources.DrawableResource
+import com.music.laya.sharedui.resources.not_connected
+import com.music.laya.sharedui.resources.youtube_music
+import com.music.laya.sharedui.resources.ic_youtube_music
 import com.music.laya.data.spotify.SpotifyLibrary
-import com.music.laya.data.spotify.SpotifyTrack
+import com.music.laya.data.spotify.asPendingSong
 import com.music.laya.sharedui.resources.spotify_empty_tracks
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.sync.Semaphore
-import kotlinx.coroutines.sync.withPermit
 import org.jetbrains.compose.resources.getString
 import com.music.laya.sharedui.resources.no_internet_connection
 import com.music.laya.sharedui.resources.something_went_wrong
 import io.ktor.client.engine.darwin.DarwinHttpRequestException
 import io.ktor.client.plugins.HttpRequestTimeoutException
 import com.music.laya.sharedui.resources.Res
+import com.music.laya.sharedui.resources.retry
+import androidx.compose.material.icons.rounded.PlaylistRemove
+import com.music.laya.sharedui.resources.delete
+import com.music.laya.sharedui.resources.download
+import com.music.laya.sharedui.resources.saved_to_downloads
+import com.music.laya.sharedui.resources.download_notification_title
+import com.music.laya.sharedui.resources.queued
 import com.music.laya.data.settings.AppSettings
 import com.music.laya.sharedui.resources.connected
 import com.music.laya.sharedui.resources.sign_out
@@ -151,6 +183,7 @@ import platform.UIKit.UIActivityViewController
 import platform.UIKit.UIApplication
 import com.music.laya.sharedui.resources.add_to_playlist
 import com.music.laya.sharedui.resources.remove_from_history
+import com.music.laya.sharedui.resources.remove_from_playlist
 import com.music.laya.sharedui.resources.add_to_queue
 import com.music.laya.sharedui.resources.copy_log
 import com.music.laya.sharedui.resources.dislike
@@ -160,6 +193,7 @@ import com.music.laya.sharedui.resources.nothing_to_explore
 import com.music.laya.sharedui.resources.open_album
 import com.music.laya.sharedui.resources.open_artist
 import com.music.laya.sharedui.resources.play_next
+import com.music.laya.sharedui.resources.start_radio
 import com.music.laya.sharedui.resources.remove_from_liked
 import com.music.laya.sharedui.resources.revert_to_original
 import com.music.laya.sharedui.resources.share
@@ -177,6 +211,7 @@ internal sealed interface IosPage {
     data object Spotify : IosPage
     data object Equalizer : IosPage
     data object Sources : IosPage
+    data object LyricsSources : IosPage
     data object ListenTogether : IosPage
     data object Replay : IosPage
     data object Recognize : IosPage
@@ -185,10 +220,11 @@ internal sealed interface IosPage {
 }
 
 /** YouTube browse ids are prefixed by kind (Android's MainViewModel.browseTypeOf, minus the device-local kinds). */
-private fun browseTypeOf(id: String, fallback: BrowseType) = when {
+internal fun browseTypeOf(id: String, fallback: BrowseType) = when {
     id.startsWith("UC") -> BrowseType.ARTIST
     id.startsWith("MPREb") || id.startsWith("VLOLAK") || id.startsWith("OLAK") -> BrowseType.ALBUM
-    id.startsWith("VL") || id.startsWith("PL") -> BrowseType.PLAYLIST
+    id.startsWith("VL") || id.startsWith("PL") ||
+        id.startsWith(com.music.laya.data.spotify.SPOTIFY_PAGE_PREFIX) -> BrowseType.PLAYLIST
     else -> fallback
 }
 
@@ -237,6 +273,7 @@ internal suspend fun loadDetail(base: DetailPage): DetailPage {
                 thumbnailUrl = fallback ?: header?.thumbnailUrl,
                 // The release's save button, as Android: only with tracks, null signed out.
                 library = if (p.songs.isEmpty()) null else p.library,
+                owned = p.owned,
             )
         }, { base.copy(songs = UiState.Error(friendly(it))) })
     }
@@ -247,36 +284,41 @@ internal suspend fun loadDetail(base: DetailPage): DetailPage {
  * pending its YouTube Music match, then are swapped in place. [update] applies a change to the page and returns false
  * once the page is no longer open.
  */
-internal suspend fun loadSpotifyPage(browseId: String, update: ((DetailPage) -> DetailPage) -> Boolean) = coroutineScope {
+internal suspend fun loadSpotifyPage(
+    browseId: String,
+    /** Whether the page is still open — read only, for the matcher waiting on a search to clear. */
+    isOpen: () -> Boolean,
+    update: ((DetailPage) -> DetailPage) -> Boolean,
+) = coroutineScope {
     val playlistId = browseId.removePrefix(SPOTIFY_PAGE_PREFIX)
     fun setSongs(songs: UiState<List<Song>>) = update { it.copy(songs = songs) }
     launch { runCatching { SpotifyLibrary.cover(playlistId) }.getOrNull()?.let { cover -> update { it.copy(thumbnailUrl = cover) } } }
-    fun SpotifyTrack.pending() = Song(
-        videoId = SPOTIFY_PENDING_PREFIX + id,
-        title = title,
-        artist = artist,
-        thumbnailUrl = imageUrl,
-        durationText = durationMs.takeIf { it > 0 }?.let { "${it / 60000}:${(it / 1000 % 60).toString().padStart(2, '0')}" },
-        albumName = album,
-    )
-    val tracks = runCatching { SpotifyLibrary.tracks(playlistId) { soFar -> setSongs(UiState.Success(soFar.map { it.pending() })) } }
+    val tracks = runCatching { SpotifyLibrary.tracks(playlistId) { soFar -> setSongs(UiState.Success(soFar.map { it.asPendingSong() })) } }
         .getOrElse { setSongs(UiState.Error(friendly(it))); return@coroutineScope }
     if (tracks.isEmpty()) {
-        setSongs(UiState.Error(getString(Res.string.spotify_empty_tracks)))
+        // A new playlist is empty: an empty page, whose menu can still rename or delete it.
+        setSongs(UiState.Success(emptyList()))
         return@coroutineScope
     }
-    val gate = Semaphore(6)
-    tracks.forEachIndexed { index, track ->
-        launch {
-            gate.withPermit {
-                val match = runCatching { SpotifyImporter.matchTrack(track) }.getOrNull()
-                val found = match?.copy(thumbnailUrl = match.thumbnailUrl ?: track.imageUrl)
-                    ?: track.pending().let { it.copy(videoId = SPOTIFY_MISSING_PREFIX + track.id) }
-                update { page ->
-                    val list = (page.songs as? UiState.Success<List<Song>>)?.data
-                    if (list != null && index < list.size) page.copy(songs = UiState.Success(list.toMutableList().also { it[index] = found })) else page
-                }
-            }
+    // Resolved in the order the page is sorted to, only what its search shows, re-read as either changes (Android's openSpotifyPage).
+    val rows = tracks.map { it.asPendingSong() }
+    var orderKey: Pair<SongSort, String?>? = null
+    var order = emptyList<Int>()
+    matchSpotifyRows(
+        tracks,
+        6,
+        order = {
+            val key = (AppSettings.detailSongSorts.value[browseId] ?: SongSort.DEFAULT) to DetailFilter.queries.value[browseId]
+            if (key != orderKey) { orderKey = key; order = rows.visibleOrder(key.first, key.second) }
+            order
+        },
+        active = isOpen,
+    ) { track, found ->
+        // By the pending id rather than position: a row removed meanwhile shifts the rest.
+        update { page ->
+            val list = (page.songs as? UiState.Success<List<Song>>)?.data
+            val at = list?.indexOfFirst { it.videoId == SPOTIFY_PENDING_PREFIX + track.id } ?: -1
+            if (list != null && at >= 0) page.copy(songs = UiState.Success(list.toMutableList().also { it[at] = found })) else page
         }
     }
 }
@@ -295,6 +337,7 @@ internal fun IosSongMenu(
     onDismiss: () -> Unit,
     onPlayNext: () -> Unit,
     onAddToQueue: () -> Unit,
+    onStartRadio: () -> Unit,
     onOpenAlbum: (String) -> Unit,
     onOpenArtist: (String) -> Unit,
     /** Null hides the row (signed out). */
@@ -304,10 +347,8 @@ internal fun IosSongMenu(
     disliked: Boolean? = null,
     onToggleDislike: () -> Unit = {},
     onAddToPlaylist: (() -> Unit)? = null,
-    onSongInfo: (() -> Unit)? = null,
-    /** Player-only rows, like Android's showSleepTimer / onCopyLog; null hides them. */
-    sleepStatus: String? = null,
-    onSleepTimer: (() -> Unit)? = null,
+    /** The player menu's own: its Sleep timer row and page (Android's showSleepTimer). Null hides the row. */
+    sleepPlayer: IosPlayer? = null,
     onCopyLog: (() -> Unit)? = null,
     /** Player-only, one at a time like Android: back to YouTube's audio, or the way out of that. Null hides the row. */
     onRevertToOriginal: (() -> Unit)? = null,
@@ -316,87 +357,149 @@ internal fun IosSongMenu(
     upgradeInProgress: Boolean = false,
     /** History page only, as Android's: take the track off the account's history. */
     onRemoveFromHistory: (() -> Unit)? = null,
+    /** Opened on one of the account's own playlists: take this row out of it. */
+    onRemoveFromPlaylist: (() -> Unit)? = null,
+    /** The row held to open this, which then lifts into Android's floating menu; null (⋮, player) keeps the sheet. */
+    held: com.music.laya.ui.components.HeldItem? = null,
+    /** Album / artist ids still being looked up: their rows wait with a spinner (Android's resolvingLinks). */
+    resolvingLinks: Boolean = false,
+    /** The held popup has been let go of and is sinking back into its row. */
+    closing: Boolean = false,
 ) {
     @Composable
-    fun Action(icon: ImageVector, label: String, onClick: () -> Unit) = ListItem(
-        headlineContent = { Text(label) },
-        leadingContent = { Icon(icon, null) },
-        colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
-        modifier = Modifier.clickable { onDismiss(); onClick() },
-    )
+    fun Action(icon: ImageVector, label: String, onClick: () -> Unit) = IosMenuRow(icon, label) { onDismiss(); onClick() }
+
+    var showingSongInfo by remember(song.videoId) { mutableStateOf(false) }
+    var pickingSleepTimer by remember { mutableStateOf(false) }
+    val menu = held != null
+    // The popup has no pages to swap, so there Song info opens as a dialog over it (Android's SongInfoDialog).
+    if (menu && showingSongInfo) IosSongInfoDialog(song) { showingSongInfo = false }
+    // A device file has no YouTube identity to rate, save to a playlist or share a link for (Android's isOffline).
+    val isOffline = song.localUri != null
+    // Android's SongActionsSheet rows, in its groups: which recording, then the account's, then the rest.
+    val rows: @Composable () -> Unit = {
+        val accent = LocalMenuPalette.current?.accent ?: MaterialTheme.colorScheme.primary
+        LaunchedEffect(song.videoId) { AiSongs.request(listOf(song.videoId)) }
+        if (onRevertToOriginal != null || onUpgradeQuality != null) {
+            onRevertToOriginal?.let { Action(Icons.AutoMirrored.Rounded.Undo, stringResource(Res.string.revert_to_original), it) }
+                ?: onUpgradeQuality?.let {
+                    IosMenuRow(Icons.Rounded.HighQuality, stringResource(Res.string.upgrade_quality), enabled = !upgradeInProgress) { onDismiss(); it() }
+                }
+            IosMenuSeparator()
+        }
+        if (!isOffline && (liked != null || disliked != null || onAddToPlaylist != null)) {
+            // Rating keeps the menu open, as Android's: the row flips in place.
+            liked?.let {
+                IosMenuRow(
+                    if (it) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
+                    if (it) stringResource(Res.string.remove_from_liked) else stringResource(Res.string.like),
+                    tint = accent.takeIf { _ -> it },
+                ) { onToggleLike() }
+            }
+            disliked?.let {
+                IosMenuRow(
+                    if (it) Icons.Rounded.ThumbDown else Icons.Rounded.ThumbDownOffAlt,
+                    if (it) stringResource(Res.string.undo_dislike) else stringResource(Res.string.dislike),
+                    tint = accent.takeIf { _ -> it },
+                ) { onToggleDislike() }
+            }
+            onAddToPlaylist?.let { Action(Icons.AutoMirrored.Rounded.PlaylistAdd, stringResource(Res.string.add_to_playlist), it) }
+            onRemoveFromPlaylist?.let { Action(Icons.Rounded.PlaylistRemove, stringResource(Res.string.remove_from_playlist), it) }
+            onRemoveFromHistory?.let { Action(Icons.Rounded.History, stringResource(Res.string.remove_from_history), it) }
+            IosMenuSeparator()
+        }
+        DownloadRow(song, isOffline)
+        Action(Icons.Rounded.Radio, stringResource(Res.string.start_radio), onStartRadio)
+        Action(Icons.AutoMirrored.Rounded.PlaylistPlay, stringResource(Res.string.play_next), onPlayNext)
+        Action(Icons.AutoMirrored.Rounded.QueueMusic, stringResource(Res.string.add_to_queue), onAddToQueue)
+        when (val id = song.albumId) {
+            null -> if (resolvingLinks) IosLoadingMenuRow(Icons.Rounded.Album, stringResource(Res.string.open_album))
+            else -> Action(Icons.Rounded.Album, stringResource(Res.string.open_album)) { onOpenAlbum(id) }
+        }
+        when (val id = song.artistId) {
+            null -> if (resolvingLinks) IosLoadingMenuRow(Icons.Rounded.Person, stringResource(Res.string.open_artist))
+            else -> Action(Icons.Rounded.Person, stringResource(Res.string.open_artist)) { onOpenArtist(id) }
+        }
+        IosMenuRow(Icons.Rounded.Info, stringResource(Res.string.song_info)) { showingSongInfo = true }
+        sleepPlayer?.let { p ->
+            IosMenuRow(Icons.Rounded.Bedtime, stringResource(Res.string.sleep_timer), value = sleepStatus(p)) { pickingSleepTimer = true }
+        }
+        if (!isOffline) {
+            Action(Icons.Rounded.Share, stringResource(Res.string.share)) { shareText("https://music.youtube.com/watch?v=${song.videoId}") }
+        }
+        onCopyLog?.let { Action(Icons.Rounded.BugReport, stringResource(Res.string.copy_log), it) }
+    }
+
+    if (menu) {
+        // Android's HeldContextMenu: the held row lifts out; tapping it opens its album, as Apple Music's does.
+        IosHeldContextMenu(
+            item = song.takeIf { !closing },
+            held = held.takeIf { !closing },
+            onDismiss = onDismiss,
+            onPreviewClick = song.albumId?.let { id -> { _: Song -> onDismiss(); onOpenAlbum(id) } },
+        ) { IosHeldMenuColumn(rows) }
+        return
+    }
     val sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    // No sheet insets (the Column pads the home indicator itself). Material3 1.10 pads by the top safe area less the
+    // Android's sheet: tinted from the row's own thumbnail, so it opens already coloured.
+    val palette = com.music.laya.ui.theme.rememberArtworkPalette(song.thumbnailUrl, artPx = com.music.laya.data.model.ROW_ART_PX)
+    // No sheet insets (IosTintedSheet pads the home indicator itself). Material3 1.10 pads by the top safe area less the
     // sheet's offset, so a tall menu reaching the status bar grew, rose, grew again up to the top, and jumped under a drag.
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
+        dragHandle = null,
         contentWindowInsets = { androidx.compose.foundation.layout.WindowInsets(0, 0, 0, 0) },
     ) {
         // The sheet grabs a touch landing right after a scroll ends (see guardSheetFromContentTouches): the menu jumped.
-        // Capped like Android's TintedSheet: a full-height sheet fights its own scrolling list and jumps up and down.
-        val maxHeight = with(androidx.compose.ui.platform.LocalDensity.current) {
-            androidx.compose.ui.platform.LocalWindowInfo.current.containerSize.height.toDp() * 0.85f
-        }
-        Column(
-            Modifier.guardSheetFromContentTouches(sheetState, partialHeight = true).heightIn(max = maxHeight)
-                .navigationBarsPadding().verticalScroll(rememberScrollState()),
-        ) {
-            LaunchedEffect(song.videoId) { AiSongs.request(listOf(song.videoId)) }
-            ListItem(
-                // The shared title, so an AI-generated song carries its badge here as in the queue.
-                headlineContent = {
-                    ExplicitSongTitle(song, MaterialTheme.typography.bodyLarge, androidx.compose.material3.LocalContentColor.current)
-                },
-                supportingContent = { Text(song.artist, maxLines = 1) },
-                colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
-            )
-            onRevertToOriginal?.let { Action(Icons.AutoMirrored.Rounded.Undo, stringResource(Res.string.revert_to_original), it) }
-            onUpgradeQuality?.let {
-                ListItem(
-                    headlineContent = { Text(stringResource(Res.string.upgrade_quality)) },
-                    leadingContent = { Icon(Icons.Rounded.HighQuality, null) },
-                    colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
-                    modifier = Modifier.clickable(enabled = !upgradeInProgress) { onDismiss(); it() },
-                )
+        Box(Modifier.guardSheetFromContentTouches(sheetState, partialHeight = true)) {
+            androidx.compose.runtime.CompositionLocalProvider(LocalMenuPalette provides palette) {
+                IosTintedSheet(palette, song.thumbnailUrl) {
+                    when {
+                        pickingSleepTimer && sleepPlayer != null -> IosSleepTimerPage(sleepPlayer, palette) { pickingSleepTimer = false }
+                        showingSongInfo -> IosSongInfoPage(song, palette) { showingSongInfo = false }
+                        else -> {
+                            IosSheetTrackHeader(song, palette.onBackgroundVariant)
+                            HorizontalDivider(thickness = 0.5.dp, color = palette.divider)
+                            rows()
+                            Spacer(Modifier.height(24.dp))
+                        }
+                    }
+                }
             }
-            liked?.let { Action(if (it) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder, if (it) stringResource(Res.string.remove_from_liked) else stringResource(Res.string.like), onToggleLike) }
-            disliked?.let { Action(if (it) Icons.Rounded.ThumbDown else Icons.Rounded.ThumbDownOffAlt, if (it) stringResource(Res.string.undo_dislike) else stringResource(Res.string.dislike), onToggleDislike) }
-            onAddToPlaylist?.let { Action(Icons.AutoMirrored.Rounded.PlaylistAdd, stringResource(Res.string.add_to_playlist), it) }
-            onRemoveFromHistory?.let { Action(Icons.Rounded.History, stringResource(Res.string.remove_from_history), it) }
-            DownloadRow(song)
-            Action(Icons.AutoMirrored.Rounded.PlaylistPlay, stringResource(Res.string.play_next), onPlayNext)
-            Action(Icons.AutoMirrored.Rounded.QueueMusic, stringResource(Res.string.add_to_queue), onAddToQueue)
-            song.albumId?.let { id -> Action(Icons.Rounded.Album, stringResource(Res.string.open_album)) { onOpenAlbum(id) } }
-            song.artistId?.let { id -> Action(Icons.Rounded.Person, stringResource(Res.string.open_artist)) { onOpenArtist(id) } }
-            onSongInfo?.let { Action(Icons.Rounded.Info, stringResource(Res.string.song_info), it) }
-            onSleepTimer?.let { Action(Icons.Rounded.Bedtime, sleepStatus?.let { s -> stringResource(Res.string.sleep_timer) + " · " + s } ?: stringResource(Res.string.sleep_timer), it) }
-            Action(Icons.Rounded.Share, stringResource(Res.string.share)) { shareText("https://music.youtube.com/watch?v=${song.videoId}") }
-            onCopyLog?.let { Action(Icons.Rounded.BugReport, stringResource(Res.string.copy_log), it) }
         }
     }
 }
 
-/** Start, watch, cancel, retry and delete one song's download in a single row that keeps the sheet open. */
+/** Android's DownloadRow: start, watch, cancel, retry and delete one song's download in a row that keeps the menu open. */
 @Composable
-private fun DownloadRow(song: Song) {
+private fun DownloadRow(song: Song, isOffline: Boolean) {
     val id = song.videoId
     val active by IosDownloads.active.collectAsState()
     val saved by IosDownloads.savedIds.collectAsState()
+    val accent = MaterialTheme.colorScheme.primary
+    val error = MaterialTheme.colorScheme.error
+    // A failure is stated once, not again the next time the menu opens.
     DisposableEffect(id) { onDispose { IosDownloads.dismissFailure(id) } }
-    @Composable
-    fun Row(icon: ImageVector, label: String, value: String?, tint: androidx.compose.ui.graphics.Color? = null, onClick: () -> Unit) = ListItem(
-        headlineContent = { Text(label) },
-        leadingContent = { Icon(icon, null, tint = tint ?: androidx.compose.material3.LocalContentColor.current) },
-        trailingContent = value?.let { { Text(it) } },
-        colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
-        modifier = Modifier.clickable(onClick = onClick),
-    )
     when (val state = active[id]) {
-        IosDownloadState.Queued -> Row(Icons.Rounded.Downloading, "Queued", "Cancel") { IosDownloads.cancel(id) }
-        is IosDownloadState.Running -> Row(Icons.Rounded.Downloading, "Downloading", if (state.fraction > 0f) "${(state.fraction * 100).toInt()}%" else null) { IosDownloads.cancel(id) }
-        is IosDownloadState.Failed -> Row(Icons.Rounded.ErrorOutline, state.reason, "Retry", MaterialTheme.colorScheme.error) { IosDownloads.enqueue(song) }
-        null -> if (id in saved) Row(Icons.Rounded.DownloadDone, "Saved to Downloads", "Delete") { IosDownloads.delete(id) }
-        else Row(Icons.Rounded.Download, "Download", null) { IosDownloads.enqueue(song) }
+        IosDownloadState.Queued ->
+            IosMenuRow(Icons.Rounded.Downloading, stringResource(Res.string.queued), stringResource(Res.string.cancel)) { IosDownloads.cancel(id) }
+        is IosDownloadState.Running -> IosMenuRow(
+            Icons.Rounded.Downloading,
+            stringResource(Res.string.download_notification_title),
+            // Indeterminate until a length is known: a stuck "0%" reads as broken.
+            if (state.fraction > 0f) "${(state.fraction * 100).toInt()}%" else null,
+            tint = accent,
+        ) { IosDownloads.cancel(id) }
+        is IosDownloadState.Failed ->
+            IosMenuRow(Icons.Rounded.ErrorOutline, state.reason, stringResource(Res.string.retry), tint = error, accent = error) { IosDownloads.enqueue(song) }
+        null -> when {
+            id in saved -> IosMenuRow(Icons.Rounded.DownloadDone, stringResource(Res.string.saved_to_downloads), stringResource(Res.string.delete), tint = accent) {
+                IosDownloads.delete(id)
+            }
+            !isOffline -> IosMenuRow(Icons.Rounded.Download, stringResource(Res.string.download)) { IosDownloads.enqueue(song) }
+        }
     }
 }
 
@@ -422,6 +525,7 @@ internal fun IosAccountPage(
     contentPadding: PaddingValues,
 ) {
     val spotifyConnected = AppSettings.spotifySpdcToken.collectAsState().value.isNotBlank()
+    val spotifyProfile by com.music.laya.data.spotify.SpotifyAccount.profile.collectAsState()
     val autoHide by AppSettings.spotifyCanvasAutoHide.collectAsState()
     val prioritize by AppSettings.prioritizeSpotifyCanvas.collectAsState()
     @Composable
@@ -442,8 +546,11 @@ internal fun IosAccountPage(
         SettingsGroup(header = stringResource(Res.string.spotify), footer = stringResource(Res.string.spotify_connect_subtitle)) {
             SettingsRow(
                 iconPainter = painterResource(Res.drawable.spotify_logo),
+                // The account's photo once signed in (Melo's), the logo when it has none.
+                imageUrl = spotifyProfile?.imageUrl.takeIf { spotifyConnected },
                 title = stringResource(Res.string.spotify),
-                subtitle = stringResource(if (spotifyConnected) Res.string.connected else Res.string.tap_to_connect),
+                subtitle = spotifyProfile?.displayName?.takeIf { spotifyConnected }
+                    ?: stringResource(if (spotifyConnected) Res.string.connected else Res.string.tap_to_connect),
                 onClick = onSpotify,
             )
             if (spotifyConnected) {
@@ -451,6 +558,9 @@ internal fun IosAccountPage(
                 Toggle(stringResource(Res.string.spotify_canvas_auto_hide), stringResource(Res.string.spotify_canvas_auto_hide_subtitle), autoHide, AppSettings::setSpotifyCanvasAutoHide)
                 HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outline)
                 Toggle(stringResource(Res.string.prioritize_spotify_canvas), stringResource(Res.string.prioritize_spotify_canvas_subtitle), prioritize, AppSettings::setPrioritizeSpotifyCanvas)
+                HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outline)
+                val likeSync by AppSettings.spotifyLikeSync.collectAsState()
+                Toggle(stringResource(Res.string.spotify_like_sync), stringResource(Res.string.spotify_like_sync_summary), likeSync, AppSettings::setSpotifyLikeSync)
                 HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outline)
                 DestructiveRow(label = stringResource(Res.string.spotify_disconnect), onClick = onSpotifyDisconnect)
             }
@@ -742,9 +852,19 @@ private fun IosProfileRow(profile: IosProfile, login: IosAccount, active: Boolea
     }
 }
 
-/** Android's top-right pill: the account photo (a person glyph when signed out), with History beside it on Library. */
+/**
+ * Android's top-right pill: the account photo (YouTube's, else Spotify's, else a person glyph), with History beside it
+ * on Library. Tapping the photo calls [onOpenAccounts], which shows [IosAccountSelector].
+ */
 @Composable
-internal fun IosTopPill(account: Account?, onHistory: (() -> Unit)?, onAccount: () -> Unit, modifier: Modifier = Modifier) {
+internal fun IosTopPill(
+    account: Account?,
+    spotify: SpotifyProfile?,
+    onHistory: (() -> Unit)?,
+    onOpenAccounts: () -> Unit,
+    onOpenDownloads: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     Row(
         modifier.background(MaterialTheme.colorScheme.surface.copy(alpha = 0.7f), CircleShape),
         verticalAlignment = Alignment.CenterVertically,
@@ -752,16 +872,145 @@ internal fun IosTopPill(account: Account?, onHistory: (() -> Unit)?, onAccount: 
         if (onHistory != null) IconButton(onClick = onHistory) {
             Icon(Icons.Rounded.History, stringResource(Res.string.listening_history))
         }
-        IconButton(onClick = onAccount) {
+        // Android's download indicator, left of the account photo while a batch is going or unseen.
+        IosDownloadsButton(onClick = onOpenDownloads)
+        IconButton(onClick = onOpenAccounts) {
             val avatar = Modifier.size(28.dp).clip(CircleShape).thumbnailBorder(CircleShape)
-            val photo = account?.thumbnailUrl
+            val photo = account?.thumbnailUrl ?: spotify?.imageUrl
             if (photo != null) {
-                AsyncImage(photo, stringResource(Res.string.settings), avatar, contentScale = ContentScale.Crop)
+                AsyncImage(photo, stringResource(Res.string.accounts), avatar, contentScale = ContentScale.Crop)
             } else {
                 Box(avatar.background(MaterialTheme.colorScheme.surfaceVariant), Alignment.Center) {
-                    Icon(Icons.Rounded.Person, stringResource(Res.string.settings), Modifier.size(18.dp), MaterialTheme.colorScheme.onSurfaceVariant)
+                    Icon(Icons.Rounded.Person, stringResource(Res.string.accounts), Modifier.size(18.dp), MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }
+    }
+}
+
+/**
+ * Android's AccountProfileSelector on iOS: a glass panel under the top bar listing every Google login's profiles
+ * (tap to act as one), the Spotify account, then Add account, Manage accounts (each profile's row then signs its
+ * login out) and Settings. Tapping outside closes it.
+ */
+@Composable
+internal fun IosAccountSelector(
+    spotify: SpotifyProfile?,
+    spotifyConnected: Boolean,
+    onAddAccount: () -> Unit,
+    onRemoveAccount: (accountId: String) -> Unit,
+    onSpotify: () -> Unit,
+    onSettings: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val accounts by IosAuth.accounts.collectAsState()
+    val activeAccountId by IosAuth.activeAccountId.collectAsState()
+    var managing by remember { mutableStateOf(false) }
+    val shape = RoundedCornerShape(28.dp)
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.48f))
+            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onDismiss),
+    ) {
+        Column(
+            Modifier
+                .windowInsetsPadding(WindowInsets.statusBars)
+                .padding(top = 56.dp, start = 20.dp, end = 20.dp)
+                .fillMaxWidth()
+                .heightIn(max = 560.dp)
+                .liquidGlass(shape)
+                .clip(shape)
+                // Taps on the panel itself stay in it.
+                .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}
+                .verticalScroll(rememberScrollState()),
+        ) {
+            Text(
+                stringResource(Res.string.switch_account),
+                style = MaterialTheme.typography.titleLarge,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.padding(20.dp, 18.dp, 20.dp, 8.dp),
+            )
+            accounts.forEach { login ->
+                Text(
+                    login.email.ifBlank { login.name.ifBlank { stringResource(Res.string.accounts) } },
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(20.dp, 12.dp, 20.dp, 4.dp),
+                )
+                login.profiles.forEach { profile ->
+                    val selected = login.id == activeAccountId && profile.id == login.activeProfile?.id
+                    SelectorRow(
+                        onClick = {
+                            if (managing) onRemoveAccount(login.id) else { IosAuth.select(login.id, profile.id); onDismiss() }
+                        },
+                        leading = {
+                            val avatar = Modifier.size(38.dp).clip(CircleShape)
+                            if (profile.avatar != null) AsyncImage(profile.avatar, null, avatar, contentScale = ContentScale.Crop)
+                            else Icon(Icons.Rounded.Person, null, Modifier.size(38.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                        },
+                        title = profile.name,
+                        subtitle = profile.handle.ifBlank {
+                            stringResource(if (profile.brand) Res.string.brand_account else Res.string.personal)
+                        },
+                        trailing = {
+                            if (managing) Text(stringResource(Res.string.sign_out), color = MaterialTheme.colorScheme.error)
+                            else if (selected) Icon(Icons.Rounded.Check, stringResource(Res.string.selected_account), tint = MaterialTheme.colorScheme.primary)
+                        },
+                    )
+                }
+            }
+            SelectorRow(
+                onClick = { onSpotify(); onDismiss() },
+                leading = {
+                    val photo = spotify?.imageUrl?.takeIf { spotifyConnected }
+                    if (photo != null) AsyncImage(photo, null, Modifier.size(32.dp).clip(CircleShape), contentScale = ContentScale.Crop)
+                    else Icon(painterResource(Res.drawable.spotify_logo), null, Modifier.size(32.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                },
+                title = stringResource(Res.string.spotify),
+                subtitle = spotify?.displayName?.takeIf { spotifyConnected }
+                    ?: stringResource(if (spotifyConnected) Res.string.connected else Res.string.not_connected),
+            )
+            SelectorAction(Icons.Rounded.Add, stringResource(Res.string.add_account)) { onDismiss(); onAddAccount() }
+            if (accounts.isNotEmpty()) {
+                SelectorAction(Icons.Rounded.ManageAccounts, stringResource(Res.string.manage_accounts)) { managing = !managing }
+            }
+            SelectorAction(Icons.Rounded.Settings, stringResource(Res.string.settings)) { onDismiss(); onSettings() }
+            Spacer(Modifier.height(6.dp))
+        }
+    }
+}
+
+@Composable
+private fun SelectorRow(
+    onClick: () -> Unit,
+    leading: @Composable () -> Unit,
+    title: String,
+    subtitle: String,
+    trailing: @Composable () -> Unit = {},
+) {
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable(onClick = onClick).padding(horizontal = 20.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        leading()
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        trailing()
+    }
+}
+
+@Composable
+private fun SelectorAction(icon: ImageVector, label: String, onClick: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 52.dp).clickable(onClick = onClick).padding(horizontal = 20.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(icon, null)
+        Spacer(Modifier.width(16.dp))
+        Text(label)
     }
 }

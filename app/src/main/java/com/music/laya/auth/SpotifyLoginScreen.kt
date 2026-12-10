@@ -33,6 +33,49 @@ private val LOGIN_HOST_SUFFIXES = listOf(
     "spotify.com", "scdn.co", "google.com", "gstatic.com", "facebook.com", "apple.com",
 )
 
+/**
+ * WebView arrow keys only scroll; they never move between a page's fields and buttons. This moves focus to the
+ * nearest control in the pressed direction and rings it, so a TV remote can work the sign-in pages. Enter (the
+ * remote's centre key) then presses the button or opens the keyboard on the field, as the browser already does.
+ */
+private const val DPAD_NAV_JS = """
+(function(){
+  if (window.__dpadNav) return; window.__dpadNav = true;
+  var st = document.createElement('style');
+  st.textContent = ':focus{outline:3px solid #1ed760 !important;outline-offset:2px !important}';
+  (document.head || document.documentElement).appendChild(st);
+  var SEL = 'a[href],button,input:not([type=hidden]),select,textarea,[role=button],[role=link],[role=checkbox],[tabindex]:not([tabindex="-1"])';
+  function shown(e){ var r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && !e.disabled && getComputedStyle(e).visibility != 'hidden'; }
+  document.addEventListener('keydown', function(ev){
+    var d = {ArrowUp:[0,-1], ArrowDown:[0,1], ArrowLeft:[-1,0], ArrowRight:[1,0]}[ev.key];
+    if (!d) return;
+    var cur = document.activeElement;
+    var typing = cur && (cur.tagName == 'TEXTAREA' || (cur.tagName == 'INPUT' && !/^(button|submit|checkbox|radio)$/.test(cur.type)));
+    if (typing && d[0] != 0 && cur.value) return;
+    var all = Array.prototype.filter.call(document.querySelectorAll(SEL), shown);
+    if (!all.length) return;
+    var best = null, bestScore = 1e9;
+    if (!cur || cur == document.body || all.indexOf(cur) < 0) { best = all[0]; }
+    else {
+      var a = cur.getBoundingClientRect(), ax = a.left + a.width/2, ay = a.top + a.height/2;
+      all.forEach(function(e){
+        if (e == cur) return;
+        var b = e.getBoundingClientRect(), bx = b.left + b.width/2, by = b.top + b.height/2;
+        var along = (bx-ax)*d[0] + (by-ay)*d[1];
+        if (along <= 1) return;
+        var across = Math.abs((bx-ax)*d[1]) + Math.abs((by-ay)*d[0]);
+        var score = along + across*3;
+        if (score < bestScore) { bestScore = score; best = e; }
+      });
+    }
+    if (!best) return;
+    ev.preventDefault();
+    best.focus({preventScroll:true});
+    best.scrollIntoView({block:'center', behavior:'smooth'});
+  }, true);
+})();
+"""
+
 private fun hostMatches(uri: Uri?, suffixes: List<String>): Boolean {
     if (uri?.scheme != "https") return false
     val host = uri.host?.lowercase() ?: return false
@@ -79,6 +122,8 @@ fun clearSpotifyWebSession() {
 fun SpotifyLoginScreen(
     onConnected: (String) -> Unit,
     modifier: Modifier = Modifier,
+    // A TV remote has no touch: the page must take focus itself, or the D-pad never reaches it.
+    focusPageOnLoad: Boolean = false,
 ) {
     var webView by remember { mutableStateOf<WebView?>(null) }
     var canGoBack by remember { mutableStateOf(false) }
@@ -101,6 +146,8 @@ fun SpotifyLoginScreen(
                 // phone, where part of the page fell off screen.
                 settings.userAgentString = browserUserAgent(settings.userAgentString)
                 setBackgroundColor(0xFF121212.toInt())
+                isFocusable = true
+                isFocusableInTouchMode = true
                 CookieManager.getInstance().setAcceptCookie(true)
                 CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
 
@@ -115,6 +162,10 @@ fun SpotifyLoginScreen(
 
                     override fun onPageFinished(view: WebView, url: String?) {
                         canGoBack = view.canGoBack()
+                        if (focusPageOnLoad && !sent) {
+                            view.requestFocus()
+                            view.evaluateJavascript(DPAD_NAV_JS, null)
+                        }
                         if (sent || url?.startsWith("https://open.spotify.com") != true) return
                         val raw = CookieManager.getInstance().getCookie("https://open.spotify.com") ?: return
                         val token = raw.split(";")

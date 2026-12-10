@@ -950,4 +950,144 @@
     <string name="direct_source_stream">直接從音源播放</string>
     <string name="direct_source_stream_subtitle">從第一個音符起就用排在 YouTube 之上的音源播放，不會在歌曲中途切換</string>
     <string name="direct_source_stream_in_party">加入「一起聽」派對時關閉</string>
+    <string name="start_radio">開啟電臺</string>
+    <string name="radio_started">已開啟 %1$s 電臺</string>
+    <string name="couldnt_load_tracks">無法載入這些曲目</string>
+    <string name="lyrics_sources_order">系統會按此順序嘗試各個來源。拖動即可調整順序。除非優先使用逐字歌詞，否則會採用第一個找到歌詞的來源。</string>
+    <string name="prioritize_syllable_lyrics">優先使用逐字歌詞</string>
+    <string name="prioritize_syllable_lyrics_subtitle">即使已找到逐行同步的歌詞，也繼續搜尋逐字歌詞</string>
+    <string name="reset_to_default">恢復預設設定</string>
+    <string name="paxsenix_api_key">PaxSenix API 金鑰</string>
+    <string name="paxsenix_api_key_missing">PaxSenix API 金鑰 — 選填，尚未設定</string>
+    <string name="paxsenix_api_key_configured">PaxSenix API 金鑰 — 已設定</string>
+    <string name="enabled">已啟用</string>
+    <string name="playlist_name">播放列表名稱</string>
+    <string name="remove_from_playlist">從此播放列表中移除</string>
+    <string name="rename">重新命名</string>
+    <string name="delete_playlist">刪除播放列表</string>
+    <string name="bit_perfect_output">位元完美輸出</string>
+    <string name="bit_perfect_bypassed_footer">位元完美輸出已就緒，因此變灰的設定會被略過，也不會要求 Dolby Atmos 版本。中斷 DAC 連線或關閉此模式後，它們會恢復運作。</string>
+    <string name="bit_perfect_sheet_warning">將曲目原樣傳送到 DAC。均衡器、響度標準化、交叉淡入淡出、Automix、播放速度和 Laya 的音量都會被略過。</string>
+    <string name="bit_perfect_mode_off_subtitle">音訊會經過 Android 的混音器和 Laya 的音效。</string>
+    <string name="bit_perfect_mode_usb_android">USB DAC</string>
+    <string name="bit_perfect_mode_usb_android_subtitle">Android 14 會以每首曲目本身的取樣率和位元深度開啟 DAC，不進行混音或重新取樣。</string>
+    <string name="bit_perfect_requires_android_14">需要 Android 14 或以上版本</string>
+    <string name="bit_perfect_mode_dap_exclusive">內建 DAC（AAudio 獨佔）</string>
+    <string name="bit_perfect_mode_dap_exclusive_subtitle">適用於內建 DAC 的音樂播放器。以每首曲目本身的取樣率獨佔開啟耳機或線路輸出。並非所有裝置都允許獨佔模式。</string>
+    <string name="bit_perfect_requires_android_8_1">需要 Android 8.1 或以上版本</string>
+    <string name="bit_perfect_mode_usb_direct">USB DAC（直接驅動）</string>
+    <string name="bit_perfect_mode_usb_direct_subtitle">Laya 可在任何 Android 版本上直接驅動 DAC，並在 DAC 上設定音量。需要 USB 權限。聲音可能比一般輸出大得多。</string>
+    <string name="dac_volume">DAC 音量</string>
+    <string name="dac_volume_subtitle">在 DAC 本身設定；音樂資料不會被縮放</string>
+    <string name="usb_allow_fixed_volume">允許沒有音量控制的 DAC</string>
+    <string name="usb_allow_fixed_volume_subtitle">否則這類 DAC 會透過一般輸出播放</string>
+    <string name="usb_allow_fixed_volume_confirm_title">以滿刻度播放？</string>
+    <string name="usb_allow_fixed_volume_confirm_message">Laya 無法設定這類 DAC 的音量，因此會以滿刻度播放，只有 DAC 本身的旋鈕（如果有）才能控制響度。使用靈敏的耳機時，聲音可能大到危險。</string>
+    <string name="convert_for_limited_dac">為低規格 DAC 轉換</string>
+    <string name="convert_for_limited_dac_subtitle">將超出 DAC 上限的曲目轉換為其支援的最高格式。曲目可能需要更久才能開始播放，且相對原始音訊不再是位元完美。</string>
+    <string name="bit_perfect_confirm_title">開啟位元完美輸出？</string>
+    <string name="bit_perfect_confirm_message">DAC 會以滿刻度接收音樂，手機的音量鍵可能會失效。播放前請先調低 DAC 或擴大機的音量。</string>
+    <string name="bit_perfect_status_active">%1$s · %2$s kHz · %3$d 位元</string>
+    <string name="bit_perfect_status_dac_limited">%1$s · %2$s kHz · %3$d 位元 · DAC 上限，由此曲目的格式轉換而來</string>
+    <string name="bit_perfect_status_inexact">%1$s · 不精確：此音源不是無損 PCM</string>
+    <string name="bit_perfect_status_waiting">正在等待受支援輸出上的無損曲目</string>
+    <string name="bit_perfect_status_unavailable">此曲目無法使用（%1$s）</string>
+    <string name="pin">固定到資料庫</string>
+    <string name="unpin">從資料庫取消固定</string>
+    <string name="pinned_playlist_limit">最多隻能固定 %1$d 個播放列表</string>
+    <string name="downloading">正在下載</string>
+    <string name="delete_download">刪除下載內容</string>
+    <string name="sort_default">預設排序</string>
+    <string name="sort_title_ascending">按字母順序（A 到 Z）</string>
+    <string name="sort_title_descending">按字母順序（Z 到 A）</string>
+    <string name="sort_date_added_toggle">新增日期</string>
+    <string name="sort_songs">排序列</string>
+    <string name="settings_home_dial_grid">3 × %1$d</string>
+    <string name="delete_playlist_question">刪除「%1$s」？它將從你的 YouTube Music 帳號中移除。</string>
+    <string name="bit_perfect_effect_locked">比特完美輸出開啟時無法使用。如需使用音效，請在「設定 → 播放」中將其關閉。</string>
+    <string name="bit_perfect_status_lossy">此曲目為有損串流，將正常播放。無損曲目（FLAC、Qobuz、本機檔案）會以位元完美方式播放。</string>
+    <string name="bit_perfect_status_phone_unsupported">此手機不支援 Android 的位元完美 USB 模式。請改用 USB DAC（直接驅動）。</string>
+    <string name="bit_perfect_status_usb_permission">Laya 沒有 DAC 的 USB 存取權限。請拔下後重新插入，並在 Android 詢問時允許存取。</string>
+    <string name="youtube_music">YouTube Music</string>
+    <string name="spotify_no_match">有 %1$d 首歌曲在 Spotify 上沒有相符項目</string>
+    <string name="not_connected">未連線</string>
+    <string name="spotify_like_sync">與 Spotify 同步喜歡</string>
+    <string name="spotify_like_sync_summary">♡ 同時儲存到 Spotify 已按讚的歌曲，或從中移除</string>
+    <string name="spotify_like_no_match">僅在 YouTube Music 中喜歡：Spotify 上無相符項目</string>
+    <string name="spotify_like_failed">無法更新 Spotify 已按讚的歌曲</string>
+    <string name="home_customize">自訂首頁</string>
+    <string name="home_customize_button">自訂</string>
+    <string name="home_customize_body">勾選首頁要顯示的區塊，並拖曳調整順序。</string>
+    <string name="home_customize_reset">恢復預設設定</string>
+    <string name="home_your_playlists">你的播放列表</string>
+    <string name="home_spotify_charts">Spotify 排行榜</string>
+    <string name="home_spotify_for_you">Spotify 推薦</string>
+    <string name="home_spotify_sign_in">登入 Spotify 後即可新增</string>
+    <string name="home_customize_shown">已顯示</string>
+    <string name="home_customize_hidden">已隱藏</string>
+    <string name="home_customize_shown_empty">沒有顯示任何區塊。請從下方清單中新增。</string>
+    <string name="home_customize_hidden_empty">所有區塊均已顯示。</string>
+    <string name="home_source_youtube">YouTube Music</string>
+    <string name="home_source_library">你的音樂庫</string>
+    <string name="home_source_spotify">Spotify</string>
+    <string name="switch_account">切換賬號</string>
+    <string name="manage_accounts">管理賬號</string>
+    <string name="selected_account">已選賬號</string>
+    <string name="personal">個人</string>
+    <string name="cancel_all">取消全部</string>
+    <string name="nothing_downloading">當前沒有下載任務</string>
+    <plurals name="download_waiting_count">
+        <item quantity="other">%1$d 個等待中</item>
+    </plurals>
+    <plurals name="download_done_count">
+        <item quantity="other">%1$d 個已完成</item>
+    </plurals>
+    <plurals name="download_failed_count">
+        <item quantity="other">%1$d 個失敗</item>
+    </plurals>
+    <plurals name="all_songs_downloaded">
+        <item quantity="other">全部 %1$d 首歌曲已下載</item>
+    </plurals>
+    <string name="open_playlist">開啟播放列表</string>
+    <string name="open">開啟</string>
+    <string name="queued">已加入佇列</string>
+    <string name="download_notification_title">正在下載</string>
+    <string name="saved_to_downloads">已儲存到 Downloads</string>
+    <string name="download">下載</string>
+    <string name="delete">刪除</string>
+    <string name="delete_playlist_confirmation">刪除“%1$s”？再次點按以確認。</string>
+    <string name="delete_download_confirmation">從此裝置中移除“%1$s”？再次點按以確認。</string>
+
+    <string name="pause_countdown">還有 %1$s 播放將暫停</string>
+
+    <string name="pause_after_song">這首歌結束後暫停</string>
+
+    <string name="pause_after_a_while">一段時間後暫停播放</string>
+
+    <string name="song_info_unavailable">暫無資訊</string>
+
+    <string name="song_info_retry">重試</string>
+
+    <string name="song_info_error">部分資訊無法載入。</string>
+
+    <string name="one_hour">1 小時</string>
+
+    <string name="running">執行中</string>
+    <string name="downloading_progress">正在下載 · %1$d%</string>
+    <string name="starting">正在開始</string>
+    <string name="save_to">儲存至</string>
+    <string name="saved_to_spotify_account">儲存至你的 Spotify 帳戶</string>
+    <string name="cover_photo">封面相片</string>
+    <string name="add_photo">新增相片</string>
+    <string name="spotify_playlist_created">已在 Spotify 建立「%1$s」</string>
+    <string name="spotify_playlist_failed">無法建立 Spotify 播放清單</string>
+    <string name="spotify_cover_failed">播放清單已建立，但 Spotify 未接受相片</string>
+    <string name="who_can_see_it">誰可以看到</string>
+    <string name="saved_to_youtube_music_account">已儲存到你的 YouTube Music 賬號</string>
+    <string name="create_playlist">建立播放列表</string>
+    <string name="clear_name">清除名稱</string>
+    <string name="crop_photo">裁切相片</string>
+    <string name="delete_spotify_playlist_question">刪除「%1$s」？它將從你的 Spotify 帳戶中移除。</string>
+    <string name="add_songs">新增歌曲</string>
+    <string name="search_for_songs">搜尋歌曲</string>
 </resources>

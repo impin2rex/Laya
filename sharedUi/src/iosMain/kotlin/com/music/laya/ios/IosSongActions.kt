@@ -1,5 +1,9 @@
 package com.music.laya.ios
 
+import androidx.compose.material.icons.rounded.Add
+import com.music.laya.sharedui.resources.new_playlist
+import androidx.compose.material3.Icon
+import androidx.compose.material.icons.Icons
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.heightIn
@@ -8,10 +12,14 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
@@ -25,6 +33,14 @@ import com.music.laya.data.YtMusicRepository
 import com.music.laya.data.compactCount
 import com.music.laya.data.model.Song
 import com.music.laya.data.model.UserPlaylist
+import com.music.laya.data.spotify.SpotifyAccount
+import com.music.laya.sharedui.resources.ic_youtube_music
+import com.music.laya.sharedui.resources.spotify_logo
+import com.music.laya.sharedui.resources.spotify_no_match
+import com.music.laya.ui.components.SourceBadge
+import androidx.compose.runtime.collectAsState
+import org.jetbrains.compose.resources.DrawableResource
+import com.music.laya.ui.components.PillTextField
 import kotlinx.coroutines.launch
 import platform.UIKit.UIPasteboard
 import com.music.laya.sharedui.resources.Res
@@ -33,6 +49,12 @@ import com.music.laya.sharedui.resources.add_to_playlist_failed
 import com.music.laya.sharedui.resources.added_to_named_playlist
 import com.music.laya.sharedui.resources.after_this_song
 import com.music.laya.sharedui.resources.cancel
+import com.music.laya.sharedui.resources.delete_playlist
+import com.music.laya.sharedui.resources.delete_playlist_question
+import com.music.laya.sharedui.resources.delete_spotify_playlist_question
+import com.music.laya.sharedui.resources.playlist_name
+import com.music.laya.sharedui.resources.rename
+import com.music.laya.sharedui.resources.save
 import com.music.laya.sharedui.resources.done
 import com.music.laya.sharedui.resources.loading
 import com.music.laya.sharedui.resources.minute_count
@@ -57,8 +79,9 @@ internal suspend fun copyTrackLog(song: Song): Int {
 }
 
 @Composable
-private fun PickRow(label: String, onClick: () -> Unit) = ListItem(
+private fun PickRow(label: String, logo: DrawableResource? = null, onClick: () -> Unit) = ListItem(
     headlineContent = { Text(label) },
+    leadingContent = logo?.let { { SourceBadge(it, size = 18.dp) } },
     colors = ListItemDefaults.colors(containerColor = Color.Transparent),
     modifier = Modifier.clickable(onClick = onClick),
 )
@@ -115,23 +138,42 @@ internal fun IosSongInfoDialog(song: Song, onDismiss: () -> Unit) {
 
 /** Lists the account's playlists (the call Android's picker makes) and adds [song] to the tapped one. */
 @Composable
-internal fun IosPlaylistPicker(song: Song, onDismiss: () -> Unit, notify: (String) -> Unit) =
-    IosPlaylistPicker(listOf(song), onDismiss, notify)
+internal fun IosPlaylistPicker(song: Song, onDismiss: () -> Unit, notify: (String) -> Unit, onNewPlaylist: (() -> Unit)? = null) =
+    IosPlaylistPicker(listOf(song), onDismiss, notify, onNewPlaylist)
 
 /** The same picker for many tracks — the queue's selection. */
 @Composable
-internal fun IosPlaylistPicker(songs: List<Song>, onDismiss: () -> Unit, notify: (String) -> Unit) {
+internal fun IosPlaylistPicker(
+    songs: List<Song>,
+    onDismiss: () -> Unit,
+    notify: (String) -> Unit,
+    /** Android's "New playlist" row: makes one with [songs] in it. Null hides it. */
+    onNewPlaylist: (() -> Unit)? = null,
+) {
     val scope = rememberCoroutineScope()
-    val playlists by produceState<List<UserPlaylist>?>(null) { value = YtMusicRepository.userPlaylists().getOrDefault(emptyList()) }
+    // YouTube's list only while signed in there; Spotify's own playlists (Liked Songs first) beneath it.
+    val playlists by produceState<List<UserPlaylist>?>(null) {
+        value = if (IosAuth.signedIn.value) YtMusicRepository.userPlaylists().getOrDefault(emptyList()) else emptyList()
+    }
+    val spotify = SpotifyAccount.playlists.collectAsState().value.filter(SpotifyAccount::owns)
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(Res.string.add_to_playlist)) },
         text = {
             Column(Modifier.heightIn(max = 360.dp).verticalScroll(rememberScrollState())) {
+                onNewPlaylist?.let { create ->
+                    ListItem(
+                        headlineContent = { Text(stringResource(Res.string.new_playlist)) },
+                        leadingContent = { Icon(Icons.Rounded.Add, null) },
+                        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                        modifier = Modifier.clickable { onDismiss(); create() },
+                    )
+                }
                 val list = playlists
-                if (list == null) Text(stringResource(Res.string.loading)) else if (list.isEmpty()) Text(stringResource(Res.string.no_playlists))
+                if (list == null) Text(stringResource(Res.string.loading))
+                else if (list.isEmpty() && spotify.isEmpty()) Text(stringResource(Res.string.no_playlists))
                 list?.forEach { p ->
-                    PickRow(p.title) {
+                    PickRow(p.title, Res.drawable.ic_youtube_music) {
                         onDismiss()
                         scope.launch {
                             YtMusicRepository.addToPlaylist(p.playlistId, songs.map { it.videoId }.distinct())
@@ -140,9 +182,57 @@ internal fun IosPlaylistPicker(songs: List<Song>, onDismiss: () -> Unit, notify:
                         }
                     }
                 }
+                spotify.forEach { p ->
+                    PickRow(p.name, Res.drawable.spotify_logo) {
+                        onDismiss()
+                        // Each YouTube track is matched to Spotify's; the ones without a match are named by count.
+                        scope.launch {
+                            runCatching { SpotifyAccount.add(p.id, songs.distinctBy { it.videoId }) }
+                                .onSuccess { r ->
+                                    // One message: the snackbar shows only the latest.
+                                    val added = getString(Res.string.added_to_named_playlist, p.name)
+                                    notify(if (r.unmatched.isEmpty()) added else "$added · " + getString(Res.string.spotify_no_match, r.unmatched.size))
+                                }
+                                .onFailure { notify(getString(Res.string.add_to_playlist_failed, p.name)) }
+                        }
+                    }
+                }
             }
         },
         confirmButton = {},
+        dismissButton = { TextButton(onDismiss) { Text(stringResource(Res.string.cancel)) } },
+    )
+}
+
+/** Rename for one of the account's own playlists; [onSave] gets the trimmed name, only when it changed. */
+@Composable
+internal fun IosRenamePlaylistDialog(current: String, onDismiss: () -> Unit, onSave: (String) -> Unit) {
+    var name by remember { mutableStateOf(current) }
+    val trimmed = name.trim()
+    val canSave = trimmed.isNotEmpty() && trimmed != current
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(Res.string.rename)) },
+        text = { PillTextField(value = name, onValueChange = { name = it }, placeholder = stringResource(Res.string.playlist_name)) },
+        confirmButton = {
+            TextButton(onClick = { onDismiss(); onSave(trimmed) }, enabled = canSave) { Text(stringResource(Res.string.save)) }
+        },
+        dismissButton = { TextButton(onDismiss) { Text(stringResource(Res.string.cancel)) } },
+    )
+}
+
+/** Confirms deleting one of the account's own playlists. */
+@Composable
+internal fun IosDeletePlaylistDialog(title: String, spotify: Boolean, onDismiss: () -> Unit, onDelete: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(Res.string.delete_playlist)) },
+        text = { Text(stringResource(if (spotify) Res.string.delete_spotify_playlist_question else Res.string.delete_playlist_question, title)) },
+        confirmButton = {
+            TextButton(onClick = { onDismiss(); onDelete() }) {
+                Text(stringResource(Res.string.delete_playlist), color = MaterialTheme.colorScheme.error)
+            }
+        },
         dismissButton = { TextButton(onDismiss) { Text(stringResource(Res.string.cancel)) } },
     )
 }

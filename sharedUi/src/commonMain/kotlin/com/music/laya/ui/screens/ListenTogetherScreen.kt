@@ -1,5 +1,6 @@
 package com.music.laya.ui.screens
 
+import com.music.laya.ui.keyboard.keyboardField
 import com.music.laya.sharedui.resources.*
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.StringResource
@@ -767,7 +768,7 @@ internal fun PartyCodeField(
             keyboardActions = KeyboardActions(
                 onDone = { if (code.length == ListenTogether.CODE_LENGTH) onSubmit() },
             ),
-            modifier = Modifier
+            modifier = Modifier.keyboardField()
                 .matchParentSize()
                 .onFocusChanged { focused = it.isFocused },
         )

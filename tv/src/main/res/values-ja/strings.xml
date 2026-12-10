@@ -295,4 +295,11 @@
     <string name="tv_home_dial_remove">ダイヤルから削除</string>
     <string name="tv_home_dial_unpin">固定を解除</string>
     <string name="tv_home_dial_more">その他のオプション</string>
+    <string name="tv_settings_home_dial_grid">3 × %1$d</string>
+    <string name="tv_spotify_sign_in_here">このテレビでログイン</string>
+    <string name="tv_spotify_paste_cookie">または sp_dc クッキーを貼り付け</string>
+    <string name="tv_spotify_connect">接続</string>
+    <string name="tv_blurb_spotify">Spotify のプレイリストをライブラリに、Spotify Canvas を再生中画面の背景に表示し、高評価も同期します。</string>
+    <string name="tv_home_section_shown">表示中</string>
+    <string name="tv_home_section_hidden">非表示</string>
 </resources>

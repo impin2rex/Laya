@@ -298,4 +298,20 @@
     <string name="lyrics_share_making_video">Đang tạo video…</string>
     <string name="top_result">Kết quả hàng đầu</string>
     <string name="something_went_wrong">Đã xảy ra lỗi</string>
+    <string name="done">Xong</string>
+    <string name="home_customize">Tùy chỉnh Trang chủ</string>
+    <string name="home_customize_button">Tùy chỉnh</string>
+    <string name="home_customize_body">Chọn các mục hiển thị trên Trang chủ và kéo để sắp xếp theo ý bạn.</string>
+    <string name="home_customize_reset">Đặt lại mặc định</string>
+    <string name="home_your_playlists">Danh sách phát của bạn</string>
+    <string name="home_spotify_charts">Spotify Charts</string>
+    <string name="home_spotify_for_you">Đề xuất từ Spotify</string>
+    <string name="home_spotify_sign_in">Đăng nhập Spotify để thêm mục này</string>
+    <string name="home_customize_shown">Hiển thị</string>
+    <string name="home_customize_hidden">Đã ẩn</string>
+    <string name="home_customize_shown_empty">Chưa có mục nào hiển thị. Hãy thêm từ danh sách bên dưới.</string>
+    <string name="home_customize_hidden_empty">Tất cả mục đều đang hiển thị.</string>
+    <string name="home_source_youtube">YouTube Music</string>
+    <string name="home_source_library">Thư viện của bạn</string>
+    <string name="home_source_spotify">Spotify</string>
 </resources>

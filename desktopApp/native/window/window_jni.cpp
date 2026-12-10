@@ -225,6 +225,20 @@ bool set_backdrop(HWND window, int kind) {
     if (FAILED(applied)) return false;
     MARGINS margins = material ? MARGINS{-1, -1, -1, -1} : MARGINS{1, 1, 1, 1};
     DwmExtendFrameIntoClientArea(window, &margins);
+    // With the frame extended over the whole client, DWM paints its own minimize / maximize / close
+    // into the glass at the top right, under Compose's, and the two sets show doubled. DWM draws
+    // them only for a window with a system menu, so the menu goes while the material is on.
+    // WS_CAPTION and the min/max boxes stay, so snap, taskbar minimize and the animations still work.
+    if (!g_fullscreen_active) {
+        LONG_PTR style = GetWindowLongPtrW(window, GWL_STYLE);
+        const LONG_PTR wanted = material ? (style & ~static_cast<LONG_PTR>(WS_SYSMENU)) : (style | WS_SYSMENU);
+        if (wanted != style) {
+            SetWindowLongPtrW(window, GWL_STYLE, wanted);
+            SetWindowPos(
+                window, nullptr, 0, 0, 0, 0,
+                SWP_FRAMECHANGED | SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
+        }
+    }
     return true;
 }
 

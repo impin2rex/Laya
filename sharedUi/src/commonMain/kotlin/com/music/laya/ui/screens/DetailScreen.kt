@@ -1,5 +1,10 @@
 package com.music.laya.ui.screens
 
+import com.music.laya.ui.keyboard.keyboardField
+import androidx.compose.runtime.DisposableEffect
+import com.music.laya.data.DetailFilter
+import com.music.laya.data.sortedForDetail
+import com.music.laya.sharedui.resources.add_songs
 import com.music.laya.sharedui.resources.*
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.pluralStringResource
@@ -298,6 +303,8 @@ fun DetailScreen(
      */
     searching: Boolean = false,
     onSearchingChange: (Boolean) -> Unit = {},
+    /** Opens Add songs, for a playlist the account owns; an empty one shows it as its one button. Null hides it. */
+    onAddSongs: (() -> Unit)? = null,
     /**
      * Saves this release to the account's library, or takes it out —
      * [DetailPage.library] says which way round. Null hides the control
@@ -414,6 +421,9 @@ fun DetailScreen(
     // on an album that was closed and reopened would be a page that appears to
     // have lost most of its tracks.
     var query by rememberSaveable(page.browseId) { mutableStateOf("") }
+    // Published for the Spotify matcher, which resolves only what the filter shows (see DetailFilter).
+    LaunchedEffect(page.browseId, query) { DetailFilter.set(page.browseId, query) }
+    DisposableEffect(page.browseId) { onDispose { DetailFilter.set(page.browseId, "") } }
     // Whether the field still owes the keyboard an appearance. Held here rather
     // than in the field, which is a row in a lazy list: scrolled out of sight it
     // is disposed, and a field that asks for focus every time it is composed
@@ -564,6 +574,7 @@ fun DetailScreen(
                         onArtistClick = onArtistClick.takeIf { folder == null },
                         onToggleLibrary = onToggleLibrary,
                         onDownloadAll = folder?.onDownload?.let { download -> { download(songs) } },
+                        onAddSongs = onAddSongs,
                     )
                 }
             }
@@ -872,6 +883,7 @@ private fun ReleaseHeader(
     onToggleLibrary: (() -> Unit)?,
     /** The Cached songs folder's: saves every track on it to Downloads. Null hides it. */
     onDownloadAll: (() -> Unit)? = null,
+    onAddSongs: (() -> Unit)? = null,
 ) {
     val (credit, meta) = page.headerLines(songs.size, songs.playtime())
     // Every row on a release carries the same credit — see [pageCredit] — so
@@ -974,6 +986,18 @@ private fun ReleaseHeader(
             )
         }
 
+        // A new playlist has nothing to play: its one action is filling it.
+        if (songs.isEmpty() && onAddSongs != null) {
+            Spacer(Modifier.height(18.dp))
+            ActionPill(
+                icon = LayaIcons.Plus,
+                label = stringResource(Res.string.add_songs),
+                onClick = onAddSongs,
+                filled = true,
+                size = RELEASE_SIDE_BUTTON,
+                modifier = Modifier.padding(horizontal = HEADER_GUTTER),
+            )
+        }
         if (songs.isNotEmpty()) {
             // Only where YouTube said the release can be saved and the caller
             // is willing to take the write — see [onToggleLibrary].
@@ -1132,7 +1156,7 @@ private fun DetailSearchField(
                 singleLine = true,
                 textStyle = MaterialTheme.typography.bodyLarge.copy(color = palette.onBackground),
                 cursorBrush = SolidColor(palette.accent),
-                modifier = Modifier
+                modifier = Modifier.keyboardField()
                     .fillMaxWidth()
                     .focusRequester(focus),
             )
@@ -1158,31 +1182,6 @@ private fun DetailSearchField(
             )
         }
     }
-}
-
-fun List<Song>.sortedForDetail(sort: SongSort): List<Song> = when (sort) {
-    SongSort.DEFAULT -> this
-    SongSort.TITLE_ASC -> sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.title })
-    SongSort.TITLE_DESC -> sortedWith(compareByDescending(String.CASE_INSENSITIVE_ORDER) { it.title })
-    // A catalogue row carries no added date, so its place in the running
-    // order stands in for one: a playlist is appended to as songs are added,
-    // and reversed that puts the most recent addition on top. Rows that do
-    // carry a MediaStore timestamp — device tracks, downloads — are dated
-    // properly, with the position order left to break the ties.
-    SongSort.DATE_ADDED_ASC -> withIndex()
-        .sortedWith(
-            compareBy<IndexedValue<Song>> { (_, song) ->
-                song.localDateAddedSeconds ?: Long.MAX_VALUE
-            }.thenBy { (position, _) -> position },
-        )
-        .map { it.value }
-    SongSort.DATE_ADDED_DESC -> withIndex()
-        .sortedWith(
-            compareByDescending<IndexedValue<Song>> { (_, song) ->
-                song.localDateAddedSeconds ?: Long.MIN_VALUE
-            }.thenByDescending { (position, _) -> position },
-        )
-        .map { it.value }
 }
 
 /**

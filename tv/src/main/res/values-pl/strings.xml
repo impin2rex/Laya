@@ -298,4 +298,11 @@
     <string name="tv_home_dial_remove">Usuń z dialu</string>
     <string name="tv_home_dial_unpin">Odepnij</string>
     <string name="tv_home_dial_more">Więcej opcji</string>
+    <string name="tv_settings_home_dial_grid">3 × %1$d</string>
+    <string name="tv_spotify_sign_in_here">Zaloguj się na tym telewizorze</string>
+    <string name="tv_spotify_paste_cookie">Lub wklej plik cookie sp_dc</string>
+    <string name="tv_spotify_connect">Połącz</string>
+    <string name="tv_blurb_spotify">Twoje playlisty Spotify w Bibliotece, Spotify Canvas w tle ekranu odtwarzania i zsynchronizowane polubienia.</string>
+    <string name="tv_home_section_shown">Widoczne</string>
+    <string name="tv_home_section_hidden">Ukryte</string>
 </resources>

@@ -452,7 +452,6 @@ internal object DesktopSpotifyToken {
     @Volatile private var cachedClientId: String? = null
     @Volatile private var cachedClientToken: String? = null
     @Volatile private var clientTokenExpiresAtMs = 0L
-    @Volatile private var retryAfterMs = 0L
     @Volatile private var session: Pair<String, String>? = null
 
     /** The listener's `sp_dc` cookie. Nothing here works without it. */
@@ -462,7 +461,6 @@ internal object DesktopSpotifyToken {
         DesktopPersistence().saveString(KEY_SPDC, value.trim())
         cachedAccessToken = null
         accessTokenExpiresAtMs = 0L
-        retryAfterMs = 0L
     }
 
     @Synchronized
@@ -470,13 +468,13 @@ internal object DesktopSpotifyToken {
         val cookie = cookie().ifBlank { return null }
         val now = System.currentTimeMillis()
         cachedAccessToken?.let { if (now < accessTokenExpiresAtMs - 30_000) return it }
-        if (now < retryAfterMs) return null
 
         val root = harvest(cookie)
         val token = root?.get("accessToken")?.jsonPrimitive?.contentOrNull
         if (token.isNullOrBlank()) {
-            // Backed off rather than retried per track: a harvest loads the whole web player.
-            retryAfterMs = now + RETRY_MS
+            // No back-off, as the phones' SpotifyToken: the next call harvests again. Spotify's page often fails
+            // once ("Something went wrong") and works on reload; a half-hour back-off here once left every Spotify
+            // page failing as "sign-in expired" until the app was restarted.
             DesktopTrackLog.log("canvas: Spotify's web player did not hand over an access token")
             return null
         }
@@ -781,7 +779,6 @@ internal object DesktopSpotifyToken {
         })();
     """.trimIndent()
 
-    private const val RETRY_MS = 30L * 60 * 1000
 
     internal const val KEY_SPDC = "spotify_spdc_token"
 }

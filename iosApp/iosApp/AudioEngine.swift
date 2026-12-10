@@ -1,4 +1,5 @@
 import AVFoundation
+import AudioToolbox
 import os
 import Foundation
 import MediaPlayer
@@ -712,9 +713,44 @@ final class AVAudioEngineImpl: NSObject, AudioEngine {
     /// Within the last seconds of the length the stream states (only googlevideo URLs state one), or, for any source,
     /// with the whole file already delivered: a failure or stall then can only be the end of the audio.
     private func atStatedEnd(_ item: AVPlayerItem) -> Bool {
+        if let hint = statedLength(of: item) { return item.currentTime().seconds >= hint - 3 }
         guard let loader = loaders[ObjectIdentifier(item)] else { return false }
-        if let hint = loader.durationHint, hint > 0 { return item.currentTime().seconds >= hint - 3 }
         return loader.deliveredEnd && item.currentTime().seconds > 0
+    }
+
+    /// The track's real length where AVFoundation's is known to be wrong: googlevideo's `dur=` on a stream
+    /// (ChunkedResourceLoader.durationHint), or, for a downloaded copy of that same fragmented MP4 (no URL, so no
+    /// `dur=`), AudioToolbox's reading of the file. AVFoundation doubles those (GitHub #77: 2:31 shown as 5:02,
+    /// silence after the music), so a file's own length is only taken when AVFoundation's is about twice it.
+    private func statedLength(of item: AVPlayerItem) -> Double? {
+        if let hint = loaders[ObjectIdentifier(item)]?.durationHint, hint > 0 { return hint }
+        guard let asset = item.asset as? AVURLAsset, asset.url.isFileURL else { return nil }
+        let reported = item.duration.seconds
+        guard reported.isFinite, reported > 0, let real = fileLength(of: asset), reported > real * 1.5 else { return nil }
+        return real
+    }
+
+    /// AudioToolbox's duration of a local MP4 / AAC file, read once per asset (0 when it has none). Main thread.
+    private let fileLengths = NSMapTable<AVURLAsset, NSNumber>.weakToStrongObjects()
+
+    private func fileLength(of asset: AVURLAsset) -> Double? {
+        guard ["m4a", "mp4", "aac"].contains(asset.url.pathExtension.lowercased()) else { return nil }
+        if let known = fileLengths.object(forKey: asset) { return known.doubleValue > 0 ? known.doubleValue : nil }
+        var seconds: Double = 0
+        var file: AudioFileID?
+        if AudioFileOpenURL(asset.url as CFURL, .readPermission, 0, &file) == noErr, let file {
+            // AAC only: the misread is YouTube's AAC. An ALAC or Dolby Atmos .m4a (Tidal, addons) keeps AVFoundation's.
+            var format = AudioStreamBasicDescription()
+            var formatSize = UInt32(MemoryLayout<AudioStreamBasicDescription>.size)
+            let aac: Set<AudioFormatID> = [kAudioFormatMPEG4AAC, kAudioFormatMPEG4AAC_HE, kAudioFormatMPEG4AAC_HE_V2]
+            if AudioFileGetProperty(file, kAudioFilePropertyDataFormat, &formatSize, &format) == noErr, aac.contains(format.mFormatID) {
+                var size = UInt32(MemoryLayout<Double>.size)
+                if AudioFileGetProperty(file, kAudioFilePropertyEstimatedDuration, &size, &seconds) != noErr { seconds = 0 }
+            }
+            AudioFileClose(file)
+        }
+        fileLengths.setObject(NSNumber(value: seconds), forKey: asset)
+        return seconds > 0 ? seconds : nil
     }
 
     /// Twice a second, independent of the periodic observer (which goes quiet when playback stalls): a track whose
@@ -766,8 +802,8 @@ final class AVAudioEngineImpl: NSObject, AudioEngine {
 
     /// The track's length as its source states it, when one does: googlevideo's dur=, or a FLAC's STREAMINFO.
     private func exactDuration(of item: AVPlayerItem) -> Double? {
+        if let hint = statedLength(of: item) { return hint }
         guard let loader = loaders[ObjectIdentifier(item)] else { return nil }
-        if let hint = loader.durationHint, hint > 0 { return hint }
         if let f = loader.flacInfo, f.totalSamples > 0, f.sampleRate > 0 { return Double(f.totalSamples) / Double(f.sampleRate) }
         return nil
     }
@@ -916,7 +952,7 @@ final class AVAudioEngineImpl: NSObject, AudioEngine {
         let isBuffering = player.timeControlStatus == .waitingToPlayAtSpecifiedRate
         // Past the stated end and still "playing" or waiting for bytes that don't exist (the doubled length above):
         // the track is over. Not while seeking, or while a blend owns the hand-over.
-        if let hint = loaders[ObjectIdentifier(item)]?.durationHint, seekingToMs == nil, fade == nil,
+        if let hint = statedLength(of: item), seekingToMs == nil, fade == nil,
            position >= hint - 0.05, isPlaying || isBuffering {
             return endByHint(item)
         }

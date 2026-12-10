@@ -297,4 +297,10 @@
     <string name="tv_home_dial_remove">Remove from dial</string>
     <string name="tv_home_dial_unpin">Unpin</string>
     <string name="tv_home_dial_more">More options</string>
+    <string name="tv_spotify_sign_in_here">Sign in on this TV</string>
+    <string name="tv_spotify_paste_cookie">Or paste the sp_dc cookie</string>
+    <string name="tv_spotify_connect">Connect</string>
+    <string name="tv_blurb_spotify">Your Spotify playlists in Library, Spotify Canvas behind Now Playing, and likes kept in step.</string>
+    <string name="tv_home_section_shown">Shown</string>
+    <string name="tv_home_section_hidden">Hidden</string>
 </resources>

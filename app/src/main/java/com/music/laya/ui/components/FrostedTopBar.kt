@@ -413,7 +413,8 @@ private fun artworkPageSurface(
  * It is the signed-in Google account's own photo — the same one YouTube Music
  * shows there — and tapping it opens Settings, where the account lives. Signed
  * out, or before the account menu has come back, it falls back to a person
- * glyph on a filled circle so the tap target never disappears.
+ * glyph on a filled circle so the tap target never disappears — unless
+ * [fallbackPhoto] (the Spotify account's) stands in for the Google one first.
  *
  * The hairline ring is what keeps a photo with light edges from dissolving into
  * the bar's glass; it is the same one thumbnails elsewhere carry.
@@ -422,6 +423,7 @@ private fun artworkPageSurface(
 fun TopBarAccountButton(
     account: Account?,
     onClick: () -> Unit,
+    fallbackPhoto: String? = null,
     onSwipeProfile: ((forward: Boolean) -> Boolean)? = null,
     modifier: Modifier = Modifier,
 ) {
@@ -448,7 +450,7 @@ fun TopBarAccountButton(
                 )
             },
     ) {
-        val photo = account?.thumbnailUrl
+        val photo = account?.thumbnailUrl ?: fallbackPhoto
         if (photo != null) {
             AsyncImage(
                 model = photo,

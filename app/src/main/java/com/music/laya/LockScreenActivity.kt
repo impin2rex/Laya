@@ -1,9 +1,6 @@
 package com.music.laya
 
 import androidx.compose.animation.core.tween
-import android.app.NotificationChannel
-import android.app.NotificationManager
-import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -70,7 +67,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionCommand
@@ -113,8 +109,6 @@ class LockScreenActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setShowWhenLocked(true)
-        // Arrived by way of the full-screen notification: it has done its job.
-        getSystemService(NotificationManager::class.java)?.cancel(NOTIFICATION_ID)
         enableEdgeToEdge()
         ContextCompat.registerReceiver(
             this,
@@ -144,47 +138,13 @@ class LockScreenActivity : ComponentActivity() {
     companion object {
         @Volatile private var closedAt = 0L
 
-        private const val CHANNEL_ID = "laya_lock_screen"
-        private const val NOTIFICATION_ID = 10_023
 
         /**
-         * Puts the player up from the background. Directly with "Display over
-         * other apps"; otherwise by a full-screen notification, which the system
-         * turns into the activity itself while the keyguard is up. With neither
-         * allowed, nothing: the system lock screen's media card stands.
+         * Puts the player up from the background, by "Display over other apps". Without it, nothing: the
+         * system lock screen's media card stands.
          */
         fun show(context: Context) {
-            val intent = intent(context)
-            if (Settings.canDrawOverlays(context) && runCatching { context.startActivity(intent) }.isSuccess) return
-            val manager = context.getSystemService(NotificationManager::class.java) ?: return
-            if (Build.VERSION.SDK_INT >= 34 && !manager.canUseFullScreenIntent()) return
-            manager.createNotificationChannel(
-                NotificationChannel(
-                    CHANNEL_ID,
-                    context.getString(R.string.lock_screen_player),
-                    NotificationManager.IMPORTANCE_HIGH,
-                ).apply {
-                    setSound(null, null)
-                    enableVibration(false)
-                    setShowBadge(false)
-                },
-            )
-            val pending = PendingIntent.getActivity(
-                context,
-                NOTIFICATION_ID,
-                intent,
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-            )
-            val notification = NotificationCompat.Builder(context, CHANNEL_ID)
-                .setSmallIcon(R.drawable.ic_notification_logo)
-                .setContentTitle(context.getString(R.string.lock_screen_player))
-                .setPriority(NotificationCompat.PRIORITY_HIGH)
-                .setCategory(NotificationCompat.CATEGORY_CALL)
-                .setFullScreenIntent(pending, true)
-                .setAutoCancel(true)
-                .setSilent(true)
-                .build()
-            runCatching { manager.notify(NOTIFICATION_ID, notification) }
+            if (Settings.canDrawOverlays(context)) runCatching { context.startActivity(intent(context)) }
         }
 
         /**

@@ -33,3 +33,7 @@ actual fun localDateTime(epochMs: Long): String = platform.Foundation.NSDateForm
     dateStyle = platform.Foundation.NSDateFormatterMediumStyle
     timeStyle = platform.Foundation.NSDateFormatterShortStyle
 }.stringFromDate(platform.Foundation.NSDate(timeIntervalSinceReferenceDate = epochMs / 1000.0 - 978_307_200.0))
+
+actual fun deviceRegion(): String? =
+    (NSLocale.currentLocale.objectForKey(platform.Foundation.NSLocaleCountryCode) as? String)
+        ?.takeIf { it.length == 2 }?.uppercase()

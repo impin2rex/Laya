@@ -301,4 +301,20 @@
     <string name="lyrics_share_making_video">Создаём видео…</string>
     <string name="top_result">Лучший результат</string>
     <string name="something_went_wrong">Что-то пошло не так</string>
+    <string name="done">Готово</string>
+    <string name="home_customize">Настроить главную</string>
+    <string name="home_customize_button">Настроить</string>
+    <string name="home_customize_body">Отметьте разделы, которые показывает главная, и перетащите их в нужном порядке.</string>
+    <string name="home_customize_reset">Сбросить по умолчанию</string>
+    <string name="home_your_playlists">Ваши плейлисты</string>
+    <string name="home_spotify_charts">Чарты Spotify</string>
+    <string name="home_spotify_for_you">Рекомендации Spotify</string>
+    <string name="home_spotify_sign_in">Войдите в Spotify, чтобы добавить это</string>
+    <string name="home_customize_shown">Показаны</string>
+    <string name="home_customize_hidden">Скрыты</string>
+    <string name="home_customize_shown_empty">Нет показанных разделов. Добавьте один из списка ниже.</string>
+    <string name="home_customize_hidden_empty">Показаны все разделы.</string>
+    <string name="home_source_youtube">YouTube Music</string>
+    <string name="home_source_library">Ваша библиотека</string>
+    <string name="home_source_spotify">Spotify</string>
 </resources>

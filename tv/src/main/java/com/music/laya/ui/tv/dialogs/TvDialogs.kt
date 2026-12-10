@@ -88,6 +88,9 @@ import com.music.laya.auth.WebSessionMode
 import com.music.laya.auth.YouTubeProfile
 import com.music.laya.data.lyrics.LyricsSource
 import com.music.laya.data.settings.AppSettings
+import com.music.laya.sharedui.resources.Res
+import org.jetbrains.compose.resources.painterResource
+import com.music.laya.sharedui.resources.spotify_logo
 import com.music.laya.data.settings.TvPinThrottle
 import com.music.laya.data.settings.TvSettings
 import kotlin.math.ceil
@@ -138,10 +141,12 @@ fun TvAccountDialog(
     val activeAccountId by viewModel.activeAccountId.collectAsState()
     val activeProfileId by viewModel.activeProfileId.collectAsState()
     val signedIn by viewModel.signedIn.collectAsState()
+    // As on the phone, a Spotify sign-in alone is an account worth showing.
+    val spotifyConnected = AppSettings.spotifySpdcToken.collectAsState().value.isNotBlank()
 
     var mode by remember {
         mutableStateOf(
-            if (googleAccounts.isNotEmpty() || signedIn) {
+            if (googleAccounts.isNotEmpty() || signedIn || spotifyConnected) {
                 AccountDialogMode.Profiles
             } else if (allowPhoneSignIn) {
                 AccountDialogMode.SignInChoose
@@ -152,7 +157,7 @@ fun TvAccountDialog(
     }
 
     val backFromSignIn: () -> Unit = {
-        if (googleAccounts.isNotEmpty() || signedIn) {
+        if (googleAccounts.isNotEmpty() || signedIn || spotifyConnected) {
             mode = AccountDialogMode.Profiles
         } else if (allowPhoneSignIn) {
             mode = AccountDialogMode.SignInChoose
@@ -178,6 +183,9 @@ fun TvAccountDialog(
                     onDismiss()
                 },
                 onDismiss = onDismiss,
+                onAddAccount = {
+                    mode = if (allowPhoneSignIn) AccountDialogMode.SignInChoose else AccountDialogMode.SignInTv
+                },
             )
         }
         AccountDialogMode.SignInChoose -> TvDialog(
@@ -224,7 +232,12 @@ private fun TvProfileSwitcher(
     onSelectProfile: (GoogleAccountSession, YouTubeProfile) -> Unit,
     onRemoveAccount: (GoogleAccountSession) -> Unit,
     onDismiss: () -> Unit,
+    onAddAccount: () -> Unit,
 ) {
+    var showSpotify by remember { mutableStateOf(false) }
+    if (showSpotify) TvSpotifyDialog(onDismiss = { showSpotify = false })
+    val spotifyConnected = AppSettings.spotifySpdcToken.collectAsState().value.isNotBlank()
+    val spotifyProfile by com.music.laya.data.spotify.SpotifyAccount.profile.collectAsState()
     var pendingUnlockProfile by remember { mutableStateOf<Pair<GoogleAccountSession, YouTubeProfile>?>(null) }
     var pendingUnlockSettingsProfile by remember { mutableStateOf<Pair<GoogleAccountSession, YouTubeProfile>?>(null) }
     var selectedAccountForSettings by remember { mutableStateOf<Pair<GoogleAccountSession, YouTubeProfile>?>(null) }
@@ -397,6 +410,7 @@ private fun TvProfileSwitcher(
                         items = allProfiles,
                         key = { _, pair -> "${pair.first.accountId}:${pair.second.profileId}" },
                     ) { index, (account, profile) ->
+                        val last = index == allProfiles.lastIndex && isCurrentProfileLocked
                         var itemFocused by remember { mutableStateOf(false) }
 
                         Column(
@@ -411,7 +425,7 @@ private fun TvProfileSwitcher(
                                     .tvInitialFocus(enabled = index == 0)
                                     .focusProperties {
                                         if (index == 0) left = FocusRequester.Cancel
-                                        if (index == allProfiles.lastIndex) right = FocusRequester.Cancel
+                                        if (last) right = FocusRequester.Cancel
                                     },
                                 onClick = {
                                     if (TvSettings.isProfileLocked(profile.profileId)) {
@@ -427,7 +441,7 @@ private fun TvProfileSwitcher(
                                 visible = itemFocused,
                                 modifier = Modifier.focusProperties {
                                     if (index == 0) left = FocusRequester.Cancel
-                                    if (index == allProfiles.lastIndex) right = FocusRequester.Cancel
+                                    if (last) right = FocusRequester.Cancel
                                 },
                                 onClick = {
                                     if (TvSettings.isProfileLocked(profile.profileId)) {
@@ -440,15 +454,37 @@ private fun TvProfileSwitcher(
                             )
                         }
                     }
+                    if (!isCurrentProfileLocked) item(key = "spotify") {
+                        // The Spotify account beside YouTube's, as the phone's account menu lists it.
+                        TvAccountCard(
+                            avatar = spotifyProfile?.imageUrl?.takeIf { spotifyConnected },
+                            name = stringResource(R.string.spotify),
+                            subtitle = spotifyProfile?.displayName?.takeIf { spotifyConnected }
+                                ?: stringResource(if (spotifyConnected) R.string.connected else R.string.not_connected),
+                            placeholder = { tint ->
+                                Icon(painterResource(Res.drawable.spotify_logo), null, tint = tint, modifier = Modifier.size(44.dp))
+                            },
+                            modifier = Modifier
+                                .tvInitialFocus(enabled = allProfiles.isEmpty())
+                                .focusProperties {
+                                    if (allProfiles.isEmpty()) left = FocusRequester.Cancel
+                                    right = FocusRequester.Cancel
+                                },
+                            onClick = { showSpotify = true },
+                        )
+                    }
                 }
 
                 if (!isCurrentProfileLocked) {
                     Spacer(modifier = Modifier.height(28.dp))
 
-                    TvButton(
-                        text = stringResource(R.string.cancel),
-                        onClick = onDismiss,
-                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        if (allProfiles.isEmpty()) TvButton(text = stringResource(R.string.add_account), onClick = onAddAccount)
+                        TvButton(
+                            text = stringResource(R.string.cancel),
+                            onClick = onDismiss,
+                        )
+                    }
                 }
             }
         }
@@ -459,6 +495,27 @@ private fun TvProfileSwitcher(
 private fun TvProfileCard(
     account: GoogleAccountSession,
     profile: YouTubeProfile,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) = TvAccountCard(
+    avatar = profile.avatar?.takeIf { it.isNotBlank() },
+    name = profile.name.ifBlank { account.name.ifBlank { stringResource(R.string.tv_account) } },
+    subtitle = profile.handle.ifBlank {
+        account.email.ifBlank {
+            if (profile.isBrandAccount) stringResource(R.string.brand_account) else ""
+        }
+    },
+    placeholder = { tint -> Icon(Icons.Rounded.Person, null, tint = tint, modifier = Modifier.size(44.dp)) },
+    onClick = onClick,
+    modifier = modifier,
+)
+
+@Composable
+private fun TvAccountCard(
+    avatar: String?,
+    name: String,
+    subtitle: String,
+    placeholder: @Composable (tint: Color) -> Unit,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -488,27 +545,22 @@ private fun TvProfileCard(
                 .background(TvGlass.Placeholder),
             contentAlignment = Alignment.Center,
         ) {
-            if (!profile.avatar.isNullOrBlank()) {
+            if (avatar != null) {
                 TvArtwork(
-                    url = profile.avatar,
+                    url = avatar,
                     px = 512,
                     shape = CircleShape,
                     modifier = Modifier.fillMaxSize(),
                 )
             } else {
-                Icon(
-                    imageVector = Icons.Rounded.Person,
-                    contentDescription = null,
-                    tint = if (focused) TvGlass.OnPlatterSecondary else TvGlass.TextSecondary,
-                    modifier = Modifier.size(44.dp),
-                )
+                placeholder(if (focused) TvGlass.OnPlatterSecondary else TvGlass.TextSecondary)
             }
         }
 
         Spacer(modifier = Modifier.height(14.dp))
 
         Text(
-            text = profile.name.ifBlank { account.name.ifBlank { stringResource(R.string.tv_account) } },
+            text = name,
             style = TvType.CardTitle.copy(fontWeight = FontWeight.Bold),
             color = if (focused) TvGlass.OnPlatter else TvGlass.TextPrimary,
             maxLines = 1,
@@ -518,14 +570,9 @@ private fun TvProfileCard(
 
         Spacer(modifier = Modifier.height(4.dp))
 
-        val handleOrEmail = profile.handle.ifBlank {
-            account.email.ifBlank {
-                if (profile.isBrandAccount) stringResource(R.string.brand_account) else ""
-            }
-        }
-        if (handleOrEmail.isNotBlank()) {
+        if (subtitle.isNotBlank()) {
             Text(
-                text = handleOrEmail,
+                text = subtitle,
                 style = TvType.Caption,
                 color = if (focused) TvGlass.OnPlatterSecondary else TvGlass.TextSecondary,
                 maxLines = 1,

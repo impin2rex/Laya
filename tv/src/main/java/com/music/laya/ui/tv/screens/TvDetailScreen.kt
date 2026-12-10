@@ -47,6 +47,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.media3.session.MediaController
 import com.music.laya.data.model.BrowseType
+import com.music.laya.data.settings.AppSettings
+import com.music.laya.data.settings.SongSort
+import com.music.laya.data.sortedForDetail
+import com.music.laya.ui.components.SourceBadge
+import com.music.laya.ui.components.playlistSourceLogo
+import com.music.laya.ui.tv.dialogs.TvPlaylistMenuDialog
+import com.music.laya.ui.tv.dialogs.TvSongSortDialog
+import org.jetbrains.compose.resources.DrawableResource
 import com.music.laya.data.model.DetailPage
 import com.music.laya.data.model.Song
 import com.music.laya.data.model.UiState
@@ -90,6 +98,8 @@ fun TvDetailScreen(
     val page = detailStack.lastOrNull { it.browseId == browseId }
     val scope = rememberCoroutineScope()
     var menuSong by remember { mutableStateOf<Song?>(null) }
+    var sortOpen by remember { mutableStateOf(false) }
+    var menuOpen by remember { mutableStateOf(false) }
 
     val permissions = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
         arrayOf(Manifest.permission.READ_MEDIA_AUDIO)
@@ -125,7 +135,14 @@ fun TvDetailScreen(
             modifier = modifier,
         )
     } else {
+        val releaseType = page?.type ?: type
+        // The phone's song sort, on playlists other than the device's folders.
+        val sortable = releaseType == BrowseType.PLAYLIST && !browseId.startsWith("local:")
+        val sorts by AppSettings.detailSongSorts.collectAsState()
         TvReleaseContent(
+            songSort = if (sortable) sorts[browseId] ?: SongSort.DEFAULT else SongSort.DEFAULT,
+            onSort = if (sortable) ({ sortOpen = true }) else null,
+            onMore = { menuOpen = true },
             page = page,
             title = page?.title ?: initialTitle,
             subtitle = page?.subtitle ?: initialSubtitle,
@@ -152,6 +169,18 @@ fun TvDetailScreen(
             onDismiss = { menuSong = null },
         )
     }
+    if (sortOpen) TvSongSortDialog(browseId = browseId, onDismiss = { sortOpen = false })
+    if (menuOpen) {
+        TvPlaylistMenuDialog(
+            title = page?.title ?: initialTitle,
+            songs = (page?.songs as? UiState.Success)?.data.orEmpty(),
+            editable = viewModel.editablePlaylist(browseId),
+            viewModel = viewModel,
+            mediaController = mediaController,
+            onDismiss = { menuOpen = false },
+            onDeleted = onBack,
+        )
+    }
 }
 
 /**
@@ -163,6 +192,9 @@ fun TvDetailScreen(
  */
 @Composable
 private fun TvReleaseContent(
+    songSort: SongSort,
+    onSort: (() -> Unit)?,
+    onMore: () -> Unit,
     page: DetailPage?,
     title: String,
     subtitle: String,
@@ -179,7 +211,9 @@ private fun TvReleaseContent(
     modifier: Modifier = Modifier,
 ) {
     val songsState = page?.songs
-    val songs = (songsState as? UiState.Success)?.data.orEmpty()
+    val songs = remember(songsState, songSort) {
+        (songsState as? UiState.Success)?.data.orEmpty().sortedForDetail(songSort)
+    }
     val suggested = page?.suggestedSongs.orEmpty()
     val numbered = type == BrowseType.ALBUM
     val listState = rememberLazyListState()
@@ -219,6 +253,9 @@ private fun TvReleaseContent(
                     onPlay = { onPlay(songs, 0) },
                     onShuffle = { onShuffle(songs) },
                     onActionsFocused = { scope.launch { listState.animateScrollToItem(0) } },
+                    onSort = onSort,
+                    onMore = onMore.takeIf { page != null },
+                    source = playlistSourceLogo(page?.browseId).takeIf { type == BrowseType.PLAYLIST },
                 )
             }
 
@@ -318,6 +355,9 @@ private fun TvReleaseHeader(
     onPlay: () -> Unit,
     onShuffle: () -> Unit,
     onActionsFocused: () -> Unit,
+    onSort: (() -> Unit)?,
+    onMore: (() -> Unit)?,
+    source: DrawableResource?,
 ) {
     Row(
         modifier = Modifier
@@ -344,15 +384,19 @@ private fun TvReleaseHeader(
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
-            if (subtitle.isNotBlank()) {
+            if (subtitle.isNotBlank() || source != null) {
                 Spacer(Modifier.height(5.dp))
-                Text(
-                    text = subtitle,
-                    style = TvType.Body.copy(fontSize = 16.sp, fontWeight = FontWeight.W600),
-                    color = TvGlass.AppleRed,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    // Which service the playlist lives on, as the phone's badge says it.
+                    if (source != null) SourceBadge(source, size = 16.dp, tint = TvGlass.TextSecondary)
+                    Text(
+                        text = subtitle,
+                        style = TvType.Body.copy(fontSize = 16.sp, fontWeight = FontWeight.W600),
+                        color = TvGlass.AppleRed,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
             }
             if (!summary.isNullOrBlank()) {
                 Spacer(Modifier.height(3.dp))
@@ -375,6 +419,8 @@ private fun TvReleaseHeader(
                 onPlay = onPlay,
                 onShuffle = onShuffle,
                 onFocused = onActionsFocused,
+                onSort = onSort,
+                onMore = onMore,
             )
         }
     }
