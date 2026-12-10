@@ -1433,4 +1433,12 @@
     <string name="direct_source_stream">Streaming langsung dari sumber</string>
     <string name="direct_source_stream_subtitle">Putar dari sumber di atas YouTube sejak nada pertama, tanpa beralih di tengah lagu</string>
     <string name="direct_source_stream_in_party">Nonaktif selama kamu di pesta Dengar bersama</string>
+    <string name="home_customize">Sesuaikan Beranda</string>
+    <string name="home_customize_button">Sesuaikan</string>
+    <string name="home_customize_body">Centang bagian yang tampil di Beranda dan seret ke urutan yang Anda suka.</string>
+    <string name="home_customize_reset">Setel ulang ke default</string>
+    <string name="home_your_playlists">Playlist Anda</string>
+    <string name="home_spotify_charts">Spotify Charts</string>
+    <string name="home_spotify_for_you">Rekomendasi Spotify</string>
+    <string name="home_spotify_sign_in">Masuk ke Spotify untuk menambahkan ini</string>
 </resources>

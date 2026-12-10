@@ -297,4 +297,6 @@
     <string name="tv_home_dial_remove">Remove from dial</string>
     <string name="tv_home_dial_unpin">Unpin</string>
     <string name="tv_home_dial_more">More options</string>
+    <string name="tv_home_section_shown">Shown</string>
+    <string name="tv_home_section_hidden">Hidden</string>
 </resources>

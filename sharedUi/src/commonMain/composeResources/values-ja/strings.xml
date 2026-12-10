@@ -992,4 +992,19 @@
     <string name="bit_perfect_status_lossy">このトラックは非可逆ストリームのため、通常どおり再生されます。可逆トラック（FLAC、Qobuz、ローカルファイル）はビットパーフェクトで再生されます。</string>
     <string name="bit_perfect_status_phone_unsupported">この端末は Android のビットパーフェクト USB モードに対応していません。代わりに USB DAC（ダイレクトドライバ）を使ってください。</string>
     <string name="bit_perfect_status_usb_permission">Laya に DAC への USB アクセスがありません。いったん抜いて差し直し、Android の確認で許可してください。</string>
+    <string name="home_customize">ホームをカスタマイズ</string>
+    <string name="home_customize_button">カスタマイズ</string>
+    <string name="home_customize_body">ホームに表示するセクションにチェックを入れ、ドラッグして好きな順に並べ替えます。</string>
+    <string name="home_customize_reset">初期設定に戻す</string>
+    <string name="home_your_playlists">あなたのプレイリスト</string>
+    <string name="home_spotify_charts">Spotify チャート</string>
+    <string name="home_spotify_for_you">Spotify のおすすめ</string>
+    <string name="home_spotify_sign_in">追加するには Spotify にログインしてください</string>
+    <string name="home_customize_shown">表示中</string>
+    <string name="home_customize_hidden">非表示</string>
+    <string name="home_customize_shown_empty">表示中のセクションはありません。下のリストから追加してください。</string>
+    <string name="home_customize_hidden_empty">すべてのセクションが表示されています。</string>
+    <string name="home_source_youtube">YouTube Music</string>
+    <string name="home_source_library">あなたのライブラリ</string>
+    <string name="home_source_spotify">Spotify</string>
 </resources>

@@ -1000,4 +1000,19 @@
     <string name="bit_perfect_status_lossy">Questo brano è in streaming lossy, quindi viene riprodotto normalmente. I brani lossless (FLAC, Qobuz, file locali) vanno in bit-perfect.</string>
     <string name="bit_perfect_status_phone_unsupported">Questo telefono non offre la modalità USB bit-perfect di Android. Usa invece USB DAC (driver diretto).</string>
     <string name="bit_perfect_status_usb_permission">Laya non ha accesso USB al DAC. Scollegalo e ricollegalo, poi consenti l'accesso quando Android lo chiede.</string>
+    <string name="home_customize">Personalizza Home</string>
+    <string name="home_customize_button">Personalizza</string>
+    <string name="home_customize_body">Spunta le sezioni mostrate in Home e trascinale nell'ordine che preferisci.</string>
+    <string name="home_customize_reset">Ripristina predefinito</string>
+    <string name="home_your_playlists">Le tue playlist</string>
+    <string name="home_spotify_charts">Spotify Charts</string>
+    <string name="home_spotify_for_you">Consigli di Spotify</string>
+    <string name="home_spotify_sign_in">Accedi a Spotify per aggiungerlo</string>
+    <string name="home_customize_shown">Mostrate</string>
+    <string name="home_customize_hidden">Nascoste</string>
+    <string name="home_customize_shown_empty">Nessuna sezione mostrata. Aggiungine una dall'elenco qui sotto.</string>
+    <string name="home_customize_hidden_empty">Tutte le sezioni sono mostrate.</string>
+    <string name="home_source_youtube">YouTube Music</string>
+    <string name="home_source_library">La tua libreria</string>
+    <string name="home_source_spotify">Spotify</string>
 </resources>

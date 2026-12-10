@@ -32,6 +32,12 @@ import androidx.compose.ui.unit.dp
 import androidx.media3.session.MediaController
 import com.music.laya.data.model.BrowseType
 import com.music.laya.data.model.HomeShelf
+import com.music.laya.data.arrangedForHome
+import com.music.laya.data.spotify.SpotifyAccount
+import com.music.laya.data.spotify.SpotifyHomeFeed
+import com.music.laya.data.spotify.libraryPlaylists
+import com.music.laya.data.spotify.withLayaSections
+import com.music.laya.ui.components.playlistSourceLogo
 import com.music.laya.data.model.ShelfItem
 import com.music.laya.data.model.Song
 import com.music.laya.data.model.UiState
@@ -82,6 +88,23 @@ fun TvHomeScreen(
     modifier: Modifier = Modifier,
 ) {
     val homeState by viewModel.home.collectAsState()
+    val sectionOrder by AppSettings.homeSectionOrder.collectAsState()
+    val hiddenSections by AppSettings.homeHiddenSections.collectAsState()
+    var customizing by remember { mutableStateOf(false) }
+    var spotifySignIn by remember { mutableStateOf(false) }
+    // Laya's own rows, as on the phone: the account's playlists, Spotify's charts, Spotify's Home when signed in.
+    val spotifyPlaylists by SpotifyAccount.playlists.collectAsState()
+    val spotifyConnected by SpotifyAccount.connected.collectAsState()
+    val spotifyCharts by SpotifyHomeFeed.charts.collectAsState()
+    val spotifyHome by SpotifyHomeFeed.sections.collectAsState()
+    val libraryForPlaylists by viewModel.library.collectAsState()
+    LaunchedEffect(spotifyConnected) { SpotifyHomeFeed.refresh(spotifyConnected) }
+    val yourPlaylistsTitle = stringResource(R.string.home_your_playlists)
+    val chartsTitle = stringResource(R.string.home_spotify_charts)
+    val fullFeed = (homeState as? UiState.Success)?.data?.withLayaSections(
+        (libraryForPlaylists as? UiState.Success)?.data?.shelves.orEmpty().libraryPlaylists(),
+        spotifyPlaylists, spotifyCharts, spotifyHome, yourPlaylistsTitle, chartsTitle,
+    )
     val loadingMore by viewModel.homeLoadingMore.collectAsState()
     val scope = rememberCoroutineScope()
     var menuSong by remember { mutableStateOf<Song?>(null) }
@@ -146,7 +169,9 @@ fun TvHomeScreen(
                 )
             } else {
                 TvShelfFeed(
-                    shelves = state.data,
+                    // In the order and selection made with Customize Home, as on the phone.
+                    shelves = (fullFeed ?: state.data).arrangedForHome(sectionOrder, hiddenSections),
+                    footer = { TvHomeCustomizeButton(onClick = { customizing = true }) },
                     loadingMore = loadingMore,
                     onNearEnd = { viewModel.loadMoreHome() },
                     onPlaySong = playSong,
@@ -169,6 +194,16 @@ fun TvHomeScreen(
             onDismiss = { menuSong = null },
         )
     }
+    if (customizing) {
+        TvHomeCustomizeDialog(
+            shelves = fullFeed.orEmpty(),
+            spotifyConnected = spotifyConnected,
+            onSpotifySignIn = { spotifySignIn = true },
+            onDismiss = { customizing = false },
+        )
+    }
+    // An inactive Spotify row, selected in Customize Home: Settings' Spotify sign-in, opened here.
+    if (spotifySignIn) com.music.laya.ui.tv.dialogs.TvSpotifyDialog(onDismiss = { spotifySignIn = false })
 }
 
 /** Home's mood chips, one focusable pill each; picking the one already picked returns to all of Home. */
@@ -264,17 +299,7 @@ private fun TvHomeDials(
                     title = stringResource(R.string.tv_home_dial_remove),
                     onClick = { AppSettings.setHiddenFromDial(item.dialId, true); dismiss() },
                 )
-                val browseId = item.browseId
-                if (item.dialKind == DialKind.PLAYLIST && browseId != null) {
-                    TvListRow(
-                        title = stringResource(if (entry.pinned) R.string.tv_home_dial_unpin else R.string.tv_home_dial_pin),
-                        onClick = {
-                            // Pinning brings back a tile taken off the dial.
-                            if (AppSettings.togglePinnedPlaylist(browseId)) AppSettings.setHiddenFromDial(item.dialId, false)
-                            dismiss()
-                        },
-                    )
-                }
+                // No Pin here: pins belong to the Library, not the dial.
                 item.toSong()?.let { song ->
                     TvListRow(title = stringResource(R.string.tv_home_dial_more), onClick = { dismiss(); onSongMenu(song) })
                 }
@@ -352,6 +377,8 @@ internal fun TvShelfFeed(
     loadingMore: Boolean = false,
     onNearEnd: (() -> Unit)? = null,
     header: (@Composable () -> Unit)? = null,
+    /** After the last shelf: Home's Customize button. */
+    footer: (@Composable () -> Unit)? = null,
 ) {
     val listState = rememberLazyListState()
     TvChromeScrollEffect(listState)
@@ -439,6 +466,7 @@ internal fun TvShelfFeed(
                         width = 131.dp,
                         onClick = { onItem(item) },
                         onLongClick = onItemMenu(item),
+                        source = if (shelf.sourceBadges) playlistSourceLogo(item.browseId) else null,
                     )
                 }
             }
@@ -450,6 +478,7 @@ internal fun TvShelfFeed(
                 }
             }
         }
+        if (footer != null) item(key = "footer", contentType = "footer") { footer() }
     }
     }
 }
@@ -466,7 +495,8 @@ internal fun ShelfItem.toSong(): Song? = videoId?.let {
 internal fun browseTypeOf(browseId: String): BrowseType = when {
     browseId.startsWith("UC") || browseId.startsWith("FEmusic_artist") -> BrowseType.ARTIST
     browseId.startsWith("MPRE") || browseId.startsWith("FEmusic_album") -> BrowseType.ALBUM
-    browseId.startsWith("VL") || browseId.startsWith("PL") || browseId.startsWith("RD") || browseId == "LM" -> BrowseType.PLAYLIST
+    browseId.startsWith("spotify:playlist:") || browseId.startsWith("local:playlist:") ||
+        browseId.startsWith("VL") || browseId.startsWith("PL") || browseId.startsWith("RD") || browseId == "LM" -> BrowseType.PLAYLIST
     else -> BrowseType.OTHER
 }
 

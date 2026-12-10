@@ -296,4 +296,7 @@
     <string name="tv_home_dial_remove">Dial\'dan kaldır</string>
     <string name="tv_home_dial_unpin">Sabitlemeyi kaldır</string>
     <string name="tv_home_dial_more">Diğer seçenekler</string>
+    <string name="tv_settings_home_dial_grid">3 × %1$d</string>
+    <string name="tv_home_section_shown">Gösterilen</string>
+    <string name="tv_home_section_hidden">Gizli</string>
 </resources>

@@ -1000,4 +1000,19 @@
     <string name="bit_perfect_status_lossy">הרצועה הזו היא סטרים עם אובדן נתונים, ולכן היא מתנגנת כרגיל. רק רצועות Lossless (FLAC, Qobuz, קבצים מקומיים) מתנגנות ב-Bit-perfect.</string>
     <string name="bit_perfect_status_phone_unsupported">הטלפון הזה לא מציע מצב USB Bit-perfect של Android. השתמשו ב-USB DAC (דרייבר ישיר) במקום.</string>
     <string name="bit_perfect_status_usb_permission">ל-Laya אין גישת USB ל-DAC. נתקו אותו וחברו מחדש, ואשרו גישה כש-Android ישאל.</string>
+    <string name="home_customize">התאמת מסך הבית</string>
+    <string name="home_customize_button">התאמה</string>
+    <string name="home_customize_body">סמנו את הקטעים שיוצגו במסך הבית וגררו אותם לסדר הרצוי.</string>
+    <string name="home_customize_reset">איפוס לברירת מחדל</string>
+    <string name="home_your_playlists">הפלייליסטים שלך</string>
+    <string name="home_spotify_charts">Spotify Charts</string>
+    <string name="home_spotify_for_you">המלצות Spotify</string>
+    <string name="home_spotify_sign_in">התחברו ל-Spotify כדי להוסיף את זה</string>
+    <string name="home_customize_shown">מוצגים</string>
+    <string name="home_customize_hidden">מוסתרים</string>
+    <string name="home_customize_shown_empty">אין קטעים מוצגים. הוסיפו אחד מהרשימה למטה.</string>
+    <string name="home_customize_hidden_empty">כל הקטעים מוצגים.</string>
+    <string name="home_source_youtube">YouTube Music</string>
+    <string name="home_source_library">הספרייה שלך</string>
+    <string name="home_source_spotify">Spotify</string>
 </resources>

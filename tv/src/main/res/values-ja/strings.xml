@@ -295,4 +295,7 @@
     <string name="tv_home_dial_remove">ダイヤルから削除</string>
     <string name="tv_home_dial_unpin">固定を解除</string>
     <string name="tv_home_dial_more">その他のオプション</string>
+    <string name="tv_settings_home_dial_grid">3 × %1$d</string>
+    <string name="tv_home_section_shown">表示中</string>
+    <string name="tv_home_section_hidden">非表示</string>
 </resources>

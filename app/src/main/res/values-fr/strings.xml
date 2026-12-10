@@ -1457,4 +1457,12 @@
     <string name="direct_source_stream">Lecture directe depuis la source</string>
     <string name="direct_source_stream_subtitle">Lit depuis les sources au-dessus de YouTube dès la première note, sans changement en cours de morceau</string>
     <string name="direct_source_stream_in_party">Désactivé pendant une session Écouter ensemble</string>
+    <string name="home_customize">Personnaliser l\'accueil</string>
+    <string name="home_customize_button">Personnaliser</string>
+    <string name="home_customize_body">Cochez les sections affichées sur l\'accueil et faites-les glisser dans l\'ordre souhaité.</string>
+    <string name="home_customize_reset">Réinitialiser par défaut</string>
+    <string name="home_your_playlists">Vos playlists</string>
+    <string name="home_spotify_charts">Spotify Charts</string>
+    <string name="home_spotify_for_you">Recommandations Spotify</string>
+    <string name="home_spotify_sign_in">Connectez-vous à Spotify pour ajouter ceci</string>
 </resources>

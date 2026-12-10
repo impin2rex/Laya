@@ -992,4 +992,19 @@
     <string name="bit_perfect_status_lossy">Bài này là luồng nén mất dữ liệu nên phát như bình thường. Bài lossless (FLAC, Qobuz, tệp cục bộ) sẽ phát bit-perfect.</string>
     <string name="bit_perfect_status_phone_unsupported">Điện thoại này không hỗ trợ chế độ USB bit-perfect của Android. Hãy dùng USB DAC (trình điều khiển trực tiếp).</string>
     <string name="bit_perfect_status_usb_permission">Laya không có quyền truy cập USB vào DAC. Hãy rút ra cắm lại, rồi cho phép khi Android hỏi.</string>
+    <string name="home_customize">Tùy chỉnh Trang chủ</string>
+    <string name="home_customize_button">Tùy chỉnh</string>
+    <string name="home_customize_body">Chọn các mục hiển thị trên Trang chủ và kéo để sắp xếp theo ý bạn.</string>
+    <string name="home_customize_reset">Đặt lại mặc định</string>
+    <string name="home_your_playlists">Danh sách phát của bạn</string>
+    <string name="home_spotify_charts">Spotify Charts</string>
+    <string name="home_spotify_for_you">Đề xuất từ Spotify</string>
+    <string name="home_spotify_sign_in">Đăng nhập Spotify để thêm mục này</string>
+    <string name="home_customize_shown">Hiển thị</string>
+    <string name="home_customize_hidden">Đã ẩn</string>
+    <string name="home_customize_shown_empty">Chưa có mục nào hiển thị. Hãy thêm từ danh sách bên dưới.</string>
+    <string name="home_customize_hidden_empty">Tất cả mục đều đang hiển thị.</string>
+    <string name="home_source_youtube">YouTube Music</string>
+    <string name="home_source_library">Thư viện của bạn</string>
+    <string name="home_source_spotify">Spotify</string>
 </resources>

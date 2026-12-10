@@ -167,11 +167,10 @@ private fun ArtistPage(
     menu?.let { entry -> DialEntryMenu(entry, onMore, onDismiss = { menu = null }) }
 }
 
-/** A tile's long press: take it off the dial, pin or unpin a playlist, or the item's own menu. */
+/** A tile's long press: take it off the dial, or the item's own menu. Pins are the Library's, not the dial's. */
 @Composable
 private fun DialEntryMenu(entry: DialEntry, onMore: ((ShelfItem) -> Unit)?, onDismiss: () -> Unit) {
     val item = entry.item
-    val pinnable = item.dialKind == DialKind.PLAYLIST && item.browseId != null
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(item.title, maxLines = 2) },
@@ -179,15 +178,6 @@ private fun DialEntryMenu(entry: DialEntry, onMore: ((ShelfItem) -> Unit)?, onDi
             androidx.compose.foundation.layout.Column {
                 TextButton(onClick = { AppSettings.setHiddenFromDial(item.dialId, true); onDismiss() }) {
                     Text(stringResource(Res.string.home_dial_remove))
-                }
-                if (pinnable) {
-                    TextButton(onClick = {
-                        // Pinning brings back a tile taken off the dial.
-                        if (AppSettings.togglePinnedPlaylist(item.browseId!!)) AppSettings.setHiddenFromDial(item.dialId, false)
-                        onDismiss()
-                    }) {
-                        Text(stringResource(if (entry.pinned) Res.string.home_dial_unpin else Res.string.home_dial_pin))
-                    }
                 }
                 if (onMore != null) {
                     TextButton(onClick = { onDismiss(); onMore(item) }) { Text(stringResource(Res.string.home_dial_more)) }

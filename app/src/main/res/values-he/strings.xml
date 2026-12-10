@@ -1458,4 +1458,12 @@
     <string name="direct_source_stream">הזרמה ישירה מהמקור</string>
     <string name="direct_source_stream_subtitle">ניגון ממקורות שמעל YouTube מהצליל הראשון, בלי החלפה באמצע השיר</string>
     <string name="direct_source_stream_in_party">כבוי בזמן שאתה במסיבת להאזין ביחד</string>
+    <string name="home_customize">התאמת מסך הבית</string>
+    <string name="home_customize_button">התאמה</string>
+    <string name="home_customize_body">סמנו את הקטעים שיוצגו במסך הבית וגררו אותם לסדר הרצוי.</string>
+    <string name="home_customize_reset">איפוס לברירת מחדל</string>
+    <string name="home_your_playlists">הפלייליסטים שלך</string>
+    <string name="home_spotify_charts">Spotify Charts</string>
+    <string name="home_spotify_for_you">המלצות Spotify</string>
+    <string name="home_spotify_sign_in">התחברו ל-Spotify כדי להוסיף את זה</string>
 </resources>

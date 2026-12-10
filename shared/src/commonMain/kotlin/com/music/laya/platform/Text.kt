@@ -12,3 +12,9 @@ expect fun monthName(month: Int): String
 
 /** [epochMs] as a date and time in the device's language, medium date and short time ("21 Nov 2026, 14:30"). */
 expect fun localDateTime(epochMs: Long): String
+
+/**
+ * The device's region (two-letter ISO code) as set in the system, not the app's own language choice — "IN" for
+ * an Indian phone even with Laya in plain English. Null when the system names none.
+ */
+expect fun deviceRegion(): String?

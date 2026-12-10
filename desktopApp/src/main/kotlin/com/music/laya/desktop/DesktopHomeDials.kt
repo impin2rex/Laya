@@ -99,7 +99,6 @@ private fun rememberDesktopHomeDials(
     val source by AppSettings.homeDialSource.collectAsState()
     val withArtists by AppSettings.homeArtistDial.collectAsState()
     val hidden by AppSettings.hiddenFromDial.collectAsState()
-    val pinnedIds by AppSettings.pinnedPlaylists.collectAsState()
     val artistOrder by AppSettings.homeArtistDialOrder.collectAsState()
     val rows by AppSettings.homeDialRows.collectAsState()
     val round by HomeDialRounds.round.collectAsState()
@@ -111,9 +110,6 @@ private fun rememberDesktopHomeDials(
     }
     val mostPlayed = remember(stats) { stats?.songs.orEmpty().map { it.song.toShelfItem() } }
     val libraryItems = remember(library) { library?.shelves.orEmpty().flatMap { it.items } }
-    val pins = remember(pinnedIds, libraryItems) {
-        pinnedIds.mapNotNull { id -> libraryItems.firstOrNull { it.browseId == id } }
-    }
     val key = "$source|$withArtists"
     val live = remember(source, shelves, recents, mostPlayed, hidden, withArtists) {
         SpeedDial.pool(source, shelves, recents, mostPlayed, hidden, withArtists)
@@ -135,17 +131,17 @@ private fun rememberDesktopHomeDials(
 
     val newReleases = remember(shelves) { SpeedDial.newReleaseIds(shelves) }
     val pageSize = rows * SpeedDial.COLUMNS
-    val speedDial = remember(pins, dealtSpeed, saved, live, hidden, newReleases, pageSize, key) {
+    val speedDial = remember(dealtSpeed, saved, live, hidden, newReleases, pageSize, key) {
         val dealt = dealtSpeed?.takeIf { it.key == key }?.items ?: saved ?: live
-        val dialPins = if (withArtists) pins.filterNot { it.dialKind == DialKind.ARTIST } else pins
-        SpeedDial.entries(dialPins, dealt.filterNot { it.dialId in hidden }, live, pageSize, newReleases)
+        // Pins belong to the Library only; the dial is the round's deal.
+        SpeedDial.entries(emptyList(), dealt.filterNot { it.dialId in hidden }, live, pageSize, newReleases)
     }
     val artists = remember(stats, libraryItems, shelves, hidden, artistOrder) {
         val played = stats?.artists.orEmpty().map { RankedEntry(it.title, it.subtitle, it.artworkUrl, it.browseId, it.ms, it.plays) }
         ArtistDial.tiles(played, libraryItems, shelves.flatMap { it.items }, hidden, artistOrder).map { DialEntry(it) }
     }
-    val lucky = remember(recents, mostPlayed, shelves, pins) {
-        (recents + mostPlayed + shelves.filter { SpeedDial.shelfRank(it.title) <= 3 }.flatMap { it.items } + pins)
+    val lucky = remember(recents, mostPlayed, shelves) {
+        (recents + mostPlayed + shelves.filter { SpeedDial.shelfRank(it.title) <= 3 }.flatMap { it.items })
             .filter { it.dialKind == DialKind.TRACK || it.dialKind == DialKind.PLAYLIST }
             .distinctBy { it.dialId }
     }
@@ -352,7 +348,7 @@ private fun DialTile(
     }
 }
 
-/** A tile's right-click: take it off the dial, pin or unpin a playlist, or a track's own menu. */
+/** A tile's right-click: take it off the dial, or a track's own menu. Pins are the Library's, not the dial's. */
 @Composable
 private fun DialEntryMenu(expanded: Boolean, entry: DialEntry, onMore: ((ShelfItem) -> Unit)?, onDismiss: () -> Unit) {
     val item = entry.item
@@ -361,19 +357,6 @@ private fun DialEntryMenu(expanded: Boolean, entry: DialEntry, onMore: ((ShelfIt
             text = { Text(DesktopStrings["home_dial_remove", "Remove from dial"]) },
             onClick = { onDismiss(); AppSettings.setHiddenFromDial(item.dialId, true) },
         )
-        val browseId = item.browseId
-        if (item.dialKind == DialKind.PLAYLIST && browseId != null) {
-            DropdownMenuItem(
-                text = {
-                    Text(if (entry.pinned) DesktopStrings["home_dial_unpin", "Unpin"] else DesktopStrings["home_dial_pin", "Pin"])
-                },
-                onClick = {
-                    onDismiss()
-                    // Pinning brings back a tile taken off the dial.
-                    if (AppSettings.togglePinnedPlaylist(browseId)) AppSettings.setHiddenFromDial(item.dialId, false)
-                },
-            )
-        }
         if (onMore != null && item.videoId != null) {
             DropdownMenuItem(
                 text = { Text(DesktopStrings["home_dial_more", "More options"]) },

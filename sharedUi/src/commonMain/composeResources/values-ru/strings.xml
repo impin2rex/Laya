@@ -1012,4 +1012,19 @@
     <string name="bit_perfect_status_lossy">Этот трек — поток с потерями, поэтому он играет как обычно. Треки без потерь (FLAC, Qobuz, локальные файлы) играют в режиме bit-perfect.</string>
     <string name="bit_perfect_status_phone_unsupported">Этот телефон не поддерживает bit-perfect режим USB в Android. Используйте USB DAC (прямой драйвер).</string>
     <string name="bit_perfect_status_usb_permission">У Laya нет USB-доступа к DAC. Отключите его и подключите снова, затем разрешите доступ, когда Android спросит.</string>
+    <string name="home_customize">Настроить главную</string>
+    <string name="home_customize_button">Настроить</string>
+    <string name="home_customize_body">Отметьте разделы, которые показывает главная, и перетащите их в нужном порядке.</string>
+    <string name="home_customize_reset">Сбросить по умолчанию</string>
+    <string name="home_your_playlists">Ваши плейлисты</string>
+    <string name="home_spotify_charts">Чарты Spotify</string>
+    <string name="home_spotify_for_you">Рекомендации Spotify</string>
+    <string name="home_spotify_sign_in">Войдите в Spotify, чтобы добавить это</string>
+    <string name="home_customize_shown">Показаны</string>
+    <string name="home_customize_hidden">Скрыты</string>
+    <string name="home_customize_shown_empty">Нет показанных разделов. Добавьте один из списка ниже.</string>
+    <string name="home_customize_hidden_empty">Показаны все разделы.</string>
+    <string name="home_source_youtube">YouTube Music</string>
+    <string name="home_source_library">Ваша библиотека</string>
+    <string name="home_source_spotify">Spotify</string>
 </resources>

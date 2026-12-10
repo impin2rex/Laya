@@ -298,4 +298,7 @@
     <string name="tv_home_dial_remove">Убрать с панели</string>
     <string name="tv_home_dial_unpin">Открепить</string>
     <string name="tv_home_dial_more">Другие действия</string>
+    <string name="tv_settings_home_dial_grid">3 × %1$d</string>
+    <string name="tv_home_section_shown">Показаны</string>
+    <string name="tv_home_section_hidden">Скрыты</string>
 </resources>

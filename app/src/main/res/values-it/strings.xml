@@ -1395,4 +1395,12 @@
     <string name="direct_source_stream">Streaming diretto dalla fonte</string>
     <string name="direct_source_stream_subtitle">Riproduci dalle fonti sopra YouTube dalla prima nota, senza cambi a metà brano</string>
     <string name="direct_source_stream_in_party">Disattivato mentre sei in una sessione Ascoltare insieme</string>
+    <string name="home_customize">Personalizza Home</string>
+    <string name="home_customize_button">Personalizza</string>
+    <string name="home_customize_body">Spunta le sezioni mostrate in Home e trascinale nell\'ordine che preferisci.</string>
+    <string name="home_customize_reset">Ripristina predefinito</string>
+    <string name="home_your_playlists">Le tue playlist</string>
+    <string name="home_spotify_charts">Spotify Charts</string>
+    <string name="home_spotify_for_you">Consigli di Spotify</string>
+    <string name="home_spotify_sign_in">Accedi a Spotify per aggiungerlo</string>
 </resources>

@@ -122,6 +122,9 @@ object SpotifyCanvasQuery {
         private val fetch: (String) -> String?,
         private val now: () -> Long = ::currentTimeMillis,
         private val maxScripts: Int = 8,
+        /** Which query's hash to look for, and the one to use when it can't be found. */
+        private val operation: String = OPERATION,
+        private val fallback: String = KNOWN_CANVAS_HASH,
     ) {
         @Volatile private var hash: String? = null
         @Volatile private var checkedAt = 0L
@@ -133,12 +136,12 @@ object SpotifyCanvasQuery {
                 val current = hash
                 val age = now() - checkedAt
                 if (!forceRefresh && checkedAt != 0L && age < (if (current != null) FOUND_TTL_MS else MISSED_TTL_MS)) {
-                    return@synchronized current ?: KNOWN_CANVAS_HASH
+                    return@synchronized current ?: fallback
                 }
                 checkedAt = now()
                 val found = lookUp()
                 if (found != null) hash = found
-                hash ?: KNOWN_CANVAS_HASH
+                hash ?: fallback
             }
         }
 
@@ -146,7 +149,7 @@ object SpotifyCanvasQuery {
             val html = fetch("https://open.spotify.com/") ?: return null
             for (script in webPlayerScripts(html).take(maxScripts)) {
                 val body = fetch(script) ?: continue
-                findQueryHash(body)?.let { return it }
+                findQueryHash(body, operation)?.let { return it }
             }
             return null
         }

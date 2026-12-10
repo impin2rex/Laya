@@ -1308,4 +1308,12 @@
     <string name="direct_source_stream">Direct Source Stream</string>
     <string name="direct_source_stream_subtitle">Play from sources above YouTube from the first note, no mid-song swap</string>
     <string name="direct_source_stream_in_party">Off while you\'re in a Listen Together party</string>
+    <string name="home_customize">Customize Home</string>
+    <string name="home_customize_button">Customize</string>
+    <string name="home_customize_body">Tick the sections Home shows and drag them into the order you like.</string>
+    <string name="home_customize_reset">Reset to default</string>
+    <string name="home_your_playlists">Your playlists</string>
+    <string name="home_spotify_charts">Spotify Charts</string>
+    <string name="home_spotify_for_you">Spotify recommendations</string>
+    <string name="home_spotify_sign_in">Sign in to Spotify to add this</string>
 </resources>

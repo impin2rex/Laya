@@ -299,4 +299,19 @@
     <string name="lyrics_share_making_video">Video hazırlanıyor…</string>
     <string name="top_result">En iyi sonuç</string>
     <string name="something_went_wrong">Bir şeyler ters gitti</string>
+    <string name="home_customize">Ana sayfayı özelleştir</string>
+    <string name="home_customize_button">Özelleştir</string>
+    <string name="home_customize_body">Ana sayfada gösterilecek bölümleri işaretle ve istediğin sıraya sürükle.</string>
+    <string name="home_customize_reset">Varsayılana sıfırla</string>
+    <string name="home_your_playlists">Çalma listelerin</string>
+    <string name="home_spotify_charts">Spotify Charts</string>
+    <string name="home_spotify_for_you">Spotify önerileri</string>
+    <string name="home_spotify_sign_in">Bunu eklemek için Spotify'a giriş yap</string>
+    <string name="home_customize_shown">Gösterilen</string>
+    <string name="home_customize_hidden">Gizli</string>
+    <string name="home_customize_shown_empty">Gösterilen bölüm yok. Aşağıdaki listeden ekle.</string>
+    <string name="home_customize_hidden_empty">Tüm bölümler gösteriliyor.</string>
+    <string name="home_source_youtube">YouTube Music</string>
+    <string name="home_source_library">Kitaplığın</string>
+    <string name="home_source_spotify">Spotify</string>
 </resources>

@@ -299,4 +299,19 @@
     <string name="lyrics_share_making_video">Making the video…</string>
     <string name="top_result">Top result</string>
     <string name="something_went_wrong">Something went wrong</string>
+    <string name="home_customize">Customize Home</string>
+    <string name="home_customize_button">Customize</string>
+    <string name="home_customize_body">Tick the sections Home shows and drag them into the order you like.</string>
+    <string name="home_customize_reset">Reset to default</string>
+    <string name="home_your_playlists">Your playlists</string>
+    <string name="home_spotify_charts">Spotify Charts</string>
+    <string name="home_spotify_for_you">Spotify recommendations</string>
+    <string name="home_spotify_sign_in">Sign in to Spotify to add this</string>
+    <string name="home_customize_shown">Shown</string>
+    <string name="home_customize_hidden">Hidden</string>
+    <string name="home_customize_shown_empty">No section is shown. Add one from the list below.</string>
+    <string name="home_customize_hidden_empty">Every section is shown.</string>
+    <string name="home_source_youtube">YouTube Music</string>
+    <string name="home_source_library">Your library</string>
+    <string name="home_source_spotify">Spotify</string>
 </resources>

@@ -1456,4 +1456,12 @@
     <string name="direct_source_stream">सीधे सोर्स से स्ट्रीम</string>
     <string name="direct_source_stream_subtitle">पहले सुर से ही YouTube से ऊपर के सोर्स से चलाएं, गाने के बीच में बदलाव नहीं</string>
     <string name="direct_source_stream_in_party">साथ में सुनें पार्टी में रहते समय बंद</string>
+    <string name="home_customize">होम कस्टमाइज़ करें</string>
+    <string name="home_customize_button">कस्टमाइज़ करें</string>
+    <string name="home_customize_body">होम पर दिखने वाले सेक्शन चुनें और उन्हें अपनी पसंद के क्रम में खींचें।</string>
+    <string name="home_customize_reset">डिफ़ॉल्ट पर रीसेट करें</string>
+    <string name="home_your_playlists">आपकी प्लेलिस्ट</string>
+    <string name="home_spotify_charts">Spotify चार्ट</string>
+    <string name="home_spotify_for_you">Spotify सुझाव</string>
+    <string name="home_spotify_sign_in">इसे जोड़ने के लिए Spotify में साइन इन करें</string>
 </resources>

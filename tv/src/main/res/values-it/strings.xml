@@ -297,4 +297,7 @@
     <string name="tv_home_dial_remove">Rimuovi dal dial</string>
     <string name="tv_home_dial_unpin">Sblocca</string>
     <string name="tv_home_dial_more">Altre opzioni</string>
+    <string name="tv_settings_home_dial_grid">3 × %1$d</string>
+    <string name="tv_home_section_shown">Mostrate</string>
+    <string name="tv_home_section_hidden">Nascoste</string>
 </resources>

@@ -992,4 +992,19 @@
     <string name="bit_perfect_status_lossy">แทร็กนี้เป็นสตรีมแบบสูญเสียข้อมูล จึงเล่นตามปกติ แทร็กแบบไม่สูญเสียข้อมูล (FLAC, Qobuz, ไฟล์ในเครื่อง) จะเล่นแบบ bit-perfect</string>
     <string name="bit_perfect_status_phone_unsupported">โทรศัพท์เครื่องนี้ไม่รองรับโหมด USB bit-perfect ของ Android ให้ใช้ USB DAC (ไดรเวอร์โดยตรง) แทน</string>
     <string name="bit_perfect_status_usb_permission">Laya ไม่มีสิทธิ์เข้าถึง DAC ผ่าน USB ถอดแล้วเสียบใหม่ จากนั้นอนุญาตเมื่อ Android ถาม</string>
+    <string name="home_customize">ปรับแต่งหน้าหลัก</string>
+    <string name="home_customize_button">ปรับแต่ง</string>
+    <string name="home_customize_body">เลือกส่วนที่จะแสดงในหน้าหลัก แล้วลากเพื่อจัดลำดับตามต้องการ</string>
+    <string name="home_customize_reset">รีเซ็ตเป็นค่าเริ่มต้น</string>
+    <string name="home_your_playlists">เพลย์ลิสต์ของคุณ</string>
+    <string name="home_spotify_charts">Spotify Charts</string>
+    <string name="home_spotify_for_you">คำแนะนำจาก Spotify</string>
+    <string name="home_spotify_sign_in">ลงชื่อเข้าใช้ Spotify เพื่อเพิ่มส่วนนี้</string>
+    <string name="home_customize_shown">แสดง</string>
+    <string name="home_customize_hidden">ซ่อน</string>
+    <string name="home_customize_shown_empty">ไม่มีส่วนที่แสดง เพิ่มจากรายการด้านล่าง</string>
+    <string name="home_customize_hidden_empty">แสดงทุกส่วนแล้ว</string>
+    <string name="home_source_youtube">YouTube Music</string>
+    <string name="home_source_library">คลังเพลงของคุณ</string>
+    <string name="home_source_spotify">Spotify</string>
 </resources>

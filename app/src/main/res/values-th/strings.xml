@@ -1439,4 +1439,12 @@
     <string name="direct_source_stream">สตรีมตรงจากแหล่งที่มา</string>
     <string name="direct_source_stream_subtitle">เล่นจากแหล่งที่อยู่เหนือ YouTube ตั้งแต่โน้ตแรก ไม่สลับกลางเพลง</string>
     <string name="direct_source_stream_in_party">ปิดอยู่ขณะอยู่ในปาร์ตี้ฟังด้วยกัน</string>
+    <string name="home_customize">ปรับแต่งหน้าหลัก</string>
+    <string name="home_customize_button">ปรับแต่ง</string>
+    <string name="home_customize_body">เลือกส่วนที่จะแสดงในหน้าหลัก แล้วลากเพื่อจัดลำดับตามต้องการ</string>
+    <string name="home_customize_reset">รีเซ็ตเป็นค่าเริ่มต้น</string>
+    <string name="home_your_playlists">เพลย์ลิสต์ของคุณ</string>
+    <string name="home_spotify_charts">Spotify Charts</string>
+    <string name="home_spotify_for_you">คำแนะนำจาก Spotify</string>
+    <string name="home_spotify_sign_in">ลงชื่อเข้าใช้ Spotify เพื่อเพิ่มส่วนนี้</string>
 </resources>

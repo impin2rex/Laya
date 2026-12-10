@@ -299,4 +299,19 @@
     <string name="lyrics_share_making_video">Creazione del video…</string>
     <string name="top_result">Risultato migliore</string>
     <string name="something_went_wrong">Qualcosa è andato storto</string>
+    <string name="home_customize">Personalizza Home</string>
+    <string name="home_customize_button">Personalizza</string>
+    <string name="home_customize_body">Spunta le sezioni mostrate in Home e trascinale nell'ordine che preferisci.</string>
+    <string name="home_customize_reset">Ripristina predefinito</string>
+    <string name="home_your_playlists">Le tue playlist</string>
+    <string name="home_spotify_charts">Spotify Charts</string>
+    <string name="home_spotify_for_you">Consigli di Spotify</string>
+    <string name="home_spotify_sign_in">Accedi a Spotify per aggiungerlo</string>
+    <string name="home_customize_shown">Mostrate</string>
+    <string name="home_customize_hidden">Nascoste</string>
+    <string name="home_customize_shown_empty">Nessuna sezione mostrata. Aggiungine una dall'elenco qui sotto.</string>
+    <string name="home_customize_hidden_empty">Tutte le sezioni sono mostrate.</string>
+    <string name="home_source_youtube">YouTube Music</string>
+    <string name="home_source_library">La tua libreria</string>
+    <string name="home_source_spotify">Spotify</string>
 </resources>

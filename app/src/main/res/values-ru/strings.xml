@@ -1488,4 +1488,12 @@
     <string name="direct_source_stream">Прямой поток из источника</string>
     <string name="direct_source_stream_subtitle">Воспроизводить из источников выше YouTube с первой ноты, без смены посреди трека</string>
     <string name="direct_source_stream_in_party">Выключено, пока вы в комнате «Слушать вместе»</string>
+    <string name="home_customize">Настроить главную</string>
+    <string name="home_customize_button">Настроить</string>
+    <string name="home_customize_body">Отметьте разделы, которые показывает главная, и перетащите их в нужном порядке.</string>
+    <string name="home_customize_reset">Сбросить по умолчанию</string>
+    <string name="home_your_playlists">Ваши плейлисты</string>
+    <string name="home_spotify_charts">Чарты Spotify</string>
+    <string name="home_spotify_for_you">Рекомендации Spotify</string>
+    <string name="home_spotify_sign_in">Войдите в Spotify, чтобы добавить это</string>
 </resources>

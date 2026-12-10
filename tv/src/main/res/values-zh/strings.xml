@@ -295,4 +295,7 @@
     <string name="tv_home_dial_remove">从快速拨号移除</string>
     <string name="tv_home_dial_unpin">取消置顶</string>
     <string name="tv_home_dial_more">更多选项</string>
+    <string name="tv_settings_home_dial_grid">3 × %1$d</string>
+    <string name="tv_home_section_shown">已显示</string>
+    <string name="tv_home_section_hidden">已隐藏</string>
 </resources>

@@ -1434,4 +1434,12 @@
     <string name="direct_source_stream">ソースから直接ストリーミング</string>
     <string name="direct_source_stream_subtitle">YouTube より上位のソースから最初の一音で再生し、曲の途中で切り替えません</string>
     <string name="direct_source_stream_in_party">「一緒に聴く」パーティー中はオフ</string>
+    <string name="home_customize">ホームをカスタマイズ</string>
+    <string name="home_customize_button">カスタマイズ</string>
+    <string name="home_customize_body">ホームに表示するセクションにチェックを入れ、ドラッグして好きな順に並べ替えます。</string>
+    <string name="home_customize_reset">初期設定に戻す</string>
+    <string name="home_your_playlists">あなたのプレイリスト</string>
+    <string name="home_spotify_charts">Spotify チャート</string>
+    <string name="home_spotify_for_you">Spotify のおすすめ</string>
+    <string name="home_spotify_sign_in">追加するには Spotify にログインしてください</string>
 </resources>

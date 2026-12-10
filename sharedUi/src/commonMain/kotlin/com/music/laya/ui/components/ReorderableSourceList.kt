@@ -80,9 +80,41 @@ fun ReorderableSourceList(
     rowMinHeight: Dp,
     /** The hairline drawn above each row; part of the row, so of the pitch a drag measures. */
     divider: @Composable () -> Unit,
+) = ReorderableCheckList(
+    order = order,
+    selected = selected,
+    onReorder = onReorder,
+    onToggle = onToggle,
+    label = { it.label },
+    detail = { it.detail },
+    maxHeight = maxHeight,
+    rowMinHeight = rowMinHeight,
+    divider = divider,
+)
+
+/**
+ * [ReorderableSourceList]'s list for anything: rows ticked by [selected], dragged by their handles into a new
+ * order. With [keepOne] the last ticked row can't be unticked (a source list needs one); Customize Home lets
+ * every section go.
+ */
+@Composable
+fun <T> ReorderableCheckList(
+    order: List<T>,
+    selected: Set<T>,
+    onReorder: (List<T>) -> Unit,
+    onToggle: (T) -> Unit,
+    label: (T) -> String,
+    detail: (T) -> String?,
+    maxHeight: Dp,
+    rowMinHeight: Dp,
+    divider: @Composable () -> Unit,
+    keepOne: Boolean = true,
+    /** A row that can't be ticked yet (a Spotify row, signed out): dimmed, unticked, and [onUnavailable] on tap. */
+    available: (T) -> Boolean = { true },
+    onUnavailable: (T) -> Unit = {},
 ) {
     var liveOrder by remember(order) { mutableStateOf(order) }
-    var draggedSource by remember { mutableStateOf<LyricsSource?>(null) }
+    var draggedSource by remember { mutableStateOf<T?>(null) }
 
     /** Distance the finger has covered since this gesture began, in pixels. */
     var totalDrag by remember { mutableStateOf(0f) }
@@ -215,12 +247,13 @@ fun ReorderableSourceList(
             // composable*, gesture and all, following that value from slot to
             // slot instead of being torn down and rebuilt in place.
             key(source) {
-                val checked = source in selected
+                val usable = available(source)
+                val checked = usable && source in selected
                 // The last one enabled can't be unticked — see the guard in
                 // [onToggle] — so it reads the same disabled way the toggle
                 // itself already treats it, rather than looking clickable and
                 // silently doing nothing.
-                val toggleable = !checked || selected.size > 1
+                val toggleable = usable && (!keepOne || !checked || selected.size > 1)
                 val dragging = source == draggedSource
                 Column(
                     modifier = Modifier
@@ -250,10 +283,10 @@ fun ReorderableSourceList(
                             .fillMaxWidth()
                             .heightIn(min = rowMinHeight)
                             .clickable(
-                                enabled = toggleable,
+                                enabled = toggleable || !usable,
                                 indication = null,
                                 interactionSource = remember { MutableInteractionSource() },
-                                onClick = { onToggle(source) },
+                                onClick = { if (usable) onToggle(source) else onUnavailable(source) },
                             )
                             .padding(start = 4.dp, end = 16.dp, top = 9.dp, bottom = 9.dp),
                         verticalAlignment = Alignment.CenterVertically,
@@ -301,20 +334,22 @@ fun ReorderableSourceList(
                         )
                         Column(Modifier.weight(1f)) {
                             Text(
-                                text = source.label,
+                                text = label(source),
                                 style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp),
                                 color = MaterialTheme.colorScheme.onSurface
                                     .copy(alpha = if (toggleable) 1f else 0.5f),
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
-                            Text(
-                                text = source.detail,
-                                style = MaterialTheme.typography.bodyMedium.copy(fontSize = 12.sp),
-                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f),
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
+                            detail(source)?.let {
+                                Text(
+                                    text = it,
+                                    style = MaterialTheme.typography.bodyMedium.copy(fontSize = 12.sp),
+                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f),
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
                         }
                         Spacer(Modifier.width(10.dp))
                         if (checked) {

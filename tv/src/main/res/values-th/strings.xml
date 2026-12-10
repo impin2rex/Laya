@@ -295,4 +295,7 @@
     <string name="tv_home_dial_remove">นำออกจากไดอัล</string>
     <string name="tv_home_dial_unpin">เลิกปักหมุด</string>
     <string name="tv_home_dial_more">ตัวเลือกเพิ่มเติม</string>
+    <string name="tv_settings_home_dial_grid">3 × %1$d</string>
+    <string name="tv_home_section_shown">แสดง</string>
+    <string name="tv_home_section_hidden">ซ่อน</string>
 </resources>

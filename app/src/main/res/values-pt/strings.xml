@@ -1458,4 +1458,12 @@
     <string name="direct_source_stream">Transmissão direta da fonte</string>
     <string name="direct_source_stream_subtitle">Toca das fontes acima do YouTube desde a primeira nota, sem troca no meio da música</string>
     <string name="direct_source_stream_in_party">Desativado enquanto você estiver numa festa Ouvir junto</string>
+    <string name="home_customize">Personalizar Início</string>
+    <string name="home_customize_button">Personalizar</string>
+    <string name="home_customize_body">Marque as seções que o Início mostra e arraste para a ordem que preferir.</string>
+    <string name="home_customize_reset">Restaurar padrão</string>
+    <string name="home_your_playlists">Suas playlists</string>
+    <string name="home_spotify_charts">Paradas do Spotify</string>
+    <string name="home_spotify_for_you">Recomendações do Spotify</string>
+    <string name="home_spotify_sign_in">Entre no Spotify para adicionar isto</string>
 </resources>

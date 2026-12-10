@@ -992,4 +992,19 @@
     <string name="bit_perfect_status_lossy">此曲目為有損串流，將正常播放。無損曲目（FLAC、Qobuz、本機檔案）會以位元完美方式播放。</string>
     <string name="bit_perfect_status_phone_unsupported">此手機不支援 Android 的位元完美 USB 模式。請改用 USB DAC（直接驅動）。</string>
     <string name="bit_perfect_status_usb_permission">Laya 沒有 DAC 的 USB 存取權限。請拔下後重新插入，並在 Android 詢問時允許存取。</string>
+    <string name="home_customize">自訂首頁</string>
+    <string name="home_customize_button">自訂</string>
+    <string name="home_customize_body">勾選首頁要顯示的區塊，並拖曳調整順序。</string>
+    <string name="home_customize_reset">恢復預設設定</string>
+    <string name="home_your_playlists">你的播放列表</string>
+    <string name="home_spotify_charts">Spotify 排行榜</string>
+    <string name="home_spotify_for_you">Spotify 推薦</string>
+    <string name="home_spotify_sign_in">登入 Spotify 後即可新增</string>
+    <string name="home_customize_shown">已顯示</string>
+    <string name="home_customize_hidden">已隱藏</string>
+    <string name="home_customize_shown_empty">沒有顯示任何區塊。請從下方清單中新增。</string>
+    <string name="home_customize_hidden_empty">所有區塊均已顯示。</string>
+    <string name="home_source_youtube">YouTube Music</string>
+    <string name="home_source_library">你的音樂庫</string>
+    <string name="home_source_spotify">Spotify</string>
 </resources>

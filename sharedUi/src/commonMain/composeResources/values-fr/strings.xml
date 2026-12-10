@@ -924,7 +924,7 @@
     <string name="home_dial_remove">Retirer du dial</string>
     <string name="home_dial_pin">Épingler</string>
     <string name="home_dial_unpin">Désépingler</string>
-    <string name="home_dial_more">Plus d\'options</string>
+    <string name="home_dial_more">Plus d'options</string>
     <string name="home_for_you">Pour vous</string>
     <string name="back">Retour</string>
     <string name="settings_section_look">Apparence</string>
@@ -1000,4 +1000,19 @@
     <string name="bit_perfect_status_lossy">Ce titre est un flux avec perte, il est donc lu normalement. Les titres sans perte (FLAC, Qobuz, fichiers locaux) passent en bit-perfect.</string>
     <string name="bit_perfect_status_phone_unsupported">Ce téléphone ne propose pas le mode USB bit-perfect d'Android. Utilisez plutôt USB DAC (pilote direct).</string>
     <string name="bit_perfect_status_usb_permission">Laya n'a pas accès à l'USB du DAC. Débranchez-le puis rebranchez-le, et autorisez l'accès quand Android le demande.</string>
+    <string name="home_customize">Personnaliser l'accueil</string>
+    <string name="home_customize_button">Personnaliser</string>
+    <string name="home_customize_body">Cochez les sections affichées sur l'accueil et faites-les glisser dans l'ordre souhaité.</string>
+    <string name="home_customize_reset">Réinitialiser par défaut</string>
+    <string name="home_your_playlists">Vos playlists</string>
+    <string name="home_spotify_charts">Spotify Charts</string>
+    <string name="home_spotify_for_you">Recommandations Spotify</string>
+    <string name="home_spotify_sign_in">Connectez-vous à Spotify pour ajouter ceci</string>
+    <string name="home_customize_shown">Affichées</string>
+    <string name="home_customize_hidden">Masquées</string>
+    <string name="home_customize_shown_empty">Aucune section affichée. Ajoutez-en une depuis la liste ci-dessous.</string>
+    <string name="home_customize_hidden_empty">Toutes les sections sont affichées.</string>
+    <string name="home_source_youtube">YouTube Music</string>
+    <string name="home_source_library">Votre bibliothèque</string>
+    <string name="home_source_spotify">Spotify</string>
 </resources>

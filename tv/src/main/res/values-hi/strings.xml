@@ -296,4 +296,7 @@
     <string name="tv_home_dial_remove">डायल से हटाएं</string>
     <string name="tv_home_dial_unpin">अनपिन करें</string>
     <string name="tv_home_dial_more">और विकल्प</string>
+    <string name="tv_settings_home_dial_grid">3 × %1$d</string>
+    <string name="tv_home_section_shown">दिख रहे हैं</string>
+    <string name="tv_home_section_hidden">छिपे हैं</string>
 </resources>

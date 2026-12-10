@@ -921,7 +921,7 @@
     <string name="home_speed_dial">Speed Dial</string>
     <string name="home_history_tile">Geçmiş</string>
     <string name="home_dial_new">Yeni</string>
-    <string name="home_dial_remove">Dial\'dan kaldır</string>
+    <string name="home_dial_remove">Dial'dan kaldır</string>
     <string name="home_dial_pin">Sabitle</string>
     <string name="home_dial_unpin">Sabitlemeyi kaldır</string>
     <string name="home_dial_more">Diğer seçenekler</string>
@@ -1000,4 +1000,19 @@
     <string name="bit_perfect_status_lossy">Bu parça kayıplı bir yayın, bu yüzden normal çalar. Kayıpsız parçalar (FLAC, Qobuz, yerel dosyalar) bit-perfect çalar.</string>
     <string name="bit_perfect_status_phone_unsupported">Bu telefon Android'in bit-perfect USB modunu desteklemiyor. Bunun yerine USB DAC (doğrudan sürücü) kullan.</string>
     <string name="bit_perfect_status_usb_permission">Laya'nın DAC'a USB erişimi yok. Çıkarıp tekrar tak, Android sorduğunda erişime izin ver.</string>
+    <string name="home_customize">Ana sayfayı özelleştir</string>
+    <string name="home_customize_button">Özelleştir</string>
+    <string name="home_customize_body">Ana sayfada gösterilecek bölümleri işaretle ve istediğin sıraya sürükle.</string>
+    <string name="home_customize_reset">Varsayılana sıfırla</string>
+    <string name="home_your_playlists">Çalma listelerin</string>
+    <string name="home_spotify_charts">Spotify Charts</string>
+    <string name="home_spotify_for_you">Spotify önerileri</string>
+    <string name="home_spotify_sign_in">Bunu eklemek için Spotify'a giriş yap</string>
+    <string name="home_customize_shown">Gösterilen</string>
+    <string name="home_customize_hidden">Gizli</string>
+    <string name="home_customize_shown_empty">Gösterilen bölüm yok. Aşağıdaki listeden ekle.</string>
+    <string name="home_customize_hidden_empty">Tüm bölümler gösteriliyor.</string>
+    <string name="home_source_youtube">YouTube Music</string>
+    <string name="home_source_library">Kitaplığın</string>
+    <string name="home_source_spotify">Spotify</string>
 </resources>
