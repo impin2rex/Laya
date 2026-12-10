@@ -148,7 +148,7 @@
     <string name="voice_search_language">Sesli arama dili</string>
     <string name="voice_search_language_auto">Otomatik</string>
     <string name="voice_search_unavailable">Bu cihazda sesli arama kullanılamıyor</string>
-    <string name="voice_search_permission">Sesle aramak için Ayarlar\'da mikrofona ve konuşma tanımaya izin verin</string>
+    <string name="voice_search_permission">Sesle aramak için Ayarlar'da mikrofona ve konuşma tanımaya izin verin</string>
     <string name="downloaded">İndirildi</string>
     <string name="explore">Keşfet</string>
     <string name="library">Kitaplık</string>
@@ -171,7 +171,7 @@
     <string name="retry">Yeniden dene</string>
     <string name="saved_to_youtube_music">YouTube Music'e kaydedildi</string>
     <string name="search">Ara</string>
-    <string name="search_empty">YouTube Music\'te milyonlarca şarkı arayın.</string>
+    <string name="search_empty">YouTube Music'te milyonlarca şarkı arayın.</string>
     <string name="search_hint">Sanatçılar, Şarkılar, Sözler ve Daha Fazlası</string>
     <string name="selected">Seçildi</string>
     <string name="share">Paylaş</string>
@@ -202,11 +202,11 @@
     <string name="shelf_youtube_charts">YouTube Listeleri</string>
     <string name="show_all">Tümünü göster</string>
     <string name="sign_in">Giriş yap</string>
-    <string name="sign_in_youtube_music">YouTube Music\'e giriş yap</string>
+    <string name="sign_in_youtube_music">YouTube Music'e giriş yap</string>
     <string name="subscriptions">Abonelikler</string>
     <string name="switch_to_grid_view">Izgara görünümüne geç</string>
     <string name="switch_to_list_view">Liste görünümüne geç</string>
-    <string name="your_replay">Replay\'in</string>
+    <string name="your_replay">Replay'in</string>
     <string name="your_listening_experience">Dinleme deneyimin</string>
     <string name="default_replay_holder">Laya dinleyicisi</string>
     <string name="member_since">Üyelik başlangıcı</string>
@@ -273,9 +273,9 @@
     <string name="app_language">Uygulama dili</string>
     <string name="appearance">Görünüm</string>
     <string name="artist_signatures">Sanatçı imzaları</string>
-    <string name="artist_signatures_subtitle">Apple Music\'te başlık logosu yokken el yazısı imza gösterir</string>
-    <string name="artist_signatures_unconfigured">Yapılandırılmadı — API URL\'sini ayarlamak için dokunun</string>
-    <string name="artist_signatures_url">İmza API URL\'si</string>
+    <string name="artist_signatures_subtitle">Apple Music'te başlık logosu yokken el yazısı imza gösterir</string>
+    <string name="artist_signatures_unconfigured">Yapılandırılmadı — API URL'sini ayarlamak için dokunun</string>
+    <string name="artist_signatures_url">İmza API URL'si</string>
     <string name="audio_quality">Ses kalitesi</string>
     <string name="audio_quality_connection">%1$s bağlantısındayken</string>
     <string name="automix">Automix [BETA]</string>
@@ -306,7 +306,7 @@
     <string name="dark">Koyu</string>
     <string name="dolby_atmos">Dolby Atmos</string>
     <string name="dolby_atmos_subtitle">Varsa parçanın daha etkileyici surround versiyonunu oynatır.</string>
-    <string name="dolby_atmos_unavailable">Bu cihaz Atmos\'u desteklemiyor, parçalar normal versiyonda çalınacak</string>
+    <string name="dolby_atmos_unavailable">Bu cihaz Atmos'u desteklemiyor, parçalar normal versiyonda çalınacak</string>
     <string name="dont_repeat_songs">Mevcut oturumda şarkıları tekrar etme</string>
     <string name="dont_repeat_songs_subtitle">AutoPlay bu oturumda zaten çalınmış veya önerilmiş bir şarkıyı önermez</string>
     <string name="download_quality">İndirme kalitesi</string>
@@ -315,7 +315,7 @@
     <string name="download_wifi_only">Yalnızca Wi-Fi üzerinden indir</string>
     <string name="downloads">İndirmeler</string>
     <string name="enable">Etkinleştir</string>
-    <string name="enable_high_performance_confirmation">Yalnızca Laya\'un pil kullanımı Sınırsız olarak ayarlıysa etkinleştirin. Cihaz ısındığında veya pil azaldığında Android yine de yenileme hızını sınırlayabilir.</string>
+    <string name="enable_high_performance_confirmation">Yalnızca Laya'un pil kullanımı Sınırsız olarak ayarlıysa etkinleştirin. Cihaz ısındığında veya pil azaldığında Android yine de yenileme hızını sınırlayabilir.</string>
     <string name="enable_high_performance_title">Yüksek performans modu etkinleştirilsin mi?</string>
     <string name="equalizer">Ekolayzır</string>
     <string name="equalizer_subtitle">Cihazınızın sistem paneli</string>
@@ -334,7 +334,7 @@
     <string name="hide_volume_bar_subtitle">Ses kaydırıcısını ana oynatıcıdan kaldırır</string>
     <string name="high">Yüksek</string>
     <string name="high_performance_active">%1$d Hz istendi. Android gerektiğinde bunu düşürebilir.</string>
-    <string name="high_performance_battery_warning">Önce Laya\'un pil kullanımını Sınırsız olarak ayarlayın. Daha yüksek yenileme hızları daha fazla pil, CPU ve GPU kullanır ve cihazınızı ısıtabilir.</string>
+    <string name="high_performance_battery_warning">Önce Laya'un pil kullanımını Sınırsız olarak ayarlayın. Daha yüksek yenileme hızları daha fazla pil, CPU ve GPU kullanır ve cihazınızı ısıtabilir.</string>
     <string name="high_performance_before_enabling">Etkinleştirmeden önce</string>
     <string name="high_performance_mode">Yüksek performans modu</string>
     <string name="high_performance_subtitle">Tam animasyonlar ve bulanıklık kullanır ve daha yüksek bir ekran yenileme hızı ister</string>
@@ -343,10 +343,10 @@
     <string name="import_data">Verileri içe aktar</string>
     <string name="import_data_subtitle">Bu cihazdaki ayarları ve geçmişi değiştirir</string>
     <string name="in_use">Kullanımda</string>
-    <string name="integrate_spotify_canvas">Spotify Canvas\'ı kur</string>
+    <string name="integrate_spotify_canvas">Spotify Canvas'ı kur</string>
     <string name="language">Dil</string>
     <string name="legacy_mesh_gradient">Klasik ağ gradyanı</string>
-    <string name="legacy_mesh_gradient_subtitle">v1.5\'teki oynatıcı arkasındaki akıcı renk geçişlerini geri getirir</string>
+    <string name="legacy_mesh_gradient_subtitle">v1.5'teki oynatıcı arkasındaki akıcı renk geçişlerini geri getirir</string>
     <string name="light">Açık</string>
     <string name="liquid_glass">Liquid Glass</string>
     <string name="liquid_glass_subtitle">Yüzen gezinme çubuğunda gerçek kırılan cam. Yalnızca Android 12+; daha fazla GPU kullanır.</string>
@@ -367,7 +367,7 @@
     <string name="not_yet">Henüz değil</string>
     <string name="off">Kapalı</string>
     <string name="on_mobile_data">Mobil veride</string>
-    <string name="on_wifi">Wi-Fi\'de</string>
+    <string name="on_wifi">Wi-Fi'de</string>
     <string name="onboarding_back">Geri</string>
     <string name="onboarding_connect_body">Kitaplığınızı, çalma listelerinizi ve miksleri yanınızda taşıyın, arkadaşlarınızla Birlikte Dinle oturumu başlatın.</string>
     <string name="onboarding_connect_title">YouTube hesabınızı bağlayın</string>
@@ -397,7 +397,7 @@
     <string name="refresh_rate">Yenileme hızı</string>
     <string name="replay">Replay</string>
     <string name="replay_genres_disabled_subtitle">Bu kapalıyken Replay tür grafiği gizli kalır</string>
-    <string name="replay_genres_enabled_subtitle">Last.fm\'den bir sanatçının türlerini ister. Yalnızca sanatçı adı gönderilir.</string>
+    <string name="replay_genres_enabled_subtitle">Last.fm'den bir sanatçının türlerini ister. Yalnızca sanatçı adı gönderilir.</string>
     <string name="settings">Ayarlar</string>
     <string name="settings_search_empty">“%1$s” ile eşleşen ayar yok</string>
     <string name="settings_search_hint">Ayarlarda ara</string>
@@ -413,7 +413,7 @@
     <string name="skip_silence_subtitle">Bir saniyeden uzun boşlukları kırp</string>
     <string name="smart_version_alignment">Akıllı ses hizalama</string>
     <string name="smart_version_alignment_subtitle">Tam karşılık gelen çalma anını bulmak için ses dalga biçimlerini analiz eder</string>
-    <string name="song_cache_large_subtitle">Diskte %1$s\'a kadar indirilen sesi tutar. Bu, boş alanının önemli bir kısmını kaplayabilir.</string>
+    <string name="song_cache_large_subtitle">Diskte %1$s'a kadar indirilen sesi tutar. Bu, boş alanının önemli bir kısmını kaplayabilir.</string>
     <string name="song_cache_limit">Şarkı önbelleği sınırı</string>
     <string name="song_cache_limit_subtitle">Anında atlama ve tekrar dinleme için indirilen sesi diskte tutar</string>
     <string name="song_cache_unlimited">Sınırsız</string>
@@ -494,7 +494,7 @@
     <string name="equalizer_tilt">Eğim</string>
     <string name="equalizer_tone">Ton</string>
     <string name="system_equalizer">Sistem ekolayzırı</string>
-    <string name="system_equalizer_footer">Laya\'unkinden sonra, tüm ses oturumunda çalışır. İkisini birden kullanmak ikisini de uygular.</string>
+    <string name="system_equalizer_footer">Laya'unkinden sonra, tüm ses oturumunda çalışır. İkisini birden kullanmak ikisini de uygular.</string>
     <string name="system_equalizer_subtitle">Cihazınızın kendi paneli</string>
     <string name="spotify">Spotify</string>
     <string name="spotify_connect_subtitle">Çalma listelerini yüklemek için oturum açın. Oynatma YouTube Music kullanır.</string>
@@ -507,8 +507,8 @@
     <string name="spotify_library_subtitle">Spotify çalma listeleriniz</string>
     <string name="spotify_canvas_auto_hide">Oynatıcı kontrollerini otomatik gizle</string>
     <string name="spotify_canvas_auto_hide_subtitle">Spotify Canvas oynarken yarım oynatıcıyı 5 saniye sonra daraltır</string>
-    <string name="prioritize_spotify_canvas">Spotify Canvas\'a öncelik ver</string>
-    <string name="prioritize_spotify_canvas_subtitle">Apple Music ve diğer hareketli kapak sağlayıcılarından önce Spotify\'ı dene</string>
+    <string name="prioritize_spotify_canvas">Spotify Canvas'a öncelik ver</string>
+    <string name="prioritize_spotify_canvas_subtitle">Apple Music ve diğer hareketli kapak sağlayıcılarından önce Spotify'ı dene</string>
     <string name="spotify_import_title">Spotify çalma listesini içe aktar</string>
     <string name="spotify_import_description">Herkese açık bir çalma listesi bağlantısı yapıştırın. Şarkılar YouTube Music’de eşleştirilir.</string>
     <string name="spotify_import_description_local">Herkese açık bir çalma listesi bağlantısı yapıştırın. Şarkılar YouTube Music’de eşleştirilir ve bu cihaza kaydedilir.</string>
@@ -526,7 +526,7 @@
     <string name="search_source_addons">Eklentiler</string>
     <string name="remove">Kaldır</string>
     <string name="save">Kaydet</string>
-    <string name="artist_signatures_test_failed">Bu URL\'de API\'ye ulaşılamadı</string>
+    <string name="artist_signatures_test_failed">Bu URL'de API'ye ulaşılamadı</string>
     <string name="artist_signatures_url_hint">https://signatures.example.com</string>
     <string name="sources_order_header">Kaynaklar, bu sırayla denenir</string>
     <string name="sources_order_footer">Bir kaynakta parça yoksa veya ulaşılamıyorsa Laya bir sonrakini dener. YouTube üzerindeki kaynaklar daha iyi bir sürüm döndürdüklerinde onun kaydının yerini alabilir.</string>
@@ -539,8 +539,8 @@
     <string name="source_unrecognised">Laya bu bağlantıyı tanıyamadı</string>
     <string name="source_already_added">Zaten %1$s olarak eklendi</string>
     <string name="add_addon">Eklenti ekle</string>
-    <string name="add_addon_detail">Laya\'u barındırdığınız veya bağlantısını aldığınız bir eklenti sunucusuna yönlendirin</string>
-    <string name="addon_url_description">Eklentinin URL\'sini yapıştırın — kök dizin veya manifest.json. Laya arama ve oynatma yeteneklerini okur.</string>
+    <string name="add_addon_detail">Laya'u barındırdığınız veya bağlantısını aldığınız bir eklenti sunucusuna yönlendirin</string>
+    <string name="addon_url_description">Eklentinin URL'sini yapıştırın — kök dizin veya manifest.json. Laya arama ve oynatma yeteneklerini okur.</string>
     <string name="always_on">Her zaman açık</string>
     <string name="remove_source">Bu kaynağı kaldır</string>
     <string name="test">Test et</string>
@@ -563,18 +563,18 @@
     <string name="listen_together_custom_server_footer">Yerleşik sunucuyu kullanmak için boş bırak. Kendi kopyanı çalıştırıyorsan partideki herkesin aynı adresi göstermesi gerekir.</string>
     <string name="listen_together_custom_server_switch_and_join">Değiştir ve katıl</string>
     <string name="listen_together_custom_server_unreachable_fallback">Özel sunucuya ulaşılamıyor. Varsayılan yedek sunucu kullanılıyor.</string>
-    <string name="listen_together_err_invalid_path">Sunucu URL\'si geçersiz bir yol içeriyor</string>
+    <string name="listen_together_err_invalid_path">Sunucu URL'si geçersiz bir yol içeriyor</string>
     <string name="listen_together_err_invalid_port">Sunucu portu 1 ile 65535 arasında olmalı</string>
-    <string name="listen_together_err_no_fragment">Sunucu URL\'si parça (fragment) içermemeli</string>
-    <string name="listen_together_err_no_path">Sunucu URL\'si yol içermemeli</string>
-    <string name="listen_together_err_no_query">Sunucu URL\'si sorgu parametresi içermemeli</string>
-    <string name="listen_together_err_whitespace">Sunucu URL\'leri boşluk içeremez</string>
+    <string name="listen_together_err_no_fragment">Sunucu URL'si parça (fragment) içermemeli</string>
+    <string name="listen_together_err_no_path">Sunucu URL'si yol içermemeli</string>
+    <string name="listen_together_err_no_query">Sunucu URL'si sorgu parametresi içermemeli</string>
+    <string name="listen_together_err_whitespace">Sunucu URL'leri boşluk içeremez</string>
     <string name="listen_together_full">Bu parti dolu</string>
     <string name="listen_together_host_controls">Kapasiteyi değiştirmek veya dinleyici çıkarmak yalnızca sende</string>
     <string name="listen_together_host_only">Müziği yalnızca ben kontrol ederim</string>
     <string name="listen_together_host_only_subtitle">Diğerleri birlikte dinler ve kendi cihazlarında duraklatabilir</string>
     <string name="listen_together_in_sync">Eşzamanlı · %1$d ms gidiş dönüş</string>
-    <string name="listen_together_invalid_server_url">Geçersiz sunucu URL\'si. Lütfen geçerli bir adres gir (ör. https://your-server.com)</string>
+    <string name="listen_together_invalid_server_url">Geçersiz sunucu URL'si. Lütfen geçerli bir adres gir (ör. https://your-server.com)</string>
     <string name="listen_together_invite_title">Arkadaşlarını partine davet et</string>
     <string name="listen_together_join">Partiye katıl</string>
     <string name="listen_together_join_action">Katıl</string>
@@ -635,7 +635,7 @@
     </plurals>
     <string name="all_time">Tüm zamanlar</string>
     <string name="biggest_day_note">En yoğun günün %2$s dinlemeyle %1$s oldu.</string>
-    <string name="close_replay">Replay\'i Kapat</string>
+    <string name="close_replay">Replay'i Kapat</string>
     <string name="couldnt_draw_picture">Resim oluşturulamadı</string>
     <string name="counted_on_device_with_laya">Bu cihazda Laya ile sayıldı</string>
     <string name="different_albums">Farklı albümler</string>
@@ -662,9 +662,9 @@
     <string name="minutes_grouped_short">%1$s dk</string>
     <string name="minutes_listened">Dinlenen dakika</string>
     <string name="not_enough_listening">Henüz yeterli dinleme yok</string>
-    <string name="not_enough_this_month">Replay\'ini açmak için bu ay birkaç şarkı daha çal.</string>
+    <string name="not_enough_this_month">Replay'ini açmak için bu ay birkaç şarkı daha çal.</string>
     <string name="not_enough_this_week">Replay’inizin kilidini açmak için bu hafta birkaç şarkı daha dinleyin.</string>
-    <string name="play_your_replay">Replay\'ini çal</string>
+    <string name="play_your_replay">Replay'ini çal</string>
     <string name="replay_across"> üzerinde </string>
     <string name="replay_album_end"> ilgini çekti.</string>
     <string name="replay_album_focus">Bir albüm</string>
@@ -673,7 +673,7 @@
     <string name="replay_artist_focus">Bir sanatçı</string>
     <string name="replay_artist_start">Ay boyunca, </string>
     <string name="replay_artist_start_week">Hafta boyunca, </string>
-    <string name="replay_empty_description">Biraz daha dinle, Laya geçmişini bir Replay\'e dönüştürsün.</string>
+    <string name="replay_empty_description">Biraz daha dinle, Laya geçmişini bir Replay'e dönüştürsün.</string>
     <string name="replay_genre_end"> tarzını şekillendirdi.</string>
     <string name="replay_genre_focus">Türlerin</string>
     <string name="replay_genre_start">Birlikte, </string>
@@ -699,11 +699,11 @@
     <string name="replay_this_week">Bu hafta</string>
     <string name="saved">Kaydedildi</string>
     <string name="saved_bang">Kaydedildi!</string>
-    <string name="share_my_replay">Replay\'imi paylaş</string>
+    <string name="share_my_replay">Replay'imi paylaş</string>
     <string name="share_your_lyrics">Şarkı sözü kartını gönder</string>
-    <string name="share_your_replay">Replay\'ini paylaş</string>
+    <string name="share_your_replay">Replay'ini paylaş</string>
     <string name="songs">Şarkılar</string>
-    <string name="tap_share_for_picture">Bir resim oluşturmak için Paylaş\'a dokun</string>
+    <string name="tap_share_for_picture">Bir resim oluşturmak için Paylaş'a dokun</string>
     <string name="this_month">Bu ay</string>
     <string name="this_year">Bu yıl</string>
     <string name="top_album">En çok dinlenen albüm</string>
@@ -725,7 +725,7 @@
     <string name="video_scale_fill">Uzat</string>
     <string name="video_skip_seconds">%1$d saniye</string>
     <string name="independent_volume">Uygulama içi ses düzeyi</string>
-    <string name="independent_volume_subtitle">Ses çubuğu, cihazın medya ses düzeyi sınırında Laya\'nın kendi düzeyini ayarlar; cihaz sesini değiştirmez</string>
+    <string name="independent_volume_subtitle">Ses çubuğu, cihazın medya ses düzeyi sınırında Laya'nın kendi düzeyini ayarlar; cihaz sesini değiştirmez</string>
     <string name="recognize_title">Müziği tanı</string>
     <string name="recognize_tap_to_listen">Etrafında çalan şarkıyı tanımak için dokun</string>
     <string name="recognize_listening">Dinleniyor…</string>
@@ -758,7 +758,7 @@
     <string name="lossless_verify_title">%1$s doğrula</string>
     <string name="lossless_verify_failed">Doğrulama başarısız</string>
     <string name="lossless_verify_unreachable">Doğrulama hizmetine ulaşılamıyor</string>
-    <string name="lossless_verify_expired_notice">%1$s doğrulamasının süresi doldu. Kayıpsız dinlemeye devam etmek için Kaynaklar\'da yeniden açın.</string>
+    <string name="lossless_verify_expired_notice">%1$s doğrulamasının süresi doldu. Kayıpsız dinlemeye devam etmek için Kaynaklar'da yeniden açın.</string>
     <string name="lossless_verify_expired">Doğrulamanın süresi doldu · yeniden açın</string>
     <string name="lossless_verified_until">Doğrulandı · %1$s tarihine kadar</string>
     <string name="add_to_queue">Sıraya ekle</string>
@@ -788,12 +788,12 @@
     <string name="brand_account">Marka hesabı</string>
     <string name="account_profiles_help">Bir Google hesabının Kişisel ve Marka profilleri olabilir. Her birinin kendi kitaplığı, beğenileri ve geçmişi vardır.</string>
     <string name="scrobbling">Scrobbling</string>
-    <string name="scrobbling_footer">Dinlediklerini Last.fm ve ListenBrainz\'e scrobble et.</string>
+    <string name="scrobbling_footer">Dinlediklerini Last.fm ve ListenBrainz'e scrobble et.</string>
     <string name="listenbrainz_token">ListenBrainz belirteci</string>
-    <string name="listenbrainz_token_description">Scrobbling\'i etkinleştirmek için ListenBrainz kullanıcı belirtecinizi yapıştırın.</string>
+    <string name="listenbrainz_token_description">Scrobbling'i etkinleştirmek için ListenBrainz kullanıcı belirtecinizi yapıştırın.</string>
     <string name="api_token">API belirteci</string>
     <string name="lastfm_login">Last.fm girişi</string>
-    <string name="lastfm_login_description">Scrobbling\'i etkinleştirmek için Last.fm hesabınızla giriş yapın.</string>
+    <string name="lastfm_login_description">Scrobbling'i etkinleştirmek için Last.fm hesabınızla giriş yapın.</string>
     <string name="signed_in_as">%1$s olarak giriş yapıldı</string>
     <string name="tap_to_sign_in">Giriş yapmak için dokun</string>
     <string name="username">Kullanıcı adı</string>
@@ -801,7 +801,7 @@
     <string name="login_failed">Giriş başarısız oldu</string>
     <string name="scrobble_tracks">Parçaları scrobble et</string>
     <string name="scrobble_tracks_subtitle">Çalmaları Last.fm zaman çizelgenize kaydet</string>
-    <string name="lastfm_now_playing_subtitle">Last.fm\'i ne dinlediğinle güncelle</string>
+    <string name="lastfm_now_playing_subtitle">Last.fm'i ne dinlediğinle güncelle</string>
     <string name="scrobble_primary_artist_only">Yalnızca birincil sanatçıyı scrobble et</string>
     <string name="scrobble_primary_artist_only_subtitle">Bir parçanın birden fazla sanatçısı olduğunda ilk sanatçıyı kullan</string>
     <string name="listen_together_ping">%1$d ms</string>
@@ -956,7 +956,7 @@
     <string name="lossless_renewed_until">%1$s, %2$s saatine kadar yenilendi</string>
     <string name="lossless_renew_failed">%1$s yenilenemedi. Eklentiden kendiniz yenileyin.</string>
     <string name="direct_source_stream">Doğrudan kaynaktan akış</string>
-    <string name="direct_source_stream_subtitle">YouTube\'un üstündeki kaynaklardan ilk notadan itibaren çal, şarkı ortasında geçiş yok</string>
+    <string name="direct_source_stream_subtitle">YouTube'un üstündeki kaynaklardan ilk notadan itibaren çal, şarkı ortasında geçiş yok</string>
     <string name="direct_source_stream_in_party">Birlikte dinle partisindeyken kapalı</string>
     <string name="start_radio">Radyoyu başlat</string>
     <string name="radio_started">%1$s radyosu başlatıldı</string>
@@ -1000,11 +1000,17 @@
     <string name="bit_perfect_status_inexact">%1$s · tam değil: bu kaynak kayıpsız PCM değil</string>
     <string name="bit_perfect_status_waiting">Desteklenen bir çıkışta kayıpsız parça bekleniyor</string>
     <string name="bit_perfect_status_unavailable">Bu parça için kullanılamıyor (%1$s)</string>
+    <string name="pin">Kitaplığa sabitle</string>
+    <string name="unpin">Kitaplıktan sabitlemeyi kaldır</string>
+    <string name="pinned_playlist_limit">Yalnızca %1$d çalma listesi sabitlenebilir</string>
+    <string name="downloading">İndiriliyor</string>
+    <string name="delete_download">İndirmeyi sil</string>
     <string name="sort_default">Varsayılan sıra</string>
     <string name="sort_title_ascending">Alfabetik (A\'dan Z\'ye)</string>
     <string name="sort_title_descending">Alfabetik (Z\'den A\'ya)</string>
     <string name="sort_date_added_toggle">Eklenme tarihi</string>
     <string name="sort_songs">Şarkıları sırala</string>
+    <string name="settings_home_dial_grid">3 × %1$d</string>
     <string name="delete_playlist_question">“%1$s” silinsin mi? YouTube Music hesabından kaldırılacak.</string>
     <string name="bit_perfect_effect_locked">Bit-perfect çıkış açıkken kapalıdır. Efektleri kullanmak için Ayarlar → Oynatma bölümünden kapat.</string>
     <string name="bit_perfect_status_lossy">Bu parça kayıplı bir yayın, bu yüzden normal çalar. Kayıpsız parçalar (FLAC, Qobuz, yerel dosyalar) bit-perfect çalar.</string>
@@ -1036,6 +1042,51 @@
     <string name="manage_accounts">Hesapları yönet</string>
     <string name="selected_account">Seçili hesap</string>
     <string name="personal">Kişisel</string>
+    <string name="cancel_all">Tümünü iptal et</string>
+    <string name="nothing_downloading">İndirilen bir şey yok</string>
+    <plurals name="download_waiting_count">
+        <item quantity="one">%1$d bekliyor</item>
+        <item quantity="other">%1$d bekliyor</item>
+    </plurals>
+    <plurals name="download_done_count">
+        <item quantity="one">%1$d tamamlandı</item>
+        <item quantity="other">%1$d tamamlandı</item>
+    </plurals>
+    <plurals name="download_failed_count">
+        <item quantity="one">%1$d başarısız</item>
+        <item quantity="other">%1$d başarısız</item>
+    </plurals>
+    <plurals name="all_songs_downloaded">
+        <item quantity="one">%1$d şarkının tümü indirildi</item>
+        <item quantity="other">%1$d şarkının tümü indirildi</item>
+    </plurals>
+    <string name="open_playlist">Çalma listesini aç</string>
+    <string name="open">Aç</string>
+    <string name="queued">Sırada</string>
+    <string name="download_notification_title">İndiriliyor</string>
+    <string name="saved_to_downloads">İndirilenlere kaydedildi</string>
+    <string name="download">İndir</string>
+    <string name="delete">Sil</string>
+    <string name="delete_playlist_confirmation">“%1$s” silinsin mi? Onaylamak için tekrar dokun.</string>
+    <string name="delete_download_confirmation">“%1$s” bu cihazdan kaldırılsın mı? Onaylamak için tekrar dokun.</string>
+
+    <string name="pause_countdown">Çalma duraklatılana kadar %1$s</string>
+
+    <string name="pause_after_song">Bu şarkı bitince duraklatılıyor</string>
+
+    <string name="pause_after_a_while">Bir süre sonra çalmayı duraklat</string>
+
+    <string name="song_info_unavailable">Mevcut değil</string>
+
+    <string name="song_info_retry">Tekrar dene</string>
+
+    <string name="song_info_error">Bazı bilgiler yüklenemedi.</string>
+
+    <string name="one_hour">1 saat</string>
+
+    <string name="running">Çalışıyor</string>
+    <string name="downloading_progress">İndiriliyor · %1$d%</string>
+    <string name="starting">Başlatılıyor</string>
     <string name="save_to">Kaydet:</string>
     <string name="saved_to_spotify_account">Spotify hesabına kaydedilir</string>
     <string name="cover_photo">Kapak fotoğrafı</string>

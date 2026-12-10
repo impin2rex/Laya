@@ -992,11 +992,17 @@
     <string name="bit_perfect_status_inexact">%1$s · 不精确：此音源不是无损 PCM</string>
     <string name="bit_perfect_status_waiting">正在等待受支持输出上的无损曲目</string>
     <string name="bit_perfect_status_unavailable">此曲目不可用（%1$s）</string>
+    <string name="pin">固定到资料库</string>
+    <string name="unpin">从资料库取消固定</string>
+    <string name="pinned_playlist_limit">最多只能固定 %1$d 个播放列表</string>
+    <string name="downloading">正在下载</string>
+    <string name="delete_download">删除下载内容</string>
     <string name="sort_default">默认排序</string>
     <string name="sort_title_ascending">按字母顺序（A 到 Z）</string>
     <string name="sort_title_descending">按字母顺序（Z 到 A）</string>
     <string name="sort_date_added_toggle">添加日期</string>
     <string name="sort_songs">排序列</string>
+    <string name="settings_home_dial_grid">3 × %1$d</string>
     <string name="delete_playlist_question">删除“%1$s”？它将从你的 YouTube Music 账号中移除。</string>
     <string name="bit_perfect_effect_locked">比特完美输出开启时不可用。如需使用音效，请在“设置 → 播放”中将其关闭。</string>
     <string name="bit_perfect_status_lossy">此曲目为有损串流，将正常播放。无损曲目（FLAC、Qobuz、本地文件）会以比特完美方式播放。</string>
@@ -1028,6 +1034,47 @@
     <string name="manage_accounts">管理账号</string>
     <string name="selected_account">已选账号</string>
     <string name="personal">个人</string>
+    <string name="cancel_all">取消全部</string>
+    <string name="nothing_downloading">当前没有下载任务</string>
+    <plurals name="download_waiting_count">
+        <item quantity="other">%1$d 个等待中</item>
+    </plurals>
+    <plurals name="download_done_count">
+        <item quantity="other">%1$d 个已完成</item>
+    </plurals>
+    <plurals name="download_failed_count">
+        <item quantity="other">%1$d 个失败</item>
+    </plurals>
+    <plurals name="all_songs_downloaded">
+        <item quantity="other">全部 %1$d 首歌曲已下载</item>
+    </plurals>
+    <string name="open_playlist">打开播放列表</string>
+    <string name="open">打开</string>
+    <string name="queued">已加入队列</string>
+    <string name="download_notification_title">正在下载</string>
+    <string name="saved_to_downloads">已保存到 Downloads</string>
+    <string name="download">下载</string>
+    <string name="delete">删除</string>
+    <string name="delete_playlist_confirmation">删除“%1$s”？再次点按以确认。</string>
+    <string name="delete_download_confirmation">从此设备中移除“%1$s”？再次点按以确认。</string>
+
+    <string name="pause_countdown">还有 %1$s 播放将暂停</string>
+
+    <string name="pause_after_song">这首歌结束后暂停</string>
+
+    <string name="pause_after_a_while">一段时间后暂停播放</string>
+
+    <string name="song_info_unavailable">暂无信息</string>
+
+    <string name="song_info_retry">重试</string>
+
+    <string name="song_info_error">部分信息无法加载。</string>
+
+    <string name="one_hour">1 小时</string>
+
+    <string name="running">运行中</string>
+    <string name="downloading_progress">正在下载 · %1$d%</string>
+    <string name="starting">正在开始</string>
     <string name="save_to">保存到</string>
     <string name="saved_to_spotify_account">保存到你的 Spotify 账号</string>
     <string name="cover_photo">封面照片</string>

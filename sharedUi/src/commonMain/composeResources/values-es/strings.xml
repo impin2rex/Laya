@@ -1000,11 +1000,17 @@
     <string name="bit_perfect_status_inexact">%1$s · no exacto: esta fuente no es PCM sin pérdida</string>
     <string name="bit_perfect_status_waiting">Esperando una pista sin pérdida en una salida compatible</string>
     <string name="bit_perfect_status_unavailable">No disponible para esta pista (%1$s)</string>
+    <string name="pin">Fijar en la biblioteca</string>
+    <string name="unpin">Desfijar de la biblioteca</string>
+    <string name="pinned_playlist_limit">Solo se pueden fijar %1$d playlists</string>
+    <string name="downloading">Descargando</string>
+    <string name="delete_download">Eliminar descarga</string>
     <string name="sort_default">Orden predeterminado</string>
     <string name="sort_title_ascending">Alfabético (A a Z)</string>
     <string name="sort_title_descending">Alfabético (Z a A)</string>
     <string name="sort_date_added_toggle">Fecha añadida</string>
     <string name="sort_songs">Ordenar canciones</string>
+    <string name="settings_home_dial_grid">3 × %1$d</string>
     <string name="delete_playlist_question">¿Eliminar «%1$s»? Se quitará de tu cuenta de YouTube Music.</string>
     <string name="bit_perfect_effect_locked">Desactivado mientras la salida bit-perfect está activa. Desactívala en Ajustes → Reproducción para usar efectos.</string>
     <string name="bit_perfect_status_lossy">Esta pista es un stream con pérdida, así que se reproduce de forma normal. Las pistas sin pérdida (FLAC, Qobuz, archivos locales) van en bit-perfect.</string>
@@ -1036,6 +1042,51 @@
     <string name="manage_accounts">Administrar cuentas</string>
     <string name="selected_account">Cuenta seleccionada</string>
     <string name="personal">Personal</string>
+    <string name="cancel_all">Cancelar todo</string>
+    <string name="nothing_downloading">No hay descargas activas</string>
+    <plurals name="download_waiting_count">
+        <item quantity="one">%1$d en espera</item>
+        <item quantity="other">%1$d en espera</item>
+    </plurals>
+    <plurals name="download_done_count">
+        <item quantity="one">%1$d completada</item>
+        <item quantity="other">%1$d completadas</item>
+    </plurals>
+    <plurals name="download_failed_count">
+        <item quantity="one">%1$d fallida</item>
+        <item quantity="other">%1$d fallidas</item>
+    </plurals>
+    <plurals name="all_songs_downloaded">
+        <item quantity="one">Se descargó %1$d canción</item>
+        <item quantity="other">Se descargaron %1$d canciones</item>
+    </plurals>
+    <string name="open_playlist">Abrir playlist</string>
+    <string name="open">Abrir</string>
+    <string name="queued">En cola</string>
+    <string name="download_notification_title">Descargando</string>
+    <string name="saved_to_downloads">Guardada en Descargas</string>
+    <string name="download">Descargar</string>
+    <string name="delete">Eliminar</string>
+    <string name="delete_playlist_confirmation">¿Eliminar “%1$s”? Toca de nuevo para confirmar.</string>
+    <string name="delete_download_confirmation">¿Quitar “%1$s” de este dispositivo? Toca de nuevo para confirmar.</string>
+
+    <string name="pause_countdown">%1$s para pausar la reproducción</string>
+
+    <string name="pause_after_song">Se pausará al terminar esta canción</string>
+
+    <string name="pause_after_a_while">Pausar la reproducción después de un tiempo</string>
+
+    <string name="song_info_unavailable">No disponible</string>
+
+    <string name="song_info_retry">Reintentar</string>
+
+    <string name="song_info_error">No se pudo cargar parte de la información.</string>
+
+    <string name="one_hour">1 hora</string>
+
+    <string name="running">Activo</string>
+    <string name="downloading_progress">Descargando · %1$d%</string>
+    <string name="starting">Iniciando</string>
     <string name="save_to">Guardar en</string>
     <string name="saved_to_spotify_account">Se guarda en tu cuenta de Spotify</string>
     <string name="cover_photo">Foto de portada</string>

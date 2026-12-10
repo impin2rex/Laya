@@ -167,7 +167,7 @@
     <string name="recent_search_edit">עריכת “%1$s”</string>
     <string name="recent_search_remove">הסרת “%1$s” מהחיפושים האחרונים</string>
     <string name="recent_searches">חיפושים אחרונים</string>
-    <string name="replay_subtitle">השירים, האמנים, האלבומים והז\'אנרים המובילים שלך</string>
+    <string name="replay_subtitle">השירים, האמנים, האלבומים והז'אנרים המובילים שלך</string>
     <string name="retry">ניסיון חוזר</string>
     <string name="saved_to_youtube_music">נשמר ל-YouTube Music</string>
     <string name="search">חיפוש</string>
@@ -240,7 +240,7 @@
     <string name="recent_album">אלבום אחרון</string>
     <string name="close_search">סגור חיפוש</string>
     <string name="recent_ep">EP אחרון</string>
-    <string name="minutes_short">%1$d דק\'</string>
+    <string name="minutes_short">%1$d דק'</string>
     <string name="about_artist">אודות האמן</string>
     <string name="album">אלבום</string>
     <plurals name="track_count_plural">
@@ -396,8 +396,8 @@
     <string name="reduce_dynamic_blur_subtitle">מחליף אפקט זכוכית מטושטשת במילוי אחיד בכל האפליקציה</string>
     <string name="refresh_rate">קצב רענון</string>
     <string name="replay">Replay</string>
-    <string name="replay_genres_disabled_subtitle">תרשים הז\'אנרים של Replay נשאר מוסתר כל עוד זה כבוי</string>
-    <string name="replay_genres_enabled_subtitle">מבקש מ-Last.fm את הז\'אנרים של האמן. רק שם האמן נשלח.</string>
+    <string name="replay_genres_disabled_subtitle">תרשים הז'אנרים של Replay נשאר מוסתר כל עוד זה כבוי</string>
+    <string name="replay_genres_enabled_subtitle">מבקש מ-Last.fm את הז'אנרים של האמן. רק שם האמן נשלח.</string>
     <string name="settings">הגדרות</string>
     <string name="settings_search_empty">אין הגדרות שתואמות ל-“%1$s”</string>
     <string name="settings_search_hint">חיפוש בהגדרות</string>
@@ -406,7 +406,7 @@
     <string name="show_nerd_stats">הצגת נתונים לחנונים</string>
     <string name="show_nerd_stats_subtitle">קודק, קצב סיביות ותדר דגימה בנגן</string>
     <string name="show_queue_history">הצגת היסטוריית התור</string>
-    <string name="show_queue_history_subtitle">מציג עד 25 שירים שהושמעו מעל \"מתנגן עכשיו\" בתור</string>
+    <string name="show_queue_history_subtitle">מציג עד 25 שירים שהושמעו מעל "מתנגן עכשיו" בתור</string>
     <string name="signed_in">מחובר</string>
     <string name="skip_silence">דילוג על שקט</string>
     <string name="skip_silence_float_subtitle">לא זמין בפלט float של 32 סיביות</string>
@@ -442,7 +442,7 @@
     <string name="use_all_audio_folders_subtitle">מבטל את מגבלת התיקייה וסורק מוזיקה בכל המכשיר</string>
     <string name="wear_os_section">Laya ל-Wear OS</string>
     <string name="wifi">Wi-Fi</string>
-    <string name="work_out_genres">חישוב ז\'אנרים</string>
+    <string name="work_out_genres">חישוב ז'אנרים</string>
     <string name="your_data">הנתונים שלך</string>
     <string name="youtube_music_account">חשבון YouTube Music</string>
     <string name="sign_out">התנתקות</string>
@@ -639,7 +639,7 @@
     <string name="couldnt_draw_picture">לא ניתן ליצור תמונה</string>
     <string name="counted_on_device_with_laya">נספר במכשיר זה עם Laya</string>
     <string name="different_albums">אלבומים שונים</string>
-    <string name="genres_pending">ז\'אנרים יופיעו ככל שהיסטוריית ההאזנה שלך תגדל</string>
+    <string name="genres_pending">ז'אנרים יופיעו ככל שהיסטוריית ההאזנה שלך תגדל</string>
     <string name="hour_am">%1$d AM</string>
     <string name="hour_pm">%1$d PM</string>
     <string name="listen_most_around">אתה מאזין בעיקר סביב %1$s.</string>
@@ -659,7 +659,7 @@
     <string name="midday">אמצע היום</string>
     <string name="midnight">חצות</string>
     <string name="minutes">דקות</string>
-    <string name="minutes_grouped_short">%1$s דק\'</string>
+    <string name="minutes_grouped_short">%1$s דק'</string>
     <string name="minutes_listened">דקות שהואזנו</string>
     <string name="not_enough_listening">אין עדיין מספיק האזנה</string>
     <string name="not_enough_this_month">הפעל עוד כמה שירים החודש כדי לבטל את הנעילה של ה-Replay שלך.</string>
@@ -675,7 +675,7 @@
     <string name="replay_artist_start_week">כל השבוע, </string>
     <string name="replay_empty_description">האזן קצת יותר ו-Laya יהפוך את ההיסטוריה שלך ל-Replay.</string>
     <string name="replay_genre_end"> עיצבו את הצליל שלך.</string>
-    <string name="replay_genre_focus">הז\'אנרים שלך</string>
+    <string name="replay_genre_focus">הז'אנרים שלך</string>
     <string name="replay_genre_start">ביחד, </string>
     <string name="replay_habits_middle"> מתוך </string>
     <string name="replay_habits_start">חקרת </string>
@@ -710,8 +710,8 @@
     <string name="top_albums">האלבומים המובילים</string>
     <string name="top_artist">אמן מוביל</string>
     <string name="top_artists">האמנים המובילים</string>
-    <string name="top_genre">ז\'אנר מוביל</string>
-    <string name="top_genres">הז\'אנרים המובילים</string>
+    <string name="top_genre">ז'אנר מוביל</string>
+    <string name="top_genres">הז'אנרים המובילים</string>
     <string name="top_song">שיר מוביל</string>
     <string name="when_you_listen_the_most">מתי אתה מאזין הכי הרבה</string>
     <string name="your_biggest_day">היום הגדול ביותר שלך: %1$s</string>
@@ -1000,11 +1000,17 @@
     <string name="bit_perfect_status_inexact">%1$s · לא מדויק: המקור הזה אינו PCM ללא אובדן</string>
     <string name="bit_perfect_status_waiting">ממתין לרצועת Lossless ביציאה נתמכת</string>
     <string name="bit_perfect_status_unavailable">לא זמין עבור רצועה זו (%1$s)</string>
+    <string name="pin">נעץ בספרייה</string>
+    <string name="unpin">בטל נעיצה בספרייה</string>
+    <string name="pinned_playlist_limit">ניתן לנעוץ רק %1$d רשימות השמעה</string>
+    <string name="downloading">מוריד</string>
+    <string name="delete_download">מחק הורדה</string>
     <string name="sort_default">סדר ברירת מחדל</string>
     <string name="sort_title_ascending">אלפביתי (א עד ת)</string>
     <string name="sort_title_descending">אלפביתי (ת עד א)</string>
     <string name="sort_date_added_toggle">תאריך הוספה</string>
     <string name="sort_songs">מיין שירים</string>
+    <string name="settings_home_dial_grid">3 × %1$d</string>
     <string name="delete_playlist_question">למחוק את “%1$s”? הוא יוסר מחשבון ה-YouTube Music שלך.</string>
     <string name="bit_perfect_effect_locked">כבוי כשפלט Bit-perfect פעיל. כבו אותו בהגדרות ← ניגון כדי להשתמש באפקטים.</string>
     <string name="bit_perfect_status_lossy">הרצועה הזו היא סטרים עם אובדן נתונים, ולכן היא מתנגנת כרגיל. רק רצועות Lossless (FLAC, Qobuz, קבצים מקומיים) מתנגנות ב-Bit-perfect.</string>
@@ -1036,6 +1042,51 @@
     <string name="manage_accounts">נהל חשבונות</string>
     <string name="selected_account">חשבון נבחר</string>
     <string name="personal">אישי</string>
+    <string name="cancel_all">ביטול הכול</string>
+    <string name="nothing_downloading">שום דבר לא יורד</string>
+    <plurals name="download_waiting_count">
+        <item quantity="one">%1$d ממתינה</item>
+        <item quantity="other">%1$d ממתינות</item>
+    </plurals>
+    <plurals name="download_done_count">
+        <item quantity="one">%1$d הסתיימה</item>
+        <item quantity="other">%1$d הסתיימו</item>
+    </plurals>
+    <plurals name="download_failed_count">
+        <item quantity="one">%1$d נכשלה</item>
+        <item quantity="other">%1$d נכשלו</item>
+    </plurals>
+    <plurals name="all_songs_downloaded">
+        <item quantity="one">כל השיר ה-%1$d ירד</item>
+        <item quantity="other">כל %1$d השירים ירדו</item>
+    </plurals>
+    <string name="open_playlist">פתח רשימת השמעה</string>
+    <string name="open">פתח</string>
+    <string name="queued">בתור</string>
+    <string name="download_notification_title">מוריד</string>
+    <string name="saved_to_downloads">נשמר בהורדות</string>
+    <string name="download">הורד</string>
+    <string name="delete">מחק</string>
+    <string name="delete_playlist_confirmation">למחוק את “%1$s”? הקש שוב לאישור.</string>
+    <string name="delete_download_confirmation">להסיר את “%1$s” מהמכשיר? הקש שוב לאישור.</string>
+
+    <string name="pause_countdown">%1$s עד להשהיית ההפעלה</string>
+
+    <string name="pause_after_song">מושהה כששיר זה יסתיים</string>
+
+    <string name="pause_after_a_while">השהה את ההפעלה לאחר זמן מה</string>
+
+    <string name="song_info_unavailable">לא זמין</string>
+
+    <string name="song_info_retry">ניסיון חוזר</string>
+
+    <string name="song_info_error">לא ניתן לטעון חלק מהמידע.</string>
+
+    <string name="one_hour">שעה אחת</string>
+
+    <string name="running">פועל</string>
+    <string name="downloading_progress">מוריד · %1$d%</string>
+    <string name="starting">מתחיל</string>
     <string name="save_to">שמירה ב-</string>
     <string name="saved_to_spotify_account">נשמר בחשבון Spotify שלך</string>
     <string name="cover_photo">תמונת שער</string>

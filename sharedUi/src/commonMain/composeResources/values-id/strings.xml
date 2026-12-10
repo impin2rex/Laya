@@ -992,11 +992,17 @@
     <string name="bit_perfect_status_inexact">%1$s · tidak persis: sumber ini bukan PCM lossless</string>
     <string name="bit_perfect_status_waiting">Menunggu trek lossless pada output yang didukung</string>
     <string name="bit_perfect_status_unavailable">Tidak tersedia untuk trek ini (%1$s)</string>
+    <string name="pin">Sematkan di Perpustakaan</string>
+    <string name="unpin">Lepas sematan dari Perpustakaan</string>
+    <string name="pinned_playlist_limit">Hanya %1$d playlist yang dapat disematkan</string>
+    <string name="downloading">Mengunduh</string>
+    <string name="delete_download">Hapus unduhan</string>
     <string name="sort_default">Urutan default</string>
     <string name="sort_title_ascending">Alfabet (A ke Z)</string>
     <string name="sort_title_descending">Alfabet (Z ke A)</string>
     <string name="sort_date_added_toggle">Tanggal ditambahkan</string>
     <string name="sort_songs">Urutkan lagu</string>
+    <string name="settings_home_dial_grid">3 × %1$d</string>
     <string name="delete_playlist_question">Hapus “%1$s”? Playlist akan dihapus dari akun YouTube Music Anda.</string>
     <string name="bit_perfect_effect_locked">Nonaktif saat output bit-perfect aktif. Matikan di Pengaturan → Pemutaran untuk memakai efek.</string>
     <string name="bit_perfect_status_lossy">Lagu ini adalah stream lossy, jadi diputar seperti biasa. Lagu lossless (FLAC, Qobuz, file lokal) diputar bit-perfect.</string>
@@ -1028,6 +1034,47 @@
     <string name="manage_accounts">Kelola akun</string>
     <string name="selected_account">Akun terpilih</string>
     <string name="personal">Pribadi</string>
+    <string name="cancel_all">Batalkan semua</string>
+    <string name="nothing_downloading">Tidak ada yang sedang diunduh</string>
+    <plurals name="download_waiting_count">
+        <item quantity="other">%1$d menunggu</item>
+    </plurals>
+    <plurals name="download_done_count">
+        <item quantity="other">%1$d selesai</item>
+    </plurals>
+    <plurals name="download_failed_count">
+        <item quantity="other">%1$d gagal</item>
+    </plurals>
+    <plurals name="all_songs_downloaded">
+        <item quantity="other">Semua %1$d lagu diunduh</item>
+    </plurals>
+    <string name="open_playlist">Buka playlist</string>
+    <string name="open">Buka</string>
+    <string name="queued">Dalam antrean</string>
+    <string name="download_notification_title">Mengunduh</string>
+    <string name="saved_to_downloads">Disimpan ke Unduhan</string>
+    <string name="download">Unduh</string>
+    <string name="delete">Hapus</string>
+    <string name="delete_playlist_confirmation">Hapus “%1$s”? Ketuk lagi untuk konfirmasi.</string>
+    <string name="delete_download_confirmation">Hapus “%1$s” dari perangkat ini? Ketuk lagi untuk konfirmasi.</string>
+
+    <string name="pause_countdown">%1$s hingga pemutaran dijeda</string>
+
+    <string name="pause_after_song">Menjeda saat lagu ini berakhir</string>
+
+    <string name="pause_after_a_while">Jeda pemutaran setelah beberapa saat</string>
+
+    <string name="song_info_unavailable">Tidak tersedia</string>
+
+    <string name="song_info_retry">Coba lagi</string>
+
+    <string name="song_info_error">Sebagian informasi tidak dapat dimuat.</string>
+
+    <string name="one_hour">1 jam</string>
+
+    <string name="running">Berjalan</string>
+    <string name="downloading_progress">Mengunduh · %1$d%</string>
+    <string name="starting">Memulai</string>
     <string name="save_to">Simpan ke</string>
     <string name="saved_to_spotify_account">Disimpan ke akun Spotify kamu</string>
     <string name="cover_photo">Foto sampul</string>

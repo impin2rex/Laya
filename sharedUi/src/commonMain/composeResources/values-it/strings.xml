@@ -55,7 +55,7 @@
         <item>Il ritmo sta arrivando</item>
         <item>Il brano sta iniziando</item>
         <item>Riscaldamento</item>
-        <item>Si crea l\'atmosfera</item>
+        <item>Si crea l'atmosfera</item>
         <item>Prima il basso, poi le parole</item>
         <item>Aspetta</item>
         <item>Senti la crescita</item>
@@ -223,13 +223,13 @@
     <string name="reverb_preset_cathedral">Cattedrale</string>
     <string name="reverb_preset_custom">Personalizzato</string>
     <string name="reverb_decay">Decadimento</string>
-    <string name="reverb_decay_help">Quanto impiega la coda a scendere di 60 dB: quanto sembra grande l\'ambiente.</string>
+    <string name="reverb_decay_help">Quanto impiega la coda a scendere di 60 dB: quanto sembra grande l'ambiente.</string>
     <string name="reverb_pre_delay">Pre-ritardo</string>
     <string name="reverb_pre_delay_help">Silenzio prima che inizi il riverbero. Uno stacco più lungo mantiene chiaro il suono diretto e allontana le pareti.</string>
     <string name="reverb_damping">Smorzamento</string>
     <string name="reverb_damping_help">Dove la coda inizia a perdere gli acuti. Più basso è più scuro, come superfici morbide che assorbono gli acuti.</string>
     <string name="reverb_mix">Mix</string>
-    <string name="reverb_mix_help">Quanto dell\'ambiente senti rispetto al segnale asciutto.</string>
+    <string name="reverb_mix_help">Quanto dell'ambiente senti rispetto al segnale asciutto.</string>
     <string name="reverb_width">Ampiezza</string>
     <string name="reverb_width_help">Apertura stereo della coda, da mono a piena ampiezza.</string>
     <string name="reverb_reset">Ripristina predefiniti</string>
@@ -241,7 +241,7 @@
     <string name="close_search">Chiudi ricerca</string>
     <string name="recent_ep">EP recente</string>
     <string name="minutes_short">%1$d min</string>
-    <string name="about_artist">Informazioni sull\'artista</string>
+    <string name="about_artist">Informazioni sull'artista</string>
     <string name="album">album</string>
     <plurals name="track_count_plural">
         <item quantity="one">%1$d traccia</item>
@@ -261,7 +261,7 @@
     <string name="signed_by">Firmato da %1$s</string>
     <string name="add_to_playlist">Aggiungi alla playlist</string>
     <string name="recent_single">Singolo recente</string>
-    <string name="about_album">Informazioni sull\'album</string>
+    <string name="about_album">Informazioni sull'album</string>
     <string name="account_integrations">Account e integrazioni</string>
     <string name="advanced_options">Opzioni avanzate</string>
     <string name="all_audio_folders">Tutte le cartelle audio</string>
@@ -270,12 +270,12 @@
     <string name="animated_cover_cellular">Riproduci copertina animata con dati mobili</string>
     <string name="app_icon">Icona dell’app</string>
     <string name="app_icon_default">Predefinita</string>
-    <string name="app_language">Lingua dell\'app</string>
+    <string name="app_language">Lingua dell'app</string>
     <string name="appearance">Aspetto</string>
     <string name="artist_signatures">Firme degli artisti</string>
     <string name="artist_signatures_subtitle">Mostra una firma a mano quando Apple Music non ha un logo del titolo</string>
-    <string name="artist_signatures_unconfigured">Non configurato — tocca per impostare l\'URL dell\'API</string>
-    <string name="artist_signatures_url">URL dell\'API delle firme</string>
+    <string name="artist_signatures_unconfigured">Non configurato — tocca per impostare l'URL dell'API</string>
+    <string name="artist_signatures_url">URL dell'API delle firme</string>
     <string name="audio_quality">Qualità audio</string>
     <string name="audio_quality_connection">Con %1$s</string>
     <string name="automix">Automix [BETA]</string>
@@ -284,20 +284,20 @@
     <string name="automix_mode_balanced">Bilanciato</string>
     <string name="automix_mode_balanced_subtitle">2 thread · equilibrio consigliato tra velocità, calore e batteria</string>
     <string name="automix_mode_efficient">Efficiente</string>
-    <string name="automix_mode_efficient_subtitle">1 thread · minimo calore e consumo batteria · l\'analisi può richiedere più tempo</string>
+    <string name="automix_mode_efficient_subtitle">1 thread · minimo calore e consumo batteria · l'analisi può richiedere più tempo</string>
     <string name="automix_mode_performance">Prestazioni</string>
     <string name="automix_mode_performance_subtitle">4 thread · analisi più veloce · maggiore calore e consumo batteria</string>
     <string name="automix_performance">Prestazioni Automix</string>
-    <string name="automix_performance_subtitle">Imposta quanta CPU può usare l\'analisi in background</string>
+    <string name="automix_performance_subtitle">Imposta quanta CPU può usare l'analisi in background</string>
     <string name="automix_performance_warning">Prestazioni più elevate analizzano i brani più velocemente, ma possono usare più batteria e scaldare il telefono.</string>
     <string name="blocking">Bloccante</string>
     <string name="blur_unfocused_lyrics">Sfoca testi non a fuoco</string>
-    <string name="blur_unfocused_lyrics_subtitle">Mantiene l\'attenzione sulla riga corrente</string>
+    <string name="blur_unfocused_lyrics_subtitle">Mantiene l'attenzione sulla riga corrente</string>
     <string name="choose_file">Scegli file</string>
     <string name="clear_image_cache">Svuota cache immagini</string>
     <string name="clear_image_cache_subtitle">Libera lo spazio usato dalle copertine</string>
     <string name="clear_song_cache">Svuota cache brani</string>
-    <string name="clear_song_cache_subtitle">Libera lo spazio usato dall\'audio scaricato</string>
+    <string name="clear_song_cache_subtitle">Libera lo spazio usato dall'audio scaricato</string>
     <string name="clear_song_cache_title">Svuotare la cache dei brani?</string>
     <string name="clear_song_cache_warning">Tutti i brani in cache verranno eliminati e la cartella dei brani in cache verrà svuotata. Verranno riprodotti di nuovo in streaming la prossima volta.</string>
     <string name="connected">Connesso</string>
@@ -315,7 +315,7 @@
     <string name="download_wifi_only">Scarica solo via Wi-Fi</string>
     <string name="downloads">Download</string>
     <string name="enable">Attiva</string>
-    <string name="enable_high_performance_confirmation">Attivala solo se l\'uso della batteria di Laya è impostato su Illimitato. Android può comunque limitare la frequenza di aggiornamento quando il dispositivo è caldo o ha poca batteria.</string>
+    <string name="enable_high_performance_confirmation">Attivala solo se l'uso della batteria di Laya è impostato su Illimitato. Android può comunque limitare la frequenza di aggiornamento quando il dispositivo è caldo o ha poca batteria.</string>
     <string name="enable_high_performance_title">Attivare la modalità alte prestazioni?</string>
     <string name="equalizer">Equalizzatore</string>
     <string name="equalizer_subtitle">Il pannello di sistema del tuo dispositivo</string>
@@ -334,7 +334,7 @@
     <string name="hide_volume_bar_subtitle">Rimuove il cursore del volume dal player principale</string>
     <string name="high">Alta</string>
     <string name="high_performance_active">%1$d Hz richiesti. Android potrebbe ridurli quando necessario.</string>
-    <string name="high_performance_battery_warning">Imposta prima l\'uso della batteria di Laya su Illimitato. Frequenze di aggiornamento più alte usano più batteria, CPU e GPU e possono scaldare il dispositivo.</string>
+    <string name="high_performance_battery_warning">Imposta prima l'uso della batteria di Laya su Illimitato. Frequenze di aggiornamento più alte usano più batteria, CPU e GPU e possono scaldare il dispositivo.</string>
     <string name="high_performance_before_enabling">Prima di attivare</string>
     <string name="high_performance_mode">Modalità alte prestazioni</string>
     <string name="high_performance_subtitle">Usa animazioni e sfocatura complete e richiede una frequenza di aggiornamento più alta</string>
@@ -356,14 +356,14 @@
     <string name="local_music_folder">Cartella musica locale</string>
     <string name="loudness_normalization">Normalizzazione del volume</string>
     <string name="loudness_normalization_subtitle">Porta ogni brano alla stessa intensità sonora</string>
-    <string name="loudness_off_on_speaker">Disattiva sull\'altoparlante del telefono</string>
+    <string name="loudness_off_on_speaker">Disattiva sull'altoparlante del telefono</string>
     <string name="low">Bassa</string>
     <string name="lyrics_sources">Sorgenti testi</string>
     <string name="medium">Media</string>
     <string name="miscellaneous">Varie</string>
     <string name="mobile_data">Dati mobili</string>
     <string name="no_lyrics_sources_enabled">Nessuna. I testi non verranno recuperati.</string>
-    <string name="not_signed_in">Non hai effettuato l\'accesso</string>
+    <string name="not_signed_in">Non hai effettuato l'accesso</string>
     <string name="not_yet">Non ancora</string>
     <string name="off">Disattivato</string>
     <string name="on_mobile_data">Con dati mobili</string>
@@ -393,11 +393,11 @@
     <string name="reduce_animation">Riduci animazioni</string>
     <string name="reduce_animation_subtitle">Blocca la sfumatura del player principale invece di farla muovere</string>
     <string name="reduce_dynamic_blur">Riduci sfocatura dinamica</string>
-    <string name="reduce_dynamic_blur_subtitle">Sostituisce il vetro smerigliato con riempimenti pieni in tutta l\'app</string>
+    <string name="reduce_dynamic_blur_subtitle">Sostituisce il vetro smerigliato con riempimenti pieni in tutta l'app</string>
     <string name="refresh_rate">Frequenza di aggiornamento</string>
     <string name="replay">Replay</string>
     <string name="replay_genres_disabled_subtitle">Il grafico dei generi del Replay resta nascosto finché questa opzione è disattivata</string>
-    <string name="replay_genres_enabled_subtitle">Chiede a Last.fm i generi di un artista. Viene inviato solo il nome dell\'artista.</string>
+    <string name="replay_genres_enabled_subtitle">Chiede a Last.fm i generi di un artista. Viene inviato solo il nome dell'artista.</string>
     <string name="settings">Impostazioni</string>
     <string name="settings_search_empty">Nessuna impostazione corrisponde a “%1$s”</string>
     <string name="settings_search_hint">Cerca nelle impostazioni</string>
@@ -412,20 +412,20 @@
     <string name="skip_silence_float_subtitle">Non disponibile con uscita float a 32 bit</string>
     <string name="skip_silence_subtitle">Taglia le pause più lunghe di un secondo</string>
     <string name="smart_version_alignment">Allineamento audio intelligente</string>
-    <string name="smart_version_alignment_subtitle">Analizza le forme d\'onda per trovare l\'esatto punto di riproduzione corrispondente</string>
+    <string name="smart_version_alignment_subtitle">Analizza le forme d'onda per trovare l'esatto punto di riproduzione corrispondente</string>
     <string name="song_cache_large_subtitle">Mantiene fino a %1$s di audio scaricato sul disco. Questo può occupare una quota significativa dello spazio libero.</string>
     <string name="song_cache_limit">Limite cache brani</string>
-    <string name="song_cache_limit_subtitle">Mantiene l\'audio scaricato sul disco per ricerca istantanea e replay</string>
+    <string name="song_cache_limit_subtitle">Mantiene l'audio scaricato sul disco per ricerca istantanea e replay</string>
     <string name="song_cache_unlimited">Illimitata</string>
     <string name="song_cache_unlimited_subtitle">Nessun limite. L’audio in cache può crescere fino a riempire la memoria.</string>
     <string name="source">Sorgenti</string>
-    <string name="sources_subtitle">Da dove proviene l\'audio e l\'ordine usato</string>
+    <string name="sources_subtitle">Da dove proviene l'audio e l'ordine usato</string>
     <string name="spatial_audio">Audio spaziale</string>
     <string name="spatial_audio_atmos_subtitle">In pausa per questo brano: il Dolby Atmos è già spaziale</string>
     <string name="spatial_audio_subtitle">Amplia le tracce stereo per un ascolto più immersivo</string>
     <string name="standard">Standard</string>
     <string name="stop_music_on_close">Interrompi la musica chiudendo dai recenti</string>
-    <string name="stop_music_on_close_subtitle">Interrompe la riproduzione quando l\'app viene rimossa dalle app recenti</string>
+    <string name="stop_music_on_close_subtitle">Interrompe la riproduzione quando l'app viene rimossa dalle app recenti</string>
     <string name="storage">Archiviazione</string>
     <string name="swipe_adds_to_queue">Quando disattivato, scorrere aggiunge il brano alla fine della coda</string>
     <string name="swipe_plays_next">Scorrere un brano lo riproduce come successivo</string>
@@ -453,7 +453,7 @@
     <string name="close">Chiudi</string>
     <string name="checking">Verifica in corso…</string>
     <string name="use_this_profile">Usa questo profilo</string>
-    <string name="switch_profile_hint">Cambia usando l\'avatar, poi usa questo profilo.</string>
+    <string name="switch_profile_hint">Cambia usando l'avatar, poi usa questo profilo.</string>
     <string name="profile_unavailable">Nessun profilo con accesso effettuato è ancora disponibile su questa pagina.</string>
     <string name="eq_preset_acoustic">Acustico</string>
     <string name="eq_preset_bass_boost">Potenziamento bassi</string>
@@ -478,8 +478,8 @@
     <string name="equalizer_balance_right">R</string>
     <string name="equalizer_bands">Bande</string>
     <string name="equalizer_bands_footer">Spostando una banda si esce dal preset e la curva diventa tua.</string>
-    <string name="equalizer_bitstream_footer">L\'equalizzatore lavora sull\'audio decodificato. Questo brano passa come bitstream che il tuo dispositivo decodifica da solo, quindi qui non ci sono campioni da filtrare.</string>
-    <string name="equalizer_bitstream_subtitle">Questo brano viene inviato all\'uscita senza decodifica</string>
+    <string name="equalizer_bitstream_footer">L'equalizzatore lavora sull'audio decodificato. Questo brano passa come bitstream che il tuo dispositivo decodifica da solo, quindi qui non ci sono campioni da filtrare.</string>
+    <string name="equalizer_bitstream_subtitle">Questo brano viene inviato all'uscita senza decodifica</string>
     <string name="equalizer_bitstream_title">Non attivo al momento</string>
     <string name="equalizer_broad">Ampio</string>
     <string name="equalizer_broad_footer">Trascina a sinistra per un suono più caldo e a destra per uno più brillante; in basso attenua i medi, in alto li porta in primo piano. «Ampio» sposta ampie porzioni dello spettro in una volta.</string>
@@ -526,9 +526,9 @@
     <string name="search_source_addons">Addon</string>
     <string name="remove">Rimuovi</string>
     <string name="save">Salva</string>
-    <string name="artist_signatures_test_failed">Impossibile raggiungere l\'API a questo URL</string>
+    <string name="artist_signatures_test_failed">Impossibile raggiungere l'API a questo URL</string>
     <string name="artist_signatures_url_hint">https://signatures.example.com</string>
-    <string name="sources_order_header">Sorgenti, provate in quest\'ordine</string>
+    <string name="sources_order_header">Sorgenti, provate in quest'ordine</string>
     <string name="sources_order_footer">Se una sorgente non ha un brano o non è raggiungibile, Laya prova la successiva. Le sorgenti sopra YouTube possono sostituire la sua registrazione quando restituiscono una versione migliore.</string>
     <string name="sources_quality_capped">Questa connessione è impostata sotto Alta qualità, quindi gli stream vengono transcodificati per rispettare questo limite. I download non ne risentono.</string>
     <string name="sources_no_lossless">Nessuna sorgente attiva può fornire audio lossless. Aggiungi un modulo personalizzato per riprodurre i file lossless disponibili senza transcodifica.</string>
@@ -540,7 +540,7 @@
     <string name="source_already_added">Già aggiunto come %1$s</string>
     <string name="add_addon">Aggiungi un componente aggiuntivo</string>
     <string name="add_addon_detail">Collega Laya a un server di componenti aggiuntivi che gestisci o di cui hai un link</string>
-    <string name="addon_url_description">Incolla l\'URL del componente aggiuntivo — radice o manifest.json. Laya leggerà i contenuti disponibili.</string>
+    <string name="addon_url_description">Incolla l'URL del componente aggiuntivo — radice o manifest.json. Laya leggerà i contenuti disponibili.</string>
     <string name="always_on">Sempre attivo</string>
     <string name="remove_source">Rimuovi questa sorgente</string>
     <string name="test">Testa</string>
@@ -563,11 +563,11 @@
     <string name="listen_together_custom_server_footer">Lascia vuoto per usare il server integrato. Se ne gestisci una copia tua, tutti nel party devono puntare alla stessa.</string>
     <string name="listen_together_custom_server_switch_and_join">Cambia ed entra</string>
     <string name="listen_together_custom_server_unreachable_fallback">Server personalizzato non raggiungibile. Uso del server predefinito di riserva.</string>
-    <string name="listen_together_err_invalid_path">L\'URL del server contiene un percorso non valido</string>
+    <string name="listen_together_err_invalid_path">L'URL del server contiene un percorso non valido</string>
     <string name="listen_together_err_invalid_port">La porta del server deve essere compresa tra 1 e 65535</string>
-    <string name="listen_together_err_no_fragment">L\'URL del server non deve includere frammenti</string>
-    <string name="listen_together_err_no_path">L\'URL del server non deve includere un percorso</string>
-    <string name="listen_together_err_no_query">L\'URL del server non deve includere parametri di query</string>
+    <string name="listen_together_err_no_fragment">L'URL del server non deve includere frammenti</string>
+    <string name="listen_together_err_no_path">L'URL del server non deve includere un percorso</string>
+    <string name="listen_together_err_no_query">L'URL del server non deve includere parametri di query</string>
     <string name="listen_together_err_whitespace">Gli URL del server non possono contenere spazi</string>
     <string name="listen_together_full">Questo party è al completo</string>
     <string name="listen_together_host_controls">Solo tu puoi cambiare la capienza o rimuovere ascoltatori</string>
@@ -636,7 +636,7 @@
     <string name="all_time">Sempre</string>
     <string name="biggest_day_note">Il tuo giorno più intenso è stato %1$s con %2$s di ascolto.</string>
     <string name="close_replay">Chiudi Replay</string>
-    <string name="couldnt_draw_picture">Impossibile creare l\'immagine</string>
+    <string name="couldnt_draw_picture">Impossibile creare l'immagine</string>
     <string name="counted_on_device_with_laya">Conteggiato su questo dispositivo con Laya</string>
     <string name="different_albums">Album diversi</string>
     <string name="genres_pending">I generi appariranno man mano che cresce la tua cronologia di ascolto</string>
@@ -673,7 +673,7 @@
     <string name="replay_artist_focus">Un artista</string>
     <string name="replay_artist_start">Per tutto il mese, </string>
     <string name="replay_artist_start_week">Per tutta la settimana, </string>
-    <string name="replay_empty_description">Ascolta ancora un po\' e Laya trasformerà la tua cronologia in un Replay.</string>
+    <string name="replay_empty_description">Ascolta ancora un po' e Laya trasformerà la tua cronologia in un Replay.</string>
     <string name="replay_genre_end"> hanno definito il tuo stile.</string>
     <string name="replay_genre_focus">I tuoi generi</string>
     <string name="replay_genre_start">Insieme, </string>
@@ -703,9 +703,9 @@
     <string name="share_your_lyrics">Invia la tua scheda di testo</string>
     <string name="share_your_replay">Condividi il tuo Replay</string>
     <string name="songs">Brani</string>
-    <string name="tap_share_for_picture">Tocca Condividi per creare un\'immagine</string>
+    <string name="tap_share_for_picture">Tocca Condividi per creare un'immagine</string>
     <string name="this_month">Questo mese</string>
-    <string name="this_year">Quest\'anno</string>
+    <string name="this_year">Quest'anno</string>
     <string name="top_album">Album più ascoltato</string>
     <string name="top_albums">Album più ascoltati</string>
     <string name="top_artist">Artista più ascoltato</string>
@@ -724,7 +724,7 @@
     <string name="video_scale_fit_screen">Riempi lo schermo</string>
     <string name="video_scale_fill">Estendi</string>
     <string name="video_skip_seconds">%1$d secondi</string>
-    <string name="independent_volume">Volume dell\'app</string>
+    <string name="independent_volume">Volume dell'app</string>
     <string name="independent_volume_subtitle">La barra del volume regola il livello di Laya entro il volume multimediale del dispositivo, senza modificarlo</string>
     <string name="recognize_title">Riconosci musica</string>
     <string name="recognize_tap_to_listen">Tocca per identificare il brano che suona intorno a te</string>
@@ -754,7 +754,7 @@
     <string name="recognize_shortcut_ok">Ho capito</string>
     <string name="recognize_shortcut_close">Chiudi</string>
     <string name="lossless_verified">Verificato</string>
-    <string name="lossless_verify_on_enable">Verifica all\'attivazione</string>
+    <string name="lossless_verify_on_enable">Verifica all'attivazione</string>
     <string name="lossless_verify_title">Verifica %1$s</string>
     <string name="lossless_verify_failed">Verifica non riuscita</string>
     <string name="lossless_verify_unreachable">Servizio di verifica non raggiungibile</string>
@@ -802,7 +802,7 @@
     <string name="scrobble_tracks">Registra i brani (scrobble)</string>
     <string name="scrobble_tracks_subtitle">Registra gli ascolti nella tua timeline Last.fm</string>
     <string name="lastfm_now_playing_subtitle">Aggiorna Last.fm con quello che stai ascoltando</string>
-    <string name="scrobble_primary_artist_only">Registra solo l\'artista principale</string>
+    <string name="scrobble_primary_artist_only">Registra solo l'artista principale</string>
     <string name="scrobble_primary_artist_only_subtitle">Usa il primo artista quando un brano accredita più artisti</string>
     <string name="listen_together_ping">%1$d ms</string>
     <string name="video_quality_auto">Automatica</string>
@@ -942,7 +942,7 @@
     <string name="color_background">Sfondo a colori</string>
     <string name="color_background_subtitle">Colore tenue del brano in riproduzione dietro ogni pagina</string>
     <string name="splash_screen">Schermata iniziale</string>
-    <string name="splash_screen_subtitle">Il logo animato all\'avvio dell\'app</string>
+    <string name="splash_screen_subtitle">Il logo animato all'avvio dell'app</string>
     <string name="clear_all_cache">Svuota tutta la cache</string>
     <string name="clear_all_cache_subtitle">Libera lo spazio usato da brani, video, copertine e file temporanei in cache</string>
     <string name="clear_all_cache_title">Svuotare tutta la cache?</string>
@@ -961,7 +961,7 @@
     <string name="start_radio">Avvia radio</string>
     <string name="radio_started">Radio %1$s avviata</string>
     <string name="couldnt_load_tracks">Impossibile caricare questi brani</string>
-    <string name="lyrics_sources_order">Le sorgenti vengono provate in quest\'ordine. Trascina per riordinarle. Vince la prima sorgente con testi disponibili, a meno che i testi sillabici non siano prioritari.</string>
+    <string name="lyrics_sources_order">Le sorgenti vengono provate in quest'ordine. Trascina per riordinarle. Vince la prima sorgente con testi disponibili, a meno che i testi sillabici non siano prioritari.</string>
     <string name="prioritize_syllable_lyrics">Dai priorità ai testi sillabici</string>
     <string name="prioritize_syllable_lyrics_subtitle">Continua a cercare oltre una corrispondenza sincronizzata per riga per trovare testi parola per parola</string>
     <string name="reset_to_default">Ripristina predefiniti</string>
@@ -1000,11 +1000,17 @@
     <string name="bit_perfect_status_inexact">%1$s · non esatto: questa sorgente non è PCM lossless</string>
     <string name="bit_perfect_status_waiting">In attesa di un brano lossless su un'uscita supportata</string>
     <string name="bit_perfect_status_unavailable">Non disponibile per questo brano (%1$s)</string>
+    <string name="pin">Fissa nella libreria</string>
+    <string name="unpin">Rimuovi fissaggio dalla libreria</string>
+    <string name="pinned_playlist_limit">È possibile fissare solo %1$d playlist</string>
+    <string name="downloading">Download in corso</string>
+    <string name="delete_download">Elimina download</string>
     <string name="sort_default">Ordine predefinito</string>
     <string name="sort_title_ascending">Alfabetico (A-Z)</string>
     <string name="sort_title_descending">Alfabetico (Z-A)</string>
     <string name="sort_date_added_toggle">Data di aggiunta</string>
     <string name="sort_songs">Ordina brani</string>
+    <string name="settings_home_dial_grid">3 × %1$d</string>
     <string name="delete_playlist_question">Eliminare “%1$s”? Verrà rimossa dal tuo account YouTube Music.</string>
     <string name="bit_perfect_effect_locked">Disattivato mentre l'output bit-perfect è attivo. Disattivalo in Impostazioni → Riproduzione per usare gli effetti.</string>
     <string name="bit_perfect_status_lossy">Questo brano è in streaming lossy, quindi viene riprodotto normalmente. I brani lossless (FLAC, Qobuz, file locali) vanno in bit-perfect.</string>
@@ -1036,6 +1042,51 @@
     <string name="manage_accounts">Gestisci account</string>
     <string name="selected_account">Account selezionato</string>
     <string name="personal">Personale</string>
+    <string name="cancel_all">Annulla tutto</string>
+    <string name="nothing_downloading">Nessun download in corso</string>
+    <plurals name="download_waiting_count">
+        <item quantity="one">%1$d in attesa</item>
+        <item quantity="other">%1$d in attesa</item>
+    </plurals>
+    <plurals name="download_done_count">
+        <item quantity="one">%1$d completato</item>
+        <item quantity="other">%1$d completati</item>
+    </plurals>
+    <plurals name="download_failed_count">
+        <item quantity="one">%1$d non riuscito</item>
+        <item quantity="other">%1$d non riusciti</item>
+    </plurals>
+    <plurals name="all_songs_downloaded">
+        <item quantity="one">%1$d brano scaricato</item>
+        <item quantity="other">Tutti i %1$d brani scaricati</item>
+    </plurals>
+    <string name="open_playlist">Apri playlist</string>
+    <string name="open">Apri</string>
+    <string name="queued">In coda</string>
+    <string name="download_notification_title">Download in corso</string>
+    <string name="saved_to_downloads">Salvato in Download</string>
+    <string name="download">Download</string>
+    <string name="delete">Elimina</string>
+    <string name="delete_playlist_confirmation">Eliminare “%1$s”? Tocca di nuovo per confermare.</string>
+    <string name="delete_download_confirmation">Rimuovere “%1$s” da questo dispositivo? Tocca di nuovo per confermare.</string>
+
+    <string name="pause_countdown">%1$s alla pausa della riproduzione</string>
+
+    <string name="pause_after_song">In pausa alla fine di questo brano</string>
+
+    <string name="pause_after_a_while">Metti in pausa la riproduzione dopo un po\'</string>
+
+    <string name="song_info_unavailable">Non disponibile</string>
+
+    <string name="song_info_retry">Riprova</string>
+
+    <string name="song_info_error">Impossibile caricare alcune informazioni.</string>
+
+    <string name="one_hour">1 ora</string>
+
+    <string name="running">In esecuzione</string>
+    <string name="downloading_progress">Download in corso · %1$d%</string>
+    <string name="starting">Avvio</string>
     <string name="save_to">Salva in</string>
     <string name="saved_to_spotify_account">Salvata nel tuo account Spotify</string>
     <string name="cover_photo">Foto di copertina</string>

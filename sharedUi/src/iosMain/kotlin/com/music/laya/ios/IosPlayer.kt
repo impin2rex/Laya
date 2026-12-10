@@ -54,6 +54,7 @@ import com.music.laya.playback.QueueBuilder
 import com.music.laya.playback.manualCurve
 import com.music.laya.playback.toneCurve
 import com.music.laya.playback.QueueEdits
+import com.music.laya.playback.QueueSource
 import com.music.laya.playback.QueueTimeline
 import com.music.laya.playback.QueueTimeline.asQueueEntry
 import com.music.laya.ui.player.RepeatModes
@@ -175,15 +176,18 @@ class IosPlayer(private val engine: AudioEngine, private val scope: CoroutineSco
     /** Sleep timer, as Android's SleepTimer: a minutes preset (null = off) or "pause when this track ends". */
     var sleepMinutes by mutableStateOf<Int?>(null); private set
     var sleepAfterTrack by mutableStateOf(false); private set
+    /** When a minutes timer fires, in NSDate seconds (Android's SleepTimer.deadline), for the menu's m:ss countdown. */
+    var sleepDeadline by mutableStateOf<Double?>(null); private set
     private var sleepJob: Job? = null
 
     fun startSleep(minutes: Int) {
         cancelSleep()
         sleepMinutes = minutes
+        sleepDeadline = NSDate().timeIntervalSinceReferenceDate + minutes * 60.0
         sleepJob = scope.launch { delay(minutes * 60_000L); cancelSleep(); pauseOut() }
     }
     fun startSleepAfterTrack() { cancelSleep(); sleepAfterTrack = true; syncTransition() }
-    fun cancelSleep() { sleepJob?.cancel(); sleepJob = null; sleepMinutes = null; sleepAfterTrack = false; syncTransition() }
+    fun cancelSleep() { sleepJob?.cancel(); sleepJob = null; sleepMinutes = null; sleepDeadline = null; sleepAfterTrack = false; syncTransition() }
 
     private var startJob: Job? = null
     private var nextJob: Job? = null
@@ -424,6 +428,15 @@ class IosPlayer(private val engine: AudioEngine, private val scope: CoroutineSco
         }
     }
 
+    /**
+     * Android's playRadio for a one-off tap (Home, Explore): just [song], labelled with [source], ahead of whatever
+     * the listener queued themselves; autoplay carries on from it.
+     */
+    fun playOneOff(song: Song, source: QueueSource) = intent {
+        queue = QueueTimeline.buildOneOffQueue(queue, index, song, source)
+        start(0)
+    }
+
     /** Where Next goes: the following track, wrapping to the top under Repeat all. */
     private fun manualNext() = when {
         index + 1 < queue.size -> index + 1
@@ -490,13 +503,17 @@ class IosPlayer(private val engine: AudioEngine, private val scope: CoroutineSco
         }
     }
 
-    fun playNext(song: Song) = enqueue(song, next = true)
-    fun addToQueue(song: Song) = enqueue(song, next = false)
+    fun playNext(song: Song) = enqueue(listOf(song), next = true)
+    fun addToQueue(song: Song) = enqueue(listOf(song), next = false)
+    /** A whole release, kept in its own order. */
+    fun playNext(songs: List<Song>) = enqueue(songs, next = true)
+    fun addToQueue(songs: List<Song>) = enqueue(songs, next = false)
 
-    private fun enqueue(song: Song, next: Boolean) = intent {
-        if (queue.isEmpty()) return@intent play(listOf(song), 0)
+    private fun enqueue(songs: List<Song>, next: Boolean) = intent {
+        if (songs.isEmpty()) return@intent
+        if (queue.isEmpty()) return@intent play(songs, 0)
         val at = QueueTimeline.findUserQueueInsertionIndex(queue, index, next)
-        queue = queue.toMutableList().apply { add(at, song.asQueueEntry(QueueTier.USER_QUEUE)) }
+        queue = queue.toMutableList().apply { addAll(at, songs.map { it.asQueueEntry(QueueTier.USER_QUEUE) }) }
         queueChanged()
     }
 

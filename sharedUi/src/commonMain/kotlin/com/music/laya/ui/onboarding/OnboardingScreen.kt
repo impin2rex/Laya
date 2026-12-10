@@ -1,5 +1,6 @@
 package com.music.laya.ui.onboarding
 
+import com.music.laya.ui.keyboard.keyboardField
 import com.music.laya.sharedui.resources.*
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -350,7 +351,7 @@ private fun NameField(value: String, onValueChange: (String) -> Unit, onDone: ()
                 imeAction = ImeAction.Next,
             ),
             keyboardActions = KeyboardActions(onNext = { onDone() }),
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.keyboardField().fillMaxWidth(),
         )
     }
 }

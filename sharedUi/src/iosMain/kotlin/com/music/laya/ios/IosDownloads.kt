@@ -271,6 +271,8 @@ internal object IosDownloads {
     fun enqueue(song: Song) {
         val id = song.videoId
         if (id in jobs || fileUrl(id) != null) return
+        _asked.update { asked -> asked.filterNot { it.videoId == id } + song }
+        _unseen.value = true
         if (!AppSettings.downloadsAllowedNow) { scope.launch { fail(id, getString(Res.string.download_waiting_wifi)) }; return }
         set(id, IosDownloadState.Queued)
         jobs[id] = scope.launch {
@@ -289,7 +291,29 @@ internal object IosDownloads {
         }
     }
 
-    fun cancel(videoId: String) { jobs[videoId]?.cancel() }
+    fun cancel(videoId: String) {
+        jobs[videoId]?.cancel()
+        _asked.update { asked -> asked.filterNot { it.videoId == videoId } } // Android's forget: called off, not failed
+    }
+
+    // ---- This sitting's batch (Android's DownloadSession) -------------------
+
+    private val _asked = MutableStateFlow<List<Song>>(emptyList())
+    /** Every track asked for since launch, oldest first; not persisted, as Android's. */
+    val asked: StateFlow<List<Song>> = _asked.asStateFlow()
+    private val _unseen = MutableStateFlow(false)
+    /** The indicator stays up until the finished batch has been looked at, as Android's DownloadSession.State.visible. */
+    val unseen: StateFlow<Boolean> = _unseen.asStateFlow()
+
+    /** Closing the list signs off on the outcome; a look while tracks are still going doesn't. */
+    fun markSeen() { if (jobs.isEmpty()) _unseen.value = false }
+
+    /** Android's Clear: drops the finished batch, failures included. */
+    fun clearSession() {
+        _asked.value = emptyList()
+        _unseen.value = false
+        _active.update { it.filterValues { s -> s !is IosDownloadState.Failed } }
+    }
 
     fun dismissFailure(videoId: String) { if (_active.value[videoId] is IosDownloadState.Failed) clear(videoId) }
 

@@ -1012,11 +1012,17 @@
     <string name="bit_perfect_status_inexact">%1$s · неточно: этот источник не является PCM без потерь</string>
     <string name="bit_perfect_status_waiting">Ожидание трека без потерь на поддерживаемом выходе</string>
     <string name="bit_perfect_status_unavailable">Недоступно для этого трека (%1$s)</string>
+    <string name="pin">Закрепить в библиотеке</string>
+    <string name="unpin">Открепить в библиотеке</string>
+    <string name="pinned_playlist_limit">Можно закрепить не более %1$d плейлистов</string>
+    <string name="downloading">Загрузка</string>
+    <string name="delete_download">Удалить загрузку</string>
     <string name="sort_default">По умолчанию</string>
     <string name="sort_title_ascending">По алфавиту (А — Я)</string>
     <string name="sort_title_descending">По алфавиту (Я — А)</string>
     <string name="sort_date_added_toggle">Дата добавления</string>
     <string name="sort_songs">Сортировать треки</string>
+    <string name="settings_home_dial_grid">3 × %1$d</string>
     <string name="delete_playlist_question">Удалить «%1$s»? Он будет удалён из вашего аккаунта YouTube Music.</string>
     <string name="bit_perfect_effect_locked">Отключено, пока включён bit-perfect вывод. Выключите его в Настройки → Воспроизведение, чтобы использовать эффекты.</string>
     <string name="bit_perfect_status_lossy">Этот трек — поток с потерями, поэтому он играет как обычно. Треки без потерь (FLAC, Qobuz, локальные файлы) играют в режиме bit-perfect.</string>
@@ -1048,6 +1054,55 @@
     <string name="manage_accounts">Управление аккаунтами</string>
     <string name="selected_account">Выбранный аккаунт</string>
     <string name="personal">Личный</string>
+    <string name="cancel_all">Отменить всё</string>
+    <string name="nothing_downloading">Ничего не загружается</string>
+    <plurals name="download_waiting_count">
+        <item quantity="one">%1$d файл ожидает</item>
+        <item quantity="few">%1$d файла ожидают</item>
+        <item quantity="many">%1$d файлов ожидает</item>
+    </plurals>
+    <plurals name="download_done_count">
+        <item quantity="one">%1$d файл готов</item>
+        <item quantity="few">%1$d файла готовы</item>
+        <item quantity="many">%1$d файлов готово</item>
+    </plurals>
+    <plurals name="download_failed_count">
+        <item quantity="one">%1$d файл не загружен</item>
+        <item quantity="few">%1$d файла не загружены</item>
+        <item quantity="many">%1$d файлов не загружено</item>
+    </plurals>
+    <plurals name="all_songs_downloaded">
+        <item quantity="one">Загружена %1$d песня</item>
+        <item quantity="few">Загружены все %1$d песни</item>
+        <item quantity="many">Загружены все %1$d песен</item>
+    </plurals>
+    <string name="open_playlist">Открыть плейлист</string>
+    <string name="open">Открыть</string>
+    <string name="queued">В очереди</string>
+    <string name="download_notification_title">Загрузка</string>
+    <string name="saved_to_downloads">Сохранено в Загрузки</string>
+    <string name="download">Загрузить</string>
+    <string name="delete">Удалить</string>
+    <string name="delete_playlist_confirmation">Удалить «%1$s»? Нажмите ещё раз для подтверждения.</string>
+    <string name="delete_download_confirmation">Удалить «%1$s» с этого устройства? Нажмите ещё раз для подтверждения.</string>
+
+    <string name="pause_countdown">%1$s до паузы</string>
+
+    <string name="pause_after_song">Пауза после окончания этой песни</string>
+
+    <string name="pause_after_a_while">Приостановить воспроизведение через некоторое время</string>
+
+    <string name="song_info_unavailable">Недоступно</string>
+
+    <string name="song_info_retry">Повторить</string>
+
+    <string name="song_info_error">Не удалось загрузить часть информации.</string>
+
+    <string name="one_hour">1 час</string>
+
+    <string name="running">Выполняется</string>
+    <string name="downloading_progress">Загрузка · %1$d%</string>
+    <string name="starting">Начало</string>
     <string name="save_to">Сохранить в</string>
     <string name="saved_to_spotify_account">Сохраняется в вашем аккаунте Spotify</string>
     <string name="cover_photo">Обложка</string>

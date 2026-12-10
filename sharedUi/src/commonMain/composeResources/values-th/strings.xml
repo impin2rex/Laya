@@ -992,11 +992,17 @@
     <string name="bit_perfect_status_inexact">%1$s · ไม่ตรงทุกบิต: แหล่งนี้ไม่ใช่ PCM แบบไม่สูญเสียคุณภาพ</string>
     <string name="bit_perfect_status_waiting">กำลังรอแทร็กแบบไม่สูญเสียคุณภาพบนเอาต์พุตที่รองรับ</string>
     <string name="bit_perfect_status_unavailable">ไม่พร้อมใช้งานสำหรับแทร็กนี้ (%1$s)</string>
+    <string name="pin">ปักหมุดในคลังเพลง</string>
+    <string name="unpin">เลิกปักหมุดจากคลังเพลง</string>
+    <string name="pinned_playlist_limit">ปักหมุดได้สูงสุด %1$d เพลย์ลิสต์</string>
+    <string name="downloading">กำลังดาวน์โหลด</string>
+    <string name="delete_download">ลบไฟล์ที่ดาวน์โหลด</string>
     <string name="sort_default">ลำดับเริ่มต้น</string>
     <string name="sort_title_ascending">ตามตัวอักษร (ก ถึง ฮ)</string>
     <string name="sort_title_descending">ตามตัวอักษร (ฮ ถึง ก)</string>
     <string name="sort_date_added_toggle">วันที่เพิ่ม</string>
     <string name="sort_songs">เรียงเพลง</string>
+    <string name="settings_home_dial_grid">3 × %1$d</string>
     <string name="delete_playlist_question">ลบ “%1$s” หรือไม่ เพลย์ลิสต์จะถูกลบออกจากบัญชี YouTube Music ของคุณ</string>
     <string name="bit_perfect_effect_locked">ปิดอยู่ขณะเปิดเอาต์พุต bit-perfect ปิดได้ที่ การตั้งค่า → การเล่น เพื่อใช้เอฟเฟกต์</string>
     <string name="bit_perfect_status_lossy">แทร็กนี้เป็นสตรีมแบบสูญเสียข้อมูล จึงเล่นตามปกติ แทร็กแบบไม่สูญเสียข้อมูล (FLAC, Qobuz, ไฟล์ในเครื่อง) จะเล่นแบบ bit-perfect</string>
@@ -1028,6 +1034,47 @@
     <string name="manage_accounts">จัดการบัญชี</string>
     <string name="selected_account">บัญชีที่เลือก</string>
     <string name="personal">ส่วนตัว</string>
+    <string name="cancel_all">ยกเลิกทั้งหมด</string>
+    <string name="nothing_downloading">ไม่มีการดาวน์โหลด</string>
+    <plurals name="download_waiting_count">
+        <item quantity="other">รอดำเนินการ %1$d รายการ</item>
+    </plurals>
+    <plurals name="download_done_count">
+        <item quantity="other">เสร็จสิ้น %1$d รายการ</item>
+    </plurals>
+    <plurals name="download_failed_count">
+        <item quantity="other">ล้มเหลว %1$d รายการ</item>
+    </plurals>
+    <plurals name="all_songs_downloaded">
+        <item quantity="other">ดาวน์โหลดครบทั้ง %1$d เพลงแล้ว</item>
+    </plurals>
+    <string name="open_playlist">เปิดเพลย์ลิสต์</string>
+    <string name="open">เปิด</string>
+    <string name="queued">อยู่ในคิว</string>
+    <string name="download_notification_title">กำลังดาวน์โหลด</string>
+    <string name="saved_to_downloads">บันทึกลงการดาวน์โหลดแล้ว</string>
+    <string name="download">ดาวน์โหลด</string>
+    <string name="delete">ลบ</string>
+    <string name="delete_playlist_confirmation">ลบ “%1$s” หรือไม่ แตะอีกครั้งเพื่อยืนยัน</string>
+    <string name="delete_download_confirmation">นำ “%1$s” ออกจากอุปกรณ์นี้หรือไม่ แตะอีกครั้งเพื่อยืนยัน</string>
+
+    <string name="pause_countdown">อีก %1$s จะหยุดเล่นชั่วคราว</string>
+
+    <string name="pause_after_song">จะหยุดชั่วคราวเมื่อเพลงนี้จบ</string>
+
+    <string name="pause_after_a_while">หยุดเล่นชั่วคราวหลังจากผ่านไปสักครู่</string>
+
+    <string name="song_info_unavailable">ไม่มีข้อมูล</string>
+
+    <string name="song_info_retry">ลองอีกครั้ง</string>
+
+    <string name="song_info_error">ไม่สามารถโหลดข้อมูลบางส่วนได้</string>
+
+    <string name="one_hour">1 ชั่วโมง</string>
+
+    <string name="running">กำลังทำงาน</string>
+    <string name="downloading_progress">กำลังดาวน์โหลด · %1$d%</string>
+    <string name="starting">กำลังเริ่ม</string>
     <string name="save_to">บันทึกไปที่</string>
     <string name="saved_to_spotify_account">บันทึกในบัญชี Spotify ของคุณ</string>
     <string name="cover_photo">รูปปก</string>

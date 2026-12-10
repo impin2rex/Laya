@@ -1000,11 +1000,17 @@
     <string name="bit_perfect_status_inexact">%1$s · सटीक नहीं: यह सोर्स लॉसलेस PCM नहीं है</string>
     <string name="bit_perfect_status_waiting">समर्थित आउटपुट पर लॉसलेस ट्रैक का इंतज़ार है</string>
     <string name="bit_perfect_status_unavailable">इस ट्रैक के लिए उपलब्ध नहीं (%1$s)</string>
+    <string name="pin">लाइब्रेरी में पिन करें</string>
+    <string name="unpin">लाइब्रेरी से अनपिन करें</string>
+    <string name="pinned_playlist_limit">केवल %1$d प्लेलिस्ट पिन की जा सकती हैं</string>
+    <string name="downloading">डाउनलोड हो रहा है</string>
+    <string name="delete_download">डाउनलोड मिटाएं</string>
     <string name="sort_default">डिफ़ॉल्ट क्रम</string>
     <string name="sort_title_ascending">वर्णानुक्रम (A से Z)</string>
     <string name="sort_title_descending">वर्णानुक्रम (Z से A)</string>
     <string name="sort_date_added_toggle">जोड़े जाने की तारीख</string>
     <string name="sort_songs">गाने क्रमबद्ध करें</string>
+    <string name="settings_home_dial_grid">3 × %1$d</string>
     <string name="delete_playlist_question">“%1$s” हटाएँ? इसे आपके YouTube Music खाते से हटा दिया जाएगा।</string>
     <string name="bit_perfect_effect_locked">बिट-परफ़ेक्ट आउटपुट चालू होने पर बंद। इफ़ेक्ट इस्तेमाल करने के लिए इसे सेटिंग्स → प्लेबैक में बंद करें।</string>
     <string name="bit_perfect_status_lossy">यह ट्रैक लॉसी स्ट्रीम है, इसलिए सामान्य रूप से चलता है। लॉसलेस ट्रैक (FLAC, Qobuz, लोकल फ़ाइलें) बिट-परफ़ेक्ट चलते हैं।</string>
@@ -1036,6 +1042,51 @@
     <string name="manage_accounts">खाते प्रबंधित करें</string>
     <string name="selected_account">चयनित खाता</string>
     <string name="personal">व्यक्तिगत</string>
+    <string name="cancel_all">सभी रद्द करें</string>
+    <string name="nothing_downloading">कुछ भी डाउनलोड नहीं हो रहा</string>
+    <plurals name="download_waiting_count">
+        <item quantity="one">%1$d प्रतीक्षा में</item>
+        <item quantity="other">%1$d प्रतीक्षा में</item>
+    </plurals>
+    <plurals name="download_done_count">
+        <item quantity="one">%1$d पूरा हुआ</item>
+        <item quantity="other">%1$d पूरे हुए</item>
+    </plurals>
+    <plurals name="download_failed_count">
+        <item quantity="one">%1$d विफल</item>
+        <item quantity="other">%1$d विफल</item>
+    </plurals>
+    <plurals name="all_songs_downloaded">
+        <item quantity="one">सभी %1$d गाना डाउनलोड हुआ</item>
+        <item quantity="other">सभी %1$d गाने डाउनलोड हुए</item>
+    </plurals>
+    <string name="open_playlist">प्लेलिस्ट खोलें</string>
+    <string name="open">खोलें</string>
+    <string name="queued">कतार में</string>
+    <string name="download_notification_title">डाउनलोड हो रहा है</string>
+    <string name="saved_to_downloads">डाउनलोड्स में सेव किया गया</string>
+    <string name="download">डाउनलोड करें</string>
+    <string name="delete">मिटाएं</string>
+    <string name="delete_playlist_confirmation">“%1$s” मिटाएं? पुष्टि के लिए फिर से टैप करें।</string>
+    <string name="delete_download_confirmation">“%1$s” को इस डिवाइस से हटाएं? पुष्टि के लिए फिर से टैप करें।</string>
+
+    <string name="pause_countdown">प्लेबैक रुकने में %1$s बाकी</string>
+
+    <string name="pause_after_song">यह गाना खत्म होने पर रुक जाएगा</string>
+
+    <string name="pause_after_a_while">थोड़ी देर बाद प्लेबैक रोकें</string>
+
+    <string name="song_info_unavailable">उपलब्ध नहीं</string>
+
+    <string name="song_info_retry">फिर से कोशिश करें</string>
+
+    <string name="song_info_error">कुछ जानकारी लोड नहीं हो सकी।</string>
+
+    <string name="one_hour">1 घंटा</string>
+
+    <string name="running">चल रहा है</string>
+    <string name="downloading_progress">डाउनलोड हो रहा है · %1$d%</string>
+    <string name="starting">शुरू हो रहा है</string>
     <string name="save_to">यहाँ सेव करें</string>
     <string name="saved_to_spotify_account">आपके Spotify खाते में सेव होगी</string>
     <string name="cover_photo">कवर फ़ोटो</string>

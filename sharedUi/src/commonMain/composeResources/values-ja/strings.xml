@@ -992,11 +992,17 @@
     <string name="bit_perfect_status_inexact">%1$s · 正確ではありません： このソースはロスレス PCM ではありません</string>
     <string name="bit_perfect_status_waiting">対応する出力でロスレスのトラックを待っています</string>
     <string name="bit_perfect_status_unavailable">このトラックでは利用できません（%1$s）</string>
+    <string name="pin">ライブラリにピン留め</string>
+    <string name="unpin">ライブラリのピン留めを解除</string>
+    <string name="pinned_playlist_limit">ピン留めできるプレイリストは%1$d件までです</string>
+    <string name="downloading">ダウンロード中</string>
+    <string name="delete_download">ダウンロードを削除</string>
     <string name="sort_default">デフォルトの順序</string>
     <string name="sort_title_ascending">アルファベット順（A→Z）</string>
     <string name="sort_title_descending">アルファベット順（Z→A）</string>
     <string name="sort_date_added_toggle">追加日</string>
     <string name="sort_songs">曲を並べ替え</string>
+    <string name="settings_home_dial_grid">3 × %1$d</string>
     <string name="delete_playlist_question">“%1$s”を削除しますか？ YouTube Music アカウントからも削除されます。</string>
     <string name="bit_perfect_effect_locked">ビットパーフェクト出力がオンの間はオフです。エフェクトを使うには、設定 → 再生 でオフにしてください。</string>
     <string name="bit_perfect_status_lossy">このトラックは非可逆ストリームのため、通常どおり再生されます。可逆トラック（FLAC、Qobuz、ローカルファイル）はビットパーフェクトで再生されます。</string>
@@ -1028,6 +1034,47 @@
     <string name="manage_accounts">アカウントを管理</string>
     <string name="selected_account">選択したアカウント</string>
     <string name="personal">個人</string>
+    <string name="cancel_all">すべてキャンセル</string>
+    <string name="nothing_downloading">ダウンロード中の項目はありません</string>
+    <plurals name="download_waiting_count">
+        <item quantity="other">%1$d件待機中</item>
+    </plurals>
+    <plurals name="download_done_count">
+        <item quantity="other">%1$d件完了</item>
+    </plurals>
+    <plurals name="download_failed_count">
+        <item quantity="other">%1$d件失敗</item>
+    </plurals>
+    <plurals name="all_songs_downloaded">
+        <item quantity="other">%1$d曲すべてダウンロード済み</item>
+    </plurals>
+    <string name="open_playlist">プレイリストを開く</string>
+    <string name="open">開く</string>
+    <string name="queued">待機中</string>
+    <string name="download_notification_title">ダウンロード中</string>
+    <string name="saved_to_downloads">ダウンロードに保存済み</string>
+    <string name="download">ダウンロード</string>
+    <string name="delete">削除</string>
+    <string name="delete_playlist_confirmation">「%1$s」を削除しますか？もう一度タップして確定します。</string>
+    <string name="delete_download_confirmation">「%1$s」をこのデバイスから削除しますか？もう一度タップして確定します。</string>
+
+    <string name="pause_countdown">あと%1$sで再生が一時停止します</string>
+
+    <string name="pause_after_song">この曲が終わったら一時停止します</string>
+
+    <string name="pause_after_a_while">しばらくしたら再生を一時停止</string>
+
+    <string name="song_info_unavailable">情報なし</string>
+
+    <string name="song_info_retry">再試行</string>
+
+    <string name="song_info_error">一部の情報を読み込めませんでした。</string>
+
+    <string name="one_hour">1時間</string>
+
+    <string name="running">実行中</string>
+    <string name="downloading_progress">ダウンロード中 · %1$d%</string>
+    <string name="starting">開始しています</string>
     <string name="save_to">保存先</string>
     <string name="saved_to_spotify_account">Spotify アカウントに保存されます</string>
     <string name="cover_photo">カバー写真</string>

@@ -1,5 +1,6 @@
 package com.music.laya.ui.components
 
+import com.music.laya.ui.keyboard.keyboardField
 import com.music.laya.sharedui.resources.*
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.foundation.background
@@ -113,7 +114,7 @@ fun SearchField(
                 cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                 keyboardActions = KeyboardActions(onSearch = { submit() }),
-                modifier = Modifier
+                modifier = Modifier.keyboardField()
                     .fillMaxWidth()
                     .focusRequester(focusRequester),
             )

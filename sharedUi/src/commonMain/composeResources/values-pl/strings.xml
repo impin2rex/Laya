@@ -1014,11 +1014,17 @@
     <string name="bit_perfect_status_inexact">%1$s · niedokładne: to źródło nie jest bezstratnym PCM</string>
     <string name="bit_perfect_status_waiting">Oczekiwanie na bezstratny utwór na obsługiwanym wyjściu</string>
     <string name="bit_perfect_status_unavailable">Niedostępne dla tego utworu (%1$s)</string>
+    <string name="pin">Przypnij w bibliotece</string>
+    <string name="unpin">Odepnij z biblioteki</string>
+    <string name="pinned_playlist_limit">Tylko %1$d playlist może być przypiętych</string>
+    <string name="downloading">Pobieranie</string>
+    <string name="delete_download">Usuń pobrane pliki</string>
     <string name="sort_default">Kolejność domyślna</string>
     <string name="sort_title_ascending">Alfabetycznie (A-Z)</string>
     <string name="sort_title_descending">Alfabetycznie (Z-A)</string>
     <string name="sort_date_added_toggle">Data dodania</string>
     <string name="sort_songs">Sortuj utwory</string>
+    <string name="settings_home_dial_grid">3 × %1$d</string>
     <string name="delete_playlist_question">Usunąć „%1$s”? Zostanie usunięta z Twojego konta YouTube Music.</string>
     <string name="bit_perfect_effect_locked">Wyłączone, gdy włączone jest wyjście bit-perfect. Wyłącz je w Ustawienia → Odtwarzanie, aby używać efektów.</string>
     <string name="bit_perfect_status_lossy">Ten utwór jest strumieniem stratnym, więc odtwarza się normalnie. Utwory bezstratne (FLAC, Qobuz, pliki lokalne) grają w trybie bit-perfect.</string>
@@ -1050,6 +1056,59 @@
     <string name="manage_accounts">Zarządzaj kontami</string>
     <string name="selected_account">Wybrane konto</string>
     <string name="personal">Osobisty</string>
+    <string name="cancel_all">Anuluj wszystkie</string>
+    <string name="nothing_downloading">Nic się nie pobiera</string>
+    <plurals name="download_waiting_count">
+        <item quantity="one">%1$d oczekuje</item>
+        <item quantity="few">%1$d oczekują</item>
+        <item quantity="many">%1$d oczekuje</item>
+        <item quantity="other">%1$d oczekuje</item>
+    </plurals>
+    <plurals name="download_done_count">
+        <item quantity="one">%1$d gotowe</item>
+        <item quantity="few">%1$d gotowe</item>
+        <item quantity="many">%1$d gotowych</item>
+        <item quantity="other">%1$d gotowych</item>
+    </plurals>
+    <plurals name="download_failed_count">
+        <item quantity="one">%1$d zawiodło</item>
+        <item quantity="few">%1$d zawiodły</item>
+        <item quantity="many">%1$d zawiodło</item>
+        <item quantity="other">%1$d zawiodło</item>
+    </plurals>
+    <plurals name="all_songs_downloaded">
+        <item quantity="one">Cała %1$d piosenka pobrana</item>
+        <item quantity="few">Wszystkie %1$d piosenki pobrane</item>
+        <item quantity="many">Wszystkich %1$d piosenek pobrano</item>
+        <item quantity="other">Wszystkich %1$d piosenek pobrano</item>
+    </plurals>
+    <string name="open_playlist">Otwórz playlistę</string>
+    <string name="open">Otwórz</string>
+    <string name="queued">W kolejce</string>
+    <string name="download_notification_title">Pobieranie</string>
+    <string name="saved_to_downloads">Zapisano w Pobranych</string>
+    <string name="download">Pobierz</string>
+    <string name="delete">Usuń</string>
+    <string name="delete_playlist_confirmation">Usunąć „%1$s”? Stuknij ponownie, by potwierdzić.</string>
+    <string name="delete_download_confirmation">Usunąć „%1$s” z urządzenia? Stuknij ponownie, by potwierdzić.</string>
+
+    <string name="pause_countdown">%1$s do wstrzymania odtwarzania</string>
+
+    <string name="pause_after_song">Wstrzymanie po zakończeniu tego utworu</string>
+
+    <string name="pause_after_a_while">Zatrzymaj odtwarzanie po pewnym czasie</string>
+
+    <string name="song_info_unavailable">Niedostępne</string>
+
+    <string name="song_info_retry">Spróbuj ponownie</string>
+
+    <string name="song_info_error">Nie udało się wczytać części informacji.</string>
+
+    <string name="one_hour">1 godzina</string>
+
+    <string name="running">Uruchomiono</string>
+    <string name="downloading_progress">Pobieranie · %1$d%</string>
+    <string name="starting">Rozpoczynanie</string>
     <string name="save_to">Zapisz w</string>
     <string name="saved_to_spotify_account">Zapisywana na Twoim koncie Spotify</string>
     <string name="cover_photo">Zdjęcie okładki</string>

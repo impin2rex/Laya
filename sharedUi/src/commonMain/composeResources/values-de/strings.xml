@@ -1000,11 +1000,17 @@
     <string name="bit_perfect_status_inexact">%1$s · nicht exakt: Diese Quelle ist kein verlustfreies PCM</string>
     <string name="bit_perfect_status_waiting">Warte auf einen verlustfreien Titel an einem unterstützten Ausgang</string>
     <string name="bit_perfect_status_unavailable">Für diesen Titel nicht verfügbar (%1$s)</string>
+    <string name="pin">In Bibliothek anheften</string>
+    <string name="unpin">Aus Bibliothek lösen</string>
+    <string name="pinned_playlist_limit">Es können nur %1$d Playlists angeheftet werden</string>
+    <string name="downloading">Wird heruntergeladen</string>
+    <string name="delete_download">Download löschen</string>
     <string name="sort_default">Standardreihenfolge</string>
     <string name="sort_title_ascending">Alphabetisch (A bis Z)</string>
     <string name="sort_title_descending">Alphabetisch (Z bis A)</string>
     <string name="sort_date_added_toggle">Hinzugefügt am</string>
     <string name="sort_songs">Titel sortieren</string>
+    <string name="settings_home_dial_grid">3 × %1$d</string>
     <string name="delete_playlist_question">„%1$s“ löschen? Die Playlist wird aus deinem YouTube-Music-Konto entfernt.</string>
     <string name="bit_perfect_effect_locked">Aus, solange die bitgenaue Ausgabe aktiv ist. Schalte sie unter Einstellungen → Wiedergabe aus, um Effekte zu nutzen.</string>
     <string name="bit_perfect_status_lossy">Dieser Titel ist ein verlustbehafteter Stream und wird normal abgespielt. Verlustfreie Titel (FLAC, Qobuz, lokale Dateien) laufen bitgenau.</string>
@@ -1036,6 +1042,51 @@
     <string name="manage_accounts">Konten verwalten</string>
     <string name="selected_account">Ausgewähltes Konto</string>
     <string name="personal">Persönlich</string>
+    <string name="cancel_all">Alle abbrechen</string>
+    <string name="nothing_downloading">Nichts wird heruntergeladen</string>
+    <plurals name="download_waiting_count">
+        <item quantity="one">%1$d wartend</item>
+        <item quantity="other">%1$d wartend</item>
+    </plurals>
+    <plurals name="download_done_count">
+        <item quantity="one">%1$d fertig</item>
+        <item quantity="other">%1$d fertig</item>
+    </plurals>
+    <plurals name="download_failed_count">
+        <item quantity="one">%1$d fehlgeschlagen</item>
+        <item quantity="other">%1$d fehlgeschlagen</item>
+    </plurals>
+    <plurals name="all_songs_downloaded">
+        <item quantity="one">Alle %1$d Song heruntergeladen</item>
+        <item quantity="other">Alle %1$d Songs heruntergeladen</item>
+    </plurals>
+    <string name="open_playlist">Playlist öffnen</string>
+    <string name="open">Öffnen</string>
+    <string name="queued">In Warteschlange</string>
+    <string name="download_notification_title">Wird heruntergeladen</string>
+    <string name="saved_to_downloads">In Downloads gespeichert</string>
+    <string name="download">Herunterladen</string>
+    <string name="delete">Löschen</string>
+    <string name="delete_playlist_confirmation">„%1$s“ löschen? Erneut tippen, um zu bestätigen.</string>
+    <string name="delete_download_confirmation">„%1$s“ von diesem Gerät entfernen? Erneut tippen, um zu bestätigen.</string>
+
+    <string name="pause_countdown">%1$s bis die Wiedergabe pausiert</string>
+
+    <string name="pause_after_song">Pausiert, wenn dieser Song endet</string>
+
+    <string name="pause_after_a_while">Wiedergabe nach einer Weile pausieren</string>
+
+    <string name="song_info_unavailable">Nicht verfügbar</string>
+
+    <string name="song_info_retry">Erneut versuchen</string>
+
+    <string name="song_info_error">Einige Informationen konnten nicht geladen werden.</string>
+
+    <string name="one_hour">1 Stunde</string>
+
+    <string name="running">Läuft</string>
+    <string name="downloading_progress">Wird heruntergeladen · %1$d%</string>
+    <string name="starting">Wird gestartet</string>
     <string name="save_to">Speichern in</string>
     <string name="saved_to_spotify_account">Wird in deinem Spotify-Konto gespeichert</string>
     <string name="cover_photo">Titelbild</string>

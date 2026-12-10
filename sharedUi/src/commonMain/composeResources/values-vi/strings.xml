@@ -992,11 +992,17 @@
     <string name="bit_perfect_status_inexact">%1$s · không chính xác: nguồn này không phải PCM lossless</string>
     <string name="bit_perfect_status_waiting">Đang chờ bản nhạc lossless trên đầu ra được hỗ trợ</string>
     <string name="bit_perfect_status_unavailable">Không khả dụng cho bản nhạc này (%1$s)</string>
+    <string name="pin">Ghim vào Thư viện</string>
+    <string name="unpin">Bỏ ghim khỏi Thư viện</string>
+    <string name="pinned_playlist_limit">Chỉ có thể ghim tối đa %1$d danh sách phát</string>
+    <string name="downloading">Đang tải xuống</string>
+    <string name="delete_download">Xóa bản tải xuống</string>
     <string name="sort_default">Thứ tự mặc định</string>
     <string name="sort_title_ascending">Theo thứ tự bảng chữ cái (A đến Z)</string>
     <string name="sort_title_descending">Theo thứ tự bảng chữ cái (Z đến A)</string>
     <string name="sort_date_added_toggle">Ngày thêm vào</string>
     <string name="sort_songs">Sắp xếp bài hát</string>
+    <string name="settings_home_dial_grid">3 × %1$d</string>
     <string name="delete_playlist_question">Xóa “%1$s”? Danh sách phát sẽ bị xóa khỏi tài khoản YouTube Music của bạn.</string>
     <string name="bit_perfect_effect_locked">Tắt khi bật đầu ra bit-perfect. Tắt tại Cài đặt → Phát để dùng hiệu ứng.</string>
     <string name="bit_perfect_status_lossy">Bài này là luồng nén mất dữ liệu nên phát như bình thường. Bài lossless (FLAC, Qobuz, tệp cục bộ) sẽ phát bit-perfect.</string>
@@ -1028,6 +1034,47 @@
     <string name="manage_accounts">Quản lý tài khoản</string>
     <string name="selected_account">Tài khoản đã chọn</string>
     <string name="personal">Cá nhân</string>
+    <string name="cancel_all">Hủy tất cả</string>
+    <string name="nothing_downloading">Không có nội dung đang tải</string>
+    <plurals name="download_waiting_count">
+        <item quantity="other">%1$d đang chờ</item>
+    </plurals>
+    <plurals name="download_done_count">
+        <item quantity="other">%1$d đã xong</item>
+    </plurals>
+    <plurals name="download_failed_count">
+        <item quantity="other">%1$d thất bại</item>
+    </plurals>
+    <plurals name="all_songs_downloaded">
+        <item quantity="other">Đã tải xuống tất cả %1$d bài hát</item>
+    </plurals>
+    <string name="open_playlist">Mở danh sách phát</string>
+    <string name="open">Mở</string>
+    <string name="queued">Đã thêm vào hàng đợi</string>
+    <string name="download_notification_title">Đang tải xuống</string>
+    <string name="saved_to_downloads">Đã lưu vào mục Tải xuống</string>
+    <string name="download">Tải xuống</string>
+    <string name="delete">Xóa</string>
+    <string name="delete_playlist_confirmation">Xóa “%1$s”? Nhấn lần nữa để xác nhận.</string>
+    <string name="delete_download_confirmation">Xóa “%1$s” khỏi thiết bị này? Nhấn lần nữa để xác nhận.</string>
+
+    <string name="pause_countdown">%1$s cho đến khi tạm dừng phát</string>
+
+    <string name="pause_after_song">Sẽ tạm dừng khi hết bài hát này</string>
+
+    <string name="pause_after_a_while">Tạm dừng phát sau một khoảng thời gian</string>
+
+    <string name="song_info_unavailable">Không có thông tin</string>
+
+    <string name="song_info_retry">Thử lại</string>
+
+    <string name="song_info_error">Không thể tải một số thông tin.</string>
+
+    <string name="one_hour">1 giờ</string>
+
+    <string name="running">Đang chạy</string>
+    <string name="downloading_progress">Đang tải xuống · %1$d%</string>
+    <string name="starting">Đang bắt đầu</string>
     <string name="save_to">Lưu vào</string>
     <string name="saved_to_spotify_account">Lưu vào tài khoản Spotify của bạn</string>
     <string name="cover_photo">Ảnh bìa</string>

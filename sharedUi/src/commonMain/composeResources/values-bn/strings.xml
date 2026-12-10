@@ -967,11 +967,17 @@
     <string name="remove_from_playlist">এই প্লেলিস্ট থেকে সরান</string>
     <string name="rename">নাম বদলান</string>
     <string name="delete_playlist">প্লেলিস্ট মুছুন</string>
+    <string name="pin">লাইব্রেরিতে পিন করুন</string>
+    <string name="unpin">লাইব্রেরি থেকে আনপিন করুন</string>
+    <string name="pinned_playlist_limit">শুধু %1$dটি প্লেলিস্ট পিন করা যায়</string>
+    <string name="downloading">ডাউনলোড হচ্ছে</string>
+    <string name="delete_download">ডাউনলোড মুছুন</string>
     <string name="sort_default">ডিফল্ট ক্রম</string>
     <string name="sort_title_ascending">বর্ণানুক্রমে (A থেকে Z)</string>
     <string name="sort_title_descending">বর্ণানুক্রমে (Z থেকে A)</string>
     <string name="sort_date_added_toggle">যোগ করার তারিখ</string>
     <string name="sort_songs">গান সাজান</string>
+    <string name="settings_home_dial_grid">3 × %1$d</string>
     <string name="delete_playlist_question">“%1$s” মুছবেন? এটি আপনার YouTube Music অ্যাকাউন্ট থেকে সরে যাবে।</string>
     <string name="bit_perfect_output">বিট-পারফেক্ট আউটপুট</string>
     <string name="bit_perfect_bypassed_footer">বিট-পারফেক্ট আউটপুট প্রস্তুত, তাই ম্লান সেটিংসগুলো এড়িয়ে যাওয়া হচ্ছে এবং Dolby Atmos সংস্করণ চাওয়া হচ্ছে না। DAC খুলে নিলে বা মোড বন্ধ করলে এগুলো আবার কাজ করবে।</string>
@@ -1030,6 +1036,51 @@
     <string name="manage_accounts">অ্যাকাউন্ট ম্যানেজ করুন</string>
     <string name="selected_account">বেছে নেওয়া অ্যাকাউন্ট</string>
     <string name="personal">ব্যক্তিগত</string>
+    <string name="cancel_all">সব বাতিল করুন</string>
+    <string name="nothing_downloading">কিছু ডাউনলোড হচ্ছে না</string>
+    <plurals name="download_waiting_count">
+        <item quantity="one">%1$dটি অপেক্ষায়</item>
+        <item quantity="other">%1$dটি অপেক্ষায়</item>
+    </plurals>
+    <plurals name="download_done_count">
+        <item quantity="one">%1$dটি হয়ে গেছে</item>
+        <item quantity="other">%1$dটি হয়ে গেছে</item>
+    </plurals>
+    <plurals name="download_failed_count">
+        <item quantity="one">%1$dটি ব্যর্থ</item>
+        <item quantity="other">%1$dটি ব্যর্থ</item>
+    </plurals>
+    <plurals name="all_songs_downloaded">
+        <item quantity="one">%1$dটি গানই ডাউনলোড হয়েছে</item>
+        <item quantity="other">সব %1$dটি গান ডাউনলোড হয়েছে</item>
+    </plurals>
+    <string name="open_playlist">প্লেলিস্ট খুলুন</string>
+    <string name="open">খুলুন</string>
+    <string name="queued">কিউতে যোগ হয়েছে</string>
+    <string name="download_notification_title">ডাউনলোড হচ্ছে</string>
+    <string name="saved_to_downloads">ডাউনলোডে সেভ হয়েছে</string>
+    <string name="download">ডাউনলোড</string>
+    <string name="delete">মুছুন</string>
+    <string name="delete_playlist_confirmation">“%1$s” মুছবেন? নিশ্চিত করতে আবার ট্যাপ করুন।</string>
+    <string name="delete_download_confirmation">এই ডিভাইস থেকে “%1$s” সরাবেন? নিশ্চিত করতে আবার ট্যাপ করুন।</string>
+
+    <string name="pause_countdown">প্লেব্যাক থামতে বাকি %1$s</string>
+
+    <string name="pause_after_song">এই গান শেষ হলে থামবে</string>
+
+    <string name="pause_after_a_while">কিছুক্ষণ পরে প্লেব্যাক থামান</string>
+
+    <string name="song_info_unavailable">পাওয়া যাচ্ছে না</string>
+
+    <string name="song_info_retry">আবার চেষ্টা করুন</string>
+
+    <string name="song_info_error">কিছু তথ্য লোড করা যায়নি।</string>
+
+    <string name="one_hour">1 ঘণ্টা</string>
+
+    <string name="running">চলছে</string>
+    <string name="downloading_progress">ডাউনলোড হচ্ছে · %1$d%</string>
+    <string name="starting">শুরু হচ্ছে</string>
     <string name="save_to">সেভ করুন</string>
     <string name="saved_to_spotify_account">আপনার Spotify অ্যাকাউন্টে সেভ হবে</string>
     <string name="cover_photo">কভার ছবি</string>
