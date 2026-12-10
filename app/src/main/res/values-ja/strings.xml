@@ -1408,8 +1408,6 @@
     <string name="lock_screen_setup_subtitle">ロック画面プレーヤーをオンにするには、これらすべてを許可してください</string>
     <string name="lock_screen_setup_overlay">他のアプリの上に重ねて表示</string>
     <string name="lock_screen_setup_overlay_subtitle">ロック画面の上にプレーヤーを開けるようにします</string>
-    <string name="lock_screen_setup_full_screen">全画面通知</string>
-    <string name="lock_screen_setup_full_screen_subtitle">通知からロック画面の上にプレーヤーを開けるようにします</string>
     <string name="lock_screen_setup_battery">バッテリー: 制限なし</string>
     <string name="lock_screen_setup_battery_subtitle">再生中にシステムがプレーヤーを閉じないようにします</string>
     <string name="lock_screen_setup_manufacturer">メーカー独自の権限</string>

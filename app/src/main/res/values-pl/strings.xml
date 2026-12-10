@@ -1467,8 +1467,6 @@
     <string name="lock_screen_setup_subtitle">Przyznaj wszystkie te uprawnienia, aby włączyć odtwarzacz na ekranie blokady</string>
     <string name="lock_screen_setup_overlay">Wyświetlanie nad innymi aplikacjami</string>
     <string name="lock_screen_setup_overlay_subtitle">Pozwala otworzyć odtwarzacz nad ekranem blokady</string>
-    <string name="lock_screen_setup_full_screen">Powiadomienia pełnoekranowe</string>
-    <string name="lock_screen_setup_full_screen_subtitle">Pozwala otworzyć odtwarzacz z powiadomienia nad ekranem blokady</string>
     <string name="lock_screen_setup_battery">Bateria: bez ograniczeń</string>
     <string name="lock_screen_setup_battery_subtitle">Nie pozwala systemowi zamknąć odtwarzacza podczas odtwarzania</string>
     <string name="lock_screen_setup_manufacturer">Uprawnienia producenta</string>

@@ -1407,8 +1407,6 @@
     <string name="lock_screen_setup_subtitle">Berikan semua izin ini untuk mengaktifkan pemutar layar kunci</string>
     <string name="lock_screen_setup_overlay">Tampilkan di atas aplikasi lain</string>
     <string name="lock_screen_setup_overlay_subtitle">Memungkinkan pemutar terbuka di atas layar kunci</string>
-    <string name="lock_screen_setup_full_screen">Notifikasi layar penuh</string>
-    <string name="lock_screen_setup_full_screen_subtitle">Memungkinkan pemutar terbuka dari notifikasi di atas layar kunci</string>
     <string name="lock_screen_setup_battery">Baterai: tanpa batasan</string>
     <string name="lock_screen_setup_battery_subtitle">Mencegah sistem menutup pemutar selama pemutaran</string>
     <string name="lock_screen_setup_manufacturer">Izin produsen</string>

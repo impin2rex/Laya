@@ -1347,8 +1347,6 @@
     <string name="lock_screen_setup_subtitle">Cấp tất cả các quyền này để bật trình phát trên màn hình khóa</string>
     <string name="lock_screen_setup_overlay">Hiển thị trên ứng dụng khác</string>
     <string name="lock_screen_setup_overlay_subtitle">Cho phép trình phát mở trên màn hình khóa</string>
-    <string name="lock_screen_setup_full_screen">Thông báo toàn màn hình</string>
-    <string name="lock_screen_setup_full_screen_subtitle">Cho phép mở trình phát từ thông báo trên màn hình khóa</string>
     <string name="lock_screen_setup_battery">Pin: không hạn chế</string>
     <string name="lock_screen_setup_battery_subtitle">Ngăn hệ thống đóng trình phát khi đang phát</string>
     <string name="lock_screen_setup_manufacturer">Quyền của nhà sản xuất</string>

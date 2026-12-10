@@ -1432,8 +1432,6 @@
     <string name="lock_screen_setup_subtitle">יש לאשר את כל אלה כדי להפעיל את הנגן במסך הנעילה</string>
     <string name="lock_screen_setup_overlay">הצגה מעל אפליקציות אחרות</string>
     <string name="lock_screen_setup_overlay_subtitle">מאפשר לנגן להיפתח מעל מסך הנעילה</string>
-    <string name="lock_screen_setup_full_screen">התראות במסך מלא</string>
-    <string name="lock_screen_setup_full_screen_subtitle">מאפשר לנגן להיפתח מהתראה מעל מסך הנעילה</string>
     <string name="lock_screen_setup_battery">סוללה: ללא הגבלות</string>
     <string name="lock_screen_setup_battery_subtitle">מונע מהמערכת לסגור את הנגן בזמן ההשמעה</string>
     <string name="lock_screen_setup_manufacturer">הרשאות יצרן</string>

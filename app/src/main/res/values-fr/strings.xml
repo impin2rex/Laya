@@ -1431,8 +1431,6 @@
     <string name="lock_screen_setup_subtitle">Accordez toutes ces autorisations pour activer le lecteur sur l’écran de verrouillage</string>
     <string name="lock_screen_setup_overlay">Afficher par-dessus les autres apps</string>
     <string name="lock_screen_setup_overlay_subtitle">Permet d’ouvrir le lecteur par-dessus l’écran de verrouillage</string>
-    <string name="lock_screen_setup_full_screen">Notifications plein écran</string>
-    <string name="lock_screen_setup_full_screen_subtitle">Permet d’ouvrir le lecteur depuis une notification sur l’écran de verrouillage</string>
     <string name="lock_screen_setup_battery">Batterie : aucune restriction</string>
     <string name="lock_screen_setup_battery_subtitle">Empêche le système de fermer le lecteur pendant la lecture</string>
     <string name="lock_screen_setup_manufacturer">Autorisations du fabricant</string>

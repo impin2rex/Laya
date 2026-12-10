@@ -1369,8 +1369,6 @@
     <string name="lock_screen_setup_subtitle">Concedi tutti questi permessi per attivare il player nella schermata di blocco</string>
     <string name="lock_screen_setup_overlay">Mostra sopra altre app</string>
     <string name="lock_screen_setup_overlay_subtitle">Consente al player di aprirsi sopra la schermata di blocco</string>
-    <string name="lock_screen_setup_full_screen">Notifiche a schermo intero</string>
-    <string name="lock_screen_setup_full_screen_subtitle">Consente al player di aprirsi da una notifica sopra la schermata di blocco</string>
     <string name="lock_screen_setup_battery">Batteria: nessuna restrizione</string>
     <string name="lock_screen_setup_battery_subtitle">Impedisce al sistema di chiudere il player durante la riproduzione</string>
     <string name="lock_screen_setup_manufacturer">Permessi del produttore</string>

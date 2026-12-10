@@ -1402,8 +1402,6 @@
     <string name="lock_screen_setup_subtitle">Concede todos estos permisos para activar el reproductor en pantalla de bloqueo</string>
     <string name="lock_screen_setup_overlay">Mostrar sobre otras apps</string>
     <string name="lock_screen_setup_overlay_subtitle">Permite que el reproductor se abra sobre la pantalla de bloqueo</string>
-    <string name="lock_screen_setup_full_screen">Notificaciones a pantalla completa</string>
-    <string name="lock_screen_setup_full_screen_subtitle">Permite abrir el reproductor desde una notificación sobre la pantalla de bloqueo</string>
     <string name="lock_screen_setup_battery">Batería: sin restricciones</string>
     <string name="lock_screen_setup_battery_subtitle">Evita que el sistema cierre el reproductor durante la reproducción</string>
     <string name="lock_screen_setup_manufacturer">Permisos del fabricante</string>

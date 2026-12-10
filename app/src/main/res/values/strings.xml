@@ -325,8 +325,6 @@
     <string name="lock_screen_setup_subtitle">Grant all of these to turn on the lock screen player</string>
     <string name="lock_screen_setup_overlay">Display over other apps</string>
     <string name="lock_screen_setup_overlay_subtitle">Lets the player open over the lock screen</string>
-    <string name="lock_screen_setup_full_screen">Full-screen notifications</string>
-    <string name="lock_screen_setup_full_screen_subtitle">Lets the player open from a notification over the lock screen</string>
     <string name="lock_screen_setup_battery">Battery: no restrictions</string>
     <string name="lock_screen_setup_battery_subtitle">Stops the system closing the player during playback</string>
     <string name="lock_screen_setup_manufacturer">Manufacturer permissions</string>

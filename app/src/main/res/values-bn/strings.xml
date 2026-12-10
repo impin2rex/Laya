@@ -1198,8 +1198,6 @@
     <string name="lock_screen_setup_subtitle">লক স্ক্রিন প্লেয়ার চালু করতে এগুলোর সবগুলো অনুমতি দিন</string>
     <string name="lock_screen_setup_overlay">অন্য অ্যাপের উপরে দেখান</string>
     <string name="lock_screen_setup_overlay_subtitle">প্লেয়ারকে লক স্ক্রিনের উপরে খুলতে দেয়</string>
-    <string name="lock_screen_setup_full_screen">ফুল-স্ক্রিন নোটিফিকেশন</string>
-    <string name="lock_screen_setup_full_screen_subtitle">নোটিফিকেশন থেকে লক স্ক্রিনের উপরে প্লেয়ার খুলতে দেয়</string>
     <string name="lock_screen_setup_battery">ব্যাটারি: কোনো সীমাবদ্ধতা নেই</string>
     <string name="lock_screen_setup_battery_subtitle">প্লেব্যাকের সময় সিস্টেমকে প্লেয়ার বন্ধ করতে দেয় না</string>
     <string name="lock_screen_setup_manufacturer">নির্মাতার অনুমতি</string>

@@ -1430,8 +1430,6 @@
     <string name="lock_screen_setup_subtitle">लॉक स्क्रीन प्लेयर चालू करने के लिए ये सभी अनुमतियाँ दें</string>
     <string name="lock_screen_setup_overlay">दूसरे ऐप्स के ऊपर दिखाएँ</string>
     <string name="lock_screen_setup_overlay_subtitle">प्लेयर को लॉक स्क्रीन के ऊपर खुलने देता है</string>
-    <string name="lock_screen_setup_full_screen">फ़ुल-स्क्रीन सूचनाएँ</string>
-    <string name="lock_screen_setup_full_screen_subtitle">सूचना से प्लेयर को लॉक स्क्रीन के ऊपर खुलने देता है</string>
     <string name="lock_screen_setup_battery">बैटरी: कोई प्रतिबंध नहीं</string>
     <string name="lock_screen_setup_battery_subtitle">प्लेबैक के दौरान सिस्टम को प्लेयर बंद करने से रोकता है</string>
     <string name="lock_screen_setup_manufacturer">निर्माता की अनुमतियाँ</string>

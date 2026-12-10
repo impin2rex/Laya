@@ -1407,8 +1407,6 @@
     <string name="lock_screen_setup_subtitle">授予以下全部权限以开启锁屏播放器</string>
     <string name="lock_screen_setup_overlay">显示在其他应用上层</string>
     <string name="lock_screen_setup_overlay_subtitle">允许播放器在锁屏上层打开</string>
-    <string name="lock_screen_setup_full_screen">全屏通知</string>
-    <string name="lock_screen_setup_full_screen_subtitle">允许通过通知在锁屏上层打开播放器</string>
     <string name="lock_screen_setup_battery">电池：无限制</string>
     <string name="lock_screen_setup_battery_subtitle">防止系统在播放时关闭播放器</string>
     <string name="lock_screen_setup_manufacturer">厂商权限</string>

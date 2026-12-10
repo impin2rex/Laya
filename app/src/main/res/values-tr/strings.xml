@@ -1387,8 +1387,6 @@
     <string name="lock_screen_setup_subtitle">Kilit ekranı oynatıcısını açmak için bunların hepsine izin verin</string>
     <string name="lock_screen_setup_overlay">Diğer uygulamaların üzerinde göster</string>
     <string name="lock_screen_setup_overlay_subtitle">Oynatıcının kilit ekranının üzerinde açılmasını sağlar</string>
-    <string name="lock_screen_setup_full_screen">Tam ekran bildirimler</string>
-    <string name="lock_screen_setup_full_screen_subtitle">Oynatıcının bir bildirimden kilit ekranının üzerinde açılmasını sağlar</string>
     <string name="lock_screen_setup_battery">Pil: kısıtlama yok</string>
     <string name="lock_screen_setup_battery_subtitle">Sistemin çalma sırasında oynatıcıyı kapatmasını önler</string>
     <string name="lock_screen_setup_manufacturer">Üretici izinleri</string>

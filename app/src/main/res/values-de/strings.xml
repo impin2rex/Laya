@@ -1430,8 +1430,6 @@
     <string name="lock_screen_setup_subtitle">Erteile alle diese Berechtigungen, um den Sperrbildschirm-Player einzuschalten</string>
     <string name="lock_screen_setup_overlay">Über anderen Apps einblenden</string>
     <string name="lock_screen_setup_overlay_subtitle">Lässt den Player über dem Sperrbildschirm öffnen</string>
-    <string name="lock_screen_setup_full_screen">Vollbildbenachrichtigungen</string>
-    <string name="lock_screen_setup_full_screen_subtitle">Lässt den Player per Benachrichtigung über dem Sperrbildschirm öffnen</string>
     <string name="lock_screen_setup_battery">Akku: keine Einschränkungen</string>
     <string name="lock_screen_setup_battery_subtitle">Verhindert, dass das System den Player während der Wiedergabe schließt</string>
     <string name="lock_screen_setup_manufacturer">Herstellerberechtigungen</string>

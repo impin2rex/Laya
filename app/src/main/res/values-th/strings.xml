@@ -1413,8 +1413,6 @@
     <string name="lock_screen_setup_subtitle">ให้สิทธิ์ทั้งหมดนี้เพื่อเปิดใช้เครื่องเล่นบนหน้าจอล็อก</string>
     <string name="lock_screen_setup_overlay">แสดงทับแอปอื่น</string>
     <string name="lock_screen_setup_overlay_subtitle">ให้เครื่องเล่นเปิดทับหน้าจอล็อกได้</string>
-    <string name="lock_screen_setup_full_screen">การแจ้งเตือนแบบเต็มหน้าจอ</string>
-    <string name="lock_screen_setup_full_screen_subtitle">ให้เครื่องเล่นเปิดจากการแจ้งเตือนทับหน้าจอล็อกได้</string>
     <string name="lock_screen_setup_battery">แบตเตอรี่: ไม่จำกัด</string>
     <string name="lock_screen_setup_battery_subtitle">ป้องกันไม่ให้ระบบปิดเครื่องเล่นระหว่างเล่นเพลง</string>
     <string name="lock_screen_setup_manufacturer">สิทธิ์ของผู้ผลิต</string>
