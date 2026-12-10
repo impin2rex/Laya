@@ -23,7 +23,13 @@ sealed interface DesktopDownloadState {
     data class Running(val fraction: Float) : DesktopDownloadState
 
     data class Failed(val reason: String) : DesktopDownloadState
+
+    /** On disk. Kept in the manager for this sitting, as Android's DownloadSession keeps it. */
+    data object Done : DesktopDownloadState
 }
+
+/** Neither waiting nor coming back: nothing left to watch. */
+val DesktopDownloadState.settled: Boolean get() = this is DesktopDownloadState.Done || this is DesktopDownloadState.Failed
 
 /** One row of the downloads manager. */
 data class DesktopDownloadItem(
@@ -62,8 +68,18 @@ object DesktopDownloadQueue {
 
     private val _active = MutableStateFlow<Map<String, DesktopDownloadItem>>(emptyMap())
 
-    /** Everything queued, running or just failed, keyed by videoId. */
+    /** Everything asked for this sitting, finished rows included, keyed by videoId. */
     val active: StateFlow<Map<String, DesktopDownloadItem>> = _active
+
+    private val _unseen = MutableStateFlow(false)
+
+    /** Android's DownloadSession.State.visible: the indicator stays until the finished batch has been looked at. */
+    val unseen: StateFlow<Boolean> = _unseen
+
+    /** Closing the manager signs off on the outcome; a look while tracks are still going doesn't. */
+    fun markSeen() {
+        if (_active.value.values.all { it.state.settled }) _unseen.value = false
+    }
 
     private val _finished = MutableSharedFlow<Song>(extraBufferCapacity = 64)
 
@@ -85,6 +101,7 @@ object DesktopDownloadQueue {
                 .also { pending[id] = it }
         }
         _active.update { it + (id to item) }
+        _unseen.value = true
         ensureWorkers()
     }
 
@@ -110,13 +127,13 @@ object DesktopDownloadQueue {
         _active.update { it - videoId }
     }
 
-    fun cancelAll() = _active.value.keys.toList().forEach(::cancel)
+    /** Only what is still going: a finished row stays, which is what the manager is for. */
+    fun cancelAll() = _active.value.filterValues { !it.state.settled }.keys.toList().forEach(::cancel)
 
-    /** Drops the finished and failed rows, leaving whatever is still going. */
+    /** Android's Clear: drops the finished and failed rows, leaving whatever is still going. */
     fun clearFinished() {
-        _active.update { current ->
-            current.filterValues { it.state !is DesktopDownloadState.Failed }
-        }
+        _active.update { current -> current.filterValues { !it.state.settled } }
+        _unseen.value = false
     }
 
     /** Puts a failed track back at the end of the queue. */
@@ -163,7 +180,10 @@ object DesktopDownloadQueue {
                     onSuccess = { outcome ->
                         outcome.fold(
                             onSuccess = { saved ->
-                                _active.update { it - id }
+                                _active.update { current ->
+                                    if (id !in current) current
+                                    else current + (id to item.copy(state = DesktopDownloadState.Done))
+                                }
                                 _finished.tryEmit(saved)
                             },
                             onFailure = { failed(id, item, it) },
