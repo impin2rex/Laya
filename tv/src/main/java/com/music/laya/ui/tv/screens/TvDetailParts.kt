@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.Sort
+import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.StarBorder
 import androidx.compose.material3.Icon
@@ -50,6 +52,9 @@ internal fun TvActionRow(
     subscribed: Boolean? = null,
     onToggleSubscription: () -> Unit = {},
     onFocused: () -> Unit = {},
+    /** A playlist's song sort, and its menu; a circle each when given. */
+    onSort: (() -> Unit)? = null,
+    onMore: (() -> Unit)? = null,
 ) {
     Row(
         modifier = modifier.onFocusChanged { if (it.hasFocus) onFocused() },
@@ -79,6 +84,22 @@ internal fun TvActionRow(
                 contentDescription = if (subscribed) stringResource(R.string.unsubscribe) else stringResource(R.string.subscribe),
                 size = 43.dp,
                 onClick = onToggleSubscription,
+            )
+        }
+        if (onSort != null) {
+            TvCircleAction(
+                icon = Icons.AutoMirrored.Rounded.Sort,
+                contentDescription = stringResource(R.string.sort_songs),
+                size = 43.dp,
+                onClick = onSort,
+            )
+        }
+        if (onMore != null) {
+            TvCircleAction(
+                icon = Icons.Rounded.MoreHoriz,
+                contentDescription = stringResource(R.string.more),
+                size = 43.dp,
+                onClick = onMore,
             )
         }
     }

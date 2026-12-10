@@ -996,6 +996,11 @@
     <string name="bit_perfect_status_inexact">%1$s · non esatto: questa sorgente non è PCM lossless</string>
     <string name="bit_perfect_status_waiting">In attesa di un brano lossless su un'uscita supportata</string>
     <string name="bit_perfect_status_unavailable">Non disponibile per questo brano (%1$s)</string>
+    <string name="sort_default">Ordine predefinito</string>
+    <string name="sort_title_ascending">Alfabetico (A-Z)</string>
+    <string name="sort_title_descending">Alfabetico (Z-A)</string>
+    <string name="sort_date_added_toggle">Data di aggiunta</string>
+    <string name="sort_songs">Ordina brani</string>
     <string name="bit_perfect_effect_locked">Disattivato mentre l'output bit-perfect è attivo. Disattivalo in Impostazioni → Riproduzione per usare gli effetti.</string>
     <string name="bit_perfect_status_lossy">Questo brano è in streaming lossy, quindi viene riprodotto normalmente. I brani lossless (FLAC, Qobuz, file locali) vanno in bit-perfect.</string>
     <string name="bit_perfect_status_phone_unsupported">Questo telefono non offre la modalità USB bit-perfect di Android. Usa invece USB DAC (driver diretto).</string>

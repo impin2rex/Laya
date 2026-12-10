@@ -996,6 +996,11 @@
     <string name="bit_perfect_status_inexact">%1$s · לא מדויק: המקור הזה אינו PCM ללא אובדן</string>
     <string name="bit_perfect_status_waiting">ממתין לרצועת Lossless ביציאה נתמכת</string>
     <string name="bit_perfect_status_unavailable">לא זמין עבור רצועה זו (%1$s)</string>
+    <string name="sort_default">סדר ברירת מחדל</string>
+    <string name="sort_title_ascending">אלפביתי (א עד ת)</string>
+    <string name="sort_title_descending">אלפביתי (ת עד א)</string>
+    <string name="sort_date_added_toggle">תאריך הוספה</string>
+    <string name="sort_songs">מיין שירים</string>
     <string name="bit_perfect_effect_locked">כבוי כשפלט Bit-perfect פעיל. כבו אותו בהגדרות ← ניגון כדי להשתמש באפקטים.</string>
     <string name="bit_perfect_status_lossy">הרצועה הזו היא סטרים עם אובדן נתונים, ולכן היא מתנגנת כרגיל. רק רצועות Lossless (FLAC, Qobuz, קבצים מקומיים) מתנגנות ב-Bit-perfect.</string>
     <string name="bit_perfect_status_phone_unsupported">הטלפון הזה לא מציע מצב USB Bit-perfect של Android. השתמשו ב-USB DAC (דרייבר ישיר) במקום.</string>

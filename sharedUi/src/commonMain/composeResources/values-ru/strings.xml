@@ -1008,6 +1008,11 @@
     <string name="bit_perfect_status_inexact">%1$s · неточно: этот источник не является PCM без потерь</string>
     <string name="bit_perfect_status_waiting">Ожидание трека без потерь на поддерживаемом выходе</string>
     <string name="bit_perfect_status_unavailable">Недоступно для этого трека (%1$s)</string>
+    <string name="sort_default">По умолчанию</string>
+    <string name="sort_title_ascending">По алфавиту (А — Я)</string>
+    <string name="sort_title_descending">По алфавиту (Я — А)</string>
+    <string name="sort_date_added_toggle">Дата добавления</string>
+    <string name="sort_songs">Сортировать треки</string>
     <string name="bit_perfect_effect_locked">Отключено, пока включён bit-perfect вывод. Выключите его в Настройки → Воспроизведение, чтобы использовать эффекты.</string>
     <string name="bit_perfect_status_lossy">Этот трек — поток с потерями, поэтому он играет как обычно. Треки без потерь (FLAC, Qobuz, локальные файлы) играют в режиме bit-perfect.</string>
     <string name="bit_perfect_status_phone_unsupported">Этот телефон не поддерживает bit-perfect режим USB в Android. Используйте USB DAC (прямой драйвер).</string>

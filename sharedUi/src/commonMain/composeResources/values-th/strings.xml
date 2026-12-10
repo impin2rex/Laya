@@ -988,6 +988,11 @@
     <string name="bit_perfect_status_inexact">%1$s · ไม่ตรงทุกบิต: แหล่งนี้ไม่ใช่ PCM แบบไม่สูญเสียคุณภาพ</string>
     <string name="bit_perfect_status_waiting">กำลังรอแทร็กแบบไม่สูญเสียคุณภาพบนเอาต์พุตที่รองรับ</string>
     <string name="bit_perfect_status_unavailable">ไม่พร้อมใช้งานสำหรับแทร็กนี้ (%1$s)</string>
+    <string name="sort_default">ลำดับเริ่มต้น</string>
+    <string name="sort_title_ascending">ตามตัวอักษร (ก ถึง ฮ)</string>
+    <string name="sort_title_descending">ตามตัวอักษร (ฮ ถึง ก)</string>
+    <string name="sort_date_added_toggle">วันที่เพิ่ม</string>
+    <string name="sort_songs">เรียงเพลง</string>
     <string name="bit_perfect_effect_locked">ปิดอยู่ขณะเปิดเอาต์พุต bit-perfect ปิดได้ที่ การตั้งค่า → การเล่น เพื่อใช้เอฟเฟกต์</string>
     <string name="bit_perfect_status_lossy">แทร็กนี้เป็นสตรีมแบบสูญเสียข้อมูล จึงเล่นตามปกติ แทร็กแบบไม่สูญเสียข้อมูล (FLAC, Qobuz, ไฟล์ในเครื่อง) จะเล่นแบบ bit-perfect</string>
     <string name="bit_perfect_status_phone_unsupported">โทรศัพท์เครื่องนี้ไม่รองรับโหมด USB bit-perfect ของ Android ให้ใช้ USB DAC (ไดรเวอร์โดยตรง) แทน</string>

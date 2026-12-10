@@ -1003,6 +1003,11 @@
     <string name="bit_perfect_status_phone_unsupported">This phone doesn't offer Android's bit-perfect USB mode. Use USB DAC (direct driver) instead.</string>
     <string name="bit_perfect_status_usb_permission">Laya doesn't have USB access to the DAC. Unplug it and plug it back in, then allow access when Android asks.</string>
     <string name="bit_perfect_status_unavailable">Not available for this track (%1$s)</string>
+    <string name="sort_default">Default order</string>
+    <string name="sort_title_ascending">Alphabetical (A to Z)</string>
+    <string name="sort_title_descending">Alphabetical (Z to A)</string>
+    <string name="sort_date_added_toggle">Date added</string>
+    <string name="sort_songs">Sort songs</string>
     <string name="home_customize">Customize Home</string>
     <string name="home_customize_button">Customize</string>
     <string name="home_customize_body">Tick the sections Home shows and drag them into the order you like.</string>

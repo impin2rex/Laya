@@ -988,6 +988,11 @@
     <string name="bit_perfect_status_inexact">%1$s · 不精确：此音源不是无损 PCM</string>
     <string name="bit_perfect_status_waiting">正在等待受支持输出上的无损曲目</string>
     <string name="bit_perfect_status_unavailable">此曲目不可用（%1$s）</string>
+    <string name="sort_default">默认排序</string>
+    <string name="sort_title_ascending">按字母顺序（A 到 Z）</string>
+    <string name="sort_title_descending">按字母顺序（Z 到 A）</string>
+    <string name="sort_date_added_toggle">添加日期</string>
+    <string name="sort_songs">排序列</string>
     <string name="bit_perfect_effect_locked">比特完美输出开启时不可用。如需使用音效，请在“设置 → 播放”中将其关闭。</string>
     <string name="bit_perfect_status_lossy">此曲目为有损串流，将正常播放。无损曲目（FLAC、Qobuz、本地文件）会以比特完美方式播放。</string>
     <string name="bit_perfect_status_phone_unsupported">此手机不支持 Android 的比特完美 USB 模式。请改用 USB DAC（直接驱动）。</string>

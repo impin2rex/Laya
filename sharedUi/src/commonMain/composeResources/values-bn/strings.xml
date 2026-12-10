@@ -963,6 +963,11 @@
     <string name="paxsenix_api_key_missing">PaxSenix API কী — ঐচ্ছিক, সেট করা নেই</string>
     <string name="paxsenix_api_key_configured">PaxSenix API কী — সেট করা আছে</string>
     <string name="enabled">চালু</string>
+    <string name="sort_default">ডিফল্ট ক্রম</string>
+    <string name="sort_title_ascending">বর্ণানুক্রমে (A থেকে Z)</string>
+    <string name="sort_title_descending">বর্ণানুক্রমে (Z থেকে A)</string>
+    <string name="sort_date_added_toggle">যোগ করার তারিখ</string>
+    <string name="sort_songs">গান সাজান</string>
     <string name="bit_perfect_output">বিট-পারফেক্ট আউটপুট</string>
     <string name="bit_perfect_bypassed_footer">বিট-পারফেক্ট আউটপুট প্রস্তুত, তাই ম্লান সেটিংসগুলো এড়িয়ে যাওয়া হচ্ছে এবং Dolby Atmos সংস্করণ চাওয়া হচ্ছে না। DAC খুলে নিলে বা মোড বন্ধ করলে এগুলো আবার কাজ করবে।</string>
     <string name="bit_perfect_sheet_warning">গানটি অপরিবর্তিত অবস্থায় DAC-এ পাঠায়। ইকুয়ালাইজার, লাউডনেস নরমালাইজেশন, ক্রসফেড, Automix, প্লেব্যাক স্পিড ও Laya-র ভলিউম এড়িয়ে যাওয়া হয়।</string>

@@ -996,6 +996,11 @@
     <string name="bit_perfect_status_inexact">%1$s · nicht exakt: Diese Quelle ist kein verlustfreies PCM</string>
     <string name="bit_perfect_status_waiting">Warte auf einen verlustfreien Titel an einem unterstützten Ausgang</string>
     <string name="bit_perfect_status_unavailable">Für diesen Titel nicht verfügbar (%1$s)</string>
+    <string name="sort_default">Standardreihenfolge</string>
+    <string name="sort_title_ascending">Alphabetisch (A bis Z)</string>
+    <string name="sort_title_descending">Alphabetisch (Z bis A)</string>
+    <string name="sort_date_added_toggle">Hinzugefügt am</string>
+    <string name="sort_songs">Titel sortieren</string>
     <string name="bit_perfect_effect_locked">Aus, solange die bitgenaue Ausgabe aktiv ist. Schalte sie unter Einstellungen → Wiedergabe aus, um Effekte zu nutzen.</string>
     <string name="bit_perfect_status_lossy">Dieser Titel ist ein verlustbehafteter Stream und wird normal abgespielt. Verlustfreie Titel (FLAC, Qobuz, lokale Dateien) laufen bitgenau.</string>
     <string name="bit_perfect_status_phone_unsupported">Dieses Handy bietet den bitgenauen USB-Modus von Android nicht. Nutze stattdessen USB DAC (direkter Treiber).</string>

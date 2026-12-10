@@ -996,6 +996,11 @@
     <string name="bit_perfect_status_inexact">%1$s · tam değil: bu kaynak kayıpsız PCM değil</string>
     <string name="bit_perfect_status_waiting">Desteklenen bir çıkışta kayıpsız parça bekleniyor</string>
     <string name="bit_perfect_status_unavailable">Bu parça için kullanılamıyor (%1$s)</string>
+    <string name="sort_default">Varsayılan sıra</string>
+    <string name="sort_title_ascending">Alfabetik (A\'dan Z\'ye)</string>
+    <string name="sort_title_descending">Alfabetik (Z\'den A\'ya)</string>
+    <string name="sort_date_added_toggle">Eklenme tarihi</string>
+    <string name="sort_songs">Şarkıları sırala</string>
     <string name="bit_perfect_effect_locked">Bit-perfect çıkış açıkken kapalıdır. Efektleri kullanmak için Ayarlar → Oynatma bölümünden kapat.</string>
     <string name="bit_perfect_status_lossy">Bu parça kayıplı bir yayın, bu yüzden normal çalar. Kayıpsız parçalar (FLAC, Qobuz, yerel dosyalar) bit-perfect çalar.</string>
     <string name="bit_perfect_status_phone_unsupported">Bu telefon Android'in bit-perfect USB modunu desteklemiyor. Bunun yerine USB DAC (doğrudan sürücü) kullan.</string>

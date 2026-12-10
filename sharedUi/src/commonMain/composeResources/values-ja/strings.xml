@@ -988,6 +988,11 @@
     <string name="bit_perfect_status_inexact">%1$s · 正確ではありません： このソースはロスレス PCM ではありません</string>
     <string name="bit_perfect_status_waiting">対応する出力でロスレスのトラックを待っています</string>
     <string name="bit_perfect_status_unavailable">このトラックでは利用できません（%1$s）</string>
+    <string name="sort_default">デフォルトの順序</string>
+    <string name="sort_title_ascending">アルファベット順（A→Z）</string>
+    <string name="sort_title_descending">アルファベット順（Z→A）</string>
+    <string name="sort_date_added_toggle">追加日</string>
+    <string name="sort_songs">曲を並べ替え</string>
     <string name="bit_perfect_effect_locked">ビットパーフェクト出力がオンの間はオフです。エフェクトを使うには、設定 → 再生 でオフにしてください。</string>
     <string name="bit_perfect_status_lossy">このトラックは非可逆ストリームのため、通常どおり再生されます。可逆トラック（FLAC、Qobuz、ローカルファイル）はビットパーフェクトで再生されます。</string>
     <string name="bit_perfect_status_phone_unsupported">この端末は Android のビットパーフェクト USB モードに対応していません。代わりに USB DAC（ダイレクトドライバ）を使ってください。</string>

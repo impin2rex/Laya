@@ -996,6 +996,11 @@
     <string name="bit_perfect_status_inexact">%1$s · inexact : cette source n'est pas du PCM sans perte</string>
     <string name="bit_perfect_status_waiting">En attente d'un morceau sans perte sur une sortie compatible</string>
     <string name="bit_perfect_status_unavailable">Indisponible pour ce morceau (%1$s)</string>
+    <string name="sort_default">Ordre par défaut</string>
+    <string name="sort_title_ascending">Alphabétique (A à Z)</string>
+    <string name="sort_title_descending">Alphabétique (Z à A)</string>
+    <string name="sort_date_added_toggle">Date d\'ajout</string>
+    <string name="sort_songs">Trier les morceaux</string>
     <string name="bit_perfect_effect_locked">Désactivé tant que la sortie bit-perfect est active. Désactivez-la dans Paramètres → Lecture pour utiliser les effets.</string>
     <string name="bit_perfect_status_lossy">Ce titre est un flux avec perte, il est donc lu normalement. Les titres sans perte (FLAC, Qobuz, fichiers locaux) passent en bit-perfect.</string>
     <string name="bit_perfect_status_phone_unsupported">Ce téléphone ne propose pas le mode USB bit-perfect d'Android. Utilisez plutôt USB DAC (pilote direct).</string>

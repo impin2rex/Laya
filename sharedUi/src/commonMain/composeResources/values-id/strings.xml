@@ -988,6 +988,11 @@
     <string name="bit_perfect_status_inexact">%1$s · tidak persis: sumber ini bukan PCM lossless</string>
     <string name="bit_perfect_status_waiting">Menunggu trek lossless pada output yang didukung</string>
     <string name="bit_perfect_status_unavailable">Tidak tersedia untuk trek ini (%1$s)</string>
+    <string name="sort_default">Urutan default</string>
+    <string name="sort_title_ascending">Alfabet (A ke Z)</string>
+    <string name="sort_title_descending">Alfabet (Z ke A)</string>
+    <string name="sort_date_added_toggle">Tanggal ditambahkan</string>
+    <string name="sort_songs">Urutkan lagu</string>
     <string name="bit_perfect_effect_locked">Nonaktif saat output bit-perfect aktif. Matikan di Pengaturan → Pemutaran untuk memakai efek.</string>
     <string name="bit_perfect_status_lossy">Lagu ini adalah stream lossy, jadi diputar seperti biasa. Lagu lossless (FLAC, Qobuz, file lokal) diputar bit-perfect.</string>
     <string name="bit_perfect_status_phone_unsupported">Ponsel ini tidak menyediakan mode USB bit-perfect Android. Gunakan USB DAC (driver langsung) sebagai gantinya.</string>

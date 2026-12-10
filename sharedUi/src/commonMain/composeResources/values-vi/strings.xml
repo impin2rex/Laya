@@ -988,6 +988,11 @@
     <string name="bit_perfect_status_inexact">%1$s · không chính xác: nguồn này không phải PCM lossless</string>
     <string name="bit_perfect_status_waiting">Đang chờ bản nhạc lossless trên đầu ra được hỗ trợ</string>
     <string name="bit_perfect_status_unavailable">Không khả dụng cho bản nhạc này (%1$s)</string>
+    <string name="sort_default">Thứ tự mặc định</string>
+    <string name="sort_title_ascending">Theo thứ tự bảng chữ cái (A đến Z)</string>
+    <string name="sort_title_descending">Theo thứ tự bảng chữ cái (Z đến A)</string>
+    <string name="sort_date_added_toggle">Ngày thêm vào</string>
+    <string name="sort_songs">Sắp xếp bài hát</string>
     <string name="bit_perfect_effect_locked">Tắt khi bật đầu ra bit-perfect. Tắt tại Cài đặt → Phát để dùng hiệu ứng.</string>
     <string name="bit_perfect_status_lossy">Bài này là luồng nén mất dữ liệu nên phát như bình thường. Bài lossless (FLAC, Qobuz, tệp cục bộ) sẽ phát bit-perfect.</string>
     <string name="bit_perfect_status_phone_unsupported">Điện thoại này không hỗ trợ chế độ USB bit-perfect của Android. Hãy dùng USB DAC (trình điều khiển trực tiếp).</string>
