@@ -4,6 +4,7 @@ import com.music.laya.data.model.SearchFilter
 import com.music.laya.data.model.SearchResult
 import com.music.laya.data.model.Song
 import io.ktor.client.HttpClient
+import io.ktor.client.call.body
 import io.ktor.client.engine.cio.CIO
 import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.request.get
@@ -119,6 +120,8 @@ private val HI_RES_HINT = Regex("""hi[-_ ]?res|24[-_ ]?bit""", RegexOption.IGNOR
 @Serializable
 internal data class DesktopAddonStream(
     @SerialName("url") val url: String = "",
+    /** The same file on other hosts, [url] usually first. HiRes-Nightly sends its CDN mirrors here. */
+    @SerialName("urls") val urls: List<String> = emptyList(),
     @SerialName("format") val format: String = "",
     @SerialName("quality") val quality: String = "",
     /** Non-standard spellings of [quality] that addons in the wild send instead. */
@@ -258,13 +261,14 @@ internal class DesktopAddonUnavailable(message: String) : DesktopAddonException(
 // ── Client ───────────────────────────────────────────────────────────────
 
 /** One addon server, and every question this app knows how to ask it. */
-internal class DesktopAddonClient(rawBaseUrl: String, userAgent: String = "") {
+internal class DesktopAddonClient(rawBaseUrl: String, userAgent: String = "", apiKey: String = "") {
 
     /** Where this addon lives, with `/manifest.json` and trailing slashes off. */
     val baseUrl: String = normalizeBase(rawBaseUrl)
 
     /** What every request to this addon says it is — see [DesktopSourceConfig.userAgent]. */
     val userAgent: String = userAgent.trim().ifBlank { USER_AGENT }
+    val apiKey: String = apiKey.trim()
 
     /** Whether [url] is on this addon's own server rather than somewhere it hands off to. */
     fun ownsHost(url: String): Boolean {
@@ -319,6 +323,11 @@ internal class DesktopAddonClient(rawBaseUrl: String, userAgent: String = "") {
     /** A playable URL for one of this addon's own track ids. */
     /** [stereoOnly] withholds the `?atmos=` hint; see [DesktopAddonSource.stream]. */
     suspend fun stream(trackId: String, tier: String, stereoOnly: Boolean = false): Result<DesktopAddonStream> {
+        if (apiKey.isNotBlank()) {
+            return streams.get(keyOf(trackId)) {
+                fetch<DesktopAddonStream>(endpoint(emptyList(), mapOf("id" to trackId)))
+            }
+        }
         val params = settingsFor(tier, stereoOnly)
         return streams.get(keyOf(trackId, params.toString())) {
             fetch<DesktopAddonStream>(endpoint(listOf("stream", trackId), params))
@@ -402,6 +411,55 @@ internal class DesktopAddonClient(rawBaseUrl: String, userAgent: String = "") {
     private suspend inline fun <reified T> fetch(url: String): Result<T> =
         runCatching { json.decodeFromString<T>(body(url)) }
 
+    /**
+     * Seconds of audio in the FLAC at [url] (from its STREAMINFO block) and the file's total size
+     * (from `Content-Range`, null if unstated); null when it isn't a FLAC.
+     */
+    suspend fun flacInfo(url: String, headers: Map<String, String> = emptyMap()): Pair<Int, Long?>? = runCatching {
+        val response = withContext(Dispatchers.IO) {
+            http.get(url) {
+                headers.forEach { (name, value) -> header(name, value) }
+                header("Range", "bytes=0-41")
+            }
+        }
+        val head = response.body<ByteArray>()
+        val total = response.headers["Content-Range"]?.substringAfterLast('/')?.toLongOrNull()
+        if (head.size < 42 || String(head, 0, 4, Charsets.US_ASCII) != "fLaC") return@runCatching null
+        val b = { i: Int -> head[8 + i].toLong() and 0xFF } // STREAMINFO payload starts at byte 8
+        val rate = (b(10) shl 12) or (b(11) shl 4) or (b(12) shr 4)
+        val samples = ((b(13) and 0xF) shl 32) or (b(14) shl 24) or (b(15) shl 16) or (b(16) shl 8) or b(17)
+        if (rate <= 0 || samples <= 0) null else (samples / rate).toInt() to total
+    }.getOrNull()
+
+    /** The first of [urls] that answers with a FLAC header, with what [flacInfo] read off it. */
+    suspend fun firstFlac(urls: List<String>, headers: Map<String, String> = emptyMap()): Pair<String, Pair<Int, Long?>>? {
+        for (url in urls) flacInfo(url, headers)?.let { return url to it }
+        return null
+    }
+
+    /**
+     * Asks the keyed addon's own endpoint, with its key, whether it lets this app in — as on
+     * Android. The bare host answers 200 to anyone; the endpoint refuses a missing or wrong key
+     * with 401 and answers a right one with 400 "missing id". So 401/403 is a refused key, 5xx a
+     * server down, and anything else ready.
+     */
+    suspend fun probeBase(): Result<String> = runCatching {
+        val code = withContext(Dispatchers.IO) {
+            http.get(baseUrl) {
+                header("User-Agent", userAgent)
+                if (apiKey.isNotBlank()) {
+                    header("X-API-Key", apiKey)
+                    header("Authorization", "Bearer $apiKey")
+                }
+            }.status.value
+        }
+        when {
+            code == 401 || code == 403 -> throw DesktopAddonException("The addon refused its key (HTTP $code)")
+            code >= 500 -> throw DesktopAddonUnavailable("HTTP $code")
+        }
+        "Ready"
+    }
+
     /** One GET, with the addon's own back-pressure honoured. */
     private suspend fun body(url: String): String = withContext(Dispatchers.IO) {
         var attempt = 0
@@ -411,6 +469,10 @@ internal class DesktopAddonClient(rawBaseUrl: String, userAgent: String = "") {
             val response = http.get(url) {
                 header("Accept", "application/json")
                 header("User-Agent", userAgent)
+                if (apiKey.isNotBlank()) {
+                    header("X-API-Key", apiKey)
+                    header("Authorization", "Bearer $apiKey")
+                }
             }
             val code = response.status.value
             val wait = when {
@@ -515,6 +577,10 @@ internal data class DesktopAddonTrackRef(val sourceId: String, val trackId: Stri
  */
 internal object DesktopAddonSource {
     private const val TRACK_PREFIX = "addon:"
+    private val YOUTUBE_ID = Regex("^[A-Za-z0-9_-]{11}$")
+
+    /** How far a keyed addon's copy may run from the track's length and still be the same cut. */
+    private const val KEYED_DRIFT_SEC = 5
     private const val SEPARATOR = ""
     private const val MAX_ROWS = 400
 
@@ -538,9 +604,9 @@ internal object DesktopAddonSource {
         val base = DesktopAddonClient.normalizeBase(config.baseUrl)
         val existing = clients[config.id]
         val agent = config.userAgent.trim().ifBlank { DesktopAddonClient.USER_AGENT }
-        if (existing != null && existing.baseUrl == base && existing.userAgent == agent) return existing
+        if (existing != null && existing.baseUrl == base && existing.userAgent == agent && existing.apiKey == config.apiKey.trim()) return existing
         existing?.clear()
-        return DesktopAddonClient(config.baseUrl, config.userAgent).also { clients[config.id] = it }
+        return DesktopAddonClient(config.baseUrl, config.userAgent, config.apiKey).also { clients[config.id] = it }
     }
 
     /** Drops everything held for a source that was edited or removed. */
@@ -582,6 +648,8 @@ internal object DesktopAddonSource {
     suspend fun health(config: DesktopSourceConfig): Result<String> {
         if (config.baseUrl.isBlank()) return Result.failure(DesktopAddonException("An addon URL is required"))
         val addon = client(config)
+        // A keyed addon (HiRes-Nightly) has no manifest or search: up means its host answers.
+        if (addon.apiKey.isNotBlank()) return addon.probeBase()
         return addon.manifest().fold(
             onSuccess = { manifest ->
                 record(config, manifest)
@@ -611,7 +679,8 @@ internal object DesktopAddonSource {
         query: String,
         limit: Int,
     ): Result<List<SearchResult>> = runCatching {
-        if (query.isBlank()) return@runCatching emptyList()
+        // A keyed addon (HiRes-Nightly) has no /search; see [matches].
+        if (query.isBlank() || config.apiKey.isNotBlank()) return@runCatching emptyList()
         refreshPolicy(config)
         val tracks = client(config)
             .search(query, DesktopAddonClient.TIER_LOSSLESS)
@@ -653,6 +722,11 @@ internal object DesktopAddonSource {
     /** Every copy this addon holds of [song], most confident first. */
     suspend fun matches(config: DesktopSourceConfig, song: Song): List<Song> {
         if (song.title.isBlank() || song.isVideo) return emptyList()
+        // A keyed addon (HiRes-Nightly) serves the very YouTube upload by its video id: nothing to
+        // search or rank. [stream] checks the length, since the id alone can name a different cut.
+        if (config.apiKey.isNotBlank()) {
+            return if (YOUTUBE_ID.matches(song.videoId)) listOf(song.copy(videoId = trackKey(config.id, song.videoId))) else emptyList()
+        }
         for (query in DesktopTrackMatcher.queries(song)) {
             val candidates = search(config, query, 25).getOrDefault(emptyList())
                 .mapNotNull { (it as? SearchResult.Track)?.song }
@@ -699,7 +773,26 @@ internal object DesktopAddonSource {
             )
             return@runCatching fromRow(config, reference.trackId, tier)
         }
-        openable(config, url, answer, reference.trackId, tier)
+        val stream = openable(config, url, answer, reference.trackId, tier)
+        if (stream == null || config.apiKey.isBlank()) return@runCatching stream
+        // The answer names one CDN worker and lists the same file on others; one can refuse for
+        // a while, so the first that hands back the header serves and the rest are kept for the
+        // player to fall back on.
+        val hosts = (listOf(url) + answer.urls).filter { it.isNotBlank() }.distinct()
+        val (served, info) = client(config).firstFlac(hosts, stream.headers) ?: run {
+            DesktopTrackLog.log("${config.displayName}: none of ${hosts.size} host(s) answered with a FLAC header for ${reference.trackId}")
+            return@runCatching null
+        }
+        val (actual, bytes) = info
+        val expected = song.durationText.durationSeconds().toInt()
+        if (expected > 0 && kotlin.math.abs(actual - expected) > KEYED_DRIFT_SEC) {
+            DesktopTrackLog.log("${config.displayName}: ${reference.trackId} is ${actual}s against ${expected}s — a different cut; skipping it")
+            return@runCatching null
+        }
+        // Size over length, as the phone measures it; FLAC states no bitrate of its own.
+        val kbps = bytes?.takeIf { actual > 0 }?.let { (it * 8 / actual / 1000).toInt() }
+        com.music.laya.data.sources.StreamMirrors.remember(served, hosts - served)
+        stream.copy(url = served, durationSec = actual, format = stream.format.copy(kbps = stream.format.kbps ?: kbps))
     }
 
     /** The stream the search row carried, when the `/stream` call had nothing. */
@@ -731,8 +824,9 @@ internal object DesktopAddonSource {
         return DesktopStream(
             url = url,
             format = formatOf(answer, url, tier),
-            // Served from the addon's own host, the stream is gated the way its API is.
-            headers = if (client.ownsHost(url)) mapOf("User-Agent" to client.userAgent) else emptyMap(),
+            // Served from the addon's own host, the stream is gated the way its API is. A keyed
+            // addon (HiRes-Nightly) hands off to its CDN workers, which expect its agent too.
+            headers = if (config.apiKey.isNotBlank() || client.ownsHost(url)) mapOf("User-Agent" to client.userAgent) else emptyMap(),
             sourceId = config.id,
             isDolbyAtmos = answer.isDolbyAtmos,
             transport = answer.transport,

@@ -10,6 +10,11 @@ settings:
     # A tag build overrides this with the tag's version (.github/workflows/release.yml).
     MARKETING_VERSION: "1.9.8"
     CURRENT_PROJECT_VERSION: "39"
+    # Your own stream backend. Set in local.properties or override in an xcconfig.
+    # GET {url}/stream/{songId} → {"url":"..."}
+    NIGHTLY_URL: ""
+    NIGHTLY_TOKEN: ""
+    NIGHTLY_UA: ""
 packages:
   # Vendored: Microsoft deleted microsoft/onnxruntime-swift-package-manager (and
   # onnxruntime itself) in November 2026, so the remote package cannot resolve.

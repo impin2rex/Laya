@@ -310,7 +310,19 @@ class DesktopPlaybackEngine(
     }
 
     /** Opens a decoder on [stream], off the audio thread. */
-    private suspend fun openTrack(song: Song, stream: DesktopStream, startAtMs: Long): Result<Track> =
+    private suspend fun openTrack(song: Song, stream: DesktopStream, startAtMs: Long): Result<Track> {
+        // A keyed addon's CDN worker can refuse for a while when its mirrors serve the same file.
+        val mirrors = com.music.laya.data.sources.StreamMirrors.of(stream.url)
+        var outcome = openOn(song, stream, startAtMs)
+        for (mirror in mirrors) {
+            if (outcome.isSuccess) break
+            DesktopTrackLog.log("${java.net.URI(stream.url).host} refused '${song.title}'; trying ${java.net.URI(mirror).host}")
+            outcome = openOn(song, stream.copy(url = mirror), startAtMs)
+        }
+        return outcome
+    }
+
+    private suspend fun openOn(song: Song, stream: DesktopStream, startAtMs: Long): Result<Track> =
         withContext(Dispatchers.IO) {
             val decoder = DesktopAudioDecoder()
             decoder.open(
@@ -462,7 +474,11 @@ class DesktopPlaybackEngine(
         val kept = versionStreams[target.videoId]
         val t0 = System.currentTimeMillis()
         scope.launch {
-            val stream = kept?.let { Result.success(it) } ?: DesktopMusicSources.resolve(target, audioQuality)
+            // A song version is resolved as a play is, with the lossless search still running behind it:
+            // a video swapped for its song otherwise stayed on whatever answered first (JioSaavn's 320).
+            val live = if (kept == null && !target.isVideo) DesktopMusicSources.resolveLive(target, audioQuality) else null
+            val pending = live?.getOrNull()?.pendingSubstitute
+            val stream = kept?.let { Result.success(it) } ?: live?.map { it.stream } ?: DesktopMusicSources.resolve(target, audioQuality)
             if (kept != null) DesktopTrackLog.log("version switch: '${target.title}' back on the ${kept.format.summary.ifBlank { "copy" }} it was playing")
             val opened = stream.mapCatching { stream ->
                 openTrack(target, stream, if (fromStart) 0L else _state.value.positionMs).getOrThrow()
@@ -472,6 +488,7 @@ class DesktopPlaybackEngine(
                 onSuccess = { track ->
                     if (latest.song?.videoId != from.videoId) {
                         track.decoder.close()
+                        pending?.cancel()
                         versionSwitching.value = false
                         return@fold onDone(false)
                     }
@@ -482,6 +499,10 @@ class DesktopPlaybackEngine(
                     }
                     DesktopTrackLog.log("version switch: '${from.title}' (${from.videoId}) -> ${target.videoId} in ${System.currentTimeMillis() - t0}ms")
                     commands += Command.ReplaceCurrent(track, playWhenReady = latest.isPlaying)
+                    if (live != null) {
+                        searchingBetterFor = target.videoId
+                        watchForUpgrade(target, pending ?: kotlinx.coroutines.CompletableDeferred(null))
+                    }
                     versionSwitching.value = false
                     onDone(true)
                 },
@@ -1683,7 +1704,10 @@ class DesktopPlaybackEngine(
             durationMs = (track.decoder.durationUs ?: 0L) / 1_000,
             // What the decoder is actually being fed, falling back to what the source promised only
             // until something has been measured.
-            streamFormat = track.decoder.measuredFormat ?: track.stream.format,
+            // The decoder's figures win, but FFmpeg often has no bitrate for a FLAC: keep the stream's.
+            streamFormat = track.decoder.measuredFormat
+                ?.let { if (it.kbps == null) it.copy(kbps = track.stream.format.kbps) else it }
+                ?: track.stream.format,
             streamSourceId = track.stream.sourceId,
             searchingBetter = track.song.videoId.let { it == searchingBetterFor || it == incomingSearchingFor },
             smartAnalysis = analysisStatus(track),

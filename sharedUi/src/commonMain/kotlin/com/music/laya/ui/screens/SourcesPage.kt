@@ -100,8 +100,12 @@ fun SourcesPage(
     val ceiling = if (metered == true) cellularQuality else wifiQuality
     val cappedByQuality = ceiling != AudioQuality.LOSSLESS
     val anyLosslessSource = configs.any { it.enabled && it.isComplete && it.kind.canServeLossless }
-    val addons = configs.filter { it.kind.isUserAdded }
-    val ordered = addons + configs.filterNot { it.kind.isUserAdded }.sortedBy { it.kind.rank }
+    val addons = configs.filter { it.isReorderable }
+    val nightly = configs.firstOrNull { it.id == SourceRegistry.NIGHTLY_ID }
+    val lossless = configs.filter { it.kind.isLossless }
+        .sortedWith(compareBy({ it.kind.rank }, { if (it.kind == SourceKind.QOBUZ) 0 else 1 }))
+    val rest = configs.filter { !it.kind.isUserAdded && !it.kind.isLossless }.sortedBy { it.kind.rank }
+    val ordered = addons + lossless + listOfNotNull(nightly) + rest
     fun move(config: SourceConfig, by: Int) {
         val ids = addons.map { it.id }.toMutableList()
         val at = ids.indexOf(config.id)
@@ -164,7 +168,8 @@ fun SourcesPage(
                     },
                     enabled = config.enabled || config.kind == SourceKind.YOUTUBE,
                     onClick = when {
-                        config.kind.needsServer -> ({ editing = config })
+                        // The build-seeded Nightly addon carries a private URL and key: switch only, never an editor.
+                        config.kind.needsServer && config.id != SourceRegistry.NIGHTLY_ID -> ({ editing = config })
                         else -> null
                     },
                     trailing = {
@@ -175,7 +180,7 @@ fun SourcesPage(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         } else Row {
-                            if (config.kind.isUserAdded && addons.size > 1) {
+                            if (config.isReorderable && addons.size > 1) {
                                 val at = addons.indexOfFirst { it.id == config.id }
                                 IconButton(onClick = { move(config, -1) }, enabled = at > 0, modifier = Modifier.size(36.dp)) {
                                     Icon(Icons.Rounded.KeyboardArrowUp, contentDescription = stringResource(Res.string.drag_to_reorder))

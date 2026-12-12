@@ -1,5 +1,6 @@
 import AVFoundation
 import Foundation
+import LayaKit
 
 /// Serves AVPlayer's byte-range requests from googlevideo in bounded chunks,
 /// sending the minting client's headers on each.
@@ -28,7 +29,9 @@ final class ChunkedResourceLoader: NSObject, AVAssetResourceLoaderDelegate {
                         bitDepth: Int((b[20] & 1) << 4 | b[21] >> 4) + 1, totalSamples: samples)
     }
 
-    private let source: URL
+    private var source: URL
+    /// The same file on other hosts (a keyed addon's CDN mirrors), tried in turn when [source] refuses.
+    private var mirrors: [URL]
     private let headers: [String: String]
     let mimeType: String
     private(set) var knownLength: Int64?
@@ -41,6 +44,7 @@ final class ChunkedResourceLoader: NSObject, AVAssetResourceLoaderDelegate {
 
     init(source: URL, headers: [String: String], mimeType: String, knownLength: Int64?, chunkBytes: Int64) {
         self.source = source
+        self.mirrors = StreamMirrors.shared.of(url: source.absoluteString).compactMap(URL.init(string:))
         self.headers = headers
         self.mimeType = mimeType
         self.knownLength = knownLength
@@ -188,6 +192,10 @@ final class ChunkedResourceLoader: NSObject, AVAssetResourceLoaderDelegate {
                 guard injected == nil, (200...299).contains(status), let data else {
                     if status == 429 || status >= 500 || status == 0,
                        self.retry(loadingRequest, from: start, end: end, attempt: attempt) { return }
+                    if [403, 404, 410].contains(status), self.nextMirror() {
+                        self.fetch(loadingRequest, from: start, end: end, attempt: 0)
+                        return
+                    }
                     if [403, 404, 410].contains(status), !self.reportedHTTPError {
                         self.reportedHTTPError = true
                         self.onHTTPError?(status)
@@ -269,6 +277,15 @@ final class ChunkedResourceLoader: NSObject, AVAssetResourceLoaderDelegate {
             s.end = min(s.end, length - 1)
         }
         let refused = st.status != 0 && st.written <= s.next
+        if refused, st.written == 0, nextMirror() {
+            // Nothing came from the refusing host: start the same file over from the next one.
+            let waiting = Array(serves.values)
+            waiting.forEach { o in o.token.map { entry.cancelWait($0) }; o.token = nil }
+            entry.release()
+            self.entry = StreamCache.shared.acquire(source, headers: headers)
+            waiting.forEach { pump($0) }
+            return
+        }
         if refused { return fail(s, st.status) }
         guard s.request.contentInformationRequest == nil || knownLength != nil || st.complete else { return waitFor(s, entry, need: 1) }
         guard let data = s.request.dataRequest else { return finish(s) } // only the type-and-length ask
@@ -287,6 +304,16 @@ final class ChunkedResourceLoader: NSObject, AVAssetResourceLoaderDelegate {
 
     private func waitFor(_ s: Serve, _ entry: StreamCache.Entry, need: Int64) {
         s.token = entry.wait(for: need, on: queue) { [weak self, weak s] in if let self, let s { self.pump(s) } }
+    }
+
+    /// Moves to the next mirror, if one is left. A keyed addon's CDN worker can refuse for seconds
+    /// on end while its mirrors serve the very same file.
+    private func nextMirror() -> Bool {
+        guard !mirrors.isEmpty else { return false }
+        let from = source.host ?? ""
+        source = mirrors.removeFirst()
+        print("Loader: \(from) refused; trying \(source.host ?? "")")
+        return true
     }
 
     private func fail(_ s: Serve, _ status: Int) {

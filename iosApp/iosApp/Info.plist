@@ -106,6 +106,12 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>NIGHTLY_URL</key>
+	<string>$(NIGHTLY_URL)</string>
+	<key>NIGHTLY_TOKEN</key>
+	<string>$(NIGHTLY_TOKEN)</string>
+	<key>NIGHTLY_UA</key>
+	<string>$(NIGHTLY_UA)</string>
 	<key>UISupportedInterfaceOrientations~ipad</key>
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>

@@ -11,6 +11,7 @@ import androidx.media3.datasource.HttpDataSource
 import androidx.media3.datasource.TransferListener
 import com.music.laya.data.innertube.PlayerClient
 import com.music.laya.data.innertube.StreamResolver
+import com.music.laya.data.sources.StreamMirrors
 import java.io.InterruptedIOException
 
 /**
@@ -89,6 +90,19 @@ class ChunkedDataSource(
                     // back to the string itself rather than logging "null".
                     val who = dataSpec.uri.host ?: dataSpec.uri.toString().take(120)
                     TrackLog.w(TAG, "$who refused the stream: ${e.message}")
+                    // A keyed addon's CDN worker can 403 for seconds while its
+                    // mirrors serve the same file fine — try those before failing.
+                    for (mirror in StreamMirrors.of(dataSpec.uri.toString())) {
+                        runCatching { upstream.close() }
+                        try {
+                            val opened = upstream.open(dataSpec.buildUpon().setUri(Uri.parse(mirror)).build())
+                            TrackLog.d(TAG, "$who refused; ${Uri.parse(mirror).host} served instead")
+                            return opened
+                        } catch (m: Exception) {
+                            if (m is InterruptedIOException) throw m
+                            TrackLog.w(TAG, "mirror ${Uri.parse(mirror).host} refused too: ${m.message}")
+                        }
+                    }
                     report(dataSpec, e)
                 }
                 throw e
