@@ -24,6 +24,9 @@ jobs:
       LASTFM_API_KEY: ${{ secrets.LASTFM_API_KEY }}
       LASTFM_SECRET: ${{ secrets.LASTFM_SECRET }}
       LOSSLESS_USER_AGENT: ${{ vars.LOSSLESS_USER_AGENT }}
+      NIGHTLY_URL: ${{ secrets.NIGHTLY_URL }}
+      NIGHTLY_TOKEN: ${{ secrets.NIGHTLY_TOKEN }}
+      NIGHTLY_UA: ${{ vars.NIGHTLY_UA }}
 
     steps:
     - name: Checkout Repository

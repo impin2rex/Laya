@@ -16,6 +16,24 @@ internal object IosSourcesHost : SourcesHost {
     override val appVersion: String
         get() = NSBundle.mainBundle.objectForInfoDictionaryKey("CFBundleShortVersionString") as? String ?: "1.0"
 
+    override val nightlyUrl: String
+        get() = (NSBundle.mainBundle.objectForInfoDictionaryKey("NIGHTLY_URL") as? String)
+            ?.trim()?.trimEnd('/')
+            ?.takeIf { it.isNotBlank() && it != "\$(NIGHTLY_URL)" }
+            ?: ""
+
+    override val nightlyToken: String
+        get() = (NSBundle.mainBundle.objectForInfoDictionaryKey("NIGHTLY_TOKEN") as? String)
+            ?.trim()
+            ?.takeIf { it.isNotBlank() && it != "\$(NIGHTLY_TOKEN)" }
+            ?: ""
+
+    override val nightlyUserAgent: String
+        get() = (NSBundle.mainBundle.objectForInfoDictionaryKey("NIGHTLY_UA") as? String)
+            ?.trim()
+            ?.takeIf { it.isNotBlank() && it != "\$(NIGHTLY_UA)" }
+            ?: ""
+
     // Tidal's lossless stream is a DASH manifest; LosslessStore.manifestFile (wired in
     // MainViewController) rewrites it into an HLS playlist of the same segments before it ever
     // reaches here, which is what makes it playable at all — see DashToHls.

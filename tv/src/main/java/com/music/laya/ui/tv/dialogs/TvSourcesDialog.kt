@@ -93,8 +93,13 @@ fun TvSourcesDialog(onDismiss: () -> Unit) {
         return
     }
 
-    val addons = configs.filter { it.kind.isUserAdded }
-    val order = addons + configs.filterNot { it.kind.isUserAdded }.sortedBy { it.kind.rank }
+    val addons = configs.filter { it.isReorderable }
+    val nightly = configs.firstOrNull { it.id == SourceRegistry.NIGHTLY_ID }
+    val lossless = configs.filter { it.kind.isLossless }
+        .sortedWith(compareBy({ it.kind.rank }, { if (it.kind == SourceKind.QOBUZ) 0 else 1 }))
+    val rest = configs.filter { !it.kind.isUserAdded && !it.kind.isLossless }.sortedBy { it.kind.rank }
+    // Same order as the phone's Sources screen; Nightly has a fixed place and is not movable.
+    val order = addons + lossless + listOfNotNull(nightly) + rest
 
     TvDialog(
         title = stringResource(R.string.source),
@@ -115,7 +120,7 @@ fun TvSourcesDialog(onDismiss: () -> Unit) {
                     modifier = Modifier
                         .tvInitialFocus(enabled = index == 0)
                         .onKeyEvent { event ->
-                            if (!config.kind.isUserAdded || event.type != KeyEventType.KeyDown) return@onKeyEvent false
+                            if (!config.isReorderable || event.type != KeyEventType.KeyDown) return@onKeyEvent false
                             val target = when (event.nativeKeyEvent.keyCode) {
                                 KeyEvent.KEYCODE_DPAD_LEFT -> index - 1
                                 KeyEvent.KEYCODE_DPAD_RIGHT -> index + 1
@@ -131,7 +136,9 @@ fun TvSourcesDialog(onDismiss: () -> Unit) {
                     onClick = {
                         val on = !config.enabled
                         when {
-                            config.kind.needsServer -> editing = config
+                            // The build-seeded Nightly addon carries a private URL and key: a press switches it, as on
+                            // the phone, never opens the editor.
+                            config.kind.needsServer && config.id != SourceRegistry.NIGHTLY_ID -> editing = config
                             // Not switchable: see SourceRegistry.setEnabled.
                             config.kind == SourceKind.YOUTUBE -> Unit
                             config.kind == SourceKind.JIOSAAVN && on -> confirmJioSaavn = true

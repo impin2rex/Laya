@@ -126,6 +126,7 @@ import com.music.laya.data.model.artworkAt
 import com.music.laya.data.model.QueueTier
 import com.music.laya.data.sources.SourceRegistry
 import com.music.laya.download.Downloads
+import com.music.laya.download.FlacTagger
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CopyOnWriteArraySet
 import java.util.concurrent.atomic.AtomicLong
@@ -319,6 +320,8 @@ private const val INITIAL_STATION_TRACKS = 24
  * parallel, so it bounds the pair rather than being paid twice.
  */
 private const val ALIGNMENT_HEAD_TIMEOUT_MS = 20_000L
+/** Below this much of the current cut played, a version swap starts the other at its top unaligned. */
+private const val ALIGNMENT_MIN_HEARD_MS = 1_500L
 
 /**
  * How long the cross-correlation itself may take once both heads are on disk.
@@ -1059,6 +1062,7 @@ class PlaybackService : MediaLibraryService() {
         }
 
         override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+            val previousMediaId = playingMediaId
             playingMediaId = mediaItem?.mediaId
             // The player this fired on, which is by definition the one the
             // session is currently pointed at.
@@ -1077,6 +1081,10 @@ class PlaybackService : MediaLibraryService() {
                 mediaItem.mediaId == swappingMediaId
             ) {
                 swappingMediaId = null
+                // A version swap (video → its song) is another media id. Stats only accept
+                // figures for the id they were last told is playing, so without this every
+                // snapshot of the new cut was refused and the pipeline read "—" throughout.
+                if (mediaItem.mediaId != previousMediaId) NerdStats.onTrackTransition(mediaItem.mediaId)
                 return
             }
             // A different track: what the last one's versions were playing is no longer wanted.
@@ -2297,7 +2305,11 @@ class PlaybackService : MediaLibraryService() {
             }
             try {
                 val startPosition = activePlayer.currentPosition
-                val alignmentOffsetMs = if (smartAlignEnabled) {
+                // Nothing heard yet (a video swapped for its song as it starts): the song simply
+                // starts at its top. Aligning here waited up to 20s on the video's opening, which
+                // YouTube may never serve, before a note played.
+                val heard = startPosition >= ALIGNMENT_MIN_HEARD_MS
+                val alignmentOffsetMs = if (smartAlignEnabled && heard) {
                     prepareVersionAlignment(sourceSong, targetSong, startPosition)
                 } else {
                     0L
@@ -6028,14 +6040,19 @@ class PlaybackService : MediaLibraryService() {
                     retriever.release()
                 }
 
-                if (bps != null && bps > 0) {
+                val sizeBytes = when (uri.scheme) {
+                    "file" -> uri.path?.let { java.io.File(it).length() }
+                    "content" -> contentResolver.openFileDescriptor(uri, "r")?.use { it.statSize }
+                    else -> null
+                }
+                // A downloaded FLAC carries its cover and lyrics ahead of the
+                // audio, and the retriever's figure counts them as audio.
+                val flacAudioStart = contentResolver.openInputStream(uri)?.use(FlacTagger::audioStart)
+                if (flacAudioStart != null && sizeBytes != null && durMs != null && durMs > 0) {
+                    ((sizeBytes - flacAudioStart) * 8L / durMs).toInt().takeIf { it > 0 }
+                } else if (bps != null && bps > 0) {
                     ((bps + 500L) / 1000L).toInt()
                 } else if (durMs != null && durMs > 0) {
-                    val sizeBytes = when (uri.scheme) {
-                        "file" -> uri.path?.let { java.io.File(it).length() }
-                        "content" -> contentResolver.openFileDescriptor(uri, "r")?.use { it.statSize }
-                        else -> null
-                    }
                     if (sizeBytes != null && sizeBytes > 0) {
                         ((sizeBytes * 8000L) / durMs / 1000L).toInt().takeIf { it > 0 }
                     } else null
@@ -6126,7 +6143,15 @@ class PlaybackService : MediaLibraryService() {
                     val bytes = AudioCache.contentLengthOf(uri)
                     if (bytes > 0) {
                         val kbps = (bytes * 8 / durationMs).toInt()
-                        if (kbps > 0) measuredBitrateCache[key] = kbps
+                        if (kbps > 0) {
+                            measuredBitrateCache[key] = kbps
+                            // Shown now, not on the next 5s progress tick.
+                            withContext(Dispatchers.Main) {
+                                if (player.currentMediaItem?.localConfiguration?.uri?.toString() == key) {
+                                    publishNerdStats()
+                                }
+                            }
+                        }
                     }
                 } finally {
                     measuringBitrate.remove(key)

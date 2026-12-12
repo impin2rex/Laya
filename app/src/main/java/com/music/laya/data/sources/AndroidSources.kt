@@ -14,6 +14,9 @@ import kotlinx.coroutines.CompletableDeferred
  */
 abstract class AndroidSourcesBehaviour : SourcesHost {
     override val appVersion: String get() = BuildConfig.VERSION_NAME
+    override val nightlyUrl: String get() = BuildConfig.NIGHTLY_URL
+    override val nightlyToken: String get() = BuildConfig.NIGHTLY_TOKEN
+    override val nightlyUserAgent: String get() = BuildConfig.NIGHTLY_UA
 
     override val playsDolbyAtmos: Boolean get() = DeviceCodecs.atmosPlayable
 
@@ -90,4 +93,5 @@ fun SourceResolver.targetIn(uri: Uri) = TrackMatcher.Target(
     album = uri.getQueryParameter("l"),
     isExplicit = uri.getQueryParameter("e")?.let { it == "1" },
     isVideo = uri.getQueryParameter("m") == "1",
+    videoId = uri.getQueryParameter("v"),
 )

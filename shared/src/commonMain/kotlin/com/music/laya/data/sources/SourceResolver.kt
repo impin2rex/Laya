@@ -1107,6 +1107,20 @@ object SourceResolver {
         strictLength: Boolean = false,
         requireSharedArtist: Boolean = false,
     ): SourceStream? {
+        // An ID-keyed addon (HiRes-Nightly) has no search: it serves the very
+        // YouTube upload by its video id, so there is nothing to match.
+        if (source is AddonSource && source.keyedByVideoId) {
+            val id = target.videoId ?: return null
+            val stream = attempt(source) { source.stream(id, request) } ?: return null
+            // The id names an upload, not a cut: refuse a copy whose length says it is another one.
+            val wanted = target.durationSec
+            val got = stream.durationSec
+            if (wanted != null && got != null && kotlin.math.abs(got - wanted) > KEYED_DRIFT_SEC) {
+                TrackLog.d(TAG, "${source.displayName}'s copy of '${target.title}' is ${got}s against ${wanted}s; a different cut")
+                return null
+            }
+            return stream.copy(sourceConfigId = source.configId)
+        }
         for (query in TrackMatcher.queries(target)) {
             val candidates = attempt(source) {
                 source.search(
@@ -1402,6 +1416,9 @@ object SourceResolver {
      * rounding a runtime differently and nothing else.
      */
     private const val UPGRADE_DRIFT_SEC = 2
+
+    /** A keyed addon's copy of a video may run this far from it and still be the same cut. */
+    private const val KEYED_DRIFT_SEC = 5
 
     /** How long a direct lookup waits on higher-ranked sources; inside the phone's 15s wait. */
     private const val DIRECT_BUDGET_MS = 12_000L

@@ -35,13 +35,16 @@ import io.ktor.http.appendPathSegments
  * request abandoned after it has already reached somebody's server is work
  * their server did for nobody.
  */
-class AddonClient(rawBaseUrl: String, userAgent: String = "") {
+class AddonClient(rawBaseUrl: String, userAgent: String = "", apiKey: String = "") {
 
     /** Where this addon lives, with `/manifest.json` and trailing slashes off. */
     val baseUrl: String = normalizeBase(rawBaseUrl)
 
     /** What every request to this addon says it is — see [SourceConfig.userAgent]. */
     val userAgent: String = userAgent.trim().ifBlank { DEFAULT_USER_AGENT }
+
+    /** When set, stream uses `?id=` and sends X-API-Key / Bearer headers. */
+    val apiKey: String = apiKey.trim()
 
     /** Whether [url] is on this addon's own server rather than somewhere it hands off to. */
     fun ownsHost(url: String): Boolean {
@@ -157,6 +160,63 @@ class AddonClient(rawBaseUrl: String, userAgent: String = "") {
         }.map { it.tracks }
     }
 
+    // ── Nightly ───────────────────────────────────────────────────────────
+
+    /**
+     * Asks the keyed addon's own endpoint, with its key, whether it lets this app in.
+     *
+     * The bare host answers 200 to anyone, so it said nothing about the key. The endpoint itself
+     * refuses a missing or wrong key with 401 and answers a right one with 400 "missing id" —
+     * the key accepted, only the track left out. So 401/403 is a refused key, 5xx a server down,
+     * and anything else a server that would serve a track.
+     */
+    suspend fun probeBase(): Result<Unit> = runCatching {
+        parseHttpUrl(baseUrl) ?: throw AddonException("That is not a usable address")
+        val response = NetHttp.execute(
+            HttpRequest(
+                url = baseUrl,
+                headers = buildMap {
+                    put("User-Agent", userAgent)
+                    if (apiKey.isNotBlank()) {
+                        put("X-API-Key", apiKey)
+                        put("Authorization", "Bearer $apiKey")
+                    }
+                },
+                callTimeoutMs = CALL_TIMEOUT_MS,
+            ),
+        )
+        when {
+            response.code == 401 || response.code == 403 -> throw AddonException("The addon refused its key (HTTP ${response.code})")
+            response.code >= 500 -> throw AddonUnavailable("HTTP ${response.code}")
+        }
+    }
+
+    /**
+     * Seconds of audio in the FLAC at [url], from its STREAMINFO block, and the file's total size
+     * from `Content-Range` (null if unstated). Null when it isn't a FLAC or can't be reached.
+     */
+    suspend fun flacInfo(url: String, headers: Map<String, String> = emptyMap()): Pair<Int, Long?>? =
+        withContext(ioDispatcher) {
+            runCatching {
+                val response = NetHttp.execute(
+                    HttpRequest(url = url, headers = headers + ("Range" to "bytes=0-41"), callTimeoutMs = PROBE_TIMEOUT_MS),
+                )
+                val head = response.body
+                if (head.size < 42 || head.decodeToString(0, 4) != "fLaC") return@runCatching null
+                val b = { i: Int -> head[8 + i].toLong() and 0xFF } // STREAMINFO payload starts at byte 8
+                val rate = (b(10) shl 12) or (b(11) shl 4) or (b(12) shr 4)
+                val samples = ((b(13) and 0xF) shl 32) or (b(14) shl 24) or (b(15) shl 16) or (b(16) shl 8) or b(17)
+                val total = response.header("Content-Range")?.substringAfterLast('/')?.trim()?.toLongOrNull()
+                if (rate <= 0 || samples <= 0) null else (samples / rate).toInt().takeIf { it > 0 }?.let { it to total }
+            }.getOrNull()
+        }
+
+    /** The first of [urls] that answers with a FLAC header, with what [flacInfo] read off it. */
+    suspend fun firstFlac(urls: List<String>, headers: Map<String, String> = emptyMap()): Pair<String, Pair<Int, Long?>>? {
+        for (url in urls) flacInfo(url, headers)?.let { return url to it }
+        return null
+    }
+
     // ── Stream ────────────────────────────────────────────────────────────
 
     /**
@@ -173,6 +233,14 @@ class AddonClient(rawBaseUrl: String, userAgent: String = "") {
      * Atmos sibling of the very row that was chosen over it.
      */
     suspend fun stream(trackId: String, tier: String, stereoOnly: Boolean = false): Result<AddonStream> {
+        if (apiKey.isNotBlank()) {
+            return streams.get(
+                key = keyOf(trackId),
+                describe = { "▶ nightly(${redact(baseUrl)}) id=$trackId" },
+            ) {
+                fetch<AddonStream>(endpoint(emptyList(), mapOf("id" to trackId)))
+            }
+        }
         val params = settingsFor(tier, stereoOnly)
         return streams.get(
             key = keyOf(trackId, params.toString()),
@@ -352,7 +420,14 @@ class AddonClient(rawBaseUrl: String, userAgent: String = "") {
             val response = NetHttp.execute(
                 HttpRequest(
                     url = url,
-                    headers = mapOf("Accept" to "application/json", "User-Agent" to userAgent),
+                    headers = buildMap {
+                        put("Accept", "application/json")
+                        put("User-Agent", userAgent)
+                        if (apiKey.isNotBlank()) {
+                            put("X-API-Key", apiKey)
+                            put("Authorization", "Bearer $apiKey")
+                        }
+                    },
                     callTimeoutMs = CALL_TIMEOUT_MS,
                 ),
             )
@@ -535,6 +610,7 @@ class AddonClient(rawBaseUrl: String, userAgent: String = "") {
          * five seconds and streams in under three.
          */
         private const val CALL_TIMEOUT_MS = 20_000L
+        private const val PROBE_TIMEOUT_MS = 5_000L
         /** An answer slower than this is named in the track log. */
         private const val SLOW_CALL_MS = 3_000L
     }

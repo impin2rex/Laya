@@ -974,11 +974,20 @@ class IosPlayer(private val engine: AudioEngine, private val scope: CoroutineSco
         scope.launch {
             val ok = try {
                 playingOpened?.takeIf { it.first == s.videoId }?.let { versionOpened[s.videoId] = it.second }
-                val o = versionOpened[swapped.videoId] ?: withContext(ioDispatcher) { youtube(swapped.videoId) }
+                val kept = versionOpened[swapped.videoId]
+                // A song version is opened as a play is (sources raced against YouTube, the lossless
+                // search left running): from YouTube alone it never got past YouTube's own audio.
+                val o = kept ?: withContext(ioDispatcher) {
+                    if (swapped.isVideo) youtube(swapped.videoId) else open(swapped, patient = false)
+                }
                 if (song?.videoId != s.videoId || index != at) return@launch onDone(false)
                 PlaybackTracker.onVersionSwapped(s, swapped)
                 queue = queue.toMutableList().also { it[at] = swapped }
+                // Stats take figures only for the id they were last told is playing: still the video's,
+                // every reading of the song was refused and the pipeline read "—" throughout.
+                NerdStats.onTrackTransition(swapped.videoId)
                 hand(swapped, o, next = false, swap = true)
+                if (kept == null && !swapped.isVideo) watchUpgrade(swapped, o)
                 announce()
                 preResolveNext() // the swap dropped the engine's queued item
                 IosPlayerStore.saveQueue(queue, index)

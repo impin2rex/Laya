@@ -34,6 +34,15 @@ interface SourcesHost {
      */
     fun canDecode(codec: String?): Boolean = true
 
+    /**
+     * A stream backend baked in at build time, pre-configured as an addon source.
+     * Populated from [BuildConfig.CUSTOM_STREAM_URL] on Android; empty elsewhere.
+     * When non-empty, [SourceRegistry.init] seeds it as the first addon tried.
+     */
+    val nightlyUrl: String get() = ""
+    val nightlyToken: String get() = ""
+    val nightlyUserAgent: String get() = ""
+
     /** The persisted source list (JSON) and the one-time JioSaavn opt-in flag. */
     var storedSources: String?
     var jioSaavnOptInDone: Boolean

@@ -111,7 +111,12 @@ class NerdStatsRegressionTest {
         NerdStats.onStreamPicked("track", 160, "YouTube")
         NerdStats.onSourceStream("track", StreamFormat(codec = "flac", sampleRateHz = 96_000, bitDepth = 24), "Tidal")
 
-        assertNull(NerdStats.sourceBitrate("track") { 4_000 })
+        assertEquals(4_000 to TelemetryProvenance.MEASURED, NerdStats.sourceBitrate("track") { 4_000 })
+        assertNull(NerdStats.sourceBitrate("track") { null })
+        // A manifest's few bytes over the track length is not a FLAC bitrate.
+        assertNull(NerdStats.sourceBitrate("track") { 2 })
+        // A real 16/44.1 FLAC measured at 287 kbps ('Tu Mera Koi Na Hoke Bhi').
+        assertEquals(287 to TelemetryProvenance.MEASURED, NerdStats.sourceBitrate("track") { 287 })
     }
 
     @Test

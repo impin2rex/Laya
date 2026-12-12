@@ -243,9 +243,12 @@ fun SourcesScreen(
             // what order the sources are tried in, and restarting the count
             // under a second heading would break the one thing this screen is
             // for.
-            val addons = configs.filter { it.kind.isUserAdded }
-            val fixed = configs.filterNot { it.kind.isUserAdded }
-                .sortedBy { it.kind.rank }
+            val addons = configs.filter { it.isReorderable }
+            val nightly = configs.firstOrNull { it.id == SourceRegistry.NIGHTLY_ID }
+            val lossless = configs.filter { it.kind.isLossless }
+                .sortedWith(compareBy({ it.kind.rank }, { if (it.kind == SourceKind.QOBUZ) 0 else 1 }))
+            val rest = configs.filter { !it.kind.isUserAdded && !it.kind.isLossless }.sortedBy { it.kind.rank }
+            val fixed = lossless + listOfNotNull(nightly) + rest
 
             val row: @Composable (Int, SourceConfig, (@Composable () -> Unit)?) -> Unit =
                 { position, config, handle ->
@@ -280,7 +283,8 @@ fun SourcesScreen(
                         // delete. JioSaavn and YouTube have no address to
                         // change, so a tap on them would open an empty editor.
                         onClick = when {
-                            config.kind.needsServer -> ({ onEditSource(config) })
+                            // The build-seeded Nightly addon carries a private URL and key: switch only, never an editor.
+                            config.kind.needsServer && config.id != SourceRegistry.NIGHTLY_ID -> ({ onEditSource(config) })
                             else -> null
                         },
                         // YouTube gets no switch at all — see

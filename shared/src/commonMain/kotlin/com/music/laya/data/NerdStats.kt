@@ -354,8 +354,8 @@ object NerdStats {
      * one the YouTube resolver's [picked] figure for the same id describes the
      * stream it replaced. That is how an upgrade to a FLAC that states no
      * bitrate used to read "160 kbps": the claim had none, and the lookup fell
-     * through to the Opus it upgraded from. A declared lossless stream gets no
-     * encoded bitrate here at all; its PCM rate is reported separately.
+     * through to the Opus it upgraded from. A declared lossless stream gets only
+     * its measured bitrate; its PCM rate is reported separately.
      *
      * A bitrate filled in from the tier an addon was asked for
      * ([StreamFormat.kbpsInferred]) is a guess. [measuredKbps], the stream's
@@ -369,7 +369,13 @@ object NerdStats {
         val declared = declaredFormat(mediaId)
         declared?.takeUnless { it.kbpsInferred }?.kbps
             ?.let { return it to TelemetryProvenance.AUTHORITATIVE }
-        if (declared?.isLossless == true) return null
+        // FLAC containers state no bitrate, so a lossless claim without one
+        // shows the real size-over-length figure rather than nothing — never
+        // the [picked] Opus figure it replaced.
+        // ponytail: floor rejects a DASH/HLS manifest's size (~1 kbps) read as a bitrate; real FLAC runs 250+ but quiet mono can dip lower.
+        if (declared?.isLossless == true) {
+            return measuredKbps()?.takeIf { it >= 100 }?.let { it to TelemetryProvenance.MEASURED }
+        }
         if (declared != null) {
             measuredKbps()?.let { return it to TelemetryProvenance.MEASURED }
             declared.kbps?.let { return it to TelemetryProvenance.DERIVED }

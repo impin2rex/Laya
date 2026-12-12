@@ -37,7 +37,10 @@ class AddonSource(
     override val kind: SourceKind get() = config.kind
     override val displayName: String get() = config.displayName
 
-    private val client = AddonClient(config.baseUrl, config.userAgent)
+    private val client = AddonClient(config.baseUrl, config.userAgent, config.apiKey)
+
+    /** Keyed addons look tracks up by YouTube video id and have no `/search`. */
+    val keyedByVideoId: Boolean get() = config.apiKey.isNotBlank()
 
     /**
      * Rows this addon has recently handed over, by their own track id.
@@ -95,7 +98,7 @@ class AddonSource(
      */
     private suspend fun admitted(what: String): Boolean {
         if (shutOut(what)) return false
-        client.manifest().getOrNull()?.let(::recordPolicy)
+        if (config.apiKey.isBlank()) client.manifest().getOrNull()?.let(::recordPolicy)
         return !shutOut(what)
     }
 
@@ -120,6 +123,16 @@ class AddonSource(
         }
         if (shutOut("a health check")) {
             return@withContext SourceHealth.Rejected(NEEDS_LOSSLESS_OUTPUT)
+        }
+        if (config.apiKey.isNotBlank()) {
+            return@withContext client.probeBase().fold(
+                onSuccess = { SourceHealth.Ok(null) },
+                onFailure = { failure ->
+                    val reason = failure.message ?: "Could not reach the server"
+                    if (failure is AddonException) SourceHealth.Rejected(reason)
+                    else SourceHealth.Unreachable(reason)
+                },
+            )
         }
         client.manifest().fold(
             onSuccess = { manifest ->
@@ -198,7 +211,7 @@ class AddonSource(
         request: StreamRequest?,
     ): List<Song> =
         withContext(ioDispatcher) {
-            if (query.isBlank()) return@withContext emptyList()
+            if (query.isBlank() || keyedByVideoId) return@withContext emptyList()
             if (!admitted("a search")) return@withContext emptyList()
             val tier = request?.tier ?: AddonClient.TIER_LOSSLESS
             val tracks = client.search(query, tier).getOrElse { failure ->
@@ -291,8 +304,35 @@ class AddonSource(
                             "and was sent Atmos anyway",
                     )
                 }
-            }
+            }?.let { stream -> if (keyedByVideoId) measured(stream, answer.urls) else stream }
         }
+
+    /**
+     * A keyed addon's stream with its real length and bitrate, read off the FLAC's header.
+     *
+     * The answer names neither, and a video id can map to a different cut of the song (a 342s
+     * file for a 207s upload) — the length is what lets [SourceResolver] refuse it before a
+     * byte is played, on every platform. The bitrate is size over length, as stats show it.
+     */
+    private suspend fun measured(stream: SourceStream, mirrors: List<String>): SourceStream? {
+        // The answer names one CDN and lists the same file on others. One of them
+        // can refuse for a while (403s from a single worker for seconds on end were
+        // seen dropping an upgrade), so the first that hands back the header serves,
+        // and the rest ride along for the player to fall back on.
+        val hosts = (listOf(stream.url) + mirrors).filter { it.isNotBlank() }.distinct()
+        val (served, info) = client.firstFlac(hosts, stream.headers) ?: run {
+            TrackLog.w(TAG, "${config.displayName}: none of ${hosts.size} host(s) answered with a FLAC header; passing")
+            return null
+        }
+        val (seconds, bytes) = info
+        val kbps = bytes?.let { (it * 8 / seconds / 1000).toInt() }?.takeIf { it > 0 }
+        StreamMirrors.remember(served, hosts - served)
+        return stream.copy(
+            url = served,
+            durationSec = seconds,
+            format = stream.format.copy(kbps = stream.format.kbps ?: kbps, kbpsInferred = false),
+        )
+    }
 
     /**
      * The stream the search row carried, when the `/stream` call had nothing.
@@ -381,7 +421,9 @@ class AddonSource(
             // Served from the addon's own host, the stream is gated the same way
             // its API is — so it is asked for with the same agent. A CDN the
             // addon hands off to is left with the player's own, as before.
-            headers = if (client.ownsHost(url)) mapOf("User-Agent" to client.userAgent) else emptyMap(),
+            // A keyed addon (HiRes-Nightly) hands off to its own CDN workers and their
+            // mirrors, which expect the addon's agent too, not the player's.
+            headers = if (keyedByVideoId || client.ownsHost(url)) mapOf("User-Agent" to client.userAgent) else emptyMap(),
         )
     }
 
@@ -493,4 +535,21 @@ class AddonSource(
             "ogg", "opus", "vorbis", "webm", "eac3-joc", "ec3-joc",
         )
     }
+}
+
+/**
+ * Other hosts serving the same bytes as a stream URL, for a player to fall back on when that
+ * URL refuses mid-play. Filled by keyed addons from their answer's `urls`.
+ */
+object StreamMirrors {
+    private val byUrl = com.music.laya.platform.ConcurrentMap<String, List<String>>()
+
+    fun remember(url: String, mirrors: List<String>) {
+        if (mirrors.isEmpty()) return
+        // ponytail: wholesale clear past a cap; an LRU if streams ever churn faster than plays.
+        if (byUrl.size > 200) byUrl.clear()
+        byUrl[url] = mirrors
+    }
+
+    fun of(url: String): List<String> = byUrl[url].orEmpty()
 }
