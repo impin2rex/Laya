@@ -90,8 +90,6 @@ class ChunkedDataSource(
                     // back to the string itself rather than logging "null".
                     val who = dataSpec.uri.host ?: dataSpec.uri.toString().take(120)
                     TrackLog.w(TAG, "$who refused the stream: ${e.message}")
-                    // A keyed addon's CDN worker can 403 for seconds while its
-                    // mirrors serve the same file fine — try those before failing.
                     for (mirror in StreamMirrors.of(dataSpec.uri.toString())) {
                         runCatching { upstream.close() }
                         try {

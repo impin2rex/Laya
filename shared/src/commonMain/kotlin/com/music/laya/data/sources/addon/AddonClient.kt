@@ -162,14 +162,7 @@ class AddonClient(rawBaseUrl: String, userAgent: String = "", apiKey: String = "
 
     // ── Nightly ───────────────────────────────────────────────────────────
 
-    /**
-     * Asks the keyed addon's own endpoint, with its key, whether it lets this app in.
-     *
-     * The bare host answers 200 to anyone, so it said nothing about the key. The endpoint itself
-     * refuses a missing or wrong key with 401 and answers a right one with 400 "missing id" —
-     * the key accepted, only the track left out. So 401/403 is a refused key, 5xx a server down,
-     * and anything else a server that would serve a track.
-     */
+    /** A right key gets 400 ("missing id") from the endpoint; a wrong or missing one gets 401. */
     suspend fun probeBase(): Result<Unit> = runCatching {
         parseHttpUrl(baseUrl) ?: throw AddonException("That is not a usable address")
         val response = NetHttp.execute(
@@ -211,7 +204,6 @@ class AddonClient(rawBaseUrl: String, userAgent: String = "", apiKey: String = "
             }.getOrNull()
         }
 
-    /** The first of [urls] that answers with a FLAC header, with what [flacInfo] read off it. */
     suspend fun firstFlac(urls: List<String>, headers: Map<String, String> = emptyMap()): Pair<String, Pair<Int, Long?>>? {
         for (url in urls) flacInfo(url, headers)?.let { return url to it }
         return null

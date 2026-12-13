@@ -781,6 +781,8 @@
     <string name="pipeline_dsp">DSP</string>
     <string name="pipeline_output_device">出力デバイス</string>
     <string name="pipeline_source">ソース</string>
+    <string name="pipeline_upgrade">アップグレード</string>
+    <string name="pipeline_upgrade_not_used">未使用: %1$s</string>
     <string name="pipeline_format">フォーマット</string>
     <string name="pipeline_bit_depth">ビット深度</string>
     <string name="pipeline_sample_rate">サンプルレート</string>

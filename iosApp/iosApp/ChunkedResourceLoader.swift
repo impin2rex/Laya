@@ -30,7 +30,6 @@ final class ChunkedResourceLoader: NSObject, AVAssetResourceLoaderDelegate {
     }
 
     private var source: URL
-    /// The same file on other hosts (a keyed addon's CDN mirrors), tried in turn when [source] refuses.
     private var mirrors: [URL]
     private let headers: [String: String]
     let mimeType: String
@@ -278,7 +277,6 @@ final class ChunkedResourceLoader: NSObject, AVAssetResourceLoaderDelegate {
         }
         let refused = st.status != 0 && st.written <= s.next
         if refused, st.written == 0, nextMirror() {
-            // Nothing came from the refusing host: start the same file over from the next one.
             let waiting = Array(serves.values)
             waiting.forEach { o in o.token.map { entry.cancelWait($0) }; o.token = nil }
             entry.release()
@@ -306,8 +304,6 @@ final class ChunkedResourceLoader: NSObject, AVAssetResourceLoaderDelegate {
         s.token = entry.wait(for: need, on: queue) { [weak self, weak s] in if let self, let s { self.pump(s) } }
     }
 
-    /// Moves to the next mirror, if one is left. A keyed addon's CDN worker can refuse for seconds
-    /// on end while its mirrors serve the very same file.
     private func nextMirror() -> Bool {
         guard !mirrors.isEmpty else { return false }
         let from = source.host ?? ""

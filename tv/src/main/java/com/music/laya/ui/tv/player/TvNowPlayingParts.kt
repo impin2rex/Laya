@@ -415,6 +415,7 @@ internal fun TvTransport(
                     overflow = TextOverflow.Ellipsis,
                 )
                 TvQualityLine(showStats = showStats, modifier = Modifier.padding(top = 6.dp))
+                if (showStats) TvUpgradeMissLine(song.videoId)
             }
             Row(horizontalArrangement = Arrangement.spacedBy(11.dp)) {
                 TvTransportButton(
@@ -731,6 +732,20 @@ internal fun formatClock(ms: Long): String {
 // ─────────────────────────────────────────────────────────────────────────────
 // Quality
 // ─────────────────────────────────────────────────────────────────────────────
+
+@Composable
+private fun TvUpgradeMissLine(mediaId: String) {
+    val misses by NerdStats.upgradeMisses.collectAsState()
+    val why = misses[mediaId] ?: return
+    Text(
+        text = stringResource(R.string.pipeline_upgrade_not_used, why),
+        style = TvType.Body.copy(fontWeight = FontWeight.W400, fontSize = 12.sp),
+        color = TvGlass.TextSecondary,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        modifier = Modifier.padding(top = 4.dp),
+    )
+}
 
 /**
  * Apple Music's quality badge — Dolby Atmos, Hi-Res Lossless or Lossless — read

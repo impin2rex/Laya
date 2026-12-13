@@ -1168,6 +1168,8 @@
     <string name="pipeline_output_device">Perangkat keluaran</string>
 
     <string name="pipeline_source">Sumber</string>
+    <string name="pipeline_upgrade">Peningkatan</string>
+    <string name="pipeline_upgrade_not_used">Tidak dipakai: %1$s</string>
 
     <string name="pipeline_format">Format</string>
 

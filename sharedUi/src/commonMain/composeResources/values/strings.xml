@@ -870,6 +870,8 @@
     <string name="copy_log">Copy log</string>
     <string name="pipeline_track_info">Track Info</string>
     <string name="pipeline_source">Source</string>
+    <string name="pipeline_upgrade">Upgrade</string>
+    <string name="pipeline_upgrade_not_used">Not used: %1$s</string>
     <string name="pipeline_format">Format</string>
     <string name="pipeline_bit_depth">Bit Depth</string>
     <string name="pipeline_sample_rate">Sample Rate</string>

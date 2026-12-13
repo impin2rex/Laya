@@ -864,6 +864,8 @@
     <string name="copy_log">Protokoll kopieren</string>
     <string name="pipeline_track_info">Titelinfo</string>
     <string name="pipeline_source">Quelle</string>
+    <string name="pipeline_upgrade">Upgrade</string>
+    <string name="pipeline_upgrade_not_used">Nicht verwendet: %1$s</string>
     <string name="pipeline_format">Format</string>
     <string name="pipeline_bit_depth">Bittiefe</string>
     <string name="pipeline_sample_rate">Abtastrate</string>

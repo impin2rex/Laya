@@ -283,7 +283,6 @@ fun SourcesScreen(
                         // delete. JioSaavn and YouTube have no address to
                         // change, so a tap on them would open an empty editor.
                         onClick = when {
-                            // The build-seeded Nightly addon carries a private URL and key: switch only, never an editor.
                             config.kind.needsServer && config.id != SourceRegistry.NIGHTLY_ID -> ({ onEditSource(config) })
                             else -> null
                         },

@@ -423,6 +423,8 @@
     <string name="pipeline_dsp">DSP</string>
     <string name="pipeline_output_device">Thiết bị đầu ra</string>
     <string name="pipeline_source">Nguồn</string>
+    <string name="pipeline_upgrade">Nâng cấp</string>
+    <string name="pipeline_upgrade_not_used">Không dùng: %1$s</string>
     <string name="pipeline_format">Định dạng</string>
     <string name="pipeline_bit_depth">Độ sâu bit</string>
     <string name="pipeline_sample_rate">Tốc độ lấy mẫu</string>

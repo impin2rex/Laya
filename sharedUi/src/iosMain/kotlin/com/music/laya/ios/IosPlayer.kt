@@ -930,14 +930,23 @@ class IosPlayer(private val engine: AudioEngine, private val scope: CoroutineSco
     private suspend fun swapIn(song: Song, better: SourceStream, current: StreamFormat?): Opened? {
         if (this.song?.videoId != song.videoId) return null
         if (!SourceResolver.worthSwapping(better.format, current)) return null
-        if (!SourceResolver.sameRecordingAs(better.durationSec, durationMs.takeIf { it > 0 }?.let { (it / 1000).toInt() })) return null
+        val playingSec = durationMs.takeIf { it > 0 }?.let { (it / 1000).toInt() }
+        if (!SourceResolver.sameRecordingAs(better.durationSec, playingSec)) {
+            val copySec = better.durationSec
+            if (copySec != null && playingSec != null) NerdStats.noteDurationMiss(song.videoId, sourceNameOf(better), copySec, playingSec)
+            return null
+        }
         if (durationMs - position.positionMs < UPGRADE_MIN_REMAINING_MS) return null
         val opened = withContext(ioDispatcher) { fromSource(better) }
         if (this.song?.videoId != song.videoId) return null
         hand(song, opened, next = false, swap = true) // the engine crossfades it in at the position it has reached
+        NerdStats.clearUpgradeMiss(song.videoId)
         preResolveNext() // the swap dropped the engine's queued item
         return opened
     }
+
+    private fun sourceNameOf(stream: SourceStream): String =
+        stream.sourceConfigId?.let { SourceRegistry.config(it)?.displayName } ?: "Source"
 
     /** What the engine was last handed for the playing track — the copy a switch away keeps. */
     private var playingOpened: Pair<String, Opened>? = null
@@ -975,16 +984,12 @@ class IosPlayer(private val engine: AudioEngine, private val scope: CoroutineSco
             val ok = try {
                 playingOpened?.takeIf { it.first == s.videoId }?.let { versionOpened[s.videoId] = it.second }
                 val kept = versionOpened[swapped.videoId]
-                // A song version is opened as a play is (sources raced against YouTube, the lossless
-                // search left running): from YouTube alone it never got past YouTube's own audio.
                 val o = kept ?: withContext(ioDispatcher) {
                     if (swapped.isVideo) youtube(swapped.videoId) else open(swapped, patient = false)
                 }
                 if (song?.videoId != s.videoId || index != at) return@launch onDone(false)
                 PlaybackTracker.onVersionSwapped(s, swapped)
                 queue = queue.toMutableList().also { it[at] = swapped }
-                // Stats take figures only for the id they were last told is playing: still the video's,
-                // every reading of the song was refused and the pipeline read "—" throughout.
                 NerdStats.onTrackTransition(swapped.videoId)
                 hand(swapped, o, next = false, swap = true)
                 if (kept == null && !swapped.isVideo) watchUpgrade(swapped, o)
@@ -1057,7 +1062,12 @@ class IosPlayer(private val engine: AudioEngine, private val scope: CoroutineSco
                 NerdStats.onLosslessRaceEnd(s.videoId)
                 if (song?.videoId != s.videoId) return@launch
                 if (durationMs - position.positionMs < UPGRADE_MIN_REMAINING_MS) return@launch
-                if (better == null || !SourceResolver.sameRecordingAs(better.durationSec, durationMs.takeIf { it > 0 }?.let { (it / 1000).toInt() })) {
+                val playingSec = durationMs.takeIf { it > 0 }?.let { (it / 1000).toInt() }
+                val betterSec = better?.durationSec
+                if (better != null && betterSec != null && playingSec != null && !SourceResolver.sameRecordingAs(betterSec, playingSec)) {
+                    NerdStats.noteDurationMiss(s.videoId, sourceNameOf(better), betterSec, playingSec)
+                }
+                if (better == null || !SourceResolver.sameRecordingAs(better.durationSec, playingSec)) {
                     IosPlayerHost.showMessage(Res.string.no_better_copy, s.title)
                     return@launch
                 }

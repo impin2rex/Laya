@@ -168,7 +168,6 @@ fun SourcesPage(
                     },
                     enabled = config.enabled || config.kind == SourceKind.YOUTUBE,
                     onClick = when {
-                        // The build-seeded Nightly addon carries a private URL and key: switch only, never an editor.
                         config.kind.needsServer && config.id != SourceRegistry.NIGHTLY_ID -> ({ editing = config })
                         else -> null
                     },

@@ -1191,6 +1191,8 @@
     <string name="pipeline_output_device">Dispositivo de saída</string>
 
     <string name="pipeline_source">Origem</string>
+    <string name="pipeline_upgrade">Melhoria</string>
+    <string name="pipeline_upgrade_not_used">Não usada: %1$s</string>
 
     <string name="pipeline_format">Formato</string>
 

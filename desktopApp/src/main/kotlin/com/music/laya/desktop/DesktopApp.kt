@@ -3716,6 +3716,7 @@ fun LayaDesktopApp() {
             },
             pipeline = playbackEngine.pipeline(),
             onDismiss = onDismiss,
+            mediaId = playback.song?.videoId,
         )
     }
 
@@ -4557,6 +4558,7 @@ fun LayaDesktopApp() {
                             },
                             pipeline = playbackEngine.pipeline(),
                             onDismiss = { overlays.pipeline = false },
+                            mediaId = playback.song?.videoId,
                         )
                     }
                 },
@@ -7876,7 +7878,6 @@ private fun DesktopSettingsScreen(
                             },
                             skippedByQuality = config.enabled && !audioQuality.permits(config.kind),
                             onEdit = when {
-                                // The build-seeded Nightly addon carries a private URL and key: switch only, never an editor.
                                 config.kind.needsServer && config.id != NIGHTLY_SOURCE_ID -> ({ editingSource = config })
                                 else -> null
                             },

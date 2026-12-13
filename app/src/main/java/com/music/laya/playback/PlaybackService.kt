@@ -320,7 +320,6 @@ private const val INITIAL_STATION_TRACKS = 24
  * parallel, so it bounds the pair rather than being paid twice.
  */
 private const val ALIGNMENT_HEAD_TIMEOUT_MS = 20_000L
-/** Below this much of the current cut played, a version swap starts the other at its top unaligned. */
 private const val ALIGNMENT_MIN_HEARD_MS = 1_500L
 
 /**
@@ -1081,9 +1080,6 @@ class PlaybackService : MediaLibraryService() {
                 mediaItem.mediaId == swappingMediaId
             ) {
                 swappingMediaId = null
-                // A version swap (video → its song) is another media id. Stats only accept
-                // figures for the id they were last told is playing, so without this every
-                // snapshot of the new cut was refused and the pipeline read "—" throughout.
                 if (mediaItem.mediaId != previousMediaId) NerdStats.onTrackTransition(mediaItem.mediaId)
                 return
             }
@@ -2304,9 +2300,6 @@ class PlaybackService : MediaLibraryService() {
             }
             try {
                 val startPosition = activePlayer.currentPosition
-                // Nothing heard yet (a video swapped for its song as it starts): the song simply
-                // starts at its top. Aligning here waited up to 20s on the video's opening, which
-                // YouTube may never serve, before a note played.
                 val heard = startPosition >= ALIGNMENT_MIN_HEARD_MS
                 val alignmentOffsetMs = if (smartAlignEnabled && heard) {
                     prepareVersionAlignment(sourceSong, targetSong, startPosition)
@@ -5093,6 +5086,7 @@ class PlaybackService : MediaLibraryService() {
                 ?: "Upgrade"
             NerdStats.onSourceStream(mediaId, stream.format, upgradedSourceName)
             NerdStats.recordSource(mediaId, upgradedSourceName)
+            NerdStats.clearUpgradeMiss(mediaId)
             player.seekTo(player.currentMediaItemIndex, now.position)
             player.prepare()
             QualityUpgrade.unshelve(mediaId)
@@ -5215,6 +5209,7 @@ class PlaybackService : MediaLibraryService() {
         renditionAlreadyFilled: Boolean,
     ): Long? {
         QualityUpgrade.beginAudition(mediaId)
+        NerdStats.clearUpgradeMiss(mediaId)
         val startedAt = SystemClock.elapsedRealtime()
         // Bytes actually read, since bufferedPosition can run far ahead of them on DASH.
         val meter = CountingBandwidthMeter(DefaultBandwidthMeter.getSingletonInstance(this))
@@ -5271,6 +5266,10 @@ class PlaybackService : MediaLibraryService() {
                         is Audition.Ready -> return@withTimeoutOrNull verdict.bufferedTo
                         is Audition.Rejected -> {
                             TrackLog.w("Laya", "upgrade dropped before it was heard: ${verdict.why}")
+                            NerdStats.noteUpgradeMiss(
+                                mediaId,
+                                "${stream.sourceConfigId?.let { SourceRegistry.config(it)?.displayName } ?: "Source"}: ${verdict.why}",
+                            )
                             return@withTimeoutOrNull null
                         }
                         Audition.Waiting -> delay(UPGRADE_PROVE_STEP_MS)
@@ -5288,6 +5287,13 @@ class PlaybackService : MediaLibraryService() {
         val took = SystemClock.elapsedRealtime() - startedAt
         if (warmedThrough == null) {
             TrackLog.d("Laya", "upgrade for $mediaId never proved itself in ${took}ms")
+            if (NerdStats.upgradeMisses.value[mediaId] == null) {
+                NerdStats.noteUpgradeMiss(
+                    mediaId,
+                    "${stream.sourceConfigId?.let { SourceRegistry.config(it)?.displayName } ?: "Source"}: " +
+                        "${stream.format.summary} did not buffer within ${UPGRADE_AUDITION_MS / 1000}s",
+                )
+            }
             return null
         }
         TrackLog.d(
@@ -5348,7 +5354,7 @@ class PlaybackService : MediaLibraryService() {
         bytesLoaded: Long,
     ): Audition {
         audition.playerError?.let {
-            return Audition.Rejected("${it.errorCodeName} opening ${stream.format.summary}")
+            return Audition.Rejected("stream refused (${it.errorCodeName}) opening ${stream.format.summary}")
         }
         // The failure a mid-track swap cannot survive, and the one that never
         // raises an error: a replacement that came up short does not fail, it
@@ -5356,13 +5362,16 @@ class PlaybackService : MediaLibraryService() {
         // here it costs nothing at all; caught after the swap it costs the
         // listener their song. See [watchUpgrade].
         if (audition.playbackState == Player.STATE_ENDED) {
-            return Audition.Rejected("replacement ended immediately")
+            return Audition.Rejected("copy ended immediately (cut short)")
         }
         if (audition.playbackState != Player.STATE_READY) return Audition.Waiting
         val length = audition.duration
         if (length <= 0) return Audition.Waiting
         if (previousDuration > 0 && abs(length - previousDuration) > upgradeLengthSlackMs) {
-            return Audition.Rejected("replacement is ${length}ms against ${previousDuration}ms")
+            return Audition.Rejected(
+                "copy is ${NerdStats.clock((length / 1000).toInt())}, track is " +
+                    "${NerdStats.clock((previousDuration / 1000).toInt())} (duration mismatch)",
+            )
         }
         // What the decoder was actually configured with, against what the
         // source said it was sending. The one failure mode a claim cannot
@@ -5371,7 +5380,7 @@ class PlaybackService : MediaLibraryService() {
         // for no gain whatsoever.
         val mime = audition.audioFormat?.sampleMimeType
         if (mime != null && stream.format.isLossless == true && !NerdStats.isLosslessMime(mime)) {
-            return Audition.Rejected("promised ${stream.format.summary}, decoder was handed $mime")
+            return Audition.Rejected("promised ${stream.format.summary}, but it is $mime (fake lossless)")
         }
         val buffered = audition.bufferedPosition
         // Aimed at where the listener will be, not where they were when this

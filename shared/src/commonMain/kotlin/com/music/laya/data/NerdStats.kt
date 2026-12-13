@@ -242,6 +242,24 @@ object NerdStats {
 
     val current = MutableStateFlow<Snapshot?>(null)
 
+    /** Why a copy a source found was not swapped in, by track. */
+    val upgradeMisses = MutableStateFlow<Map<String, String>>(emptyMap())
+
+    fun noteUpgradeMiss(mediaId: String?, reason: String) {
+        if (mediaId.isNullOrBlank()) return
+        // ponytail: wholesale clear past 64 entries; LRU if it ever matters.
+        upgradeMisses.update { (if (it.size > 64) emptyMap() else it) + (mediaId to reason) }
+    }
+
+    fun noteDurationMiss(mediaId: String?, source: String, copySec: Int, trackSec: Int) =
+        noteUpgradeMiss(mediaId, "$source copy is ${clock(copySec)}, track is ${clock(trackSec)} (duration mismatch)")
+
+    fun clearUpgradeMiss(mediaId: String?) {
+        if (mediaId != null) upgradeMisses.update { it - mediaId }
+    }
+
+    fun clock(seconds: Int): String = "${seconds / 60}:${(seconds % 60).toString().padStart(2, '0')}"
+
     /**
      * Sets [current], unless the track [snapshot] describes has stopped being
      * the one playing.
@@ -465,6 +483,7 @@ object NerdStats {
         activeMediaId = null
         current.value = null
         racingLossless.value = emptySet()
+        upgradeMisses.value = emptyMap()
         picked.clear()
         declared.clear()
         sources.clear()

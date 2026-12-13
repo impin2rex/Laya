@@ -136,8 +136,6 @@ fun TvSourcesDialog(onDismiss: () -> Unit) {
                     onClick = {
                         val on = !config.enabled
                         when {
-                            // The build-seeded Nightly addon carries a private URL and key: a press switches it, as on
-                            // the phone, never opens the editor.
                             config.kind.needsServer && config.id != SourceRegistry.NIGHTLY_ID -> editing = config
                             // Not switchable: see SourceRegistry.setEnabled.
                             config.kind == SourceKind.YOUTUBE -> Unit

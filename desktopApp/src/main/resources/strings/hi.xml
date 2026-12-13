@@ -800,6 +800,8 @@
     <string name="pipeline_dsp">DSP</string>
     <string name="pipeline_output_device">आउटपुट डिवाइस</string>
     <string name="pipeline_source">स्रोत</string>
+    <string name="pipeline_upgrade">अपग्रेड</string>
+    <string name="pipeline_upgrade_not_used">इस्तेमाल नहीं हुआ: %1$s</string>
     <string name="pipeline_format">फ़ॉर्मैट</string>
     <string name="pipeline_bit_depth">बिट डेप्थ</string>
     <string name="pipeline_sample_rate">सैंपल रेट</string>

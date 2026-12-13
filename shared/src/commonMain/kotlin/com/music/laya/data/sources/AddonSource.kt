@@ -315,10 +315,6 @@ class AddonSource(
      * byte is played, on every platform. The bitrate is size over length, as stats show it.
      */
     private suspend fun measured(stream: SourceStream, mirrors: List<String>): SourceStream? {
-        // The answer names one CDN and lists the same file on others. One of them
-        // can refuse for a while (403s from a single worker for seconds on end were
-        // seen dropping an upgrade), so the first that hands back the header serves,
-        // and the rest ride along for the player to fall back on.
         val hosts = (listOf(stream.url) + mirrors).filter { it.isNotBlank() }.distinct()
         val (served, info) = client.firstFlac(hosts, stream.headers) ?: run {
             TrackLog.w(TAG, "${config.displayName}: none of ${hosts.size} host(s) answered with a FLAC header; passing")
@@ -421,8 +417,6 @@ class AddonSource(
             // Served from the addon's own host, the stream is gated the same way
             // its API is — so it is asked for with the same agent. A CDN the
             // addon hands off to is left with the player's own, as before.
-            // A keyed addon (HiRes-Nightly) hands off to its own CDN workers and their
-            // mirrors, which expect the addon's agent too, not the player's.
             headers = if (keyedByVideoId || client.ownsHost(url)) mapOf("User-Agent" to client.userAgent) else emptyMap(),
         )
     }
@@ -537,16 +531,13 @@ class AddonSource(
     }
 }
 
-/**
- * Other hosts serving the same bytes as a stream URL, for a player to fall back on when that
- * URL refuses mid-play. Filled by keyed addons from their answer's `urls`.
- */
+/** Other hosts serving the same bytes as a stream URL, for players to fall back on. */
 object StreamMirrors {
     private val byUrl = com.music.laya.platform.ConcurrentMap<String, List<String>>()
 
     fun remember(url: String, mirrors: List<String>) {
         if (mirrors.isEmpty()) return
-        // ponytail: wholesale clear past a cap; an LRU if streams ever churn faster than plays.
+        // ponytail: wholesale clear past 200 entries; LRU if it ever matters.
         if (byUrl.size > 200) byUrl.clear()
         byUrl[url] = mirrors
     }

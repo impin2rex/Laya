@@ -166,6 +166,7 @@ fun AudioPipelineDialog(
     isPlaying: Boolean = false,
 ) {
     val nerdStats by NerdStats.current.collectAsStateWithLifecycle()
+    val upgradeMisses by NerdStats.upgradeMisses.collectAsStateWithLifecycle()
     val outputStatus by AudioOutputStatus.current.collectAsStateWithLifecycle()
 
     val eqEnabled by AppSettings.equalizerEnabled.collectAsStateWithLifecycle()
@@ -310,6 +311,9 @@ fun AudioPipelineDialog(
                 PipelineRow(stringResource(R.string.pipeline_bitrate), bitrate)
                 PipelineRow(stringResource(R.string.pipeline_pcm_data_rate), pcmDataRate)
                 PipelineRow(stringResource(R.string.pipeline_channels), channels)
+                nerdStats?.mediaId?.let { upgradeMisses[it] }?.let { why ->
+                    PipelineRow(stringResource(R.string.pipeline_upgrade), stringResource(R.string.pipeline_upgrade_not_used, why))
+                }
             }
 
             // 2. Decoder Stage

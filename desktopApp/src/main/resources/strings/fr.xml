@@ -800,6 +800,8 @@
     <string name="pipeline_dsp">DSP</string>
     <string name="pipeline_output_device">Appareil de sortie</string>
     <string name="pipeline_source">Source</string>
+    <string name="pipeline_upgrade">Mise à niveau</string>
+    <string name="pipeline_upgrade_not_used">Non utilisée : %1$s</string>
     <string name="pipeline_format">Format</string>
     <string name="pipeline_bit_depth">Profondeur de bits</string>
     <string name="pipeline_sample_rate">Fréquence d\'échantillonnage</string>

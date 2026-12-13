@@ -377,6 +377,7 @@ internal fun SleeveNerdStats(
 @Composable
 private fun NerdStatsLines(song: Song) {
     val nerdStats by NerdStats.current.collectAsStateWithLifecycle()
+    val upgradeMisses by NerdStats.upgradeMisses.collectAsStateWithLifecycle()
     val smartFadeOn by PlayerSettings.smartFadeEnabled.collectAsStateWithLifecycle()
     val smartAnalysis by PlayerSettings.smartAnalysis.collectAsStateWithLifecycle()
     // A party doesn't mix, and doesn't analyse for one either — see
@@ -408,6 +409,16 @@ private fun NerdStatsLines(song: Song) {
                 style = nerdStyle,
                 color = Color.White.copy(alpha = 0.65f),
                 maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                textAlign = TextAlign.Center,
+            )
+        }
+        upgradeMisses[song.videoId]?.let { why ->
+            Text(
+                text = stringResource(Res.string.pipeline_upgrade_not_used, why),
+                style = nerdStyle,
+                color = Color.White.copy(alpha = 0.55f),
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
                 textAlign = TextAlign.Center,
             )

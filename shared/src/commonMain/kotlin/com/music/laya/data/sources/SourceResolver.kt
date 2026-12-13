@@ -1117,6 +1117,7 @@ object SourceResolver {
             val got = stream.durationSec
             if (wanted != null && got != null && kotlin.math.abs(got - wanted) > KEYED_DRIFT_SEC) {
                 TrackLog.d(TAG, "${source.displayName}'s copy of '${target.title}' is ${got}s against ${wanted}s; a different cut")
+                com.music.laya.data.NerdStats.noteDurationMiss(target.videoId, source.displayName, got, wanted)
                 return null
             }
             return stream.copy(sourceConfigId = source.configId)
@@ -1168,7 +1169,13 @@ object SourceResolver {
             // nothing else is worth cutting a listener's audio for — or filing
             // on their device under the name of the track they asked for.
             if (strictLength) {
+                val found = matches.firstOrNull()
                 matches = matches.filter { TrackMatcher.withinSeconds(it, target, UPGRADE_DRIFT_SEC) }
+                val copySec = found?.let { TrackMatcher.secondsOf(it.durationText) }
+                val wanted = target.durationSec
+                if (matches.isEmpty() && copySec != null && wanted != null) {
+                    com.music.laya.data.NerdStats.noteDurationMiss(target.videoId, source.displayName, copySec, wanted)
+                }
             }
             if (matches.isEmpty()) continue
             return streamBest(source, matches, target, request)
