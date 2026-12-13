@@ -418,6 +418,8 @@
             android:excludeFromRecents="true"
             android:taskAffinity=""
             android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+        <!-- Lets simpleperf sample a release build over adb; no effect for users. -->
+        <profileable android:shell="true" />
     </application>
 
 </manifest>
