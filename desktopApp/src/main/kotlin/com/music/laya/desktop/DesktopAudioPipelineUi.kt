@@ -12,6 +12,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -32,7 +34,9 @@ internal fun DesktopAudioPipelineDialog(
     sourceName: String?,
     pipeline: DesktopAudioPipeline,
     onDismiss: () -> Unit,
+    mediaId: String? = null,
 ) {
+    val upgradeMisses by com.music.laya.data.NerdStats.upgradeMisses.collectAsState()
     DesktopDialogPanel(onDismiss = onDismiss, maxWidth = 460) {
         Column(Modifier.padding(22.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
             Text(
@@ -52,6 +56,9 @@ internal fun DesktopAudioPipelineDialog(
                 PipelineRow(DesktopStrings["pipeline_bit_depth", "Bit depth"], source?.bitDepth?.let { "$it-bit" })
                 PipelineRow(DesktopStrings["pipeline_channels", "Channels"], channelLabel(source?.channels))
                 PipelineRow(DesktopStrings["source", "Source"], sourceName)
+                mediaId?.let { upgradeMisses[it] }?.let { why ->
+                    PipelineRow(DesktopStrings["pipeline_upgrade", "Upgrade"], DesktopStrings.format("pipeline_upgrade_not_used", why, fallback = "Not used: %1\$s"))
+                }
             }
             PipelineStage(DesktopStrings["pipeline_decoder", "Decoder"]) {
                 PipelineRow(DesktopStrings["pipeline_decoder_name", "Decoder"], pipeline.decoderLabel)

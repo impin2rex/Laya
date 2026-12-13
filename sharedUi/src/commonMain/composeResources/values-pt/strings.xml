@@ -864,6 +864,8 @@
     <string name="copy_log">Copiar log</string>
     <string name="pipeline_track_info">Informações da faixa</string>
     <string name="pipeline_source">Origem</string>
+    <string name="pipeline_upgrade">Melhoria</string>
+    <string name="pipeline_upgrade_not_used">Não usada: %1$s</string>
     <string name="pipeline_format">Formato</string>
     <string name="pipeline_bit_depth">Profundidade de bits</string>
     <string name="pipeline_sample_rate">Taxa de amostragem</string>

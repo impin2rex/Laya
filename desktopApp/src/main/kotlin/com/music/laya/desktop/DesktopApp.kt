@@ -3716,6 +3716,7 @@ fun LayaDesktopApp() {
             },
             pipeline = playbackEngine.pipeline(),
             onDismiss = onDismiss,
+            mediaId = playback.song?.videoId,
         )
     }
 
@@ -4557,6 +4558,7 @@ fun LayaDesktopApp() {
                             },
                             pipeline = playbackEngine.pipeline(),
                             onDismiss = { overlays.pipeline = false },
+                            mediaId = playback.song?.videoId,
                         )
                     }
                 },
@@ -7854,7 +7856,7 @@ private fun DesktopSettingsScreen(
                 SettingsGroup(DesktopStrings["sources_order_header", "Sources · tried in this order"]) {
                     val sourcesHeading = DesktopStrings["sources_order_header", "Sources · tried in this order"]
                     val userAddedIds = sourceConfigs.inSourceOrder()
-                        .filter(DesktopSourceConfig::isUserAdded)
+                        .filter(DesktopSourceConfig::isReorderable)
                         .map(DesktopSourceConfig::id)
                     sourceConfigs.inSourceOrder().forEachIndexed { index, config ->
                         if (!settingsRowVisible(sourcesHeading, config.displayName)) return@forEachIndexed
@@ -7876,7 +7878,7 @@ private fun DesktopSettingsScreen(
                             },
                             skippedByQuality = config.enabled && !audioQuality.permits(config.kind),
                             onEdit = when {
-                                config.kind.needsServer -> ({ editingSource = config })
+                                config.kind.needsServer && config.id != NIGHTLY_SOURCE_ID -> ({ editingSource = config })
                                 else -> null
                             },
                             onToggle = if (config.kind == DesktopSourceKind.YOUTUBE) {

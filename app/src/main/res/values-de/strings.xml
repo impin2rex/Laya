@@ -1189,6 +1189,8 @@
     <string name="pipeline_output_device">Ausgabegerät</string>
 
     <string name="pipeline_source">Quelle</string>
+    <string name="pipeline_upgrade">Upgrade</string>
+    <string name="pipeline_upgrade_not_used">Nicht verwendet: %1$s</string>
 
     <string name="pipeline_format">Format</string>
 

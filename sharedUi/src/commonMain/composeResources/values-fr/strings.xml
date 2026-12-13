@@ -864,6 +864,8 @@
     <string name="copy_log">Copier le journal</string>
     <string name="pipeline_track_info">Informations sur la piste</string>
     <string name="pipeline_source">Source</string>
+    <string name="pipeline_upgrade">Mise à niveau</string>
+    <string name="pipeline_upgrade_not_used">Non utilisée : %1$s</string>
     <string name="pipeline_format">Format</string>
     <string name="pipeline_bit_depth">Profondeur de bits</string>
     <string name="pipeline_sample_rate">Fréquence d'échantillonnage</string>

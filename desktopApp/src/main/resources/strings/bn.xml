@@ -435,6 +435,8 @@
     <string name="pipeline_dsp">DSP</string>
     <string name="pipeline_output_device">আউটপুট ডিভাইস</string>
     <string name="pipeline_source">সোর্স</string>
+    <string name="pipeline_upgrade">আপগ্রেড</string>
+    <string name="pipeline_upgrade_not_used">ব্যবহৃত হয়নি: %1$s</string>
     <string name="pipeline_format">ফরম্যাট</string>
     <string name="pipeline_bit_depth">বিট ডেপথ</string>
     <string name="pipeline_sample_rate">স্যাম্পল রেট</string>

@@ -126,6 +126,7 @@ import com.music.laya.data.model.artworkAt
 import com.music.laya.data.model.QueueTier
 import com.music.laya.data.sources.SourceRegistry
 import com.music.laya.download.Downloads
+import com.music.laya.download.FlacTagger
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CopyOnWriteArraySet
 import java.util.concurrent.atomic.AtomicLong
@@ -319,6 +320,7 @@ private const val INITIAL_STATION_TRACKS = 24
  * parallel, so it bounds the pair rather than being paid twice.
  */
 private const val ALIGNMENT_HEAD_TIMEOUT_MS = 20_000L
+private const val ALIGNMENT_MIN_HEARD_MS = 1_500L
 
 /**
  * How long the cross-correlation itself may take once both heads are on disk.
@@ -1059,6 +1061,7 @@ class PlaybackService : MediaLibraryService() {
         }
 
         override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+            val previousMediaId = playingMediaId
             playingMediaId = mediaItem?.mediaId
             // The player this fired on, which is by definition the one the
             // session is currently pointed at.
@@ -1077,6 +1080,7 @@ class PlaybackService : MediaLibraryService() {
                 mediaItem.mediaId == swappingMediaId
             ) {
                 swappingMediaId = null
+                if (mediaItem.mediaId != previousMediaId) NerdStats.onTrackTransition(mediaItem.mediaId)
                 return
             }
             // A different track: what the last one's versions were playing is no longer wanted.
@@ -1646,7 +1650,6 @@ class PlaybackService : MediaLibraryService() {
                     dataSpec.uri.getQueryParameter(AutomixAnalysisSource.OPUS_QUERY_PARAMETER),
                 )
             ) {
-                NerdStats.recordSource(videoId, "YouTube")
                 val streamUrl = try {
                     runBlocking(about) {
                         withTimeout(RESOLVE_TIMEOUT_MS) { StreamResolver.resolve(videoId) }
@@ -2297,7 +2300,8 @@ class PlaybackService : MediaLibraryService() {
             }
             try {
                 val startPosition = activePlayer.currentPosition
-                val alignmentOffsetMs = if (smartAlignEnabled) {
+                val heard = startPosition >= ALIGNMENT_MIN_HEARD_MS
+                val alignmentOffsetMs = if (smartAlignEnabled && heard) {
                     prepareVersionAlignment(sourceSong, targetSong, startPosition)
                 } else {
                     0L
@@ -5082,6 +5086,7 @@ class PlaybackService : MediaLibraryService() {
                 ?: "Upgrade"
             NerdStats.onSourceStream(mediaId, stream.format, upgradedSourceName)
             NerdStats.recordSource(mediaId, upgradedSourceName)
+            NerdStats.clearUpgradeMiss(mediaId)
             player.seekTo(player.currentMediaItemIndex, now.position)
             player.prepare()
             QualityUpgrade.unshelve(mediaId)
@@ -5204,6 +5209,7 @@ class PlaybackService : MediaLibraryService() {
         renditionAlreadyFilled: Boolean,
     ): Long? {
         QualityUpgrade.beginAudition(mediaId)
+        NerdStats.clearUpgradeMiss(mediaId)
         val startedAt = SystemClock.elapsedRealtime()
         // Bytes actually read, since bufferedPosition can run far ahead of them on DASH.
         val meter = CountingBandwidthMeter(DefaultBandwidthMeter.getSingletonInstance(this))
@@ -5260,6 +5266,10 @@ class PlaybackService : MediaLibraryService() {
                         is Audition.Ready -> return@withTimeoutOrNull verdict.bufferedTo
                         is Audition.Rejected -> {
                             TrackLog.w("Laya", "upgrade dropped before it was heard: ${verdict.why}")
+                            NerdStats.noteUpgradeMiss(
+                                mediaId,
+                                "${stream.sourceConfigId?.let { SourceRegistry.config(it)?.displayName } ?: "Source"}: ${verdict.why}",
+                            )
                             return@withTimeoutOrNull null
                         }
                         Audition.Waiting -> delay(UPGRADE_PROVE_STEP_MS)
@@ -5277,6 +5287,13 @@ class PlaybackService : MediaLibraryService() {
         val took = SystemClock.elapsedRealtime() - startedAt
         if (warmedThrough == null) {
             TrackLog.d("Laya", "upgrade for $mediaId never proved itself in ${took}ms")
+            if (NerdStats.upgradeMisses.value[mediaId] == null) {
+                NerdStats.noteUpgradeMiss(
+                    mediaId,
+                    "${stream.sourceConfigId?.let { SourceRegistry.config(it)?.displayName } ?: "Source"}: " +
+                        "${stream.format.summary} did not buffer within ${UPGRADE_AUDITION_MS / 1000}s",
+                )
+            }
             return null
         }
         TrackLog.d(
@@ -5337,7 +5354,7 @@ class PlaybackService : MediaLibraryService() {
         bytesLoaded: Long,
     ): Audition {
         audition.playerError?.let {
-            return Audition.Rejected("${it.errorCodeName} opening ${stream.format.summary}")
+            return Audition.Rejected("stream refused (${it.errorCodeName}) opening ${stream.format.summary}")
         }
         // The failure a mid-track swap cannot survive, and the one that never
         // raises an error: a replacement that came up short does not fail, it
@@ -5345,13 +5362,16 @@ class PlaybackService : MediaLibraryService() {
         // here it costs nothing at all; caught after the swap it costs the
         // listener their song. See [watchUpgrade].
         if (audition.playbackState == Player.STATE_ENDED) {
-            return Audition.Rejected("replacement ended immediately")
+            return Audition.Rejected("copy ended immediately (cut short)")
         }
         if (audition.playbackState != Player.STATE_READY) return Audition.Waiting
         val length = audition.duration
         if (length <= 0) return Audition.Waiting
         if (previousDuration > 0 && abs(length - previousDuration) > upgradeLengthSlackMs) {
-            return Audition.Rejected("replacement is ${length}ms against ${previousDuration}ms")
+            return Audition.Rejected(
+                "copy is ${NerdStats.clock((length / 1000).toInt())}, track is " +
+                    "${NerdStats.clock((previousDuration / 1000).toInt())} (duration mismatch)",
+            )
         }
         // What the decoder was actually configured with, against what the
         // source said it was sending. The one failure mode a claim cannot
@@ -5360,7 +5380,7 @@ class PlaybackService : MediaLibraryService() {
         // for no gain whatsoever.
         val mime = audition.audioFormat?.sampleMimeType
         if (mime != null && stream.format.isLossless == true && !NerdStats.isLosslessMime(mime)) {
-            return Audition.Rejected("promised ${stream.format.summary}, decoder was handed $mime")
+            return Audition.Rejected("promised ${stream.format.summary}, but it is $mime (fake lossless)")
         }
         val buffered = audition.bufferedPosition
         // Aimed at where the listener will be, not where they were when this
@@ -6028,14 +6048,19 @@ class PlaybackService : MediaLibraryService() {
                     retriever.release()
                 }
 
-                if (bps != null && bps > 0) {
+                val sizeBytes = when (uri.scheme) {
+                    "file" -> uri.path?.let { java.io.File(it).length() }
+                    "content" -> contentResolver.openFileDescriptor(uri, "r")?.use { it.statSize }
+                    else -> null
+                }
+                // A downloaded FLAC carries its cover and lyrics ahead of the
+                // audio, and the retriever's figure counts them as audio.
+                val flacAudioStart = contentResolver.openInputStream(uri)?.use(FlacTagger::audioStart)
+                if (flacAudioStart != null && sizeBytes != null && durMs != null && durMs > 0) {
+                    ((sizeBytes - flacAudioStart) * 8L / durMs).toInt().takeIf { it > 0 }
+                } else if (bps != null && bps > 0) {
                     ((bps + 500L) / 1000L).toInt()
                 } else if (durMs != null && durMs > 0) {
-                    val sizeBytes = when (uri.scheme) {
-                        "file" -> uri.path?.let { java.io.File(it).length() }
-                        "content" -> contentResolver.openFileDescriptor(uri, "r")?.use { it.statSize }
-                        else -> null
-                    }
                     if (sizeBytes != null && sizeBytes > 0) {
                         ((sizeBytes * 8000L) / durMs / 1000L).toInt().takeIf { it > 0 }
                     } else null
@@ -6126,7 +6151,15 @@ class PlaybackService : MediaLibraryService() {
                     val bytes = AudioCache.contentLengthOf(uri)
                     if (bytes > 0) {
                         val kbps = (bytes * 8 / durationMs).toInt()
-                        if (kbps > 0) measuredBitrateCache[key] = kbps
+                        if (kbps > 0) {
+                            measuredBitrateCache[key] = kbps
+                            // Shown now, not on the next 5s progress tick.
+                            withContext(Dispatchers.Main) {
+                                if (player.currentMediaItem?.localConfiguration?.uri?.toString() == key) {
+                                    publishNerdStats()
+                                }
+                            }
+                        }
                     }
                 } finally {
                     measuringBitrate.remove(key)

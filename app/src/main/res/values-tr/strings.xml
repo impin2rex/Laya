@@ -1146,6 +1146,8 @@
     <string name="pipeline_output_device">Çıkış Cihazı</string>
 
     <string name="pipeline_source">Kaynak</string>
+    <string name="pipeline_upgrade">Yükseltme</string>
+    <string name="pipeline_upgrade_not_used">Kullanılmadı: %1$s</string>
 
     <string name="pipeline_format">Biçim</string>
 

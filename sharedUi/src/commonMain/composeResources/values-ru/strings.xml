@@ -873,6 +873,8 @@
     <string name="copy_log">Скопировать журнал</string>
     <string name="pipeline_track_info">Сведения о треке</string>
     <string name="pipeline_source">Источник</string>
+    <string name="pipeline_upgrade">Улучшение</string>
+    <string name="pipeline_upgrade_not_used">Не использовано: %1$s</string>
     <string name="pipeline_format">Формат</string>
     <string name="pipeline_bit_depth">Разрядность</string>
     <string name="pipeline_sample_rate">Частота дискретизации</string>

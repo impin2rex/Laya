@@ -876,6 +876,8 @@
     <string name="copy_log">Kopiuj log</string>
     <string name="pipeline_track_info">Informacje o utworze</string>
     <string name="pipeline_source">Źródło</string>
+    <string name="pipeline_upgrade">Ulepszenie</string>
+    <string name="pipeline_upgrade_not_used">Nie użyto: %1$s</string>
     <string name="pipeline_format">Format</string>
     <string name="pipeline_bit_depth">Głębia bitowa</string>
     <string name="pipeline_sample_rate">Częstotliwość próbkowania</string>

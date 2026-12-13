@@ -436,6 +436,8 @@
     <string name="pipeline_dsp">DSP</string>
     <string name="pipeline_output_device">출력 장치</string>
     <string name="pipeline_source">소스</string>
+    <string name="pipeline_upgrade">업그레이드</string>
+    <string name="pipeline_upgrade_not_used">사용 안 함: %1$s</string>
     <string name="pipeline_format">포맷</string>
     <string name="pipeline_bit_depth">비트 심도</string>
     <string name="pipeline_sample_rate">샘플링 레이트</string>

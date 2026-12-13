@@ -824,6 +824,8 @@
     <string name="pipeline_dsp">DSP</string>
     <string name="pipeline_output_device">Dispositivo di uscita</string>
     <string name="pipeline_source">Sorgente</string>
+    <string name="pipeline_upgrade">Miglioramento</string>
+    <string name="pipeline_upgrade_not_used">Non usata: %1$s</string>
     <string name="pipeline_format">Formato</string>
     <string name="pipeline_bit_depth">Profondità di bit</string>
     <string name="pipeline_sample_rate">Frequenza di campionamento</string>

@@ -20,6 +20,15 @@
       "screenshots": [],
       "versions": [
         {
+          "version": "1.9.8",
+          "buildVersion": "39",
+          "date": "2026-12-10T14:25:25Z",
+          "localizedDescription": "- Added native iPad support with all orientations, Split View, and Stage Manager (#80).\n- Added **Download Manager**, including download indicators, session download history, and Download all for playlists and albums (#72).\n- Added new song and playlist menus with long-press actions and additional playlist management options.\n- Added playlist creation for YouTube Music and Spotify, including custom Spotify cover photos.\n- Added the ability to start radio directly from the song menu.\n- Added **Lyrics Sources** page with drag-and-drop provider ordering and Prioritize Syllable Lyrics (#12, #69).\n- Keyboard now closes when tapping outside text fields in search boxes and forms.\n- Sleep timer now displays a countdown.\n- Fixed downloaded songs displaying double their actual duration and playing silence after the music (#77).\n- Fixed incorrect downloaded song durations and total download duration calculations.",
+          "downloadURL": "https://github.com/impin2rex/Laya/releases/download/v1.9.8/Laya-1.9.8-ios.ipa",
+          "size": 83643625,
+          "minOSVersion": "16.0"
+        },
+        {
           "version": "1.9.7",
           "buildVersion": "38",
           "date": "2026-11-28T17:01:25Z",

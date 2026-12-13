@@ -56,6 +56,9 @@ jobs:
           echo "LOSSLESS_USER_AGENT=${{ vars.LOSSLESS_USER_AGENT }}" >> local.properties
           echo "LISTEN_TOGETHER_SERVER=${{ secrets.LISTEN_TOGETHER_SERVER }}" >> local.properties
           echo "SIGNATURE_API_URL=${{ secrets.SIGNATURE_API_URL }}" >> local.properties
+          echo "NIGHTLY_URL=${{ secrets.NIGHTLY_URL }}" >> local.properties
+          echo "NIGHTLY_TOKEN=${{ secrets.NIGHTLY_TOKEN }}" >> local.properties
+          echo "NIGHTLY_UA=${{ vars.NIGHTLY_UA }}" >> local.properties
 
       # The local debug key, so this APK installs over a local dev build and
       # back. Fork PRs get no secrets; AGP then makes a throwaway key itself.

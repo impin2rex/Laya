@@ -116,6 +116,12 @@ android {
         // the updater installs the TV app here, never the phone app. See
         // AppUpdateChecker.apkAssetUrl.
         buildConfigField("String", "UPDATE_APK_KIND", "\"android-tv\"")
+        // Shared AndroidSources.kt reads these; same sources as app/build.gradle.kts.
+        fun nightly(key: String) = (localProps.getProperty(key) ?: System.getenv(key) ?: "").trim()
+            .replace("\\", "\\\\").replace("\"", "\\\"")
+        buildConfigField("String", "NIGHTLY_URL", "\"${nightly("NIGHTLY_URL").trimEnd('/')}\"")
+        buildConfigField("String", "NIGHTLY_TOKEN", "\"${nightly("NIGHTLY_TOKEN")}\"")
+        buildConfigField("String", "NIGHTLY_UA", "\"${nightly("NIGHTLY_UA")}\"")
     }
 
     splits {

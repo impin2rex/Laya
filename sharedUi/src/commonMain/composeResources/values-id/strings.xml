@@ -858,6 +858,8 @@
     <string name="copy_log">Salin log</string>
     <string name="pipeline_track_info">Info trek</string>
     <string name="pipeline_source">Sumber</string>
+    <string name="pipeline_upgrade">Peningkatan</string>
+    <string name="pipeline_upgrade_not_used">Tidak dipakai: %1$s</string>
     <string name="pipeline_format">Format</string>
     <string name="pipeline_bit_depth">Kedalaman bit</string>
     <string name="pipeline_sample_rate">Laju sampel</string>

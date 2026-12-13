@@ -101,6 +101,20 @@ android {
         // the same GitHub release, told apart by file name. See
         // AppUpdateChecker.apkAssetUrl.
         buildConfigField("String", "UPDATE_APK_KIND", "\"android\"")
+        val nightlyUrl: String = (
+            localProps.getProperty("NIGHTLY_URL")
+                ?: System.getenv("NIGHTLY_URL")
+                ?: ""
+            ).trim().trimEnd('/')
+        buildConfigField(
+            "String",
+            "NIGHTLY_URL",
+            "\"${nightlyUrl.replace("\\", "\\\\").replace("\"", "\\\"")}\"",
+        )
+        val nightlyToken = (localProps.getProperty("NIGHTLY_TOKEN") ?: System.getenv("NIGHTLY_TOKEN") ?: "").trim()
+        buildConfigField("String", "NIGHTLY_TOKEN", "\"${nightlyToken.replace("\\", "\\\\").replace("\"", "\\\"")}\"")
+        val nightlyUa = (localProps.getProperty("NIGHTLY_UA") ?: System.getenv("NIGHTLY_UA") ?: "").trim()
+        buildConfigField("String", "NIGHTLY_UA", "\"${nightlyUa.replace("\\", "\\\\").replace("\"", "\\\"")}\"")
     }
 
     splits {

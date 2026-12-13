@@ -310,7 +310,18 @@ class DesktopPlaybackEngine(
     }
 
     /** Opens a decoder on [stream], off the audio thread. */
-    private suspend fun openTrack(song: Song, stream: DesktopStream, startAtMs: Long): Result<Track> =
+    private suspend fun openTrack(song: Song, stream: DesktopStream, startAtMs: Long): Result<Track> {
+        val mirrors = com.music.laya.data.sources.StreamMirrors.of(stream.url)
+        var outcome = openOn(song, stream, startAtMs)
+        for (mirror in mirrors) {
+            if (outcome.isSuccess) break
+            DesktopTrackLog.log("${java.net.URI(stream.url).host} refused '${song.title}'; trying ${java.net.URI(mirror).host}")
+            outcome = openOn(song, stream.copy(url = mirror), startAtMs)
+        }
+        return outcome
+    }
+
+    private suspend fun openOn(song: Song, stream: DesktopStream, startAtMs: Long): Result<Track> =
         withContext(Dispatchers.IO) {
             val decoder = DesktopAudioDecoder()
             decoder.open(
@@ -398,6 +409,15 @@ class DesktopPlaybackEngine(
             )
             return false
         }
+        val copySec = better.durationSec
+        val playingSec = (current.durationMs / 1000).toInt().takeIf { it > 0 }
+        if (copySec != null && playingSec != null &&
+            !com.music.laya.data.sources.SourceResolver.sameRecordingAs(copySec, playingSec)
+        ) {
+            DesktopTrackLog.log("keeping '${song.title}': ${DesktopMusicSources.sourceNameFor(better)}'s copy is ${copySec}s against ${playingSec}s")
+            com.music.laya.data.NerdStats.noteDurationMiss(song.videoId, DesktopMusicSources.sourceNameFor(better), copySec, playingSec)
+            return false
+        }
         DesktopTrackLog.log(
             "upgrading '${song.title}' to ${better.format.summary.ifBlank { "another rendition" }}" +
                 " from ${DesktopMusicSources.sourceNameFor(better)}",
@@ -425,11 +445,16 @@ class DesktopPlaybackEngine(
                         track.seekKaraoke(track.startUs)
                     }
                     commands += Command.ReplaceCurrent(track, playWhenReady = latest.isPlaying)
+                    com.music.laya.data.NerdStats.clearUpgradeMiss(song.videoId)
                 },
                 onFailure = { failure ->
                     DesktopTrackLog.log(
                         "could not open the copy of '${song.title}' from " +
                             "${DesktopMusicSources.sourceNameFor(stream)}: ${failure.message}",
+                    )
+                    com.music.laya.data.NerdStats.noteUpgradeMiss(
+                        song.videoId,
+                        "${DesktopMusicSources.sourceNameFor(stream)}: copy would not open (${failure.message ?: "error"})",
                     )
                     _state.update { it.copy(
                         error = "Could not switch version: ${failure.message ?: "that copy would not open"}",
@@ -462,7 +487,9 @@ class DesktopPlaybackEngine(
         val kept = versionStreams[target.videoId]
         val t0 = System.currentTimeMillis()
         scope.launch {
-            val stream = kept?.let { Result.success(it) } ?: DesktopMusicSources.resolve(target, audioQuality)
+            val live = if (kept == null && !target.isVideo) DesktopMusicSources.resolveLive(target, audioQuality) else null
+            val pending = live?.getOrNull()?.pendingSubstitute
+            val stream = kept?.let { Result.success(it) } ?: live?.map { it.stream } ?: DesktopMusicSources.resolve(target, audioQuality)
             if (kept != null) DesktopTrackLog.log("version switch: '${target.title}' back on the ${kept.format.summary.ifBlank { "copy" }} it was playing")
             val opened = stream.mapCatching { stream ->
                 openTrack(target, stream, if (fromStart) 0L else _state.value.positionMs).getOrThrow()
@@ -472,6 +499,7 @@ class DesktopPlaybackEngine(
                 onSuccess = { track ->
                     if (latest.song?.videoId != from.videoId) {
                         track.decoder.close()
+                        pending?.cancel()
                         versionSwitching.value = false
                         return@fold onDone(false)
                     }
@@ -482,6 +510,10 @@ class DesktopPlaybackEngine(
                     }
                     DesktopTrackLog.log("version switch: '${from.title}' (${from.videoId}) -> ${target.videoId} in ${System.currentTimeMillis() - t0}ms")
                     commands += Command.ReplaceCurrent(track, playWhenReady = latest.isPlaying)
+                    if (live != null) {
+                        searchingBetterFor = target.videoId
+                        watchForUpgrade(target, pending ?: kotlinx.coroutines.CompletableDeferred(null))
+                    }
                     versionSwitching.value = false
                     onDone(true)
                 },
@@ -1683,7 +1715,10 @@ class DesktopPlaybackEngine(
             durationMs = (track.decoder.durationUs ?: 0L) / 1_000,
             // What the decoder is actually being fed, falling back to what the source promised only
             // until something has been measured.
-            streamFormat = track.decoder.measuredFormat ?: track.stream.format,
+            // The decoder's figures win, but FFmpeg often has no bitrate for a FLAC: keep the stream's.
+            streamFormat = track.decoder.measuredFormat
+                ?.let { if (it.kbps == null) it.copy(kbps = track.stream.format.kbps) else it }
+                ?: track.stream.format,
             streamSourceId = track.stream.sourceId,
             searchingBetter = track.song.videoId.let { it == searchingBetterFor || it == incomingSearchingFor },
             smartAnalysis = analysisStatus(track),

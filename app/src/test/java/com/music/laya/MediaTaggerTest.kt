@@ -276,6 +276,17 @@ class MediaTaggerTest {
     }
 
     @Test
+    fun `flac audioStart skips the embedded cover so bitrate counts only audio`() {
+        val frames = ByteArray(64) { (it + 1).toByte() }
+        val original = flacMagic + flacBlock(TYPE_STREAMINFO, ByteArray(34), last = true) + frames
+        val tagged = FlacTagger.tag(original, "T", "A", null, null, ByteArray(5000), "image/jpeg")
+
+        val start = FlacTagger.audioStart(tagged.inputStream())!!
+        assertEquals(frames.size.toLong(), tagged.size - start)
+        assertEquals(null, FlacTagger.audioStart("OggS....".toByteArray().inputStream()))
+    }
+
+    @Test
     fun `flac tagging keeps the frames, carries other blocks and spends the padding`() {
         val streamInfo = ByteArray(34) { it.toByte() }
         val seekTable = ByteArray(18) { (it + 100).toByte() }

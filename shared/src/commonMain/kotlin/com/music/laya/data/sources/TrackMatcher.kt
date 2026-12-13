@@ -51,6 +51,8 @@ object TrackMatcher {
         val isExplicit: Boolean? = null,
         /** Music-video timing includes visual intros/outros that catalogue audio omits. */
         val isVideo: Boolean = false,
+        /** The YouTube video id, when the track is one. Lets ID-keyed addons skip search. */
+        val videoId: String? = null,
     )
 
     fun targetOf(song: Song) = Target(
@@ -60,6 +62,7 @@ object TrackMatcher {
         song.albumName,
         song.isExplicit,
         song.isVideo,
+        song.videoId.takeIf { SourceTrackKeys.parse(it) == null },
     )
 
     // ── Asking ──────────────────────────────────────────────────────────────

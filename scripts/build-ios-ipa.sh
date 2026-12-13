@@ -12,9 +12,13 @@ export JAVA_HOME="$(/usr/libexec/java_home -v 21)"
 ./gradlew :sharedUi:linkReleaseFrameworkIosArm64 \
   -Dorg.gradle.jvmargs="-Xmx6g -Dfile.encoding=UTF-8 -Djava.net.preferIPv4Stack=true"
 
+# HiRes-Nightly, from the environment or local.properties — as the Android build reads it.
+prop() { local v="${!1:-}"; [ -n "$v" ] || v="$(grep -E "^$1=" local.properties 2>/dev/null | cut -d= -f2- || true)"; printf '%s' "$v"; }
+
 xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp -configuration Release \
   -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build/dd \
-  MARKETING_VERSION="$V" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+  MARKETING_VERSION="$V" NIGHTLY_URL="$(prop NIGHTLY_URL)" NIGHTLY_TOKEN="$(prop NIGHTLY_TOKEN)" \
+  NIGHTLY_UA="$(prop NIGHTLY_UA)" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
 
 APP=build/dd/Build/Products/Release-iphoneos/Laya.app
 find "$APP" -type d -empty -delete

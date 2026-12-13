@@ -66,6 +66,27 @@ object FlacTagger {
     class Rewrite(val metadata: ByteArray, val audioStart: Int)
 
     /**
+     * Byte offset of the first audio frame, or null if [input] isn't a FLAC.
+     * Everything before it — tags, lyrics, the cover [tag] embeds — is not
+     * audio, and counting it into a bitrate reads a download higher than the
+     * very stream it was saved from.
+     */
+    fun audioStart(input: java.io.InputStream): Long? = runCatching {
+        val data = java.io.DataInputStream(input)
+        val magic = ByteArray(MAGIC.size).also(data::readFully)
+        if (!magic.contentEquals(MAGIC)) return null
+        var offset = MAGIC.size.toLong()
+        while (true) {
+            val header = data.readInt() // flags byte + 24-bit length
+            val length = header and 0xFFFFFF
+            data.readFully(ByteArray(length))
+            offset += BLOCK_HEADER + length
+            if (header < 0) return offset // bit 7 of the flags: last block
+        }
+        @Suppress("UNREACHABLE_CODE") null
+    }.getOrNull()
+
+    /**
      * @param head the start of the file. It only has to be long enough to
      *   contain the whole metadata block chain; null comes back if it isn't, so
      *   a caller that guessed a prefix too short can tell that apart from a file

@@ -242,6 +242,24 @@ object NerdStats {
 
     val current = MutableStateFlow<Snapshot?>(null)
 
+    /** Why a copy a source found was not swapped in, by track. */
+    val upgradeMisses = MutableStateFlow<Map<String, String>>(emptyMap())
+
+    fun noteUpgradeMiss(mediaId: String?, reason: String) {
+        if (mediaId.isNullOrBlank()) return
+        // ponytail: wholesale clear past 64 entries; LRU if it ever matters.
+        upgradeMisses.update { (if (it.size > 64) emptyMap() else it) + (mediaId to reason) }
+    }
+
+    fun noteDurationMiss(mediaId: String?, source: String, copySec: Int, trackSec: Int) =
+        noteUpgradeMiss(mediaId, "$source copy is ${clock(copySec)}, track is ${clock(trackSec)} (duration mismatch)")
+
+    fun clearUpgradeMiss(mediaId: String?) {
+        if (mediaId != null) upgradeMisses.update { it - mediaId }
+    }
+
+    fun clock(seconds: Int): String = "${seconds / 60}:${(seconds % 60).toString().padStart(2, '0')}"
+
     /**
      * Sets [current], unless the track [snapshot] describes has stopped being
      * the one playing.
@@ -354,8 +372,8 @@ object NerdStats {
      * one the YouTube resolver's [picked] figure for the same id describes the
      * stream it replaced. That is how an upgrade to a FLAC that states no
      * bitrate used to read "160 kbps": the claim had none, and the lookup fell
-     * through to the Opus it upgraded from. A declared lossless stream gets no
-     * encoded bitrate here at all; its PCM rate is reported separately.
+     * through to the Opus it upgraded from. A declared lossless stream gets only
+     * its measured bitrate; its PCM rate is reported separately.
      *
      * A bitrate filled in from the tier an addon was asked for
      * ([StreamFormat.kbpsInferred]) is a guess. [measuredKbps], the stream's
@@ -369,7 +387,13 @@ object NerdStats {
         val declared = declaredFormat(mediaId)
         declared?.takeUnless { it.kbpsInferred }?.kbps
             ?.let { return it to TelemetryProvenance.AUTHORITATIVE }
-        if (declared?.isLossless == true) return null
+        // FLAC containers state no bitrate, so a lossless claim without one
+        // shows the real size-over-length figure rather than nothing — never
+        // the [picked] Opus figure it replaced.
+        // ponytail: floor rejects a DASH/HLS manifest's size (~1 kbps) read as a bitrate; real FLAC runs 250+ but quiet mono can dip lower.
+        if (declared?.isLossless == true) {
+            return measuredKbps()?.takeIf { it >= 100 }?.let { it to TelemetryProvenance.MEASURED }
+        }
         if (declared != null) {
             measuredKbps()?.let { return it to TelemetryProvenance.MEASURED }
             declared.kbps?.let { return it to TelemetryProvenance.DERIVED }
@@ -459,6 +483,7 @@ object NerdStats {
         activeMediaId = null
         current.value = null
         racingLossless.value = emptySet()
+        upgradeMisses.value = emptyMap()
         picked.clear()
         declared.clear()
         sources.clear()
