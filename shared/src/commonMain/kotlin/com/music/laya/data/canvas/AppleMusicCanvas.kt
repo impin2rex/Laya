@@ -208,6 +208,7 @@ object AppleMusicCanvas {
         score += when {
             hitTitle == wantTitle -> 15
             hitTitle.contains(wantTitle) || wantTitle.contains(hitTitle) -> 7
+            hitName.bareTitle().let { it.isNotEmpty() && it == title.bareTitle() } -> 7
             // Same artist, different song. Apple returns these freely and
             // they are exactly the mismatch that has to be kept out.
             else -> -10
