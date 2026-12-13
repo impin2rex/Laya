@@ -6270,7 +6270,12 @@ class PlaybackService : MediaLibraryService() {
     private fun restoreLastQueue(player: ExoPlayer): Boolean {
         val last = LastPlayed.load() ?: return false
         persistedQueueStart = 0
-        player.setMediaItems(last.songs.map { it.toMediaItem() }, last.index, last.positionMs)
+        // A queue saved before playSongs dropped unmatched Spotify rows may still hold one.
+        val songs = last.songs.filterNot { it.isUnresolvedSpotify }
+        if (songs.isEmpty()) return false
+        val index = last.index - last.songs.take(last.index).count { it.isUnresolvedSpotify }
+        val position = if (last.songs.getOrNull(last.index)?.isUnresolvedSpotify == true) 0L else last.positionMs
+        player.setMediaItems(songs.map { it.toMediaItem() }, index.coerceIn(songs.indices), position)
         return true
     }
 

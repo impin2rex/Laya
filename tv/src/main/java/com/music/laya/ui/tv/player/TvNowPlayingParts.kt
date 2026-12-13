@@ -601,7 +601,11 @@ private fun TvScrubber(
     val focused by interaction.collectIsFocusedAsState()
     val frame = remember { mutableLongStateOf(0L) }
     LaunchedEffect(isPlaying) {
-        if (isPlaying) while (true) withFrameNanos { frame.longValue = it }
+        // ~10 redraws a second, not every vsync: the bar moves a few px per second.
+        if (isPlaying) while (true) {
+            withFrameNanos { frame.longValue = it }
+            delay(100)
+        }
     }
     val thickness by animateDpAsState(if (focused) 6.dp else 4.dp, tween(160), label = "scrubThickness")
     // Automix's planned blend, as the phone's scrubber marks it (ThinSlider): a white patch, feathered at both ends,

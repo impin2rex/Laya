@@ -197,6 +197,10 @@ class TrackAnalyzer(private val context: Context, private val cache: AudioCache)
 
     private fun discardsOf(key: String): Int = discarded[key] ?: 0
 
+    private val isTv: Boolean by lazy {
+        context.packageManager.hasSystemFeature(android.content.pm.PackageManager.FEATURE_LEANBACK)
+    }
+
     private val executor = Executors.newSingleThreadExecutor { runnable ->
         Thread(runnable, "laya-smart-analysis").apply {
             isDaemon = true
@@ -370,8 +374,9 @@ class TrackAnalyzer(private val context: Context, private val cache: AudioCache)
             try {
                 // Efficient mode yields to decoding and playback rather than
                 // competing for a core. Thread count remains the speed knob.
+                // A TV box always yields: a full-core pass there ran ~150s per track and starved the UI.
                 Process.setThreadPriority(
-                    if (AppSettings.automixPerformanceMode.value == AutomixPerformanceMode.EFFICIENT) {
+                    if (AppSettings.automixPerformanceMode.value == AutomixPerformanceMode.EFFICIENT || isTv) {
                         Process.THREAD_PRIORITY_BACKGROUND
                     } else {
                         Process.THREAD_PRIORITY_DEFAULT

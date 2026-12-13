@@ -72,7 +72,7 @@ fun ambientIdleColors(clearIcon: Boolean): List<Color> =
  * playing it takes [idle]. Returns what to draw behind the pages, or null with the setting off.
  */
 @Composable
-fun rememberAmbientBackground(idle: List<Color>): (DrawScope.() -> Unit)? {
+fun rememberAmbientBackground(idle: List<Color>, drift: Boolean = true): (DrawScope.() -> Unit)? {
     val enabled by AppSettings.colorBackground.collectAsStateWithLifecycle()
     val reduced by AppSettings.reduceAnimation.collectAsStateWithLifecycle()
     val artwork by AmbientArtwork.url.collectAsStateWithLifecycle()
@@ -100,8 +100,8 @@ fun rememberAmbientBackground(idle: List<Color>): (DrawScope.() -> Unit)? {
     val phase = remember { mutableFloatStateOf(START_PHASE) }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val resumed by lifecycle.currentStateFlow.collectAsStateWithLifecycle()
-    LaunchedEffect(reduced, enabled, resumed.isAtLeast(Lifecycle.State.RESUMED)) {
-        if (reduced || !enabled || !resumed.isAtLeast(Lifecycle.State.RESUMED)) return@LaunchedEffect
+    LaunchedEffect(reduced, enabled, drift, resumed.isAtLeast(Lifecycle.State.RESUMED)) {
+        if (reduced || !enabled || !drift || !resumed.isAtLeast(Lifecycle.State.RESUMED)) return@LaunchedEffect
         while (true) {
             delay(STEP_MS)
             phase.floatValue = (phase.floatValue + STEP_MS.toFloat() / CYCLE_MS) % 1f

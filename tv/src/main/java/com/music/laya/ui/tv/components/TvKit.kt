@@ -453,8 +453,15 @@ fun TvLockup(
                 .tvLift(interaction, shape)
                 .tvClick(interaction, onLongClick = onLongClick, onClick = onClick),
         ) {
+            // Twice the lockup in UI px: the 720p UI is upscaled to the panel, and under 320px a video
+            // cover drops to a 320×180 frame. Still well under the old flat 544px for album art.
+            val density = LocalDensity.current
+            val px = remember(width, density) {
+                if (width == Dp.Unspecified) 400 else with(density) { (width * 2f).roundToPx() }.coerceAtLeast(400)
+            }
             TvArtwork(
                 url = artworkUrl,
+                px = px,
                 shape = shape,
                 modifier = Modifier.fillMaxSize(),
             )
