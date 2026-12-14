@@ -87,6 +87,7 @@ import com.music.laya.ui.components.PAGE_GUTTER
 import com.music.laya.ui.components.RowMoreButton
 import com.music.laya.ui.components.PlayingAccent
 import com.music.laya.ui.components.PullToRefresh
+import kotlinx.coroutines.launch
 import com.music.laya.ui.components.SHELF_CARD_WIDTH
 import com.music.laya.ui.components.SearchPlayingBars
 import com.music.laya.ui.components.SignInBanner
@@ -169,6 +170,7 @@ fun HomeScreen(
     // Laya's own rows join the feed: the account's playlists, Spotify's charts, and Spotify's Home when signed in.
     val spotifyPlaylists by SpotifyAccount.playlists.collectAsStateWithLifecycle()
     val spotifyConnected by SpotifyAccount.connected.collectAsStateWithLifecycle()
+    val spotifyScope = androidx.compose.runtime.rememberCoroutineScope()
     val spotifyCharts by SpotifyHomeFeed.charts.collectAsStateWithLifecycle()
     val spotifyHome by SpotifyHomeFeed.sections.collectAsStateWithLifecycle()
     if (customizable) LaunchedEffect(spotifyConnected) { SpotifyHomeFeed.refresh(spotifyConnected) }
@@ -185,7 +187,11 @@ fun HomeScreen(
 
     PullToRefresh(
         refreshing = refreshing,
-        onRefresh = onRefresh,
+        onRefresh = {
+            onRefresh()
+            // Spotify's rows aren't part of YouTube's feed: they are asked again with it.
+            if (customizable) spotifyScope.launch { SpotifyHomeFeed.refresh(spotifyConnected) }
+        },
         state = pullState,
         modifier = modifier,
     ) {

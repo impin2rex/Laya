@@ -1092,4 +1092,10 @@
     <string name="delete_spotify_playlist_question">Hapus “%1$s”? Playlist ini akan dihapus dari akun Spotify kamu.</string>
     <string name="add_songs">Tambah lagu</string>
     <string name="search_for_songs">Cari lagu</string>
+    <string name="preview">Pratinjau</string>
+    <string name="preview_subtitle">Pratinjau pilihan dari yang kamu dengarkan</string>
+    <string name="preview_play_full">Putar lagu lengkap</string>
+    <string name="preview_empty">Belum ada yang bisa dipratinjau. Putar beberapa lagu lalu kembali lagi.</string>
+    <string name="mute">Bisukan</string>
+    <string name="unmute">Bunyikan</string>
 </resources>

@@ -180,6 +180,8 @@ fun HomeScreen(
     libraryPlaylists: List<ShelfItem> = emptyList(),
     /** Opens the Spotify sign-in, for an inactive Spotify row tapped in Customize Home. */
     onSpotifySignIn: () -> Unit = {},
+    /** Opens Preview, the feed of previews; null leaves its card off Home. */
+    onPreview: (() -> Unit)? = null,
 ) {
     val recentsViewType by AppUi.host.homeRecentsViewType.collectAsStateWithLifecycle()
     val speedDialOn by AppSettings.homeSpeedDial.collectAsStateWithLifecycle()
@@ -194,6 +196,8 @@ fun HomeScreen(
     val spotifyCharts by SpotifyHomeFeed.charts.collectAsStateWithLifecycle()
     val spotifyHome by SpotifyHomeFeed.sections.collectAsStateWithLifecycle()
     if (customizable) LaunchedEffect(spotifyConnected) { SpotifyHomeFeed.refresh(spotifyConnected) }
+    // Preview's reel is found while Home is read, so a tap on it opens on a video at once.
+    if (onPreview != null) LaunchedEffect(state) { PreviewFeed.warm((state as? UiState.Success)?.data.orEmpty()) }
     val yourPlaylistsTitle = stringResource(Res.string.home_your_playlists)
     val chartsTitle = stringResource(Res.string.home_spotify_charts)
     val fullFeed = (state as? UiState.Success)?.data?.let { shelves ->
@@ -244,6 +248,8 @@ fun HomeScreen(
         onRefresh = {
             if (dials != null) HomeDialRounds.nextRound()
             onRefresh()
+            // Spotify's rows aren't part of YouTube's feed: they are asked again with it.
+            if (customizable) scope.launch { SpotifyHomeFeed.refresh(spotifyConnected) }
         },
         state = pullState,
         modifier = modifier,
@@ -326,6 +332,10 @@ fun HomeScreen(
                     // The loading skeleton already owns the hero slot. Until
                     // Recently Played lands, every real shelf must retain its
                     // compact-card layout instead of briefly becoming a hero.
+                    if (onPreview != null && chip == null) {
+                        val previews = previewSongs(state.data).filterNot { com.music.laya.data.aifilter.AiSongs.isAi(it.videoId) }
+                        if (previews.isNotEmpty()) item(key = "home_preview") { PreviewCard(previews, onPreview) }
+                    }
                     itemsIndexedShelves(
                         shelves = state.data,
                         onItemClick = onItemClick,

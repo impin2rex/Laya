@@ -239,6 +239,8 @@ import com.music.laya.sharedui.resources.artist_label
 import com.music.laya.sharedui.resources.couldnt_find
 import com.music.laya.sharedui.resources.downloaded_songs
 import com.music.laya.sharedui.resources.listen_now
+import com.music.laya.sharedui.resources.preview
+import com.music.laya.sharedui.resources.ic_preview
 import com.music.laya.sharedui.resources.something_went_wrong
 import com.music.laya.sharedui.resources.more
 
@@ -300,8 +302,10 @@ fun LayaIosApp(engine: AudioEngine, onStatusBarLight: (Boolean) -> Unit = {}) {
         ThemeMode.LIGHT -> false
         ThemeMode.DARK -> true
     }
+    // Preview's feed of previews, over the whole window as Replay's stories are.
+    var previewOpen by remember { mutableStateOf(false) }
     // MainActivity's SystemBarIcons rule: dark glyphs only on the light theme, never over the player or the onboarding.
-    val lightStatusIcons = darkTheme || nowPlayingOpen || !onboardingComplete
+    val lightStatusIcons = darkTheme || nowPlayingOpen || previewOpen || !onboardingComplete
     LaunchedEffect(lightStatusIcons) { onStatusBarLight(lightStatusIcons) }
     val focusManager = LocalFocusManager.current
     val playerDock = remember { PlayerDock() }
@@ -1158,6 +1162,11 @@ fun LayaIosApp(engine: AudioEngine, onStatusBarLight: (Boolean) -> Unit = {}) {
             BottomTab("Search", Icons.Filled.Search),
         )
     }
+    val previewLabel = stringResource(Res.string.preview)
+    val previewIcon = org.jetbrains.compose.resources.vectorResource(Res.drawable.ic_preview)
+    val previewBar = remember(previewLabel, previewIcon) {
+        com.music.laya.ui.components.PreviewInBar(tabs, BottomTab(previewLabel, previewIcon))
+    }
     val navBarScroll = rememberFloatingTabBarScrollConnection()
     var barHeight by remember { mutableStateOf(0.dp) }
     val density = LocalDensity.current
@@ -1372,6 +1381,7 @@ fun LayaIosApp(engine: AudioEngine, onStatusBarLight: (Boolean) -> Unit = {}) {
                                 state = home,
                                 customizable = true,
                                 onSpotifySignIn = { showSpotifyLogin = true },
+                                onPreview = { previewOpen = true },
                                 libraryPlaylists = (library as? UiState.Success)?.data?.shelves.orEmpty().libraryPlaylists(),
                                 listState = homeList,
                                 onItemClick = { item, shelfTitle ->
@@ -1719,9 +1729,12 @@ fun LayaIosApp(engine: AudioEngine, onStatusBarLight: (Boolean) -> Unit = {}) {
                     val miniAutoMixArtwork = rememberMiniAutoMixArtwork(song, player.queue, player.index)
                     CompositionLocalProvider(LocalMiniAutoMixArtwork provides miniAutoMixArtwork) {
                     GlassNavBar(
-                        tabs = tabs,
-                        selectedIndex = tab,
-                        onTabSelected = { focusManager.clearFocus(); tab = it; stack = emptyList() },
+                        tabs = previewBar.barTabs,
+                        selectedIndex = previewBar.barIndex(tab),
+                        onTabSelected = { picked ->
+                            focusManager.clearFocus()
+                            previewBar.select(picked, { tab = it; stack = emptyList() }) { previewOpen = true }
+                        },
                         scrollConnection = navBarScroll,
                         song = song,
                         isPlaying = player.isPlaying,
@@ -1749,6 +1762,39 @@ fun LayaIosApp(engine: AudioEngine, onStatusBarLight: (Boolean) -> Unit = {}) {
                             onNameChosen = {}, // Phase 6: Listen Together nickname
                             onSignIn = { showLogin = true },
                             onFinish = AppSettings::setOnboardingComplete,
+                        )
+                    }
+
+                    // Under the song menu and the playlist picker below, which its buttons open.
+                    if (previewOpen) {
+                        val previewSource = com.music.laya.playback.QueueSource(
+                            stringResource(Res.string.preview),
+                            com.music.laya.data.model.PlaybackSourceType.HOME,
+                        )
+                        // The clips play on their own player; the app's own stops for them.
+                        LaunchedEffect(Unit) { player.setPlaying(false) }
+                        com.music.laya.ui.screens.PreviewScreen(
+                            shelves = (home as? UiState.Success)?.data.orEmpty(),
+                            clips = remember { IosClipPlayer() },
+                            likeStatuses = likes,
+                            onPlayFull = {
+                                previewOpen = false
+                                player.playOneOff(it, previewSource)
+                            },
+                            onToggleLike = { toggleLike(it.videoId) },
+                            onAddToPlaylist = { playlistTarget = it },
+                            onShare = { shareText("https://music.youtube.com/watch?v=${it.videoId}") },
+                            onMore = { menuSong = it },
+                            onOpenArtist = { id, name ->
+                                previewOpen = false
+                                if (id != null) openDetail(id, name, artistLabel, null, BrowseType.ARTIST)
+                                else scope.launch {
+                                    YtMusicRepository.findArtistPageId(name).getOrNull()
+                                        ?.let { openDetail(it, name, artistLabel, null, BrowseType.ARTIST) }
+                                        ?: IosPlayerHost.showMessage(Res.string.couldnt_find, name)
+                                }
+                            },
+                            onClose = { previewOpen = false },
                         )
                     }
 

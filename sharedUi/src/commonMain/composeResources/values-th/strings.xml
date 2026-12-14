@@ -1092,4 +1092,10 @@
     <string name="delete_spotify_playlist_question">ลบ “%1$s” ไหม จะถูกนำออกจากบัญชี Spotify ของคุณ</string>
     <string name="add_songs">เพิ่มเพลง</string>
     <string name="search_for_songs">ค้นหาเพลง</string>
+    <string name="preview">ตัวอย่าง</string>
+    <string name="preview_subtitle">ตัวอย่างเพลงที่เลือกจากสิ่งที่คุณฟัง</string>
+    <string name="preview_play_full">เล่นเพลงเต็ม</string>
+    <string name="preview_empty">ยังไม่มีตัวอย่างให้ฟัง ลองเล่นเพลงสักสองสามเพลงแล้วกลับมาใหม่</string>
+    <string name="mute">ปิดเสียง</string>
+    <string name="unmute">เปิดเสียง</string>
 </resources>

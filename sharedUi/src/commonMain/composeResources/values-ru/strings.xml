@@ -1120,4 +1120,10 @@
     <string name="delete_spotify_playlist_question">Удалить «%1$s»? Плейлист будет удалён из вашего аккаунта Spotify.</string>
     <string name="add_songs">Добавить треки</string>
     <string name="search_for_songs">Поиск треков</string>
+    <string name="preview">Превью</string>
+    <string name="preview_subtitle">Отрывки, подобранные по тому, что вы слушаете</string>
+    <string name="preview_play_full">Включить трек целиком</string>
+    <string name="preview_empty">Пока нечего показать. Послушайте несколько треков и возвращайтесь.</string>
+    <string name="mute">Без звука</string>
+    <string name="unmute">Включить звук</string>
 </resources>

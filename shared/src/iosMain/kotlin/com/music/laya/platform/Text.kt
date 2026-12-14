@@ -3,6 +3,8 @@
 package com.music.laya.platform
 
 import platform.Foundation.NSLocale
+import platform.Foundation.NSTimeZone
+import platform.Foundation.localTimeZone
 import platform.Foundation.NSLocaleIdentifier
 import platform.Foundation.currentLocale
 import platform.Foundation.decimalSeparator
@@ -20,6 +22,7 @@ actual fun normalizeNfkc(text: String): String = (text as platform.Foundation.NS
 actual fun languageOf(tag: String): String = NSLocale(localeIdentifier = tag).languageCode
 
 actual fun systemLanguageTag(): String = (NSLocale.preferredLanguages.firstOrNull() as? String) ?: "en"
+actual fun systemTimeZoneId(): String = NSTimeZone.localTimeZone.name
 
 actual fun displayLanguageName(code: String, inTag: String): String =
     NSLocale(localeIdentifier = inTag).displayNameForKey(NSLocaleIdentifier, code) ?: code

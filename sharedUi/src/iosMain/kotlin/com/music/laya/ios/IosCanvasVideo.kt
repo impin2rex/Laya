@@ -77,9 +77,13 @@ import platform.CoreVideo.CVPixelBufferUnlockBaseAddress
 import platform.CoreVideo.kCVPixelFormatType_32BGRA
 import platform.CoreGraphics.CGSizeMake
 import platform.CoreMedia.CMTimeMake
+import platform.CoreMedia.CMTimeMakeWithSeconds
 import platform.CoreMedia.CMTimeRangeMake
 import platform.CoreMedia.kCMPersistentTrackID_Invalid
 import platform.AVFoundation.preferredMaximumResolution
+import platform.AVFoundation.preferredPeakBitRate
+import platform.AVFoundation.preferredForwardBufferDuration
+import com.music.laya.data.settings.AppSettings
 import platform.Foundation.NSNumber
 import platform.Foundation.NSURL
 import platform.QuartzCore.CACurrentMediaTime
@@ -91,7 +95,7 @@ import platform.posix.memcpy
  * lags animations and shows the page behind it until the first frame, so the video is just a Compose image.
  */
 @OptIn(kotlinx.cinterop.ExperimentalForeignApi::class)
-private class CanvasPlayer(url: String) {
+private class CanvasPlayer(url: String, startMs: Long = 0) {
     // Dropped on release: each AVPlayer holds a connection to mediaplaybackd until the ObjC object goes, and a K/N
     // wrapper is only freed by a later GC. One clip per song piling up crashed the media server ("too many clients").
     // The pauses policy is kept for the iOS versions that honor it, but iOS 26 doesn't apply it: the
@@ -101,7 +105,20 @@ private class CanvasPlayer(url: String) {
         preventsDisplaySleepDuringVideoPlayback = false
         audiovisualBackgroundPlaybackPolicy = AVPlayerAudiovisualBackgroundPlaybackPolicyPauses
     }
-    private var looper: AVPlayerLooper? = AVPlayerLooper.playerLooperWithPlayer(player!!, videoOnlyItem(url).apply { preferredMaximumResolution = CGSizeMake(1280.0, 1280.0) })
+    private var looper: AVPlayerLooper? = videoOnlyItem(url).apply {
+        // Only a music video's HLS ladder has renditions to choose from (Preview's), a Canvas is one
+        // file: up to 1080p on Wi-Fi, 720p and a capped bitrate on mobile data.
+        val metered = AppSettings.meteredConnection.value == true
+        val edge = if (metered) 1280.0 else 1920.0
+        preferredMaximumResolution = CGSizeMake(edge, edge)
+        if (metered) preferredPeakBitRate = 2_500_000.0
+        // Android's short buffer: Preview readies two pages ahead, each needing only its next seconds.
+        preferredForwardBufferDuration = 12.0
+    }.let { item ->
+        if (startMs <= 0) AVPlayerLooper.playerLooperWithPlayer(player!!, item)
+        // From [startMs] on, a minute at most each time round: past a music video's intro.
+        else AVPlayerLooper.playerLooperWithPlayer(player!!, item, CMTimeRangeMake(CMTimeMakeWithSeconds(startMs / 1000.0, 600), CMTimeMakeWithSeconds(60.0, 600)))
+    }
     private var item: AVPlayerItem? = null
     private var output: AVPlayerItemVideoOutput? = null
     private var image: Image? = null
@@ -242,8 +259,10 @@ internal fun IosCanvasVideo(spec: CanvasVideoSpec, modifier: Modifier) {
     // while it is built, so a clip made for a song already gone is still released, not leaked with its connection.
     val clip by produceState<CanvasPlayer?>(null, spec.canvas.url) {
         // From disk when this clip was shown before; fetched once otherwise, streamed only when it can't be.
-        val source = withContext(Dispatchers.Default) { IosClipCache.fileFor(spec.canvas.url) } ?: spec.canvas.url
-        val made = withContext(NonCancellable + Dispatchers.Default) { CanvasPlayer(source) }
+        // A file Preview fetched ahead is already on disk.
+        val source = spec.canvas.url.takeIf { it.startsWith("file:") }
+            ?: withContext(Dispatchers.Default) { IosClipCache.fileFor(spec.canvas.url) } ?: spec.canvas.url
+        val made = withContext(NonCancellable + Dispatchers.Default) { CanvasPlayer(source, spec.canvas.startMs) }
         value = made
         awaitDispose { made.release() }
     }
@@ -271,8 +290,11 @@ internal fun IosCanvasVideo(spec: CanvasVideoSpec, modifier: Modifier) {
         val clip = clip ?: return@LaunchedEffect
         val run = foreground && !spec.pausedForTransition
         clip.play(run)
-        // Poll once per display frame, only while playing: a paused clip has nothing new to show.
-        while (run) {
+        // Poll once per display frame while playing. A paused clip has nothing new to show, past its
+        // first frame: one readied ahead of time (Preview's next pages) shows that, not the cover.
+        // Polling for that first frame gives up after ~5 s, so a clip that never paints can't poll on.
+        var waiting = 300
+        while (run || (frame == null && waiting-- > 0)) {
             androidx.compose.runtime.withFrameNanos { }
             clip.nextFrame()?.let { frame = it }
         }

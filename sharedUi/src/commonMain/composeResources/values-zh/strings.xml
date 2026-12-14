@@ -1092,4 +1092,10 @@
     <string name="delete_spotify_playlist_question">删除“%1$s”？它将从你的 Spotify 账号中移除。</string>
     <string name="add_songs">添加歌曲</string>
     <string name="search_for_songs">搜索歌曲</string>
+    <string name="preview">预览</string>
+    <string name="preview_subtitle">根据你的收听挑选的预览</string>
+    <string name="preview_play_full">播放完整歌曲</string>
+    <string name="preview_empty">暂无可预览内容。先播放几首歌再回来吧。</string>
+    <string name="mute">静音</string>
+    <string name="unmute">取消静音</string>
 </resources>

@@ -13,6 +13,12 @@ final class QuickActionsAppDelegate: NSObject, UIApplicationDelegate {
         return true
     }
 
+    /// The orientations Info.plist lists, or upright only while a page holds it (Preview's reels).
+    func application(_ application: UIApplication, supportedInterfaceOrientationsFor window: UIWindow?) -> UIInterfaceOrientationMask {
+        if PortraitLock.shared.held { return .portrait }
+        return UIDevice.current.userInterfaceIdiom == .pad ? .all : .allButUpsideDown
+    }
+
     func application(
         _ application: UIApplication,
         configurationForConnecting session: UISceneSession,
