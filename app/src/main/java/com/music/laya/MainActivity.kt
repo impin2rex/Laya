@@ -283,6 +283,8 @@ import com.music.laya.ui.screens.SegmentedControl
 import com.music.laya.ui.components.SearchField
 import com.music.laya.sharedui.resources.Res as SharedRes
 import com.music.laya.sharedui.resources.search_hint
+import com.music.laya.sharedui.resources.preview
+import com.music.laya.sharedui.resources.ic_preview
 import com.music.laya.sharedui.resources.search_addons_hint
 import com.music.laya.sharedui.resources.search_library_hint
 import com.music.laya.ui.components.TopBarDownloadButton
@@ -646,6 +648,8 @@ private fun LayaApp(
     var replayLandingPage by rememberSaveable { mutableStateOf(ReplayStoryPage.INTRO) }
     var replayStory by rememberSaveable { mutableStateOf<ReplayStoryPage?>(null) }
     var showReplayShare by rememberSaveable { mutableStateOf(false) }
+    // Preview's feed of previews, drawn over the whole window like a story.
+    var previewOpen by rememberSaveable { mutableStateOf(false) }
     /** Which story card the share sheet is for, or null for the whole Replay. */
     var replaySharePage by rememberSaveable { mutableStateOf<ReplayStoryPage?>(null) }
     var showSpotifyCanvasAuth by remember { mutableStateOf(false) }
@@ -814,7 +818,7 @@ private fun LayaApp(
     }
 
     SystemBarIcons(
-        dark = !darkTheme && !showNowPlaying && route != AppRoute.Replay && replayStory == null && !onboardingVisible,
+        dark = !darkTheme && !showNowPlaying && route != AppRoute.Replay && replayStory == null && !previewOpen && !onboardingVisible,
     )
 
     val homeState by viewModel.home.collectAsStateWithLifecycle()
@@ -1321,6 +1325,11 @@ private fun LayaApp(
             BottomTab(libraryLabel, LayaIcons.TabLibrary),
             BottomTab(searchLabel, LayaIcons.TabSearch),
         )
+    }
+    val previewLabel = org.jetbrains.compose.resources.stringResource(SharedRes.string.preview)
+    val previewIcon = org.jetbrains.compose.resources.vectorResource(SharedRes.drawable.ic_preview)
+    val previewBar = remember(tabs, previewLabel, previewIcon) {
+        com.music.laya.ui.components.PreviewInBar(tabs, BottomTab(previewLabel, previewIcon))
     }
 
     val scope = rememberCoroutineScope()
@@ -3392,6 +3401,7 @@ private fun LayaApp(
                                     state = homeState,
                                     customizable = true,
                                     onSpotifySignIn = { showSpotifyLogin = true },
+                                    onPreview = { previewOpen = true },
                                     libraryPlaylists = (libraryState as? UiState.Success)?.data?.shelves.orEmpty().libraryPlaylists(),
                                     listState = homeListState,
                                     currentSong = player.song,
@@ -4178,9 +4188,9 @@ private fun LayaApp(
                     // and the pair folds together on scroll. See [GlassNavBar].
                     CompositionLocalProvider(LocalMiniAutoMixArtwork provides miniAutoMixArtwork) {
                     GlassNavBar(
-                        tabs = tabs,
-                        selectedIndex = selectedTab,
-                        onTabSelected = onTabSelected,
+                        tabs = previewBar.barTabs,
+                        selectedIndex = previewBar.barIndex(selectedTab),
+                        onTabSelected = { previewBar.select(it, onTabSelected) { previewOpen = true } },
                         scrollConnection = navBarScroll,
                         song = player.song,
                         isPlaying = player.isPlaying,
@@ -4244,10 +4254,10 @@ private fun LayaApp(
                         Spacer(Modifier.height(8.dp))
                     }
                     FloatingBottomBar(
-                        tabs = tabs,
-                        selectedIndex = selectedTab,
+                        tabs = previewBar.barTabs,
+                        selectedIndex = previewBar.barIndex(selectedTab),
                         hazeState = hazeState,
-                        onTabSelected = onTabSelected,
+                        onTabSelected = { previewBar.select(it, onTabSelected) { previewOpen = true } },
                     )
                 }
             }
@@ -4405,6 +4415,56 @@ private fun LayaApp(
                     paused = showReplayShare,
                 )
             }
+        }
+
+        // ---- Preview ----
+        // Over everything, as the stories above are: a reel is the whole window.
+        if (previewOpen) {
+            val previewSource = QueueSource(
+                org.jetbrains.compose.resources.stringResource(SharedRes.string.preview),
+                PlaybackSourceType.HOME,
+            )
+            // The clips play on their own player; the app's own stops for them.
+            LaunchedEffect(Unit) { controller?.pause() }
+            com.music.laya.ui.screens.PreviewScreen(
+                shelves = (homeState as? UiState.Success)?.data.orEmpty(),
+                clips = remember { com.music.laya.ui.player.AndroidClipPlayer(context) },
+                likeStatuses = likeStatuses,
+                onPlayFull = { song ->
+                    previewOpen = false
+                    playRadio(song, previewSource)
+                },
+                onToggleLike = { viewModel.toggleLike(it.videoId) },
+                onAddToPlaylist = { song ->
+                    viewModel.loadPlaylists()
+                    playlistTarget = song
+                },
+                onShare = { song ->
+                    context.startActivity(
+                        Intent.createChooser(
+                            Intent(Intent.ACTION_SEND).apply {
+                                type = "text/plain"
+                                putExtra(Intent.EXTRA_TEXT, "https://music.youtube.com/watch?v=${song.videoId}")
+                            },
+                            song.title,
+                        ),
+                    )
+                },
+                onMore = openSongMenu,
+                onOpenArtist = { id, name ->
+                    previewOpen = false
+                    if (id != null) {
+                        viewModel.openDetail(id, name, context.getString(R.string.artist), null, BrowseType.ARTIST)
+                    } else {
+                        scope.launch {
+                            YtMusicRepository.findArtistPageId(name).getOrNull()?.let { found ->
+                                viewModel.openDetail(found, name, context.getString(R.string.artist), null, BrowseType.ARTIST)
+                            } ?: Toast.makeText(context, context.getString(R.string.couldnt_find, name), Toast.LENGTH_SHORT).show()
+                        }
+                    }
+                },
+                onClose = { previewOpen = false },
+            )
         }
 
         // ---- Share the Replay ----

@@ -1104,4 +1104,10 @@
     <string name="delete_spotify_playlist_question">Supprimer « %1$s » ? Elle sera retirée de votre compte Spotify.</string>
     <string name="add_songs">Ajouter des titres</string>
     <string name="search_for_songs">Rechercher des titres</string>
+    <string name="preview">Aperçu</string>
+    <string name="preview_subtitle">Des extraits choisis selon ce que vous écoutez</string>
+    <string name="preview_play_full">Écouter le titre complet</string>
+    <string name="preview_empty">Rien à prévisualiser pour l’instant. Écoutez quelques titres, puis revenez.</string>
+    <string name="mute">Couper le son</string>
+    <string name="unmute">Activer le son</string>
 </resources>

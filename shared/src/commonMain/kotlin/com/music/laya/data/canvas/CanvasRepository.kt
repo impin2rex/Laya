@@ -133,6 +133,15 @@ object CanvasRepository {
     }
 
     /**
+     * Takes [artwork], found for [song] elsewhere (Preview's reel), as [song]'s answer, whichever
+     * source goes first: the player opening on it paints that clip at once, from the bytes
+     * already on disk, rather than searching again for another.
+     */
+    fun adopt(song: Song, artwork: CanvasArtwork) {
+        for (spotifyFirst in listOf(true, false)) store(cacheKey("song|${song.videoId}", spotifyFirst), Entry(artwork, withAlbum = true))
+    }
+
+    /**
      * The canvas for a release, for the album page's header artwork.
      *
      * A separate lookup rather than the first track's: the services hang

@@ -29,6 +29,8 @@ data class CanvasArtwork(
     val artist: String? = null,
     val album: String? = null,
     val source: CanvasSource = CanvasSource.OTHER,
+    /** Where in the clip to start, and loop back to: past a music video's intro, in Preview. */
+    val startMs: Long = 0,
 ) {
     /**
      * Whether this clip really belongs to the track we asked about.

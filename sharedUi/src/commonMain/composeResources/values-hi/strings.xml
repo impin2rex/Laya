@@ -1104,4 +1104,10 @@
     <string name="delete_spotify_playlist_question">“%1$s” हटाएँ? इसे आपके Spotify खाते से हटा दिया जाएगा।</string>
     <string name="add_songs">गाने जोड़ें</string>
     <string name="search_for_songs">गाने खोजें</string>
+    <string name="preview">प्रीव्यू</string>
+    <string name="preview_subtitle">आपकी सुनी हुई पसंद से चुने गए प्रीव्यू</string>
+    <string name="preview_play_full">पूरा गाना चलाएं</string>
+    <string name="preview_empty">अभी प्रीव्यू के लिए कुछ नहीं है। कुछ गाने चलाएं और फिर आएं।</string>
+    <string name="mute">म्यूट करें</string>
+    <string name="unmute">अनम्यूट करें</string>
 </resources>

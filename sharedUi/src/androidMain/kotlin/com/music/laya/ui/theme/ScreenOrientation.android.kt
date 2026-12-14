@@ -75,3 +75,13 @@ actual fun rememberScreenOrientation(): ScreenOrientation {
     DisposableEffect(orientation) { onDispose { orientation.release() } }
     return orientation
 }
+
+@Composable
+actual fun LockPortrait() {
+    val activity = LocalContext.current.findActivity() ?: return
+    DisposableEffect(activity) {
+        val original = activity.requestedOrientation
+        activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+        onDispose { activity.requestedOrientation = original }
+    }
+}

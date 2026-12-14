@@ -30,24 +30,36 @@ internal object IosClipCache {
         (NSSearchPathForDirectoriesInDomains(NSCachesDirectory, NSUserDomainMask, true).first() as String).toPath() / "clips"
     }
 
+    private fun target(url: String): Path = dir / (url.encodeUtf8().sha256().hex() + ".mp4")
+
+    /** A file URL for the clip at [url] if it is on disk, without fetching anything. Cheap enough for the main thread. */
+    fun cached(url: String): String? {
+        val target = target(url)
+        if (!fs.exists(target)) return null
+        NSFileManager.defaultManager.setAttributes(mapOf(NSFileModificationDate to NSDate()), target.toString(), null)
+        return fileUrl(target)
+    }
+
+    /** Keeps [bytes] as the clip at [url], for [cached] to find. Blocking; never throws. */
+    fun store(url: String, bytes: ByteArray) {
+        val target = target(url)
+        runCatching {
+            fs.createDirectories(dir)
+            val tmp = dir / "${target.name}.part"
+            fs.write(tmp) { write(bytes) }
+            fs.atomicMove(tmp, target)
+            trim()
+        }
+    }
+
     /** A file URL for the clip at [url]: kept from before, or fetched now and kept. Null to stream it instead. Blocking. */
     fun fileFor(url: String): String? {
-        val target = dir / (url.encodeUtf8().sha256().hex() + ".mp4")
-        if (fs.exists(target)) {
-            NSFileManager.defaultManager.setAttributes(mapOf(NSFileModificationDate to NSDate()), target.toString(), null)
-            return fileUrl(target)
-        }
+        cached(url)?.let { return it }
         val direct = AppleClip.directUrl(url) ?: return null
         val body = runCatching { NetHttp.execute(HttpRequest(direct)) }.getOrNull()
             ?.takeIf { it.isSuccessful && it.body.isNotEmpty() }?.body ?: return null
-        return runCatching {
-            fs.createDirectories(dir)
-            val tmp = dir / "${target.name}.part"
-            fs.write(tmp) { write(body) }
-            fs.atomicMove(tmp, target)
-            trim()
-            fileUrl(target)
-        }.getOrNull()
+        store(url, body)
+        return cached(url)
     }
 
     fun clear() {

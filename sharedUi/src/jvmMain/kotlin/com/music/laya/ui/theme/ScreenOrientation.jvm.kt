@@ -10,3 +10,6 @@ private object NoOrientation : ScreenOrientation {
 // A desktop window has no orientation to turn.
 @Composable
 actual fun rememberScreenOrientation(): ScreenOrientation = NoOrientation
+
+@Composable
+actual fun LockPortrait() = Unit

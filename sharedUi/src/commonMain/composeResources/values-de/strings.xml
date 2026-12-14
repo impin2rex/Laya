@@ -1104,4 +1104,10 @@
     <string name="delete_spotify_playlist_question">„%1$s“ löschen? Die Playlist wird aus deinem Spotify-Konto entfernt.</string>
     <string name="add_songs">Songs hinzufügen</string>
     <string name="search_for_songs">Nach Songs suchen</string>
+    <string name="preview">Vorschau</string>
+    <string name="preview_subtitle">Vorschauen passend zu deinem Musikgeschmack</string>
+    <string name="preview_play_full">Ganzen Song abspielen</string>
+    <string name="preview_empty">Noch keine Vorschauen. Hör ein paar Songs und schau dann wieder vorbei.</string>
+    <string name="mute">Stummschalten</string>
+    <string name="unmute">Ton an</string>
 </resources>

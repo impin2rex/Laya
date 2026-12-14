@@ -596,9 +596,12 @@ object YtMusicRepository {
             // artist: a fan's re-upload of the song over its cover has the same title and, being
             // the same audio, the same runtime, which the matcher otherwise lets stand in for a
             // credit that disagrees.
-            val official = candidates.filter { it.videoType == "OMV" }
-            val uploads = candidates.filter { it.videoType != "OMV" && TrackMatcher.sharesArtist(song.artist, it.artist) }
-            (TrackMatcher.best(official, target) ?: TrackMatcher.best(uploads, target))?.let { match ->
+            // A lyric video only when there is nothing else: words over a still aren't the video.
+            val (lyric, real) = candidates.partition { it.isLyricVideo() }
+            fun official(of: List<Song>) = of.filter { it.videoType == "OMV" }
+            fun uploads(of: List<Song>) = of.filter { it.videoType != "OMV" && TrackMatcher.sharesArtist(song.artist, it.artist) }
+            (TrackMatcher.best(official(real), target) ?: TrackMatcher.best(uploads(real), target)
+                ?: TrackMatcher.best(official(lyric), target) ?: TrackMatcher.best(uploads(lyric), target))?.let { match ->
                 Log.d(TAG, "video switch: '${song.title}' -> '${match.title}' ($query)")
                 videoVersionCache[song.videoId] = match
                 return match
@@ -618,6 +621,11 @@ object YtMusicRepository {
         RegexOption.IGNORE_CASE,
     )
     private val SAYS_VIDEO = Regex("""\b(music\s+)?video\b""", RegexOption.IGNORE_CASE)
+
+    /** A lyric ("Lyrical Video", "(Lyrics)") upload: the words over a still, not the song's video. */
+    fun Song.isLyricVideo(): Boolean = LYRIC.containsMatchIn(title)
+
+    private val LYRIC = Regex("""\blyric(s|al)?\b""", RegexOption.IGNORE_CASE)
 
     /** Signed-in profile for the settings header. Null when signed out. */
     suspend fun account(): Result<Account> = call("account") {

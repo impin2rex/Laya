@@ -16,3 +16,11 @@ interface ScreenOrientation {
 
 @Composable
 expect fun rememberScreenOrientation(): ScreenOrientation
+
+/**
+ * Holds the screen upright for as long as this is composed, whatever the
+ * sensor says — unlike [ScreenOrientation.portrait], which is only a nudge.
+ * For pages laid out for a phone held one way only, such as Preview's reels.
+ */
+@Composable
+expect fun LockPortrait()

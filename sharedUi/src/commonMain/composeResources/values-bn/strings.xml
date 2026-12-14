@@ -1098,4 +1098,10 @@
     <string name="delete_spotify_playlist_question">“%1$s” মুছবেন? এটি আপনার Spotify অ্যাকাউন্ট থেকে সরানো হবে।</string>
     <string name="add_songs">গান যোগ করুন</string>
     <string name="search_for_songs">গান খুঁজুন</string>
+    <string name="preview">প্রিভিউ</string>
+    <string name="preview_subtitle">আপনার শোনা গান থেকে বাছাই করা প্রিভিউ</string>
+    <string name="preview_play_full">পুরো গান চালান</string>
+    <string name="preview_empty">প্রিভিউ করার মতো কিছু নেই। কয়েকটি গান চালিয়ে আবার আসুন।</string>
+    <string name="mute">মিউট</string>
+    <string name="unmute">আনমিউট</string>
 </resources>

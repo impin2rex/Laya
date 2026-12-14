@@ -1092,4 +1092,10 @@
     <string name="delete_spotify_playlist_question">「%1$s」を削除しますか？Spotify アカウントから削除されます。</string>
     <string name="add_songs">曲を追加</string>
     <string name="search_for_songs">曲を検索</string>
+    <string name="preview">プレビュー</string>
+    <string name="preview_subtitle">あなたの再生履歴から選んだプレビュー</string>
+    <string name="preview_play_full">曲をすべて再生</string>
+    <string name="preview_empty">プレビューできる曲はまだありません。何曲か再生してからまた来てください。</string>
+    <string name="mute">ミュート</string>
+    <string name="unmute">ミュート解除</string>
 </resources>

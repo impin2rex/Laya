@@ -1092,4 +1092,10 @@
     <string name="delete_spotify_playlist_question">Xóa “%1$s”? Danh sách sẽ bị xóa khỏi tài khoản Spotify của bạn.</string>
     <string name="add_songs">Thêm bài hát</string>
     <string name="search_for_songs">Tìm bài hát</string>
+    <string name="preview">Xem trước</string>
+    <string name="preview_subtitle">Bản xem trước chọn theo những gì bạn nghe</string>
+    <string name="preview_play_full">Phát cả bài</string>
+    <string name="preview_empty">Chưa có gì để xem trước. Hãy nghe vài bài rồi quay lại.</string>
+    <string name="mute">Tắt tiếng</string>
+    <string name="unmute">Bật tiếng</string>
 </resources>

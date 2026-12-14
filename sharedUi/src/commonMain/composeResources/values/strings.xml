@@ -1106,4 +1106,10 @@
     <string name="delete_spotify_playlist_question">Delete “%1$s”? It will be removed from your Spotify account.</string>
     <string name="add_songs">Add songs</string>
     <string name="search_for_songs">Search for songs</string>
+    <string name="preview">Preview</string>
+    <string name="preview_subtitle">Previews picked from your listening</string>
+    <string name="preview_play_full">Play full song</string>
+    <string name="preview_empty">Nothing to preview yet. Play a few songs and come back.</string>
+    <string name="mute">Mute</string>
+    <string name="unmute">Unmute</string>
 </resources>
