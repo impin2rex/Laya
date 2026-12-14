@@ -1390,8 +1390,11 @@ class IosPlayer(private val engine: AudioEngine, private val scope: CoroutineSco
     override fun onEnded() {
         if (IosCast.active) return
         if (sleepAfterTrack) { cancelSleep(); isPlaying = false; PlaybackTracker.onPlaybackFinished(trackedSec); IosScrobbler.onStopped(); return }
+        val ended = song?.videoId
+        // In a party another device may already have moved everyone on: follow it, don't race it.
+        if (party.followsPartyAfter(ended)) return
         autoNext().let { if (it >= 0) start(it) else { isPlaying = false; PlaybackTracker.onPlaybackFinished(trackedSec); IosScrobbler.onStopped() } }
-        party.onLocalIntent()
+        party.onLocalIntent(endedVideoId = ended)
     }
 
     override fun onAdvancedToNext() {
@@ -1399,6 +1402,7 @@ class IosPlayer(private val engine: AudioEngine, private val scope: CoroutineSco
         ListeningRecorder.onStopped()
         PlaybackTracker.onTrackChanged(trackedSec)
         trackedSec = 0
+        val ended = song?.videoId
         index = preloaded
         if (sleepAfterTrack) { cancelSleep(); engine.pause() }
         NerdStats.onTrackTransition(song?.videoId)
@@ -1417,7 +1421,7 @@ class IosPlayer(private val engine: AudioEngine, private val scope: CoroutineSco
         announce()
         preResolveNext()
         topUpAutoplay()
-        party.onLocalIntent()
+        party.onLocalIntent(endedVideoId = ended)
     }
 
     override fun onError(message: String, httpStatus: Int) {

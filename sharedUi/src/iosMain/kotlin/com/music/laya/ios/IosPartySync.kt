@@ -77,8 +77,31 @@ internal class IosPartySync(private val scope: CoroutineScope, private val playe
         }
     }
 
-    /** Something the listener asked for here, which the party should be told about. */
-    fun onLocalIntent() {
+    /**
+     * The track playing here ran out. True when the party has already moved on from it, so this
+     * device follows the party rather than advancing on its own: every member reaches the end at
+     * about the same moment, and each one advancing and publishing raced the others, with the
+     * slowest to load its next track pulling everybody back to where it was.
+     */
+    fun followsPartyAfter(endedVideoId: String?): Boolean =
+        ListenTogether.state.value.inParty && movedOnFrom(endedVideoId)
+
+    /** Whether the party is on another track than [endedVideoId]; if so this device goes after it. */
+    private fun movedOnFrom(endedVideoId: String?): Boolean {
+        val partyVideoId = ListenTogether.state.value.playback.track?.videoId
+        if (endedVideoId == null || partyVideoId == null || partyVideoId == endedVideoId) return false
+        pendingIntentVideoId = null
+        quietUntilMs = 0L
+        reconcile()
+        return true
+    }
+
+    /**
+     * Something the listener asked for here, which the party should be told about. [endedVideoId]
+     * marks an automatic advance off that track, which is only the party's next track if no other
+     * device has got there first.
+     */
+    fun onLocalIntent(endedVideoId: String? = null) {
         val party = ListenTogether.state.value
         if (!party.inParty || party.controlsLocked) return
         // Coming back after a system pause: the gap is this device's to close, and published as a
@@ -99,6 +122,7 @@ internal class IosPartySync(private val scope: CoroutineScope, private val playe
             delay(PartySyncLogic.PUBLISH_DEBOUNCE_MS)
             if (waitFor != null) {
                 repeat(PartySyncLogic.PUBLISH_WAIT_ATTEMPTS) {
+                    if (movedOnFrom(endedVideoId)) return@launch
                     if (player.song?.videoId == waitFor && !player.isLoading) {
                         pendingIntentVideoId = null
                         quietUntilMs = nowMs() + PartySyncLogic.INTENT_QUIET_MS
@@ -111,6 +135,7 @@ internal class IosPartySync(private val scope: CoroutineScope, private val playe
                 quietUntilMs = nowMs()
                 return@launch
             }
+            if (movedOnFrom(endedVideoId)) return@launch
             publish()
         }
     }

@@ -229,7 +229,13 @@ class PartySync(
      * app is `setMediaItems` then `prepare` then `play`, and publishing each
      * would put three controls on the wire for one tap.
      */
-    fun onLocalIntent() {
+    /**
+     * [endedVideoId] marks the queue moving on by itself off that track. Every member reaches the
+     * end at about the same moment, so that advance is only the party's next track if no other
+     * device has already got there: otherwise this one follows the party rather than publishing,
+     * which raced the others and let the last to load pull everybody back to where it was.
+     */
+    fun onLocalIntent(endedVideoId: String? = null) {
         val party = ListenTogether.state.value
         if (!party.inParty) return
         // Nothing this device does while the host holds control is the party's
@@ -264,6 +270,12 @@ class PartySync(
         publishJob?.cancel()
         publishJob = scope.launch {
             delay(PUBLISH_DEBOUNCE_MS)
+            val partyVideoId = ListenTogether.state.value.playback.track?.videoId
+            if (endedVideoId != null && partyVideoId != null && partyVideoId != endedVideoId) {
+                reconcileQuietUntilMs = 0L
+                reconcile()
+                return@launch
+            }
             publish()
         }
     }

@@ -1840,7 +1840,25 @@ fun LayaDesktopApp() {
                         song?.let { startSong(it, true) }
                     }
                 } else {
-                    playNext()
+                    val sync = partySyncHolder[0]
+                    if (sync == null || !DesktopListenTogether.state.value.inParty) {
+                        playNext()
+                    } else {
+                        // In a party the next track is the party's: follow it if another device
+                        // already moved on, and say so only if this one got there first. On the UI
+                        // thread, where the party's own reconcile runs, not this audio thread.
+                        val ended = playbackEngine.state.value.song?.videoId
+                        scope.launch {
+                            if (!sync.followsPartyAfter(ended)) {
+                                sync.advancingFrom = ended
+                                try {
+                                    playNext()
+                                } finally {
+                                    sync.advancingFrom = null
+                                }
+                            }
+                        }
+                    }
                 }
             },
             onCrossfaded = { song ->

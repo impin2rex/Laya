@@ -82,6 +82,12 @@ internal class DesktopPartySync(
     private var pendingIntentVideoId: String? = null
 
     /**
+     * The track that just ran out, while the app moves this device on to the next one: set around
+     * that advance so the [onLocalIntent] it makes knows it was not something the listener pressed.
+     */
+    var advancingFrom: String? = null
+
+    /**
      * Until when inbound reconciliation is held off.
      *
      * A control this device issued takes a moment to come back as a state frame; without a quiet
@@ -142,10 +148,35 @@ internal class DesktopPartySync(
         pendingIntentVideoId = null
     }
 
+    /**
+     * The track playing here ran out. True when the party has already moved on from it, so this
+     * device follows the party rather than advancing on its own: every member reaches the end at
+     * about the same moment, and each one advancing and publishing raced the others, with the
+     * slowest to load its next track pulling everybody back to where it was.
+     */
+    fun followsPartyAfter(endedVideoId: String?): Boolean {
+        if (!DesktopListenTogether.state.value.inParty) return false
+        // A track already loading here means this end is the old one's, overtaken by the party.
+        if (engine.state.value.isLoading) return true
+        return movedOnFrom(endedVideoId)
+    }
+
+    /** Whether the party is on another track than [endedVideoId]; if so this device goes after it. */
+    private fun movedOnFrom(endedVideoId: String?): Boolean {
+        val partyVideoId = DesktopListenTogether.state.value.playback.track?.videoId
+        if (endedVideoId == null || partyVideoId == null || partyVideoId == endedVideoId) return false
+        pendingIntentVideoId = null
+        quietUntilMs = 0L
+        reconcile()
+        return true
+    }
+
     /** Something the listener asked for here, which the party should be told about. */
     fun onLocalIntent(expectedVideoId: String? = null) {
         val party = DesktopListenTogether.state.value
         if (!party.inParty || party.controlsLocked) return
+        // An automatic advance is only the party's next track if nobody has got there first.
+        val endedVideoId = advancingFrom
         // Queue/transport gestures can arrive while a preceding song selection is still loading.
         // Keep waiting for that selection rather than letting the later gesture cancel its guard.
         val waitForVideoId = expectedVideoId
@@ -164,6 +195,7 @@ internal class DesktopPartySync(
             delay(PUBLISH_DEBOUNCE_MS)
             if (waitForVideoId != null) {
                 repeat(PUBLISH_WAIT_ATTEMPTS) {
+                    if (movedOnFrom(endedVideoId)) return@launch
                     val playback = engine.state.value
                     if (playback.song?.videoId == waitForVideoId && !playback.isLoading) {
                         pendingIntentVideoId = null
@@ -179,6 +211,7 @@ internal class DesktopPartySync(
                 quietUntilMs = nowMs()
                 return@launch
             }
+            if (movedOnFrom(endedVideoId)) return@launch
             publish()
         }
     }
