@@ -318,7 +318,8 @@ jobs:
   ios:
     name: iOS · unsigned IPA
     # Xcode 26+: the alternate app icons are Icon Composer (.icon) documents, which Xcode 16 silently leaves out.
-    runs-on: macos-26
+    # Xcode 27.1+ (iOS 27.1 SDK): built with an older SDK the app runs letterboxed on iPhone Duo's inner display.
+    runs-on: xcode-27
     timeout-minutes: 150
     env:
       # Runner has an Android SDK; point at nothing so settings.gradle.kts only configures KMP modules.
@@ -359,6 +360,7 @@ jobs:
 
       - name: Generate Xcode project
         run: |
+          sudo xcode-select -s /Applications/Xcode_27.2.app
           xcodebuild -version
           brew install xcodegen
           cd iosApp && xcodegen generate
