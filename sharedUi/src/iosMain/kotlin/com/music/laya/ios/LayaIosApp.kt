@@ -1776,6 +1776,8 @@ fun LayaIosApp(engine: AudioEngine, onStatusBarLight: (Boolean) -> Unit = {}) {
                         com.music.laya.ui.screens.PreviewScreen(
                             shelves = (home as? UiState.Success)?.data.orEmpty(),
                             clips = remember { IosClipPlayer() },
+                            appPlaying = player.isPlaying,
+                            onPauseApp = { player.setPlaying(false) },
                             likeStatuses = likes,
                             onPlayFull = {
                                 previewOpen = false

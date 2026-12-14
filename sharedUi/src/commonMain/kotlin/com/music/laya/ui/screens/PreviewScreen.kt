@@ -288,6 +288,10 @@ fun previewSongs(shelves: List<HomeShelf>): List<Song> =
 fun PreviewScreen(
     shelves: List<HomeShelf>,
     clips: ClipPlayer,
+    /** The app's own player is playing: started from its widget, notification or lock screen. */
+    appPlaying: Boolean,
+    /** Stops the app's own player, for a clip the listener resumes. */
+    onPauseApp: () -> Unit,
     likeStatuses: Map<String, LikeStatus>,
     onPlayFull: (Song) -> Unit,
     onToggleLike: (Song) -> Unit,
@@ -330,8 +334,21 @@ fun PreviewScreen(
     LaunchedEffect(muted) { clips.setMuted(muted) }
     // Nothing plays behind another app, the home screen or a locked phone; back in front, it
     // carries on unless the listener had paused it.
+    // The app's player started after the open (its widget, notification or lock screen, often
+    // from the home screen): the clip gives way and stays paused, back in front too, so the two
+    // never play at once. Only once it was seen stopped: it is still stopping as Preview opens.
     val foreground = rememberIsForeground()
-    LaunchedEffect(foreground) { if (!userPaused) clips.setPaused(!foreground) }
+    val appWasQuiet = remember { booleanArrayOf(false) }
+    LaunchedEffect(foreground, appPlaying) {
+        if (!appPlaying) appWasQuiet[0] = true
+        when {
+            appPlaying && appWasQuiet[0] -> {
+                userPaused = true
+                clips.setPaused(true)
+            }
+            !userPaused -> clips.setPaused(!foreground)
+        }
+    }
     // Awake while a preview plays, as the player keeps it for lyrics; a pause lets it sleep.
     KeepScreenOn(enabled = !userPaused && feed.isNotEmpty())
     DisposableEffect(clips) { onDispose { clips.release() } }
@@ -396,6 +413,7 @@ fun PreviewScreen(
                 liked = likeStatuses[song.videoId] == LikeStatus.LIKE,
                 onTap = {
                     userPaused = !userPaused
+                    if (!userPaused) onPauseApp()
                     clips.setPaused(userPaused)
                 },
                 onPlayFull = { onPlayFull(song) },

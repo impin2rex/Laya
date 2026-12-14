@@ -4429,6 +4429,8 @@ private fun LayaApp(
             com.music.laya.ui.screens.PreviewScreen(
                 shelves = (homeState as? UiState.Success)?.data.orEmpty(),
                 clips = remember { com.music.laya.ui.player.AndroidClipPlayer(context) },
+                appPlaying = player.isPlaying,
+                onPauseApp = { controller?.pause() },
                 likeStatuses = likeStatuses,
                 onPlayFull = { song ->
                     previewOpen = false
