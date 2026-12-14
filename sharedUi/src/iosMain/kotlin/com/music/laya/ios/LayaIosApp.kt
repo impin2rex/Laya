@@ -660,6 +660,11 @@ fun LayaIosApp(engine: AudioEngine, onStatusBarLight: (Boolean) -> Unit = {}) {
                     command == "like" -> player.song?.takeIf { (signedIn || spotifyLikes) && it.localUri == null }?.let { toggleLike(it.videoId) }
                     command == "shuffle" -> player.setShuffle(!AppSettings.shuffleEnabled.value)
                     command == "open" -> if (player.song != null) nowPlayingOpen = true
+                    // The Control Center control: Preview's feed, over whatever was open.
+                    command == "preview" -> {
+                        nowPlayingOpen = false
+                        previewOpen = true
+                    }
                     // The app icon's quick action.
                     command == "search" -> {
                         nowPlayingOpen = false

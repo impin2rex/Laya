@@ -9,3 +9,10 @@
 "Song title" = "गाने का शीर्षक";
 "Artist" = "कलाकार";
 "Nothing played yet" = "अभी तक कुछ नहीं चलाया गया";
+"Play or Pause" = "चलाएं या रोकें";
+"Resume or pause Laya without opening it." = "Laya खोले बिना चलाएं या रोकें।";
+"Playing" = "चल रहा है";
+"Paused" = "रुका हुआ";
+"Preview" = "प्रीव्यू";
+"Open Laya's feed of song previews." = "Laya की गानों के प्रीव्यू वाली फ़ीड खोलें।";
+"Open Preview" = "प्रीव्यू खोलें";

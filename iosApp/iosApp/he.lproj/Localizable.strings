@@ -1,2 +1,9 @@
 "Recognize Music" = "זיהוי מוזיקה";
 "Identify the song playing around you with Laya." = "זהו עם Laya את השיר שמתנגן סביבכם.";
+"Play or Pause" = "הפעלה או השהיה";
+"Resume or pause Laya without opening it." = "המשך או השהה את Laya בלי לפתוח אותה.";
+"Playing" = "מתנגן";
+"Paused" = "מושהה";
+"Preview" = "תצוגה מקדימה";
+"Open Laya's feed of song previews." = "פתח את פיד התצוגות המקדימות של שירים ב-Laya.";
+"Open Preview" = "פתח תצוגה מקדימה";

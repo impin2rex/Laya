@@ -1,2 +1,9 @@
 "Recognize Music" = "จดจำเพลง";
 "Identify the song playing around you with Laya." = "ใช้ Laya ระบุเพลงที่กำลังเล่นอยู่รอบตัวคุณ";
+"Play or Pause" = "เล่นหรือหยุดชั่วคราว";
+"Resume or pause Laya without opening it." = "เล่นต่อหรือหยุด Laya ชั่วคราวโดยไม่ต้องเปิดแอป";
+"Playing" = "กำลังเล่น";
+"Paused" = "หยุดชั่วคราว";
+"Preview" = "ตัวอย่าง";
+"Open Laya's feed of song previews." = "เปิดฟีดตัวอย่างเพลงของ Laya";
+"Open Preview" = "เปิดตัวอย่าง";

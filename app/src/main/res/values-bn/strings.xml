@@ -1250,4 +1250,7 @@
     <string name="crop_photo">ছবি ক্রপ করুন</string>
     <string name="add_songs">গান যোগ করুন</string>
     <string name="search_for_songs">গান খুঁজুন</string>
+    <string name="tile_playback">চালান বা থামান</string>
+    <string name="tile_playing">চলছে</string>
+    <string name="tile_paused">থামানো</string>
 </resources>

@@ -1483,4 +1483,7 @@
     <string name="crop_photo">Recadrer la photo</string>
     <string name="add_songs">Ajouter des titres</string>
     <string name="search_for_songs">Rechercher des titres</string>
+    <string name="tile_playback">Lecture ou pause</string>
+    <string name="tile_playing">En lecture</string>
+    <string name="tile_paused">En pause</string>
 </resources>

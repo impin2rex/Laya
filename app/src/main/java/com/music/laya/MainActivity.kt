@@ -395,6 +395,7 @@ class MainActivity : AppCompatActivity() {
         // Before the composition, so a cold launch from a widget's artwork has
         // the request already standing by the time LayaApp first reads it.
         PlayerDeepLink.consume(intent)
+        com.music.laya.widget.PreviewLink.consume(intent)
         JamInviteLink.consume(intent)
         // Likewise for a link tapped or shared from another app — see [MusicLink].
         MusicLink.consume(intent)
@@ -537,6 +538,7 @@ class MainActivity : AppCompatActivity() {
         // one that just arrived and not the one the task was started with.
         setIntent(intent)
         PlayerDeepLink.consume(intent)
+        com.music.laya.widget.PreviewLink.consume(intent)
         JamInviteLink.consume(intent)
         MusicLink.consume(intent)
         com.music.laya.recognition.RecognitionLink.consume(intent)
@@ -650,6 +652,15 @@ private fun LayaApp(
     var showReplayShare by rememberSaveable { mutableStateOf(false) }
     // Preview's feed of previews, drawn over the whole window like a story.
     var previewOpen by rememberSaveable { mutableStateOf(false) }
+    // The Preview Quick Settings tile: spent by being served, as PlayerDeepLink is.
+    val openPreviewRequested by com.music.laya.widget.PreviewLink.pending.collectAsStateWithLifecycle()
+    LaunchedEffect(openPreviewRequested) {
+        if (openPreviewRequested) {
+            showNowPlaying = false
+            previewOpen = true
+            com.music.laya.widget.PreviewLink.handled()
+        }
+    }
     /** Which story card the share sheet is for, or null for the whole Replay. */
     var replaySharePage by rememberSaveable { mutableStateOf<ReplayStoryPage?>(null) }
     var showSpotifyCanvasAuth by remember { mutableStateOf(false) }

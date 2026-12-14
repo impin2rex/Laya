@@ -1399,4 +1399,7 @@
     <string name="crop_photo">Cắt ảnh</string>
     <string name="add_songs">Thêm bài hát</string>
     <string name="search_for_songs">Tìm bài hát</string>
+    <string name="tile_playback">Phát hoặc tạm dừng</string>
+    <string name="tile_playing">Đang phát</string>
+    <string name="tile_paused">Đã tạm dừng</string>
 </resources>

@@ -1334,4 +1334,7 @@
     <string name="crop_photo">Crop photo</string>
     <string name="add_songs">Add songs</string>
     <string name="search_for_songs">Search for songs</string>
+    <string name="tile_playback">Play or Pause</string>
+    <string name="tile_playing">Playing</string>
+    <string name="tile_paused">Paused</string>
 </resources>

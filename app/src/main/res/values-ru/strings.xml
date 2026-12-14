@@ -1514,4 +1514,7 @@
     <string name="crop_photo">Обрезать фото</string>
     <string name="add_songs">Добавить треки</string>
     <string name="search_for_songs">Поиск треков</string>
+    <string name="tile_playback">Воспроизвести или пауза</string>
+    <string name="tile_playing">Играет</string>
+    <string name="tile_paused">На паузе</string>
 </resources>

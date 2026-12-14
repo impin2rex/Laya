@@ -1449,4 +1449,7 @@
     <string name="home_spotify_charts">Spotify 排行榜</string>
     <string name="home_spotify_for_you">Spotify 推薦</string>
     <string name="home_spotify_sign_in">登入 Spotify 後即可新增</string>
+    <string name="tile_playback">播放或暫停</string>
+    <string name="tile_playing">正在播放</string>
+    <string name="tile_paused">已暫停</string>
 </resources>

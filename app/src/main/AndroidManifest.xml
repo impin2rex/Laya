@@ -119,6 +119,27 @@
                 <action android:name="android.service.quicksettings.action.QS_TILE" />
             </intent-filter>
         </service>
+        <!-- Quick Settings: play/pause the last queue (#96), and open Preview. -->
+        <service
+            android:name=".widget.PlaybackTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_widget_play"
+            android:label="@string/tile_playback"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+        <service
+            android:name=".widget.PreviewTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_tile_preview"
+            android:label="@string/preview"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
         <activity
             android:name=".recognition.RecognizeActivity"
             android:exported="false"

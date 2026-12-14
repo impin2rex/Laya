@@ -1519,4 +1519,7 @@
     <string name="crop_photo">Przytnij zdjęcie</string>
     <string name="add_songs">Dodaj utwory</string>
     <string name="search_for_songs">Szukaj utworów</string>
+    <string name="tile_playback">Odtwórz lub wstrzymaj</string>
+    <string name="tile_playing">Odtwarzanie</string>
+    <string name="tile_paused">Wstrzymano</string>
 </resources>

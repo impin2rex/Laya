@@ -1,2 +1,9 @@
 "Recognize Music" = "Müziği tanı";
 "Identify the song playing around you with Laya." = "Laya ile çevrende çalan şarkıyı tanı.";
+"Play or Pause" = "Oynat veya Duraklat";
+"Resume or pause Laya without opening it." = "Laya'yı açmadan devam ettirin veya duraklatın.";
+"Playing" = "Çalıyor";
+"Paused" = "Duraklatıldı";
+"Preview" = "Önizleme";
+"Open Laya's feed of song previews." = "Laya'nın şarkı önizlemeleri akışını açın.";
+"Open Preview" = "Önizlemeyi aç";

@@ -1484,4 +1484,7 @@
     <string name="crop_photo">חיתוך תמונה</string>
     <string name="add_songs">הוספת שירים</string>
     <string name="search_for_songs">חיפוש שירים</string>
+    <string name="tile_playback">הפעלה או השהיה</string>
+    <string name="tile_playing">מתנגן</string>
+    <string name="tile_paused">מושהה</string>
 </resources>

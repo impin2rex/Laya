@@ -1,2 +1,9 @@
 "Recognize Music" = "Распознать музыку";
 "Identify the song playing around you with Laya." = "Определите с помощью Laya песню, которая играет рядом.";
+"Play or Pause" = "Воспроизвести или пауза";
+"Resume or pause Laya without opening it." = "Продолжить или приостановить Laya, не открывая приложение.";
+"Playing" = "Играет";
+"Paused" = "На паузе";
+"Preview" = "Превью";
+"Open Laya's feed of song previews." = "Открыть ленту превью песен в Laya.";
+"Open Preview" = "Открыть превью";

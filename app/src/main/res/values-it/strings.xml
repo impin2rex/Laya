@@ -1421,4 +1421,7 @@
     <string name="crop_photo">Ritaglia foto</string>
     <string name="add_songs">Aggiungi brani</string>
     <string name="search_for_songs">Cerca brani</string>
+    <string name="tile_playback">Riproduci o metti in pausa</string>
+    <string name="tile_playing">In riproduzione</string>
+    <string name="tile_paused">In pausa</string>
 </resources>

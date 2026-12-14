@@ -9,3 +9,10 @@
 "Song title" = "Titre de la chanson";
 "Artist" = "Artiste";
 "Nothing played yet" = "Rien n'a encore été joué";
+"Play or Pause" = "Lecture ou pause";
+"Resume or pause Laya without opening it." = "Reprendre ou mettre en pause Laya sans l'ouvrir.";
+"Playing" = "En lecture";
+"Paused" = "En pause";
+"Preview" = "Aperçu";
+"Open Laya's feed of song previews." = "Ouvrir le fil d'aperçus de chansons de Laya.";
+"Open Preview" = "Ouvrir l'aperçu";
