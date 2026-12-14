@@ -1,5 +1,6 @@
 package com.music.laya.playback
 
+import com.music.laya.data.spotify.SpotifyAccount
 import com.music.laya.data.settings.MusicVideoChoice
 import com.music.laya.data.aifilter.AiSongs
 import android.app.KeyguardManager
@@ -2113,7 +2114,7 @@ class PlaybackService : MediaLibraryService() {
      * against, and a local file or a download has no YouTube identity to rate.
      */
     private fun canLike(item: MediaItem?): Boolean =
-        item != null && SignedIn.state(this).value && item.toSong().localUri == null
+        item != null && (SignedIn.state(this).value || SpotifyAccount.likeSyncOn) && item.toSong().localUri == null
 
     /** Favorite and Shuffle: the only actions shown on the phone notification. */
     private fun notificationButtons(): List<CommandButton> {
@@ -3425,6 +3426,14 @@ class PlaybackService : MediaLibraryService() {
         // the optimistic state with YouTube in the background.
         LikeState.set(videoId, target)
         refreshCustomLayouts()
+        // As MainViewModel.setLike: mirrored to Spotify's Liked Songs, and Spotify alone takes it when signed out.
+        scope.launch {
+            val song = player?.currentMediaItem?.takeIf { it.mediaId == videoId }?.toSong()
+            if (SpotifyAccount.syncLike(videoId, target == LikeStatus.LIKE, song) == SpotifyAccount.LikeSync.FAILED) {
+                TrackLog.w("Laya", "notification favorite: Spotify sync failed", about = videoId)
+            }
+        }
+        if (!SignedIn.state(this).value) return
         favoriteActionJob = scope.launch {
             YtMusicRepository.rate(videoId, target)
                 .onFailure {

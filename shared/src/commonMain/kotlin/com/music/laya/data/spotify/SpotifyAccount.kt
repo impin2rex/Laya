@@ -333,7 +333,8 @@ object SpotifyAccount {
     /** Video ids Spotify's Liked Songs is known to hold — the desktop's heart reads this; the phones read LikeState. */
     val likedOnSpotify: StateFlow<Set<String>> = _likedOnSpotify.asStateFlow()
 
-    private val likeSyncOn: Boolean
+    /** Whether a heart goes to Spotify's Liked Songs: like sync on and Spotify connected. */
+    val likeSyncOn: Boolean
         get() = com.music.laya.data.settings.AppSettings.spotifyLikeSync.value && _connected.value
 
     private suspend fun matchedId(song: Song): String? {
@@ -348,7 +349,7 @@ object SpotifyAccount {
     suspend fun checkLiked(song: Song) = withContext(ioDispatcher) {
         if (!likeSyncOn || song.videoId.isBlank()) return@withContext
         seen.update { it + (song.videoId to song) }
-        val id = matchedId(song) ?: return@withContext
+        val id = runCatching { matchedId(song) }.getOrNull() ?: return@withContext
         val liked = runCatching { isSaved(id) }.getOrNull() ?: return@withContext
         _likedOnSpotify.update { if (liked) it + song.videoId else it - song.videoId }
         if (liked) com.music.laya.data.LikeState.rememberStated(song.videoId, com.music.laya.data.model.LikeStatus.LIKE)
@@ -363,7 +364,7 @@ object SpotifyAccount {
         val track = song?.takeIf { it.title.isNotBlank() } ?: seen.value[videoId]
             ?: com.music.laya.data.YtMusicRepository.trackLinks(videoId).getOrNull()
             ?: return@withContext LikeSync.FAILED
-        val id = matchedId(track)
+        val id = runCatching { matchedId(track) }.getOrElse { return@withContext LikeSync.FAILED }
             ?: return@withContext if (liked) LikeSync.NO_MATCH else LikeSync.SYNCED
         runCatching { setSaved(listOf(id), saved = liked) }.fold(
             onSuccess = {
@@ -433,15 +434,25 @@ object SpotifyAccount {
     private suspend fun spotifyIdOf(song: Song): String? {
         song.setVideoId?.takeIf { it.startsWith("spotify:track:") }?.let { return it.substringAfterLast(':') }
         val target = TrackMatcher.targetOf(song)
+        var failure: Throwable? = null
         for (query in TrackMatcher.queries(target)) {
-            val candidates = runCatching { searchTracks(query) }.getOrNull().orEmpty()
+            val candidates = runCatching { searchTracks(query) }.onFailure { failure = it }.getOrNull().orEmpty()
             TrackMatcher.best(candidates, target)?.let { return it.videoId }
         }
+        // A search that failed (offline, 429, an expired token) isn't Spotify lacking the song: it throws, so the
+        // caller says it failed and [matchedId] doesn't remember "no match" for the rest of the session.
+        failure?.let { throw it }
         return null
     }
 
-    /** Spotify tracks for [query], each as a Song whose videoId is the Spotify track id. */
-    private suspend fun searchTracks(query: String): List<Song> = runCatching {
+    /** Spotify tracks for [query], each as a Song whose videoId is the Spotify track id; empty only when Spotify answered. */
+    private suspend fun searchTracks(query: String): List<Song> {
+        val graph = runCatching { graphSearch(query) }
+        graph.getOrNull()?.takeIf { it.isNotEmpty() }?.let { return it }
+        return runCatching { webApiSearch(query) }.getOrElse { if (graph.isSuccess) emptyList() else throw it }
+    }
+
+    private suspend fun graphSearch(query: String): List<Song> =
         parseSearchTracks(
             SpotifyLibrary.query(SEARCH, buildJsonObject {
                 put("searchTerm", query)
@@ -454,14 +465,15 @@ object SpotifyAccount {
                 put("includeAuthors", false)
                 put("includeEpisodeContentRatingsV2", false)
             }),
-        ).takeIf { it.isNotEmpty() } ?: error("no results")
-    }.getOrElse {
+        )
+
+    private suspend fun webApiSearch(query: String): List<Song> {
         val url = URLBuilder("$API/search").apply {
             param("q", query)
             param("type", "track")
             param("limit", "10")
         }.buildString()
-        json.parseToJsonElement(call("GET", url, null).text()).jsonObject["tracks"]?.jsonObject?.get("items")?.jsonArray
+        return json.parseToJsonElement(call("GET", url, null).text()).jsonObject["tracks"]?.jsonObject?.get("items")?.jsonArray
             .orEmpty().mapNotNull { element ->
                 val t = element.jsonObject
                 val id = t.str("id") ?: return@mapNotNull null

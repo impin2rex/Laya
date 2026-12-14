@@ -191,7 +191,8 @@ internal fun IosPlaylistPicker(
                                 .onSuccess { r ->
                                     // One message: the snackbar shows only the latest.
                                     val added = getString(Res.string.added_to_named_playlist, p.name)
-                                    notify(if (r.unmatched.isEmpty()) added else "$added · " + getString(Res.string.spotify_no_match, r.unmatched.size))
+                                    val noMatch = getString(Res.string.spotify_no_match, r.unmatched.size)
+                                    notify(if (r.added == 0) noMatch else if (r.unmatched.isEmpty()) added else "$added · $noMatch")
                                 }
                                 .onFailure { notify(getString(Res.string.add_to_playlist_failed, p.name)) }
                         }

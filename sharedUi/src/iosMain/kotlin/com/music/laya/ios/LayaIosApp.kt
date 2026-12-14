@@ -610,7 +610,8 @@ fun LayaIosApp(engine: AudioEngine, onStatusBarLight: (Boolean) -> Unit = {}) {
     // The lock screen's Like / Favorite, under the widget's rule plus: not a download, not an addon's track —
     // neither has a YouTube rating to set.
     val downloaded by IosDownloads.savedIds.collectAsState()
-    fun canLikeOnLockScreen(song: Song?) = signedIn && song != null && song.localUri == null &&
+    // As the in-app heart: Spotify like sync alone is enough to take a like.
+    fun canLikeOnLockScreen(song: Song?) = (signedIn || spotifyLikes) && song != null && song.localUri == null &&
         song.videoId !in downloaded && SourceRegistry.parseTrackKey(song.videoId) == null
     // The colour background behind every page follows the playing song's artwork.
     LaunchedEffect(player.song?.thumbnailUrl) {
@@ -656,7 +657,7 @@ fun LayaIosApp(engine: AudioEngine, onStatusBarLight: (Boolean) -> Unit = {}) {
                     command == "toggle" -> player.togglePlayPause()
                     command == "next" -> player.next()
                     command == "previous" -> player.previous()
-                    command == "like" -> player.song?.takeIf { signedIn && it.localUri == null }?.let { toggleLike(it.videoId) }
+                    command == "like" -> player.song?.takeIf { (signedIn || spotifyLikes) && it.localUri == null }?.let { toggleLike(it.videoId) }
                     command == "shuffle" -> player.setShuffle(!AppSettings.shuffleEnabled.value)
                     command == "open" -> if (player.song != null) nowPlayingOpen = true
                     // The app icon's quick action.
