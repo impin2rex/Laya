@@ -63,5 +63,24 @@ final class StatusBarHost: UIViewController {
         child.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         view.addSubview(child.view)
         child.didMove(toParent: self)
+        // Compose shows its first dialog/popup by un-hiding its layers window, sized to the whole screen.
+        NotificationCenter.default.addObserver(self, selector: #selector(fitComposeLayers), name: UIWindow.didBecomeVisibleNotification, object: nil)
+    }
+
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        fitComposeLayers()
+    }
+
+    /// Compose (1.10) draws dialogs, popups and every bottom sheet, the player included, in its own UIWindow
+    /// made at UIScreen.main.bounds and never resized with the scene, so after rotating an iPad, or resizing
+    /// its window, they kept the old size (issue #89). Keep that window's frame on the app window's.
+    /// ponytail: picked out by its level (UIWindowLevelAlert + 1, which Compose sets); drop once on Compose 1.11+,
+    /// whose layers live in the app window.
+    @objc private func fitComposeLayers() {
+        guard let main = view.window, let scene = main.windowScene else { return }
+        for window in scene.windows where window !== main && window.windowLevel == .alert + 1 && window.frame != main.frame {
+            window.frame = main.frame
+        }
     }
 }
