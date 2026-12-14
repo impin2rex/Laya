@@ -1127,6 +1127,31 @@ class IosPlayer(private val engine: AudioEngine, private val scope: CoroutineSco
         // URL is a list row's thumbnail (often 60 or 120 px) and came out blurred there (#27).
         song?.let { engine.setNowPlaying(it.title, it.artist, it.albumName, it.artworkAt(LOCK_SCREEN_ART_PX) ?: it.thumbnailUrl) }
         engine.setQueueCapabilities(hasNext, hasPrevious)
+        song?.let(::announceAnimatedArtwork)
+    }
+
+    private var animatedArtworkJob: Job? = null
+
+    /**
+     * The track's animated cover for the lock screen (#90), under the same rules as the player's: the setting on, and
+     * not on mobile data unless that is allowed too. iOS takes only a file, so the clip is the one kept on disk for the
+     * player ([IosClipCache]), fetched once if it isn't there yet. Apple, Tidal or Community motion art, never a
+     * Spotify Canvas: see [com.music.laya.data.canvas.CanvasRepository.lockScreenCanvasFor].
+     */
+    private fun announceAnimatedArtwork(track: Song) {
+        animatedArtworkJob?.cancel()
+        val allowed = AppSettings.animatedCanvas.value &&
+            (AppSettings.meteredConnection.value != true || AppSettings.canvasOverCellular.value)
+        if (!allowed) return
+        animatedArtworkJob = scope.launch {
+            val file = withContext(Dispatchers.Default) {
+                val canvas = com.music.laya.data.canvas.CanvasRepository.lockScreenCanvasFor(track) ?: return@withContext null
+                // The tall rendition where Apple has one: the iPhone's lock screen takes only 3:4 (#90).
+                val url = canvas.tallUrl ?: canvas.url
+                url.takeIf { it.startsWith("file:") } ?: IosClipCache.fileFor(url)
+            } ?: return@launch
+            if (song?.videoId == track.videoId) engine.setAnimatedArtwork(track.title, file)
+        }
     }
 
     /** Hands the tap the neural vocal of the track playing (Android's bindKaraoke), or nothing to stay on classic. */

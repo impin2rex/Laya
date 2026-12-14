@@ -31,6 +31,8 @@ data class CanvasArtwork(
     val source: CanvasSource = CanvasSource.OTHER,
     /** Where in the clip to start, and loop back to: past a music video's intro, in Preview. */
     val startMs: Long = 0,
+    /** Apple's 3:4 rendition of the same motion art: the only shape the iPhone's lock screen takes (#90). */
+    val tallUrl: String? = null,
 ) {
     /**
      * Whether this clip really belongs to the track we asked about.

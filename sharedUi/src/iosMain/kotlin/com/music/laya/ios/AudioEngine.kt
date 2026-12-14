@@ -42,6 +42,12 @@ interface AudioEngine {
     fun setEffects(dsp: Boolean, skipSilence: Boolean)
 
     fun setNowPlaying(title: String, artist: String, album: String?, artworkUrl: String?)
+
+    /**
+     * The lock screen's animated cover (iOS 26+, #90): [fileUrl] is the track's looping clip on disk, added to what
+     * [setNowPlaying] set for [title] if that is still the track. Ignored where iOS can't show it.
+     */
+    fun setAnimatedArtwork(title: String, fileUrl: String)
     fun setQueueCapabilities(hasNext: Boolean, hasPrevious: Boolean)
 
     /** The lock screen's Like / Favorite: offered only when [available] (signed in, an online YouTube track), filled when [liked]. */

@@ -76,6 +76,9 @@ import com.music.laya.data.LikeState
 import com.music.laya.data.model.LikeStatus
 import com.music.laya.data.model.artworkAt
 import com.music.laya.data.settings.AppSettings
+import com.music.laya.data.canvas.CanvasArtwork
+import com.music.laya.data.canvas.CanvasRepository
+import com.music.laya.ui.player.CanvasArtworkPlayer
 import com.music.laya.playback.ACTION_TOGGLE_FAVORITE
 import com.music.laya.playback.ServiceLyrics
 import com.music.laya.playback.rememberMediaController
@@ -196,6 +199,7 @@ private fun LockScreen(onClose: () -> Unit) {
     val signedIn by SignedIn.state(context).collectAsState()
     val lyricsInteractive by AppSettings.lockScreenLyricsInteractive.collectAsState()
     val showProgress by AppSettings.lockScreenProgress.collectAsState()
+    val lockCanvas = rememberLockScreenCanvas(song)
 
     Box(
         Modifier
@@ -252,8 +256,7 @@ private fun LockScreen(onClose: () -> Unit) {
                     )
                 }
             }
-            artwork(
-                cover,
+            Box(
                 Modifier
                     .offset(y = top)
                     .size(side)
@@ -270,7 +273,27 @@ private fun LockScreen(onClose: () -> Unit) {
                             blendMode = BlendMode.DstIn,
                         )
                     },
-            )
+            ) {
+                artwork(cover, Modifier.fillMaxSize())
+                // The animated cover over the still one, as on iOS's lock screen (#90): square clips only, shown from
+                // their first frame. The reflections stay the still cover; blurring video three times a frame isn't
+                // worth the battery.
+                lockCanvas?.let { clip ->
+                    var square by remember(clip) { mutableStateOf<Boolean?>(null) }
+                    var rendered by remember(clip) { mutableStateOf(false) }
+                    // Known not to be square: unmounted, so nothing keeps decoding behind the still cover.
+                    if (square != false) {
+                        CanvasArtworkPlayer(
+                            canvas = clip,
+                            isPlaying = state.isPlaying,
+                            modifier = Modifier.fillMaxSize().graphicsLayer { alpha = if (rendered && square == true) 1f else 0f },
+                            // 0 while it loads: not an answer yet.
+                            onAspectRatioChanged = { if (it > 0f) square = it in SQUARE_CLIP },
+                            onRenderedChanged = { rendered = it },
+                        )
+                    }
+                }
+            }
         }
         Column(
             Modifier
@@ -372,6 +395,26 @@ private fun LockScreen(onClose: () -> Unit) {
         }
     }
 }
+
+/**
+ * The square motion art for [song] (see [CanvasRepository.lockScreenCanvasFor]), under the player's own rules: the
+ * Animated cover art setting on, and not on mobile data unless that is allowed too. Null while there is none.
+ */
+@Composable
+private fun rememberLockScreenCanvas(song: com.music.laya.data.model.Song?): CanvasArtwork? {
+    val enabled by AppSettings.animatedCanvas.collectAsState()
+    val overCellular by AppSettings.canvasOverCellular.collectAsState()
+    val metered by AppSettings.meteredConnection.collectAsState()
+    val allowed = enabled && (metered != true || overCellular)
+    val found by produceState<CanvasArtwork?>(null, song?.videoId, allowed) {
+        value = null
+        if (allowed && song != null) value = CanvasRepository.lockScreenCanvasFor(song)
+    }
+    return found
+}
+
+/** A clip this close to 1:1 fills the square cover without cropping anything that matters. */
+private val SQUARE_CLIP = 0.9f..1.1f
 
 @Composable
 private fun Clock() {

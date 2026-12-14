@@ -417,6 +417,46 @@ final class AVAudioEngineImpl: NSObject, AudioEngine {
         fetchArtwork(artworkUrl, letterboxed: false, expectedTitle: expectedTitle)
     }
 
+    /// The lock screen's animated cover (#90, iOS 26+): the clip at [fileUrl] as 1:1 artwork. Square clips only, as on
+    /// Android's lock-screen player — any other shape keeps the still cover. The preview frame is the clip's own first
+    /// frame, which is what iOS shows until the video is up.
+    func setAnimatedArtwork(title: String, fileUrl: String) {
+        guard #available(iOS 26.0, *), let url = URL(string: fileUrl), url.isFileURL else { return }
+        let asset = AVURLAsset(url: url)
+        Task { [weak self] in
+            guard let track = try? await asset.loadTracks(withMediaType: .video).first,
+                  let natural = try? await track.load(.naturalSize),
+                  let transform = try? await track.load(.preferredTransform) else { return }
+            let size = natural.applying(transform)
+            let aspect = abs(size.width) / max(abs(size.height), 1)
+            // The key is the clip's shape. An iPhone takes only 3:4; a square clip is offered where 1:1 is taken.
+            let key: String
+            switch aspect {
+            case 0.9...1.1: key = MPNowPlayingInfoProperty1x1AnimatedArtwork
+            case 0.7...0.8: key = MPNowPlayingInfoProperty3x4AnimatedArtwork
+            default: return
+            }
+            guard MPNowPlayingInfoCenter.supportedAnimatedArtworkKeys.contains(key) else { return }
+            let artwork = MPMediaItemAnimatedArtwork(
+                artworkID: fileUrl,
+                previewImageRequestHandler: { size, completion in
+                    let generator = AVAssetImageGenerator(asset: asset)
+                    generator.appliesPreferredTrackTransform = true
+                    generator.maximumSize = size
+                    generator.generateCGImageAsynchronously(for: .zero) { image, _, _ in
+                        completion(image.map { UIImage(cgImage: $0) })
+                    }
+                },
+                videoAssetFileURLRequestHandler: { _, completion in completion(url) }
+            )
+            await MainActor.run {
+                guard let self, self.nowPlaying[MPMediaItemPropertyTitle] as? String == title else { return }
+                self.nowPlaying[key] = artwork
+                self.nowPlayingSession.nowPlayingInfoCenter.nowPlayingInfo = self.nowPlaying
+            }
+        }
+    }
+
     /// The lock screen's cover, square as the app's own: a music video's 16:9 frame (hq720) is cut to its middle square.
     /// An old upload has no hq720; its 4:3 hqdefault stands in, whose picture is the 16:9 band between baked-in bars.
     private func fetchArtwork(_ artworkUrl: String, letterboxed: Bool, expectedTitle: String) {
