@@ -42,6 +42,23 @@ object TtmlLyrics {
      */
     private const val BACKGROUND_ROLE = "x-bg"
 
+    private val ROOT = Regex("""<tt(?:\s|>)""", RegexOption.IGNORE_CASE)
+
+    /** Whether [text] is a TTML document rather than lyrics written out. */
+    fun looksLike(text: String): Boolean =
+        ROOT.containsMatchIn(text) || text.contains("http://www.w3.org/ns/ttml", ignoreCase = true)
+
+    /**
+     * [lines] read as TTML when a source handed a TTML document over as plain, unsynced text, which drew its
+     * markup line by line (#98); otherwise [lines] as they are. Null when it was TTML with nothing to show.
+     */
+    fun ifPlainTtml(lines: List<LyricLine>): List<LyricLine>? {
+        if (lines.any { it.timeMs != 0L }) return lines
+        val text = lines.joinToString("\n") { it.text }
+        if (!looksLike(text)) return lines
+        return parse(text).takeIf { found -> found.any { it.text.isNotBlank() } }
+    }
+
     fun parse(ttml: String): List<LyricLine> = runCatching {
         // Prefixes stay intact (ttm:agent is addressed by its qualified name),
         // and nothing the document references is ever fetched.

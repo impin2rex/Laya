@@ -232,7 +232,8 @@ object LyricsRepository {
             LyricsSource.MEGALOBIZ -> Megalobiz.lyrics(title, artist)
             LyricsSource.GENIUS -> Genius.lyrics(title, artist)
         }
-        return found
+        // Every source, rather than each parser: any of them may pass Apple's TTML through as plain text.
+        return found?.let(TtmlLyrics::ifPlainTtml)
     }
 
     /**

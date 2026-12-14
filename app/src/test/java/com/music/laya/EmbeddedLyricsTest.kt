@@ -64,10 +64,10 @@ class EmbeddedLyricsTest {
     fun `lyrics with no timestamps show as plain lines`() {
         assertEquals(
             listOf(LyricLine(0L, "first line"), LyricLine(0L, "second line")),
-            EmbeddedLyrics.linesOf("first line\n\nsecond line\n"),
+            com.music.laya.data.lyrics.TagLyrics.linesOf("first line\n\nsecond line\n"),
         )
-        assertEquals(2, EmbeddedLyrics.linesOf(lrc)!!.size)
-        assertNull(EmbeddedLyrics.linesOf("  \n"))
+        assertEquals(2, com.music.laya.data.lyrics.TagLyrics.linesOf(lrc)!!.size)
+        assertNull(com.music.laya.data.lyrics.TagLyrics.linesOf("  \n"))
     }
 
     @Test
