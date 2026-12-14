@@ -181,6 +181,17 @@ object QueueShuffle {
     }
 
     /**
+     * Turns shuffle off without touching the current queue — for the Play button on an album or playlist page,
+     * which plays it in order (#97). [playSongs] then builds the queue that replaces this one unshuffled.
+     */
+    fun disableForNextQueue() {
+        original = emptyList()
+        clearCanonicalContext()
+        _enabled.value = false
+        AppSettings.setShuffleEnabled(false)
+    }
+
+    /**
      * The order a queue should go in when it is started while shuffle is on:
      * the track the user picked leads, the rest follow at random. The order it
      * arrived in is remembered, so turning shuffle off restores it.

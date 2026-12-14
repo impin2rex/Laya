@@ -183,7 +183,7 @@ internal fun rememberBrowseActions(
     fun act(action: (List<Song>) -> Unit): () -> Unit = { onDismiss(); withSongs(page, action) }
     return buildList {
         if (fromCard) {
-            add(IosBrowseAction(Icons.Rounded.PlayArrow, stringResource(Res.string.play), onClick = act { player.play(it, 0) }))
+            add(IosBrowseAction(Icons.Rounded.PlayArrow, stringResource(Res.string.play), onClick = act { AppSettings.setShuffleEnabled(false); player.play(it, 0) }))
             add(IosBrowseAction(LayaIcons.Shuffle, stringResource(Res.string.shuffle), onClick = act {
                 AppSettings.setShuffleEnabled(true)
                 player.play(it, it.indices.random())

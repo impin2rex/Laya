@@ -3319,6 +3319,12 @@ private fun LayaApp(
                                             playDetailSongs(songs, songs.indices.random())
                                         }
                                     },
+                                    onPlay = { songs ->
+                                        if (songs.isNotEmpty()) {
+                                            QueueShuffle.disableForNextQueue()
+                                            playDetailSongs(songs, 0)
+                                        }
+                                    },
                                     onSectionItemClick = { item ->
                                         item.browseId?.let { id ->
                                             viewModel.openDetail(
@@ -4990,7 +4996,11 @@ private fun LayaApp(
                 startRenaming = browseRenameInSheet,
                 onPlayNext = act(playSongsNext),
                 onAddToQueue = act(addSongsToQueue),
-                onPlay = act { songs -> play(songs, 0) }.takeIf { target.fromCard },
+                onPlay = act { songs ->
+                    // In order, as a release page's Play: shuffle left on would reorder it (#97).
+                    QueueShuffle.disableForNextQueue()
+                    play(songs, 0)
+                }.takeIf { target.fromCard },
                 onShuffle = act { songs ->
                     // As on a release page: shuffle goes on before the queue
                     // is built, so it is built shuffled rather than played

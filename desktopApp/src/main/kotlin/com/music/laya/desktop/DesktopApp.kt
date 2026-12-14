@@ -1598,6 +1598,16 @@ fun LayaDesktopApp() {
      * Shuffle rearranges the queue rather than switching playback to a hidden random order, so what
      * the queue shows stays what plays.
      */
+    // The Play button: the list in order, as Shuffle is the list shuffled. Shuffle left on from an earlier Shuffle
+    // would otherwise reorder it (#97); playSongs replaces the queue, so there is nothing to put back in order.
+    fun playInOrder(songs: List<Song>, source: DesktopQueueSource?) {
+        if (shuffle && !DesktopListenTogether.state.value.controlsLocked) {
+            shuffle = false
+            persistence.saveBoolean("shuffle", false)
+        }
+        playSongs(songs, 0, source)
+    }
+
     fun setShuffle(enabled: Boolean) {
         if (DesktopListenTogether.state.value.controlsLocked) return
         shuffle = enabled
@@ -4886,6 +4896,7 @@ fun LayaDesktopApp() {
                             onPlaySongs = { songs, index ->
                                 playSongs(songs, index, openedArtist?.let { artistSource(it) })
                             },
+                            onPlay = { songs -> playInOrder(songs, openedArtist?.let { artistSource(it) }) },
                             onShuffle = { songs ->
                                 playSongs(songs, 0, openedArtist?.let { artistSource(it) })
                             },
@@ -4938,6 +4949,7 @@ fun LayaDesktopApp() {
                             onPlaySongs = { songs, index ->
                                 playSongs(songs, index, openedCollection?.let { collectionSource(it) })
                             },
+                            onPlay = { songs -> playInOrder(songs, openedCollection?.let { collectionSource(it) }) },
                             onShuffle = { songs ->
                                 playSongs(songs.shuffled(), 0, openedCollection?.let { collectionSource(it) })
                             },
@@ -6333,6 +6345,8 @@ private fun DesktopArtistPage(
     fallbackName: String,
     onRetry: () -> Unit,
     onPlaySongs: (List<Song>, Int) -> Unit,
+    /** The Play button: the list in order, shuffle off. */
+    onPlay: (List<Song>) -> Unit,
     onShuffle: (List<Song>) -> Unit,
     /** The ⋮ on a top song, or a right-click on it. */
     onOpenMenu: (Song) -> Unit,
@@ -6412,7 +6426,7 @@ private fun DesktopArtistPage(
                                 }
                                 DesktopPlayPill(
                                     label = DesktopStrings["play", "Play"],
-                                    onClick = { if (top.isNotEmpty()) onPlaySongs(top, 0) },
+                                    onClick = { if (top.isNotEmpty()) onPlay(top) },
                                 )
                                 DesktopCircleButton(LayaIcons.Shuffle, DesktopStrings["shuffle", "Shuffle"], onClick = { onShuffle(top) })
                             }
@@ -8329,6 +8343,8 @@ private fun DesktopCollectionPage(
     onRemoveFromPlaylist: ((Song) -> Unit)?,
     likedIds: Set<String>,
     onPlaySongs: (List<Song>, Int) -> Unit,
+    /** The Play button: the list in order, shuffle off. */
+    onPlay: (List<Song>) -> Unit,
     onShuffle: (List<Song>) -> Unit,
     onDownloadAll: (List<Song>) -> Unit,
     animatedCanvas: Boolean,
@@ -8466,7 +8482,7 @@ private fun DesktopCollectionPage(
                             DesktopCircleButton(LayaIcons.Shuffle, DesktopStrings["shuffle", "Shuffle"], onClick = { onShuffle(songs) })
                             DesktopPlayPill(
                                 label = DesktopStrings["play", "Play"],
-                                onClick = { if (songs.isNotEmpty()) onPlaySongs(songs, 0) },
+                                onClick = { if (songs.isNotEmpty()) onPlay(songs) },
                                 iconOnly = true,
                             )
                             DesktopCircleButton(

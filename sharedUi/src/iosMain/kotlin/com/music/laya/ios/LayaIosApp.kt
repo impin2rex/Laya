@@ -1245,6 +1245,14 @@ fun LayaIosApp(engine: AudioEngine, onStatusBarLight: (Boolean) -> Unit = {}) {
                                                     player.play(songs, songs.indices.random())
                                                 }
                                             },
+                                            // In order, shuffle off: shuffle left on from an earlier Shuffle reordered it (#97).
+                                            onPlay = { songs ->
+                                                val playable = songs.filterNot { it.isUnresolvedSpotify }
+                                                if (playable.isNotEmpty()) {
+                                                    AppSettings.setShuffleEnabled(false)
+                                                    player.play(playable, 0)
+                                                }
+                                            },
                                             onSectionItemClick = { item ->
                                                 item.browseId?.let { openDetail(it, item.title, item.subtitle, item.thumbnailUrl, BrowseType.ALBUM) }
                                             },
