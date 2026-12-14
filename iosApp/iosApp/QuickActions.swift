@@ -43,10 +43,10 @@ final class QuickActionsSceneDelegate: NSObject, UIWindowSceneDelegate {
 }
 
 enum QuickActions {
-    /// "search" or "recognize", the commands IosWidgets.perform already takes.
+    /// The commands IosWidgets.perform already takes.
     @discardableResult
     static func perform(_ item: UIApplicationShortcutItem) -> Bool {
-        guard item.type == "search" || item.type == "recognize" else { return false }
+        guard ["preview", "search", "recognize"].contains(item.type) else { return false }
         _ = IosWidgets.shared.perform(command: item.type)
         return true
     }

@@ -632,21 +632,19 @@ fun LayaIosApp(engine: AudioEngine, onStatusBarLight: (Boolean) -> Unit = {}) {
             }
     }
     // The app icon's long-press menu (Home Screen quick actions), re-titled when the language changes.
+    // Preview leads (#96). No play/pause: a Home Screen quick action always opens the app, so pausing from here would too.
     val searchTitle = stringResource(Res.string.search)
     val recognizeTitle = stringResource(Res.string.recognize_title)
-    LaunchedEffect(searchTitle, recognizeTitle) {
+    val previewTitle = stringResource(Res.string.preview)
+    LaunchedEffect(searchTitle, recognizeTitle, previewTitle) {
+        fun item(type: String, title: String, icon: platform.UIKit.UIApplicationShortcutIcon) =
+            platform.UIKit.UIApplicationShortcutItem(type = type, localizedTitle = title, localizedSubtitle = null, icon = icon, userInfo = null)
+        fun symbol(name: String) = platform.UIKit.UIApplicationShortcutIcon.iconWithSystemImageName(name)
         platform.UIKit.UIApplication.sharedApplication.shortcutItems = listOf(
-            "search" to (searchTitle to "magnifyingglass"),
-            "recognize" to (recognizeTitle to "music.mic"),
-        ).map { (type, label) ->
-            platform.UIKit.UIApplicationShortcutItem(
-                type = type,
-                localizedTitle = label.first,
-                localizedSubtitle = null,
-                icon = platform.UIKit.UIApplicationShortcutIcon.iconWithSystemImageName(label.second),
-                userInfo = null,
-            )
-        }
+            item("preview", previewTitle, platform.UIKit.UIApplicationShortcutIcon.iconWithTemplateImageName("ic_preview")),
+            item("search", searchTitle, symbol("magnifyingglass")),
+            item("recognize", recognizeTitle, symbol("music.mic")),
+        )
     }
     LaunchedEffect(Unit) {
         RecognitionNotifier.install()

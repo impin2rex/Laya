@@ -141,6 +141,13 @@
             </intent-filter>
         </service>
         <activity
+            android:name=".widget.PlaybackShortcutActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+        <activity
             android:name=".recognition.RecognizeActivity"
             android:exported="false"
             android:excludeFromRecents="true"

@@ -326,19 +326,39 @@ class LayaApplication : Application(), SingletonImageLoader.Factory {
      * refuses shortcuts just goes without.
      */
     private fun registerShortcuts() {
+        // Play/Pause and Preview lead, as they do in Quick Settings (#96).
+        val playback = ShortcutInfoCompat.Builder(this, SHORTCUT_PLAYBACK)
+            .setShortLabel(getString(R.string.tile_playback))
+            .setIcon(IconCompat.createWithResource(this, R.drawable.ic_shortcut_playback))
+            .setIntent(
+                Intent(com.music.laya.widget.PlaybackShortcutActivity.ACTION, null, this, com.music.laya.widget.PlaybackShortcutActivity::class.java),
+            )
+            .setRank(0)
+            .build()
+        val preview = ShortcutInfoCompat.Builder(this, SHORTCUT_PREVIEW)
+            .setShortLabel(getString(R.string.preview))
+            .setIcon(IconCompat.createWithResource(this, R.drawable.ic_shortcut_preview))
+            .setIntent(
+                Intent(ACTION_OPEN_PREVIEW, null, this, MainActivity::class.java)
+                    .putExtra(com.music.laya.widget.PreviewLink.EXTRA_OPEN_PREVIEW, true),
+            )
+            .setRank(1)
+            .build()
         val search = ShortcutInfoCompat.Builder(this, SHORTCUT_SEARCH)
             .setShortLabel(getString(R.string.search))
             .setIcon(IconCompat.createWithResource(this, R.drawable.ic_shortcut_search))
             .setIntent(Intent(MusicLink.ACTION_OPEN_SEARCH, null, this, MainActivity::class.java))
-            .setRank(0)
+            .setRank(2)
             .build()
         val recognize = ShortcutInfoCompat.Builder(this, SHORTCUT_RECOGNIZE)
             .setShortLabel(getString(R.string.recognize_title))
             .setIcon(IconCompat.createWithResource(this, R.drawable.ic_shortcut_recognize))
             .setIntents(recognizeShortcutIntents(this))
-            .setRank(1)
+            .setRank(3)
             .build()
         runCatching {
+            ShortcutManagerCompat.pushDynamicShortcut(this, playback)
+            ShortcutManagerCompat.pushDynamicShortcut(this, preview)
             ShortcutManagerCompat.pushDynamicShortcut(this, search)
             ShortcutManagerCompat.pushDynamicShortcut(this, recognize)
         }
@@ -350,6 +370,9 @@ class LayaApplication : Application(), SingletonImageLoader.Factory {
 
         private const val SHORTCUT_SEARCH = "search"
         private const val SHORTCUT_RECOGNIZE = "recognize"
+        private const val SHORTCUT_PLAYBACK = "playback"
+        private const val SHORTCUT_PREVIEW = "preview"
+        private const val ACTION_OPEN_PREVIEW = "com.music.laya.action.OPEN_PREVIEW"
 
         /**
          * One-time move from region-less script tags to regional ones.
