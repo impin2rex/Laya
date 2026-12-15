@@ -31,11 +31,7 @@ class DesktopAutomixTest {
 
     @Test
     fun `a decoded track is analysed and two analyses plan a transition`() = runBlocking {
-        DesktopAnalysisRuntime.ensureStarted()
-        if (!DesktopAnalysisRuntime.available) {
-            println("analysis library unavailable — skipping")
-            return@runBlocking
-        }
+        if (!analysisReady()) return@runBlocking
 
         val analyzer = DesktopTrackAnalyzer()
         val seconds = 90.0
@@ -93,8 +89,7 @@ class DesktopAutomixTest {
 
     @Test
     fun `an analysis survives a restart`() = runBlocking {
-        DesktopAnalysisRuntime.ensureStarted()
-        if (!DesktopAnalysisRuntime.available) return@runBlocking
+        if (!analysisReady()) return@runBlocking
 
         // Named after the track, so every run measures one the cache has never seen. A fixed id
         // would pass on the strength of the file the previous run left behind.
@@ -166,4 +161,15 @@ class DesktopAutomixTest {
         }
         return file
     }
+}
+
+/**
+ * Whether Automix can analyse here, or false to skip: the analysis library has to load, and the beat
+ * model is downloaded on first use rather than shipped, so a CI machine (or a fresh checkout) has none.
+ */
+private fun analysisReady(): Boolean {
+    DesktopAnalysisRuntime.ensureStarted()
+    if (!DesktopAnalysisRuntime.available) return false.also { println("analysis library unavailable — skipping") }
+    val ready = com.music.laya.playback.ModelDownloads.ready(com.music.laya.playback.ModelDownloads.automix)
+    return ready.also { if (!it) println("Automix model not downloaded — skipping") }
 }
