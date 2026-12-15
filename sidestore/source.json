@@ -20,6 +20,15 @@
       "screenshots": [],
       "versions": [
         {
+          "version": "1.9.9",
+          "buildVersion": "40",
+          "date": "2026-12-15T14:09:59Z",
+          "localizedDescription": "- Added Play/Pause and Preview controls for Control Center (iOS 18+) (#96).\n- Added Preview to the app icon's long-press menu.\n- Animated cover art on the iOS 26 lock screen (#90).\n- Listen Together now reads the live playback position, keeping iPhone as tightly in sync as Android.\n- Fixed the party member list going stale after the app sat idle while paused. The iPhone now keeps its place in the party for up to 10 minutes while suspended, and reconnects as soon as you open the app.\n- Fixed sheets and dialogs keeping their old size after rotating or resizing on iPad (#89).\n- Lock screen and widget hearts work with Spotify like sync alone.\n- No longer says \"Added\" when no song matched.\n- Built with Xcode 27.2, so the app fills iPhone Duo's inner display.\n- Full-bleed cover art on album and playlist pages (#94).",
+          "downloadURL": "https://github.com/impin2rex/Laya/releases/download/v1.9.9/Laya-1.9.9-ios.ipa",
+          "size": 57678605,
+          "minOSVersion": "16.0"
+        },
+        {
           "version": "1.9.8",
           "buildVersion": "39",
           "date": "2026-12-10T14:25:25Z",
