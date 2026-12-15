@@ -1563,7 +1563,7 @@ class DesktopPlaybackEngine(
             sink.format.sampleRate != decoded.sampleRate ||
             sink.format.channels != decoded.channels
         ) {
-            sink.open(decoded.copy(bytesPerSample = precisionBytes(), isFloat = preferFloat))
+            sink.open(decoded.copy(bytesPerSample = precisionBytes(), isFloat = preferFloat), exclusiveOutput)
         } else {
             Result.success(sink.format)
         }
@@ -1597,7 +1597,7 @@ class DesktopPlaybackEngine(
         // Where the next block written carries on from: what was queued on the old line is dropped
         // with it, and the decoder is already past it.
         val positionUs = playhead.peek(framesWritten)
-        sink.open(decoded.copy(bytesPerSample = precisionBytes(), isFloat = preferFloat))
+        sink.open(decoded.copy(bytesPerSample = precisionBytes(), isFloat = preferFloat), exclusiveOutput)
             .onSuccess {
                 sink.gain = volume
                 framesWritten = sink.framesPlayed()
@@ -2015,6 +2015,9 @@ class DesktopPlaybackEngine(
     // ---- output precision ------------------------------------------------
 
     @Volatile private var preferFloat = false
+
+    /** Windows only: WASAPI exclusive, so the DAC follows each track's own rate. */
+    @Volatile private var exclusiveOutput = false
     @Volatile private var spatialEnabled = false
 
     @Volatile private var equalizerEnabled = false
@@ -2100,6 +2103,12 @@ class DesktopPlaybackEngine(
 
     private fun precisionBytes(): Int = if (preferFloat) 4 else 2
 
+    fun setExclusiveOutput(enabled: Boolean) {
+        if (enabled == exclusiveOutput) return
+        exclusiveOutput = enabled
+        commands += Command.Reconfigure
+    }
+
     /** Android's "Output precision", which is two rungs there and two here. */
     fun setOutputPrecision(mode: String) {
         val wanted = mode.uppercase() == "FLOAT_32"
@@ -2126,6 +2135,10 @@ class DesktopPlaybackEngine(
             outputIsFloat = out.isFloat.takeIf { sink.isOpen },
             outputBytesPerSample = out.bytesPerSample.takeIf { sink.isOpen },
             deviceName = sink.deviceName,
+            outputApi = sink.outputApi.takeIf { sink.isOpen },
+            // Exclusive alone is not enough: anything that touches the samples on the way breaks it.
+            bitPerfect = sink.isExclusive && volume == 1f && playbackSpeed == 1f && !equalizerEnabled &&
+                !reverb.isEnabled && !karaokeEnabled && !spatialEnabled && decoded?.sampleRate == out.sampleRate,
             bufferBytes = sink.bufferBytes,
             equalizerEnabled = equalizerEnabled,
             reverbEnabled = reverb.isEnabled,

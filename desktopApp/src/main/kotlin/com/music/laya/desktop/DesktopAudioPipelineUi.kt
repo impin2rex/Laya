@@ -97,7 +97,23 @@ internal fun DesktopAudioPipelineDialog(
                 )
             }
             PipelineStage(DesktopStrings["pipeline_output_device", "Output"]) {
-                PipelineRow(DesktopStrings["pipeline_output_api", "Output API"], "javax.sound")
+                PipelineRow(DesktopStrings["pipeline_output_api", "Output API"], pipeline.outputApi)
+                if (pipeline.outputApi == "WASAPI shared") {
+                    PipelineRow(
+                        DesktopStrings["d_system_mixer", "System mixer"],
+                        DesktopStrings["d_windows_mixer_converts", "Windows converts to its mix format"],
+                    )
+                }
+                if (pipeline.outputApi == "WASAPI exclusive" || pipeline.outputApi == "CoreAudio · rate matched") {
+                    PipelineRow(
+                        DesktopStrings["d_bit_perfect_output", "Bit-perfect"],
+                        if (pipeline.bitPerfect) {
+                            DesktopStrings["d_yes", "Yes"]
+                        } else {
+                            DesktopStrings["d_bit_perfect_dsp_active", "No · volume or effects change the samples"]
+                        },
+                    )
+                }
                 PipelineRow(DesktopStrings["pipeline_device_name", "Device"], pipeline.deviceName)
                 PipelineRow(
                     DesktopStrings["pipeline_pcm_format", "PCM format"],

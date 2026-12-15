@@ -195,4 +195,14 @@
     <string name="search_source_youtube">YouTube</string>
     <string name="search_source_addons">অ্যাডঅন</string>
     <string name="search_addons_none">কোনো অ্যাডঅন চালু নেই। সেটিংস → সোর্স থেকে একটি যোগ করুন।</string>
+    <string name="d_bit_perfect">Bit-perfect · কোনো রূপান্তর নেই</string>
+    <string name="d_system_mixer">সিস্টেম মিক্সার</string>
+    <string name="d_windows_mixer_converts">Windows তার মিক্স ফরম্যাটে রূপান্তর করে</string>
+    <string name="d_bit_perfect_output">Bit-perfect</string>
+    <string name="d_yes">হ্যাঁ</string>
+    <string name="d_bit_perfect_dsp_active">না · ভলিউম বা ইফেক্ট স্যাম্পল বদলায়</string>
+    <string name="d_exclusive_output">এক্সক্লুসিভ মোড (bit-perfect)</string>
+    <string name="d_exclusive_output_subtitle">Windows মিক্সার এড়িয়ে যায় যাতে আপনার DAC প্রতিটি ট্র্যাক তার নিজস্ব স্যাম্পল রেটে বাজায়। Laya ডিভাইসটি ধরে রাখলে অন্য অ্যাপের শব্দ বন্ধ থাকে, আর Windows ভলিউম স্লাইডার কাজ করে না।</string>
+    <string name="d_match_sample_rate">স্যাম্পল রেট মেলান (bit-perfect)</string>
+    <string name="d_match_sample_rate_subtitle">আউটপুট ডিভাইসকে প্রতিটি ট্র্যাকের নিজস্ব স্যাম্পল রেটে বদলে দেয় এবং 24-বিট স্যাম্পল পাঠায়, যাতে macOS রি-স্যাম্পল না করে। চালু থাকাকালীন অন্য অ্যাপও সেই রেটে বাজে।</string>
 </resources>

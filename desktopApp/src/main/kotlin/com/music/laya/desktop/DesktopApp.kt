@@ -768,6 +768,7 @@ fun LayaDesktopApp() {
     var dolbyAtmos by remember { mutableStateOf(persistence.boolean("dolby_atmos", true)) }
     var skipSilence by remember { mutableStateOf(persistence.boolean("skip_silence", false)) }
     var outputPrecision by remember { mutableStateOf(persistence.string("output_precision", "PCM_16")) }
+    var exclusiveOutput by remember { mutableStateOf(persistence.boolean("exclusive_output", false)) }
     // The blob backdrop the mesh replaced, kept as an opt-out.
     var legacyMeshGradient by remember { mutableStateOf(persistence.boolean("legacy_mesh_gradient", false)) }
     var animatedCanvas by remember { mutableStateOf(persistence.boolean("animated_canvas", true)) }
@@ -2069,10 +2070,11 @@ fun LayaDesktopApp() {
     val karaokeEnabled by com.music.laya.playback.Karaoke.enabled.collectAsState()
     val karaokeWarm by com.music.laya.playback.Karaoke.warm.collectAsState()
     LaunchedEffect(karaokeEnabled, karaokeWarm) { playbackEngine.setKaraoke(karaokeEnabled) }
-    LaunchedEffect(spatialAudio, skipSilence, outputPrecision) {
+    LaunchedEffect(spatialAudio, skipSilence, outputPrecision, exclusiveOutput) {
         playbackEngine.setSpatialAudio(spatialAudio)
         playbackEngine.setSkipSilence(skipSilence)
         playbackEngine.setOutputPrecision(outputPrecision)
+        playbackEngine.setExclusiveOutput(exclusiveOutput && (DesktopPlatform.isWindows || DesktopPlatform.isMac))
     }
     // Not while listening together, exactly as on the phone: a blend starts the next track early,
     // by a length this computer decides from its own copy of the audio, so every member would begin
@@ -4763,6 +4765,11 @@ fun LayaDesktopApp() {
                                         outputPrecision = it
                                         persistence.saveString("output_precision", it)
                                     },
+                                    exclusiveOutput = exclusiveOutput,
+                                    onExclusiveOutputChange = {
+                                        exclusiveOutput = it
+                                        persistence.saveBoolean("exclusive_output", it)
+                                    },
                                     outputSummary = playbackEngine.outputSummary(),
                                     trayIconEnabled = trayIconEnabled,
                                     closeToTray = closeToTray,
@@ -7066,6 +7073,8 @@ private fun DesktopSettingsScreen(
     onSkipSilenceChange: (Boolean) -> Unit,
     outputPrecision: String,
     onOutputPrecisionChange: (String) -> Unit,
+    exclusiveOutput: Boolean,
+    onExclusiveOutputChange: (Boolean) -> Unit,
     outputSummary: String,
     downloadQuality: String,
     onDownloadQualityChange: (String) -> Unit,
@@ -7862,6 +7871,31 @@ private fun DesktopSettingsScreen(
                             style = MaterialTheme.typography.bodySmall,
                         )
                     }
+                    }
+                    if (DesktopPlatform.isWindows) {
+                        SettingsToggle(
+                            DesktopStrings["d_exclusive_output", "Exclusive mode (bit-perfect)"],
+                            DesktopStrings[
+                                "d_exclusive_output_subtitle",
+                                "Bypasses the Windows mixer so your DAC plays each track at its own sample rate. " +
+                                    "Other apps go silent while Laya holds the device, and the Windows volume " +
+                                    "slider has no effect.",
+                            ],
+                            exclusiveOutput,
+                            onExclusiveOutputChange,
+                        )
+                    } else if (DesktopPlatform.isMac) {
+                        SettingsToggle(
+                            DesktopStrings["d_match_sample_rate", "Match sample rate (bit-perfect)"],
+                            DesktopStrings[
+                                "d_match_sample_rate_subtitle",
+                                "Switches your output device to each track's own sample rate and sends 24-bit " +
+                                    "samples, so macOS does not resample. Other apps play at that rate too " +
+                                    "while it is set.",
+                            ],
+                            exclusiveOutput,
+                            onExclusiveOutputChange,
+                        )
                     }
                 }
             }
