@@ -1098,4 +1098,11 @@
     <string name="preview_empty">暫時未有可預覽的內容。先播放幾首歌再回來吧。</string>
     <string name="mute">靜音</string>
     <string name="unmute">取消靜音</string>
+    <string name="automix_model">Automix 模型</string>
+    <string name="karaoke_model">卡拉 OK 模型</string>
+    <string name="model_missing">未下載 · %1$d MB。開啟時下載。</string>
+    <string name="model_downloading">正在下載… %1$d%</string>
+    <string name="model_ready">已下載 · 在此裝置上佔用 %1$d MB</string>
+    <string name="model_failed">下載失敗。請檢查網路連線後重試。</string>
+    <string name="karaoke_model_first_use">首次使用，正在下載卡拉 OK 模型（%1$d MB）。準備好後卡拉 OK 會自動開始。</string>
 </resources>

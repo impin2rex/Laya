@@ -7314,6 +7314,14 @@ private fun DesktopSettingsScreen(
                             )
                         }
                     }
+                    DesktopModelRow(
+                        DesktopStrings["d_automix_model", "Automix model"],
+                        com.music.laya.playback.ModelDownloads.automix,
+                    ) { onAutomixChange(false) }
+                    DesktopModelRow(
+                        DesktopStrings["d_karaoke_model", "Karaoke model"],
+                        com.music.laya.playback.ModelDownloads.karaoke,
+                    ) {}
                     val eqOn by DesktopEqualizerSettings.enabled.collectAsState()
                     SettingsToggle(
                         DesktopStrings["skip_silence", "Skip silence"],
@@ -9483,6 +9491,46 @@ internal fun DesktopBareSlider(
         },
         modifier = modifier,
     )
+}
+
+/**
+ * A downloadable model: what is on this computer and the one thing to do about it.
+ * Deleting turns its feature off ([onDeleted]), or switching it on would fetch it back.
+ */
+@Composable
+private fun DesktopModelRow(title: String, pack: com.music.laya.playback.ModelDownloads.Pack, onDeleted: () -> Unit) {
+    val state by pack.status.collectAsState()
+    val subtitle = when (val s = state) {
+        com.music.laya.playback.ModelDownloads.State.Missing ->
+            DesktopStrings.format("d_model_missing", pack.megabytes, fallback = "Not downloaded · %1\$d MB. Downloads when you turn it on.")
+        is com.music.laya.playback.ModelDownloads.State.Downloading ->
+            DesktopStrings.format("d_model_downloading", (s.fraction * 100).toInt(), fallback = "Downloading… %1\$d%%")
+        com.music.laya.playback.ModelDownloads.State.Ready ->
+            DesktopStrings.format("d_model_ready", pack.megabytes, fallback = "Downloaded · %1\$d MB on this device")
+        com.music.laya.playback.ModelDownloads.State.Failed ->
+            DesktopStrings["d_model_failed", "Download failed. Check your connection and try again."]
+    }
+    if (!settingsRowVisible(title, subtitle)) return
+    Row(
+        Modifier.fillMaxWidth().padding(vertical = 13.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.bodyLarge)
+            Text(subtitle, color = DesktopSecondary, style = MaterialTheme.typography.bodyMedium, maxLines = 3)
+        }
+        val (label, action) = when (state) {
+            com.music.laya.playback.ModelDownloads.State.Ready ->
+                DesktopStrings["delete", "Delete"] to { onDeleted(); com.music.laya.playback.ModelDownloads.delete(pack) }
+            com.music.laya.playback.ModelDownloads.State.Failed ->
+                DesktopStrings["retry", "Retry"] to { com.music.laya.playback.ModelDownloads.download(pack) }
+            com.music.laya.playback.ModelDownloads.State.Missing ->
+                DesktopStrings["download", "Download"] to { com.music.laya.playback.ModelDownloads.download(pack) }
+            is com.music.laya.playback.ModelDownloads.State.Downloading -> return@Row
+        }
+        Spacer(Modifier.width(18.dp))
+        androidx.compose.material3.TextButton(onClick = action) { Text(label, color = DesktopAccent) }
+    }
 }
 
 @Composable

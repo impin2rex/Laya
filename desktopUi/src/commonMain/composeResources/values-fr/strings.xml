@@ -315,4 +315,6 @@
     <string name="home_source_youtube">YouTube Music</string>
     <string name="home_source_library">Votre bibliothèque</string>
     <string name="home_source_spotify">Spotify</string>
+    <string name="karaoke_model_first_use">Téléchargement du modèle karaoké (%1$d Mo) pour une première utilisation. Le karaoké démarre dès qu’il est prêt.</string>
+    <string name="model_failed">Échec du téléchargement. Vérifiez votre connexion et réessayez.</string>
 </resources>

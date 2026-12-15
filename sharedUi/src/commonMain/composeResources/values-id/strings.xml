@@ -1098,4 +1098,11 @@
     <string name="preview_empty">Belum ada yang bisa dipratinjau. Putar beberapa lagu lalu kembali lagi.</string>
     <string name="mute">Bisukan</string>
     <string name="unmute">Bunyikan</string>
+    <string name="automix_model">Model Automix</string>
+    <string name="karaoke_model">Model karaoke</string>
+    <string name="model_missing">Belum diunduh · %1$d MB. Diunduh saat Anda menyalakannya.</string>
+    <string name="model_downloading">Mengunduh… %1$d%</string>
+    <string name="model_ready">Sudah diunduh · %1$d MB di perangkat ini</string>
+    <string name="model_failed">Gagal mengunduh. Periksa koneksi Anda dan coba lagi.</string>
+    <string name="karaoke_model_first_use">Mengunduh model karaoke (%1$d MB) untuk penggunaan pertama. Karaoke dimulai saat sudah siap.</string>
 </resources>

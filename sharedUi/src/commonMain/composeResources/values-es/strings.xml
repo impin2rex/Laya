@@ -1110,4 +1110,11 @@
     <string name="preview_empty">Aún no hay nada que previsualizar. Escucha algunas canciones y vuelve.</string>
     <string name="mute">Silenciar</string>
     <string name="unmute">Activar sonido</string>
+    <string name="automix_model">Modelo de Mezcla automática</string>
+    <string name="karaoke_model">Modelo de karaoke</string>
+    <string name="model_missing">No descargado · %1$d MB. Se descarga al activarlo.</string>
+    <string name="model_downloading">Descargando… %1$d %</string>
+    <string name="model_ready">Descargado · %1$d MB en este dispositivo</string>
+    <string name="model_failed">No se pudo descargar. Revisa tu conexión e inténtalo de nuevo.</string>
+    <string name="karaoke_model_first_use">Descargando el modelo de karaoke (%1$d MB) para el primer uso. El karaoke empezará cuando esté listo.</string>
 </resources>

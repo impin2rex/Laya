@@ -73,7 +73,6 @@ jobs:
       run: |
         jar=$(ls desktopApp/build/compose/binaries/main/app/Laya/app/desktopApp*.jar)
         jar tf "$jar" | grep -q 'native/laya_analysis.dll'
-        jar tf "$jar" | grep -q 'models/.*\.onnx'
         jar tf "$jar" | grep -q 'native/laya_smtc.dll'
         jar tf "$jar" | grep -q 'native/laya_speech.dll'
 

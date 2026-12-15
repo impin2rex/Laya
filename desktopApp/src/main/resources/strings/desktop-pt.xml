@@ -205,4 +205,10 @@
     <string name="d_exclusive_output_subtitle">Ignora o mixer do Windows para que seu DAC toque cada faixa na própria taxa de amostragem. Outros apps ficam em silêncio enquanto o Laya usa o dispositivo, e o controle de volume do Windows não tem efeito.</string>
     <string name="d_match_sample_rate">Igualar taxa de amostragem (bit-perfect)</string>
     <string name="d_match_sample_rate_subtitle">Muda o dispositivo de saída para a taxa de amostragem de cada faixa e envia amostras de 24 bits, para que o macOS não reamostre. Outros apps também tocam nessa taxa enquanto ela estiver definida.</string>
+    <string name="d_automix_model">Modelo do Automix</string>
+    <string name="d_karaoke_model">Modelo de karaokê</string>
+    <string name="d_model_missing">Não baixado · %1$d MB. É baixado quando você ativa.</string>
+    <string name="d_model_downloading">Baixando… %1$d%%</string>
+    <string name="d_model_ready">Baixado · %1$d MB neste dispositivo</string>
+    <string name="d_model_failed">Falha no download. Verifique sua conexão e tente novamente.</string>
 </resources>

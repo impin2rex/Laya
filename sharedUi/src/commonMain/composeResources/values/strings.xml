@@ -1112,4 +1112,11 @@
     <string name="preview_empty">Nothing to preview yet. Play a few songs and come back.</string>
     <string name="mute">Mute</string>
     <string name="unmute">Unmute</string>
+    <string name="automix_model">Automix model</string>
+    <string name="karaoke_model">Karaoke model</string>
+    <string name="model_missing">Not downloaded · %1$d MB. Downloads when you turn it on.</string>
+    <string name="model_downloading">Downloading… %1$d%</string>
+    <string name="model_ready">Downloaded · %1$d MB on this device</string>
+    <string name="model_failed">Download failed. Check your connection and try again.</string>
+    <string name="karaoke_model_first_use">Downloading the karaoke model (%1$d MB) for first use. Karaoke starts when it's ready.</string>
 </resources>

@@ -1,5 +1,6 @@
 package com.music.laya.desktop
 
+import java.io.File
 import com.music.laya.data.settings.AutomixPerformanceMode
 import com.music.laya.playback.smart.BeatTracker
 import com.music.laya.playback.smart.MelSpectrogram
@@ -19,9 +20,10 @@ class DesktopBeatStressTest {
             println("analysis library unavailable — skipping")
             return
         }
+        val model = testBeatModel() ?: return
 
         val tracker = BeatTracker(
-            modelPath = { DesktopAnalysisRuntime.modelPath(BeatTracker.MODEL_ASSET) },
+            modelPath = { model },
             inferenceThreads = { AutomixPerformanceMode.BALANCED.inferenceThreads },
         )
         // 153 seconds: the length of the track the application crashed on.
@@ -36,9 +38,10 @@ class DesktopBeatStressTest {
     fun `tracking twice in a row reuses the session without crashing`() {
         DesktopAnalysisRuntime.ensureStarted()
         if (!DesktopAnalysisRuntime.available) return
+        val model = testBeatModel() ?: return
 
         val tracker = BeatTracker(
-            modelPath = { DesktopAnalysisRuntime.modelPath(BeatTracker.MODEL_ASSET) },
+            modelPath = { model },
             inferenceThreads = { AutomixPerformanceMode.BALANCED.inferenceThreads },
         )
         // Back-to-back, the way the queue analyses a track and then the next.

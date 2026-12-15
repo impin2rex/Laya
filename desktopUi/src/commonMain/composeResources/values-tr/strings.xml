@@ -315,4 +315,6 @@
     <string name="home_source_youtube">YouTube Music</string>
     <string name="home_source_library">Kitaplığın</string>
     <string name="home_source_spotify">Spotify</string>
+    <string name="karaoke_model_first_use">Karaoke modeli (%1$d MB) ilk kullanım için indiriliyor. Hazır olduğunda karaoke başlar.</string>
+    <string name="model_failed">İndirilemedi. Bağlantınızı kontrol edip tekrar deneyin.</string>
 </resources>

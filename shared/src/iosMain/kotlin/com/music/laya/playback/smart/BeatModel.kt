@@ -9,7 +9,8 @@ import kotlinx.cinterop.usePinned
 internal actual class BeatModel actual constructor(private val modelPath: () -> String, private val inferenceThreads: () -> Int) {
     actual fun infer(pcm: FloatArray): BeatLogits? {
         val native = IosAutomix.native ?: return null
-        val out = pcm.usePinned { native.beatLogits(modelPath(), inferenceThreads(), it.addressOf(0), pcm.size) } ?: return null
+        val path = modelPath().ifEmpty { return null }
+        val out = pcm.usePinned { native.beatLogits(path, inferenceThreads(), it.addressOf(0), pcm.size) } ?: return null
         val beat = FloatArray(out.frames)
         val downbeat = FloatArray(out.frames)
         beat.usePinned { b -> downbeat.usePinned { d -> out.copy(b.addressOf(0), d.addressOf(0)) } }

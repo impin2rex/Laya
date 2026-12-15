@@ -203,4 +203,10 @@
     <string name="d_exclusive_output_subtitle">Melewati mixer Windows agar DAC memutar setiap lagu pada sample rate aslinya. Aplikasi lain senyap selama Laya memakai perangkat, dan slider volume Windows tidak berpengaruh.</string>
     <string name="d_match_sample_rate">Samakan sample rate (bit-perfect)</string>
     <string name="d_match_sample_rate_subtitle">Mengubah perangkat output ke sample rate setiap lagu dan mengirim sampel 24-bit, sehingga macOS tidak melakukan resampling. Aplikasi lain juga diputar pada rate itu selama aktif.</string>
+    <string name="d_automix_model">Model Automix</string>
+    <string name="d_karaoke_model">Model karaoke</string>
+    <string name="d_model_missing">Belum diunduh · %1$d MB. Diunduh saat Anda menyalakannya.</string>
+    <string name="d_model_downloading">Mengunduh… %1$d%%</string>
+    <string name="d_model_ready">Sudah diunduh · %1$d MB di perangkat ini</string>
+    <string name="d_model_failed">Gagal mengunduh. Periksa koneksi Anda dan coba lagi.</string>
 </resources>

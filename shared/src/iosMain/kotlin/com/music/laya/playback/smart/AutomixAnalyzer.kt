@@ -1,5 +1,6 @@
 package com.music.laya.playback.smart
 
+import com.music.laya.playback.ModelDownloads
 import com.music.laya.data.settings.AppSettings
 import com.music.laya.data.settings.TrackAnalysisState
 import com.music.laya.platform.ConcurrentMap
@@ -30,7 +31,7 @@ class AutomixAnalyzer(private val scope: CoroutineScope, private val chunkBytesF
     private val store = AnalysisStore {
         (NSSearchPathForDirectoriesInDomains(NSCachesDirectory, NSUserDomainMask, true).first() as String).toPath()
     }
-    private val tracker = BeatTracker({ IosAutomix.native?.modelPath().orEmpty() }, { AppSettings.automixPerformanceMode.value.inferenceThreads })
+    private val tracker = BeatTracker({ ModelDownloads.path(ModelDownloads.BEAT).orEmpty() }, { AppSettings.automixPerformanceMode.value.inferenceThreads })
     private val results = ConcurrentMap<String, TrackAnalysis>()
     private val running = ConcurrentMap<String, Boolean>()
     /** Failed passes so far, and when the last one ended: a failure is usually the network (a dropped or throttled
@@ -56,7 +57,7 @@ class AutomixAnalyzer(private val scope: CoroutineScope, private val chunkBytesF
 
     /** Cheap to call every tick: a track measured, failed or already in flight is a no-op. */
     fun request(trackId: String, source: AnalysisSource, durationSeconds: Double) {
-        if (running[trackId] == true || IosAutomix.native == null) return
+        if (running[trackId] == true || IosAutomix.native == null || !ModelDownloads.ready(ModelDownloads.automix)) return
         results[trackId]?.let { prior ->
             if (prior.isUsable || prior.isTooLong) return
             val (attempts, at) = failures[trackId] ?: return
@@ -177,7 +178,7 @@ class AutomixAnalyzer(private val scope: CoroutineScope, private val chunkBytesF
         val high = VocalModel.highBin
         val started = Clock.System.now()
         val vocal = native.vocalBands(
-            native.vocalModelPath(), AppSettings.automixPerformanceMode.value.inferenceThreads, s.url, s.headers, s.mime,
+            ModelDownloads.path(ModelDownloads.VOCALS).orEmpty(), AppSettings.automixPerformanceMode.value.inferenceThreads, s.url, s.headers, s.mime,
             s.length, chunkBytesFor(s.url), start, seconds, low, high,
         ) ?: return null
         val mix = FloatArray(vocal.count)

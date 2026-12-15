@@ -64,3 +64,6 @@ iosApp/Vendor/*
 
 # graphify (local knowledge graph, rebuild with `graphify update .`)
 graphify-out/
+
+# Model files are downloaded (ModelDownloads), not committed; drop them here to run the model tests.
+/models/

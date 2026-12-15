@@ -314,4 +314,6 @@
     <string name="home_source_youtube">YouTube Music</string>
     <string name="home_source_library">你的音樂庫</string>
     <string name="home_source_spotify">Spotify</string>
+    <string name="karaoke_model_first_use">首次使用，正在下載卡拉 OK 模型（%1$d MB）。準備好後卡拉 OK 會自動開始。</string>
+    <string name="model_failed">下載失敗。請檢查網路連線後重試。</string>
 </resources>

@@ -61,7 +61,7 @@ internal class DesktopTrackAnalyzer(
 
     private val beats by lazy {
         BeatTracker(
-            modelPath = { DesktopAnalysisRuntime.modelPath(BeatTracker.MODEL_ASSET) },
+            modelPath = { requireNotNull(com.music.laya.playback.ModelDownloads.path(com.music.laya.playback.ModelDownloads.BEAT)) { "Automix model not downloaded" } },
             inferenceThreads = { performance().inferenceThreads },
         )
     }
@@ -105,6 +105,8 @@ internal class DesktopTrackAnalyzer(
         val trackId = song.videoId
         if (trackId.isBlank()) return
         if (stopped()) return
+        // Nothing to measure with until Automix's model is downloaded.
+        if (!com.music.laya.playback.ModelDownloads.ready(com.music.laya.playback.ModelDownloads.automix)) return
         if (!DesktopAnalysisRuntime.available) {
             if (warnedNoAnalyser.compareAndSet(false, true)) {
                 DesktopTrackLog.log("automix: this build has no analyser, so nothing will be measured")

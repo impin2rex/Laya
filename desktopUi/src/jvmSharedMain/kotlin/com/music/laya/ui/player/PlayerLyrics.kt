@@ -1,5 +1,6 @@
 package com.music.laya.ui.player
 
+import com.music.laya.playback.ModelDownloads
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
@@ -1644,6 +1645,26 @@ internal fun KaraokeToggleButton(enabled: Boolean) {
         if (on && mono && !announced) PlayerPlatform.host.showMessage(monoMessage)
         announced = on && mono
     }
+    // Switched on before its model is here: say it is being fetched for first use, fill the
+    // ring with how far it has got, and say so if it fails (karaoke switches itself off then).
+    val model by ModelDownloads.karaoke.status.collectAsStateWithLifecycle()
+    val downloaded = (model as? ModelDownloads.State.Downloading)?.fraction
+    val firstUseMessage = stringResource(Res.string.karaoke_model_first_use, ModelDownloads.karaoke.megabytes)
+    val failedMessage = stringResource(Res.string.model_failed)
+    var fetching by remember { mutableStateOf(false) }
+    LaunchedEffect(downloaded != null, model == ModelDownloads.State.Failed) {
+        when {
+            downloaded != null && on && !fetching -> {
+                fetching = true
+                PlayerPlatform.host.showMessage(firstUseMessage)
+            }
+            model == ModelDownloads.State.Failed && fetching -> {
+                fetching = false
+                PlayerPlatform.host.showMessage(failedMessage)
+            }
+            downloaded == null -> fetching = false
+        }
+    }
 
     var expanded by remember { mutableStateOf(false) }
     // Bumped by every touch on the capsule, so it stays up while in use.
@@ -1735,7 +1756,15 @@ internal fun KaraokeToggleButton(enabled: Boolean) {
                 },
             contentAlignment = Alignment.Center,
         ) {
-            if (preparing) {
+            if (preparing && downloaded != null) {
+                CircularProgressIndicator(
+                    progress = { downloaded },
+                    modifier = Modifier.size(31.dp),
+                    color = tint,
+                    strokeWidth = 1.5.dp,
+                    trackColor = tint.copy(alpha = 0.2f),
+                )
+            } else if (preparing) {
                 CircularProgressIndicator(
                     modifier = Modifier.size(31.dp),
                     color = tint,

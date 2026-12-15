@@ -279,6 +279,14 @@ fun TvSettingsScreen(
                 )
             }
             item {
+                TvModelRow(R.string.tv_automix_model, com.music.laya.playback.ModelDownloads.automix, { blurb = it }) {
+                    AppSettings.setSmartFadeEnabled(false)
+                }
+            }
+            item {
+                TvModelRow(R.string.tv_karaoke_model, com.music.laya.playback.ModelDownloads.karaoke, { blurb = it }) {}
+            }
+            item {
                 TvListRow(
                     title = stringResource(R.string.crossfade),
                     value = if (crossfade > 0) stringResource(R.string.tv_seconds_short, crossfade) else stringResource(R.string.off),
@@ -659,3 +667,36 @@ fun TvSettingsScreen(
 
 @Composable
 private fun onOff(value: Boolean) = if (value) stringResource(R.string.tv_on) else stringResource(R.string.off)
+
+/** A downloadable model: select to download, or to delete one that is here (which turns its feature off). */
+@Composable
+private fun TvModelRow(
+    title: Int,
+    pack: com.music.laya.playback.ModelDownloads.Pack,
+    onBlurb: (String) -> Unit,
+    onDeleted: () -> Unit,
+) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val state by pack.status.collectAsState()
+    TvListRow(
+        title = stringResource(title),
+        subtitle = when (val s = state) {
+            com.music.laya.playback.ModelDownloads.State.Missing -> stringResource(R.string.tv_model_missing, pack.megabytes)
+            is com.music.laya.playback.ModelDownloads.State.Downloading ->
+                stringResource(R.string.tv_model_downloading, (s.fraction * 100).toInt())
+            com.music.laya.playback.ModelDownloads.State.Ready -> stringResource(R.string.tv_model_ready, pack.megabytes)
+            com.music.laya.playback.ModelDownloads.State.Failed -> stringResource(R.string.tv_model_failed)
+        },
+        onFocused = { onBlurb(context.getString(R.string.tv_blurb_model)) },
+        onClick = {
+            when (state) {
+                com.music.laya.playback.ModelDownloads.State.Ready -> {
+                    onDeleted()
+                    com.music.laya.playback.ModelDownloads.delete(pack)
+                }
+                is com.music.laya.playback.ModelDownloads.State.Downloading -> Unit
+                else -> com.music.laya.playback.ModelDownloads.download(pack)
+            }
+        },
+    )
+}

@@ -17,8 +17,7 @@ class DesktopBeatModelTest {
             println("analysis library unavailable — skipping")
             return
         }
-        val model = File(DesktopAnalysisRuntime.modelPath(BeatTracker.MODEL_ASSET))
-        assertTrue(model.isFile && model.length() > 0, "the model was not unpacked")
+        val model = File(testBeatModel() ?: return)
 
         val outcome = runCatching {
             val options = OrtSession.SessionOptions().apply {
@@ -36,3 +35,11 @@ class DesktopBeatModelTest {
         )
     }
 }
+
+/**
+ * The beat model for tests, or null to skip: it is downloaded, not in the repo. Put
+ * `beat_this_int8.onnx` (from the `models-v1` release) in a `models/` folder at the repo root.
+ */
+internal fun testBeatModel(): String? =
+    File("../models/${BeatTracker.MODEL_ASSET}").takeIf { it.isFile }?.absolutePath
+        ?: null.also { println("models/${BeatTracker.MODEL_ASSET} not present — skipping") }
