@@ -247,7 +247,6 @@
     <string name="tv_turn_off_app_lock">アプリロックをオフにする</string>
     <string name="tv_turn_off_timer">タイマーをオフにする</string>
     <string name="tv_turn_on">オンにする</string>
-    <string name="tv_tv_app">TVアプリ</string>
     <string name="tv_unlove">お気に入りを解除</string>
     <string name="tv_up_next">次に再生</string>
     <string name="tv_update_available_title">Laya %1$sが利用可能です</string>
@@ -302,4 +301,12 @@
     <string name="tv_blurb_spotify">Spotify のプレイリストをライブラリに、Spotify Canvas を再生中画面の背景に表示し、高評価も同期します。</string>
     <string name="tv_home_section_shown">表示中</string>
     <string name="tv_home_section_hidden">非表示</string>
+    <string name="tv_automix_model">オートミックスのモデル</string>
+    <string name="tv_karaoke_model">カラオケのモデル</string>
+    <string name="tv_model_missing">未ダウンロード · %1$d MB。オンにするとダウンロードされます。</string>
+    <string name="tv_model_downloading">ダウンロード中… %1$d%%</string>
+    <string name="tv_model_ready">ダウンロード済み · このデバイスで %1$d MB を使用</string>
+    <string name="tv_model_failed">ダウンロードできませんでした。接続を確認してもう一度お試しください。</string>
+    <string name="tv_blurb_model">選択するとダウンロードします。ダウンロード済みのモデルを選択すると削除され、その機能はオフになります。</string>
+    <string name="tv_karaoke_model_first_use">初回利用のため、カラオケのモデル（%1$d MB）をダウンロードしています。準備ができるとカラオケが始まります。</string>
 </resources>

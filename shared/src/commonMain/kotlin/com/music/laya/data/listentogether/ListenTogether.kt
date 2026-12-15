@@ -666,7 +666,10 @@ object ListenTogether {
         val normalizedSaved = when (val res = parseAndNormalizeServerUrl(rawSaved)) {
             is ServerUrlValidationResult.Valid -> res.normalizedUrl
             is ServerUrlValidationResult.Invalid -> ""
-        }
+        }.takeUnless { it.equals(defaultServerBase, ignoreCase = true) }.orEmpty()
+        // The built-in server saved as "your own" is no custom server: left set, every official invite asked to
+        // "switch" to the server already in use. Cleared once here for devices that saved it earlier.
+        if (normalizedSaved.isEmpty() && rawSaved.isNotEmpty()) prefs.remove(KEY_SERVER)
         _customServer.value = normalizedSaved
         _effectiveIdleServer.value = if (normalizedSaved.isNotBlank()) {
             normalizedSaved
@@ -736,8 +739,10 @@ object ListenTogether {
             "setCustomServerUrl accepts only canonical URLs produced by parseAndNormalizeServerUrl"
         }
 
-        prefs.putString(KEY_SERVER, normalizedUrl)
-        _customServer.value = normalizedUrl
+        // The built-in server entered by hand is stored as no custom server (see init).
+        val custom = normalizedUrl.takeUnless { it.equals(defaultServerBase, ignoreCase = true) }.orEmpty()
+        if (custom.isEmpty()) prefs.remove(KEY_SERVER) else prefs.putString(KEY_SERVER, custom)
+        _customServer.value = custom
 
         val (job, _) = resolutionMutex.withLock {
             activeResolutionJob?.cancel()
@@ -768,6 +773,23 @@ object ListenTogether {
         if (_state.value.code == null || token == null) return
         if (socketJob?.isActive == true) return
         connect()
+    }
+
+    /** Wakes the socket loop out of its backoff. */
+    private val retryNow = kotlinx.coroutines.channels.Channel<Unit>(kotlinx.coroutines.channels.Channel.CONFLATED)
+
+    /**
+     * The app is back on screen. A socket that died while it was away (an iPhone suspended while paused) is
+     * retried now rather than at the end of a backoff of up to 30s, so a membership the server swept in the
+     * meantime is found out, and the stale member list cleared, as soon as the user looks.
+     */
+    fun onForeground() {
+        if (_state.value.code == null || token == null) return
+        if (socketJob?.isActive == true) {
+            if (_state.value.connection != Connection.LIVE) retryNow.trySend(Unit)
+        } else {
+            connect()
+        }
     }
 
     // ------------------------------------------------------------ joining --
@@ -1224,6 +1246,15 @@ object ListenTogether {
                 session = null
             }
             if (!currentScopeActive()) return
+            // A device away past the server's disconnect grace (an iPhone suspended while paused, say) has had
+            // its slot swept. The server then refuses the socket with a plain HTTP 401/404 before any frame,
+            // so "bye" never arrives: without this the loop dials forever and the member list stays frozen
+            // on whoever was there when the socket died.
+            if (membershipGone(code, held)) {
+                Log.i(TAG, "party membership was swept while away; leaving")
+                scope.launch { leaveParty() }
+                return
+            }
             _state.update { it.copy(connection = Connection.CONNECTING) }
             // The clock is not carried across a gap. Whatever the offset was
             // before the socket died, the only honest thing to say afterwards is
@@ -1233,10 +1264,17 @@ object ListenTogether {
             // Jittered, or every client that lost the socket in the same outage
             // retries at the same instants and a recovering server is hit by the
             // whole crowd at once.
-            delay(backoffMs / 2 + Random.nextLong(backoffMs + 1))
+            kotlinx.coroutines.withTimeoutOrNull(backoffMs / 2 + Random.nextLong(backoffMs + 1)) { retryNow.receive() }
             backoffMs = (backoffMs * 2).coerceAtMost(30_000L)
         }
     }
+
+    /** Whether the server says this device's slot (or the whole party) is gone; false if it can't be asked. */
+    private suspend fun membershipGone(code: String, held: String): Boolean = runCatching {
+        val base = resolveHttpBase(activePartyServerBase ?: effectiveIdleServerBase())
+        val status = http.get("$base/api/parties/$code") { header("Authorization", "Bearer $held") }.status.value
+        status == 401 || status == 404
+    }.getOrDefault(false)
 
     private suspend fun currentScopeActive(): Boolean =
         kotlinx.coroutines.currentCoroutineContext().isActive

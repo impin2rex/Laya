@@ -20,12 +20,6 @@ interface AutomixNative {
     /** Beat This! over [count] mono [DECODE_RATE] Hz samples at [pcm]: mel front end, then the model in chunks. */
     fun beatLogits(modelPath: String, threads: Int, pcm: CPointer<FloatVar>, count: Int): AutomixLogits?
 
-    /** Where the bundled beat model lives on disk. */
-    fun modelPath(): String
-
-    /** Where the bundled open-unmix vocal model lives on disk. */
-    fun vocalModelPath(): String
-
     /**
      * open-unmix over [seconds] of the track from [startSec], decoded as 44.1 kHz stereo: the STFT front end, then the
      * model, handing back only the vocal band's bins ([firstBin] through [lastBin]) of the mix and of the model's vocal

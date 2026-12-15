@@ -864,6 +864,8 @@
     <string name="copy_log">Protokoll kopieren</string>
     <string name="pipeline_track_info">Titelinfo</string>
     <string name="pipeline_source">Quelle</string>
+    <string name="pipeline_upgrade">Upgrade</string>
+    <string name="pipeline_upgrade_not_used">Nicht verwendet: %1$s</string>
     <string name="pipeline_format">Format</string>
     <string name="pipeline_bit_depth">Bittiefe</string>
     <string name="pipeline_sample_rate">Abtastrate</string>
@@ -1102,4 +1104,19 @@
     <string name="delete_spotify_playlist_question">„%1$s“ löschen? Die Playlist wird aus deinem Spotify-Konto entfernt.</string>
     <string name="add_songs">Songs hinzufügen</string>
     <string name="search_for_songs">Nach Songs suchen</string>
+    <string name="preview">Vorschau</string>
+    <string name="preview_subtitle">Vorschauen passend zu deinem Musikgeschmack</string>
+    <string name="preview_play_full">Ganzen Song abspielen</string>
+    <string name="preview_empty">Noch keine Vorschauen. Hör ein paar Songs und schau dann wieder vorbei.</string>
+    <string name="mute">Stummschalten</string>
+    <string name="unmute">Ton an</string>
+    <string name="automix_model">Automix-Modell</string>
+    <string name="karaoke_model">Karaoke-Modell</string>
+    <string name="model_missing">Nicht heruntergeladen · %1$d MB. Wird beim Einschalten heruntergeladen.</string>
+    <string name="model_downloading">Wird heruntergeladen… %1$d %</string>
+    <string name="model_ready">Heruntergeladen · %1$d MB auf diesem Gerät</string>
+    <string name="model_failed">Download fehlgeschlagen. Prüfe deine Verbindung und versuche es erneut.</string>
+    <string name="karaoke_model_first_use">Das Karaoke-Modell (%1$d MB) wird für die erste Nutzung heruntergeladen. Karaoke startet, sobald es bereit ist.</string>
+    <string name="open_supported_links">Unterstützte Links öffnen</string>
+    <string name="open_supported_links_subtitle">YouTube Music- und Spotify-Links in Laya öffnen</string>
 </resources>

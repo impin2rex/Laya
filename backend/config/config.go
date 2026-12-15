@@ -85,8 +85,14 @@ var (
 	MaxMembers           = getInt("JAM_MAX_MEMBERS", 5)
 	StateHeartbeatMs     = getInt("JAM_STATE_HEARTBEAT_MS", 5000)
 	PlayLeadMs           = getInt("JAM_PLAY_LEAD_MS", 350)
-	DisconnectGraceMs    = int64(getInt("JAM_DISCONNECT_GRACE_MS", 45000))
-	EmptyPartyTTLMs      = int64(getInt("JAM_EMPTY_PARTY_TTL_MS", 120000))
+	// ChangeLeadMs is the lead for a seek or a new track: every device has audio to fetch first, where a
+	// resume has it buffered already, and one that cannot be ready in time starts late and is chased by seeks.
+	ChangeLeadMs         = getInt("JAM_CHANGE_LEAD_MS", 1000)
+	// 10 minutes, not 45 s: iOS suspends an app that isn't playing, socket and all, so an iPhone paused in a
+	// party drops off within a minute. Its slot waits for it, and it reconnects the moment it is opened.
+	// Leaving, or the next launch after a quit, still gives the slot back at once.
+	DisconnectGraceMs    = int64(getInt("JAM_DISCONNECT_GRACE_MS", 600000))
+	EmptyPartyTTLMs      = int64(getInt("JAM_EMPTY_PARTY_TTL_MS", 600000))
 	PartyMaxAgeMs        = int64(getInt("JAM_PARTY_MAX_AGE_MS", 12*60*60*1000))
 	ControlRatePerSecond = float64(getInt("JAM_CONTROL_RATE_PER_SECOND", 25))
 	MaxUpcomingQueue     = getInt("JAM_MAX_UPCOMING_QUEUE", 25)

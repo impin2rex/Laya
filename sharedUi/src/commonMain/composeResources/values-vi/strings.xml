@@ -858,6 +858,8 @@
     <string name="copy_log">Sao chép nhật ký</string>
     <string name="pipeline_track_info">Thông tin bản nhạc</string>
     <string name="pipeline_source">Nguồn</string>
+    <string name="pipeline_upgrade">Nâng cấp</string>
+    <string name="pipeline_upgrade_not_used">Không dùng: %1$s</string>
     <string name="pipeline_format">Định dạng</string>
     <string name="pipeline_bit_depth">Độ sâu bit</string>
     <string name="pipeline_sample_rate">Tốc độ lấy mẫu</string>
@@ -1090,4 +1092,19 @@
     <string name="delete_spotify_playlist_question">Xóa “%1$s”? Danh sách sẽ bị xóa khỏi tài khoản Spotify của bạn.</string>
     <string name="add_songs">Thêm bài hát</string>
     <string name="search_for_songs">Tìm bài hát</string>
+    <string name="preview">Xem trước</string>
+    <string name="preview_subtitle">Bản xem trước chọn theo những gì bạn nghe</string>
+    <string name="preview_play_full">Phát cả bài</string>
+    <string name="preview_empty">Chưa có gì để xem trước. Hãy nghe vài bài rồi quay lại.</string>
+    <string name="mute">Tắt tiếng</string>
+    <string name="unmute">Bật tiếng</string>
+    <string name="automix_model">Mô hình Automix</string>
+    <string name="karaoke_model">Mô hình karaoke</string>
+    <string name="model_missing">Chưa tải xuống · %1$d MB. Sẽ tải xuống khi bạn bật.</string>
+    <string name="model_downloading">Đang tải xuống… %1$d%</string>
+    <string name="model_ready">Đã tải xuống · %1$d MB trên thiết bị này</string>
+    <string name="model_failed">Tải xuống không thành công. Hãy kiểm tra kết nối và thử lại.</string>
+    <string name="karaoke_model_first_use">Đang tải mô hình karaoke (%1$d MB) cho lần dùng đầu tiên. Karaoke sẽ bắt đầu khi sẵn sàng.</string>
+    <string name="open_supported_links">Mở liên kết được hỗ trợ</string>
+    <string name="open_supported_links_subtitle">Mở liên kết YouTube Music và Spotify trong Laya</string>
 </resources>

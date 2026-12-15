@@ -93,8 +93,8 @@ verify it there. Nothing above that function would need to move.
   period outlived: all come back through the same path, so a party of five does
   not fill with ghosts of the same five devices.
 - **A dropped socket is not a departure.** The membership survives
-  `JAM_DISCONNECT_GRACE_MS` (default 45 s), which is what makes a tunnel or a
-  screen-off invisible to everyone else.
+  `JAM_DISCONNECT_GRACE_MS` (default 10 min), which is what makes a tunnel, a
+  screen-off or an iPhone suspended while paused invisible to everyone else.
 - **The host is privileged only if it says so.** By default anyone may control
   the music and the role just decides who inherits it, passing on when the host
   leaves rather than ending the party. A host may also set `hostOnlyControl`,
@@ -368,10 +368,11 @@ Every one of these is optional — `config/config.go` carries the same defaults.
 | `JAM_MAX_MEMBERS` | `5` | Devices per party. |
 | `JAM_STATE_HEARTBEAT_MS` | `5000` | How often the truth is re-stated. |
 | `JAM_PLAY_LEAD_MS` | `350` | How far ahead a resume is scheduled. |
+| `JAM_CHANGE_LEAD_MS` | `1000` | How far ahead a seek or a new track is scheduled (audio has to load first). |
 | `JAM_MAX_UPCOMING_QUEUE` | `25` | Maximum upcoming tracks in shared queue. |
 | `JAM_MAX_QUEUE_LENGTH` | `26` | Hard limit on total queue length (`1 + MaxUpcomingQueue`). |
-| `JAM_DISCONNECT_GRACE_MS` | `45000` | How long a lost socket keeps its slot. |
-| `JAM_EMPTY_PARTY_TTL_MS` | `120000` | How long an empty party survives. |
+| `JAM_DISCONNECT_GRACE_MS` | `600000` | How long a lost socket keeps its slot. |
+| `JAM_EMPTY_PARTY_TTL_MS` | `600000` | How long an empty party survives. |
 | `JAM_PARTY_MAX_AGE_MS` | `43200000` | Hard ceiling on a party's life. |
 | `JAM_CONTROL_RATE_PER_SECOND` | `25` | Per-member control ceiling. |
 | `JAM_FRAME_RATE_PER_SECOND` | `30` | Per-member WebSocket frame ceiling, including ping and sync frames. |

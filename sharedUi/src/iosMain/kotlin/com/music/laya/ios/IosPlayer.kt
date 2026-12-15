@@ -245,7 +245,10 @@ class IosPlayer(private val engine: AudioEngine, private val scope: CoroutineSco
         }
         party.start()
         scope.launch { AppSettings.spatialAudio.collect { IosDsp.setSpatial(it) } }
-        scope.launch { AppSettings.playbackSpeed.collect { engine.setSpeed(it) } }
+        // In a party every device runs on the party's clock: no speed change, no skipped silences (Android's
+        // effectivePlaybackSpeed). The listener's settings stay saved and apply again on leaving.
+        val inParty = ListenTogether.state.map { it.inParty }.distinctUntilChanged()
+        scope.launch { combine(AppSettings.playbackSpeed, inParty) { speed, party -> if (party) 1f else speed }.collect { engine.setSpeed(it) } }
         scope.launch {
             combine(AppSettings.crossfadeSeconds, AppSettings.smartFadeEnabled, AppSettings.repeatMode, ListenTogether.state.map { it.inParty }) { _, _, _, _ -> }
                 .collect { syncTransition() }
@@ -254,7 +257,9 @@ class IosPlayer(private val engine: AudioEngine, private val scope: CoroutineSco
         scope.launch { combine(Karaoke.enabled, Karaoke.level) { on, l -> on to l }.collect { (on, l) -> IosDsp.setKaraoke(on, l) } }
         scope.launch { combine(Karaoke.enabled, Karaoke.warm) { on, warm -> on || warm }.distinctUntilChanged().collect { bindKaraoke() } }
         scope.launch {
-            combine(AppSettings.reverbEnabled, Karaoke.enabled, AppSettings.spatialAudio, AppSettings.skipSilence) { r, k, sp, s -> (r || k || sp) to s }
+            combine(AppSettings.reverbEnabled, Karaoke.enabled, AppSettings.spatialAudio, AppSettings.skipSilence, inParty) { r, k, sp, s, party ->
+                (r || k || sp) to (s && !party)
+            }
                 .distinctUntilChanged().collect { (dsp, silence) -> engine.setEffects(dsp, silence) }
         }
         scope.launch {
@@ -632,6 +637,8 @@ class IosPlayer(private val engine: AudioEngine, private val scope: CoroutineSco
     internal fun partyPause() = pauseOut()
     internal fun partyResume() { if (pendingMs != null) start(index, pendingMs ?: 0) else resumeOut() }
     internal fun partySeek(ms: Long) = rawSeek(ms)
+    /** Listen Together's speed nudge (PartyDriftCorrector.rate); the listener's own speed is 1 in a party. */
+    internal fun partyRate(rate: Float) = engine.setSpeed(rate)
 
     /** Puts the party's running order on this device and starts the track at [at]. */
     internal fun partyLoad(tracks: List<PartyTrack>, at: Int) {
@@ -930,14 +937,23 @@ class IosPlayer(private val engine: AudioEngine, private val scope: CoroutineSco
     private suspend fun swapIn(song: Song, better: SourceStream, current: StreamFormat?): Opened? {
         if (this.song?.videoId != song.videoId) return null
         if (!SourceResolver.worthSwapping(better.format, current)) return null
-        if (!SourceResolver.sameRecordingAs(better.durationSec, durationMs.takeIf { it > 0 }?.let { (it / 1000).toInt() })) return null
+        val playingSec = durationMs.takeIf { it > 0 }?.let { (it / 1000).toInt() }
+        if (!SourceResolver.sameRecordingAs(better.durationSec, playingSec)) {
+            val copySec = better.durationSec
+            if (copySec != null && playingSec != null) NerdStats.noteDurationMiss(song.videoId, sourceNameOf(better), copySec, playingSec)
+            return null
+        }
         if (durationMs - position.positionMs < UPGRADE_MIN_REMAINING_MS) return null
         val opened = withContext(ioDispatcher) { fromSource(better) }
         if (this.song?.videoId != song.videoId) return null
         hand(song, opened, next = false, swap = true) // the engine crossfades it in at the position it has reached
+        NerdStats.clearUpgradeMiss(song.videoId)
         preResolveNext() // the swap dropped the engine's queued item
         return opened
     }
+
+    private fun sourceNameOf(stream: SourceStream): String =
+        stream.sourceConfigId?.let { SourceRegistry.config(it)?.displayName } ?: "Source"
 
     /** What the engine was last handed for the playing track — the copy a switch away keeps. */
     private var playingOpened: Pair<String, Opened>? = null
@@ -974,11 +990,16 @@ class IosPlayer(private val engine: AudioEngine, private val scope: CoroutineSco
         scope.launch {
             val ok = try {
                 playingOpened?.takeIf { it.first == s.videoId }?.let { versionOpened[s.videoId] = it.second }
-                val o = versionOpened[swapped.videoId] ?: withContext(ioDispatcher) { youtube(swapped.videoId) }
+                val kept = versionOpened[swapped.videoId]
+                val o = kept ?: withContext(ioDispatcher) {
+                    if (swapped.isVideo) youtube(swapped.videoId) else open(swapped, patient = false)
+                }
                 if (song?.videoId != s.videoId || index != at) return@launch onDone(false)
                 PlaybackTracker.onVersionSwapped(s, swapped)
                 queue = queue.toMutableList().also { it[at] = swapped }
+                NerdStats.onTrackTransition(swapped.videoId)
                 hand(swapped, o, next = false, swap = true)
+                if (kept == null && !swapped.isVideo) watchUpgrade(swapped, o)
                 announce()
                 preResolveNext() // the swap dropped the engine's queued item
                 IosPlayerStore.saveQueue(queue, index)
@@ -993,6 +1014,17 @@ class IosPlayer(private val engine: AudioEngine, private val scope: CoroutineSco
             }
             onDone(ok)
         }
+    }
+
+    /**
+     * The playhead for Listen Together: read live off the engine, as Android reads ExoPlayer, falling back to the last
+     * report run on by the time since (while casting, mid-hand-over, or a seek still landing).
+     */
+    internal fun partyPositionMs(): Long {
+        if (!IosCast.active && pendingMs == null) engine.currentPositionMs().takeIf { it >= 0 }?.let { return it }
+        return com.music.laya.playback.PartySyncLogic.livePositionMs(
+            position.positionMs, position.sampledAtNanos, com.music.laya.platform.nanoTime(), isPlaying,
+        )
     }
 
     /** Where the audio is now — the last reading run on by the time since while it plays — for the music video to follow. */
@@ -1048,7 +1080,12 @@ class IosPlayer(private val engine: AudioEngine, private val scope: CoroutineSco
                 NerdStats.onLosslessRaceEnd(s.videoId)
                 if (song?.videoId != s.videoId) return@launch
                 if (durationMs - position.positionMs < UPGRADE_MIN_REMAINING_MS) return@launch
-                if (better == null || !SourceResolver.sameRecordingAs(better.durationSec, durationMs.takeIf { it > 0 }?.let { (it / 1000).toInt() })) {
+                val playingSec = durationMs.takeIf { it > 0 }?.let { (it / 1000).toInt() }
+                val betterSec = better?.durationSec
+                if (better != null && betterSec != null && playingSec != null && !SourceResolver.sameRecordingAs(betterSec, playingSec)) {
+                    NerdStats.noteDurationMiss(s.videoId, sourceNameOf(better), betterSec, playingSec)
+                }
+                if (better == null || !SourceResolver.sameRecordingAs(better.durationSec, playingSec)) {
                     IosPlayerHost.showMessage(Res.string.no_better_copy, s.title)
                     return@launch
                 }
@@ -1108,6 +1145,31 @@ class IosPlayer(private val engine: AudioEngine, private val scope: CoroutineSco
         // URL is a list row's thumbnail (often 60 or 120 px) and came out blurred there (#27).
         song?.let { engine.setNowPlaying(it.title, it.artist, it.albumName, it.artworkAt(LOCK_SCREEN_ART_PX) ?: it.thumbnailUrl) }
         engine.setQueueCapabilities(hasNext, hasPrevious)
+        song?.let(::announceAnimatedArtwork)
+    }
+
+    private var animatedArtworkJob: Job? = null
+
+    /**
+     * The track's animated cover for the lock screen (#90), under the same rules as the player's: the setting on, and
+     * not on mobile data unless that is allowed too. iOS takes only a file, so the clip is the one kept on disk for the
+     * player ([IosClipCache]), fetched once if it isn't there yet. Apple, Tidal or Community motion art, never a
+     * Spotify Canvas: see [com.music.laya.data.canvas.CanvasRepository.lockScreenCanvasFor].
+     */
+    private fun announceAnimatedArtwork(track: Song) {
+        animatedArtworkJob?.cancel()
+        val allowed = AppSettings.animatedCanvas.value &&
+            (AppSettings.meteredConnection.value != true || AppSettings.canvasOverCellular.value)
+        if (!allowed) return
+        animatedArtworkJob = scope.launch {
+            val file = withContext(Dispatchers.Default) {
+                val canvas = com.music.laya.data.canvas.CanvasRepository.lockScreenCanvasFor(track) ?: return@withContext null
+                // The tall rendition where Apple has one: the iPhone's lock screen takes only 3:4 (#90).
+                val url = canvas.tallUrl ?: canvas.url
+                url.takeIf { it.startsWith("file:") } ?: IosClipCache.fileFor(url)
+            } ?: return@launch
+            if (song?.videoId == track.videoId) engine.setAnimatedArtwork(track.title, file)
+        }
     }
 
     /** Hands the tap the neural vocal of the track playing (Android's bindKaraoke), or nothing to stay on classic. */
@@ -1346,8 +1408,11 @@ class IosPlayer(private val engine: AudioEngine, private val scope: CoroutineSco
     override fun onEnded() {
         if (IosCast.active) return
         if (sleepAfterTrack) { cancelSleep(); isPlaying = false; PlaybackTracker.onPlaybackFinished(trackedSec); IosScrobbler.onStopped(); return }
+        val ended = song?.videoId
+        // In a party another device may already have moved everyone on: follow it, don't race it.
+        if (party.followsPartyAfter(ended)) return
         autoNext().let { if (it >= 0) start(it) else { isPlaying = false; PlaybackTracker.onPlaybackFinished(trackedSec); IosScrobbler.onStopped() } }
-        party.onLocalIntent()
+        party.onLocalIntent(endedVideoId = ended)
     }
 
     override fun onAdvancedToNext() {
@@ -1355,6 +1420,7 @@ class IosPlayer(private val engine: AudioEngine, private val scope: CoroutineSco
         ListeningRecorder.onStopped()
         PlaybackTracker.onTrackChanged(trackedSec)
         trackedSec = 0
+        val ended = song?.videoId
         index = preloaded
         if (sleepAfterTrack) { cancelSleep(); engine.pause() }
         NerdStats.onTrackTransition(song?.videoId)
@@ -1373,7 +1439,7 @@ class IosPlayer(private val engine: AudioEngine, private val scope: CoroutineSco
         announce()
         preResolveNext()
         topUpAutoplay()
-        party.onLocalIntent()
+        party.onLocalIntent(endedVideoId = ended)
     }
 
     override fun onError(message: String, httpStatus: Int) {

@@ -870,6 +870,8 @@
     <string name="copy_log">Copy log</string>
     <string name="pipeline_track_info">Track Info</string>
     <string name="pipeline_source">Source</string>
+    <string name="pipeline_upgrade">Upgrade</string>
+    <string name="pipeline_upgrade_not_used">Not used: %1$s</string>
     <string name="pipeline_format">Format</string>
     <string name="pipeline_bit_depth">Bit Depth</string>
     <string name="pipeline_sample_rate">Sample Rate</string>
@@ -1104,4 +1106,19 @@
     <string name="delete_spotify_playlist_question">Delete “%1$s”? It will be removed from your Spotify account.</string>
     <string name="add_songs">Add songs</string>
     <string name="search_for_songs">Search for songs</string>
+    <string name="preview">Preview</string>
+    <string name="preview_subtitle">Previews picked from your listening</string>
+    <string name="preview_play_full">Play full song</string>
+    <string name="preview_empty">Nothing to preview yet. Play a few songs and come back.</string>
+    <string name="mute">Mute</string>
+    <string name="unmute">Unmute</string>
+    <string name="automix_model">Automix model</string>
+    <string name="karaoke_model">Karaoke model</string>
+    <string name="model_missing">Not downloaded · %1$d MB. Downloads when you turn it on.</string>
+    <string name="model_downloading">Downloading… %1$d%</string>
+    <string name="model_ready">Downloaded · %1$d MB on this device</string>
+    <string name="model_failed">Download failed. Check your connection and try again.</string>
+    <string name="karaoke_model_first_use">Downloading the karaoke model (%1$d MB) for first use. Karaoke starts when it's ready.</string>
+    <string name="open_supported_links">Open supported links</string>
+    <string name="open_supported_links_subtitle">Open YouTube Music and Spotify links in Laya</string>
 </resources>

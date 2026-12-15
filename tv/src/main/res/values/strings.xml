@@ -247,7 +247,6 @@
     <string name="tv_turn_off_app_lock">Turn Off App Lock</string>
     <string name="tv_turn_off_timer">Turn Off Timer</string>
     <string name="tv_turn_on">Turn On</string>
-    <string name="tv_tv_app">TV App</string>
     <string name="tv_unlove">Unlove</string>
     <string name="tv_up_next">Up Next</string>
     <string name="tv_update_available_title">Laya %1$s Is Available</string>
@@ -303,4 +302,12 @@
     <string name="tv_blurb_spotify">Your Spotify playlists in Library, Spotify Canvas behind Now Playing, and likes kept in step.</string>
     <string name="tv_home_section_shown">Shown</string>
     <string name="tv_home_section_hidden">Hidden</string>
+    <string name="tv_automix_model">Automix model</string>
+    <string name="tv_karaoke_model">Karaoke model</string>
+    <string name="tv_model_missing">Not downloaded · %1$d MB. Downloads when you turn it on.</string>
+    <string name="tv_model_downloading">Downloading… %1$d%%</string>
+    <string name="tv_model_ready">Downloaded · %1$d MB on this device</string>
+    <string name="tv_model_failed">Download failed. Check your connection and try again.</string>
+    <string name="tv_blurb_model">Select to download. Selecting a downloaded model deletes it and turns its feature off.</string>
+    <string name="tv_karaoke_model_first_use">Downloading the karaoke model (%1$d MB) for first use. Karaoke starts when it\'s ready.</string>
 </resources>

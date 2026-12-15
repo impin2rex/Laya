@@ -193,4 +193,20 @@
     <string name="search_source_youtube">YouTube</string>
     <string name="search_source_addons">Addon</string>
     <string name="search_addons_none">Chưa bật addon nào. Hãy thêm một addon trong Cài đặt → Nguồn.</string>
+    <string name="d_bit_perfect">Bit-perfect · không chuyển đổi</string>
+    <string name="d_system_mixer">Bộ trộn hệ thống</string>
+    <string name="d_windows_mixer_converts">Windows chuyển sang định dạng trộn của nó</string>
+    <string name="d_bit_perfect_output">Bit-perfect</string>
+    <string name="d_yes">Có</string>
+    <string name="d_bit_perfect_dsp_active">Không · âm lượng hoặc hiệu ứng làm thay đổi mẫu</string>
+    <string name="d_exclusive_output">Chế độ độc quyền (bit-perfect)</string>
+    <string name="d_exclusive_output_subtitle">Bỏ qua bộ trộn của Windows để DAC phát mỗi bài ở tần số lấy mẫu gốc của nó. Các ứng dụng khác sẽ im lặng khi Laya giữ thiết bị, và thanh âm lượng của Windows không có tác dụng.</string>
+    <string name="d_match_sample_rate">Khớp tần số lấy mẫu (bit-perfect)</string>
+    <string name="d_match_sample_rate_subtitle">Chuyển thiết bị đầu ra sang tần số lấy mẫu của từng bài và gửi mẫu 24-bit, để macOS không lấy mẫu lại. Các ứng dụng khác cũng phát ở tần số đó khi tùy chọn này được bật.</string>
+    <string name="d_automix_model">Mô hình Automix</string>
+    <string name="d_karaoke_model">Mô hình karaoke</string>
+    <string name="d_model_missing">Chưa tải xuống · %1$d MB. Sẽ tải xuống khi bạn bật.</string>
+    <string name="d_model_downloading">Đang tải xuống… %1$d%%</string>
+    <string name="d_model_ready">Đã tải xuống · %1$d MB trên thiết bị này</string>
+    <string name="d_model_failed">Tải xuống không thành công. Hãy kiểm tra kết nối và thử lại.</string>
 </resources>

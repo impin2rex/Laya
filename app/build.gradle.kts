@@ -101,6 +101,20 @@ android {
         // the same GitHub release, told apart by file name. See
         // AppUpdateChecker.apkAssetUrl.
         buildConfigField("String", "UPDATE_APK_KIND", "\"android\"")
+        val nightlyUrl: String = (
+            localProps.getProperty("NIGHTLY_URL")
+                ?: System.getenv("NIGHTLY_URL")
+                ?: ""
+            ).trim().trimEnd('/')
+        buildConfigField(
+            "String",
+            "NIGHTLY_URL",
+            "\"${nightlyUrl.replace("\\", "\\\\").replace("\"", "\\\"")}\"",
+        )
+        val nightlyToken = (localProps.getProperty("NIGHTLY_TOKEN") ?: System.getenv("NIGHTLY_TOKEN") ?: "").trim()
+        buildConfigField("String", "NIGHTLY_TOKEN", "\"${nightlyToken.replace("\\", "\\\\").replace("\"", "\\\"")}\"")
+        val nightlyUa = (localProps.getProperty("NIGHTLY_UA") ?: System.getenv("NIGHTLY_UA") ?: "").trim()
+        buildConfigField("String", "NIGHTLY_UA", "\"${nightlyUa.replace("\\", "\\\\").replace("\"", "\\\"")}\"")
     }
 
     splits {
@@ -344,6 +358,12 @@ dependencies {
     // ---- Frosted glass / progressive blur (Telegram-style bars) ----
     implementation("dev.chrisbanes.haze:haze:1.3.1")
     implementation("dev.chrisbanes.haze:haze-materials:1.3.1")
+
+    // ---- WebView document-start scripts (Spotify token harvest) ----
+    // WebViewCompat.addDocumentStartJavaScript: the hook must be in before the web player's own bundle asks for
+    // its token, as iOS's WKUserScript at document start is. evaluateJavascript from onPageStarted raced it and
+    // often missed, leaving the canvas to wait out the 20 s harvest timeout.
+    implementation("androidx.webkit:webkit:1.12.1")
 
     // ---- QR encoding, for the party invite ----
     // `core` only: the `android-core`/`zxing-android-embedded` artifacts bring

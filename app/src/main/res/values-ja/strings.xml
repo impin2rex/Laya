@@ -1169,6 +1169,8 @@
     <string name="pipeline_output_device">出力デバイス</string>
 
     <string name="pipeline_source">ソース</string>
+    <string name="pipeline_upgrade">アップグレード</string>
+    <string name="pipeline_upgrade_not_used">未使用: %1$s</string>
 
     <string name="pipeline_format">フォーマット</string>
 
@@ -1458,4 +1460,7 @@
     <string name="crop_photo">写真を切り抜く</string>
     <string name="add_songs">曲を追加</string>
     <string name="search_for_songs">曲を検索</string>
+    <string name="tile_playback">再生または一時停止</string>
+    <string name="tile_playing">再生中</string>
+    <string name="tile_paused">一時停止中</string>
 </resources>

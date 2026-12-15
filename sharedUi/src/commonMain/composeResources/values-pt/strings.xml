@@ -864,6 +864,8 @@
     <string name="copy_log">Copiar log</string>
     <string name="pipeline_track_info">Informações da faixa</string>
     <string name="pipeline_source">Origem</string>
+    <string name="pipeline_upgrade">Melhoria</string>
+    <string name="pipeline_upgrade_not_used">Não usada: %1$s</string>
     <string name="pipeline_format">Formato</string>
     <string name="pipeline_bit_depth">Profundidade de bits</string>
     <string name="pipeline_sample_rate">Taxa de amostragem</string>
@@ -1102,4 +1104,19 @@
     <string name="delete_spotify_playlist_question">Excluir “%1$s”? Ela será removida da sua conta do Spotify.</string>
     <string name="add_songs">Adicionar músicas</string>
     <string name="search_for_songs">Buscar músicas</string>
+    <string name="preview">Prévia</string>
+    <string name="preview_subtitle">Prévias escolhidas a partir do que você ouve</string>
+    <string name="preview_play_full">Tocar música completa</string>
+    <string name="preview_empty">Nada para prévia ainda. Ouça algumas músicas e volte.</string>
+    <string name="mute">Silenciar</string>
+    <string name="unmute">Ativar som</string>
+    <string name="automix_model">Modelo do Automix</string>
+    <string name="karaoke_model">Modelo de karaokê</string>
+    <string name="model_missing">Não baixado · %1$d MB. É baixado quando você ativa.</string>
+    <string name="model_downloading">Baixando… %1$d%</string>
+    <string name="model_ready">Baixado · %1$d MB neste dispositivo</string>
+    <string name="model_failed">Falha no download. Verifique sua conexão e tente novamente.</string>
+    <string name="karaoke_model_first_use">Baixando o modelo de karaokê (%1$d MB) para o primeiro uso. O karaokê começa quando estiver pronto.</string>
+    <string name="open_supported_links">Abrir links compatíveis</string>
+    <string name="open_supported_links_subtitle">Abrir links do YouTube Music e do Spotify no Laya</string>
 </resources>

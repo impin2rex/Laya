@@ -994,6 +994,8 @@
     <string name="pipeline_output_device">อุปกรณ์เอาต์พุต</string>
 
     <string name="pipeline_source">แหล่งที่มา</string>
+    <string name="pipeline_upgrade">อัปเกรด</string>
+    <string name="pipeline_upgrade_not_used">ไม่ได้ใช้: %1$s</string>
 
     <string name="pipeline_format">รูปแบบ</string>
 
@@ -1463,4 +1465,7 @@
     <string name="crop_photo">ครอบตัดรูป</string>
     <string name="add_songs">เพิ่มเพลง</string>
     <string name="search_for_songs">ค้นหาเพลง</string>
+    <string name="tile_playback">เล่นหรือหยุดชั่วคราว</string>
+    <string name="tile_playing">กำลังเล่น</string>
+    <string name="tile_paused">หยุดชั่วคราว</string>
 </resources>

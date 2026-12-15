@@ -98,7 +98,10 @@ fun TvHomeScreen(
     val spotifyCharts by SpotifyHomeFeed.charts.collectAsState()
     val spotifyHome by SpotifyHomeFeed.sections.collectAsState()
     val libraryForPlaylists by viewModel.library.collectAsState()
-    LaunchedEffect(spotifyConnected) { SpotifyHomeFeed.refresh(spotifyConnected) }
+    // Asked again each time Home's feed finishes loading: the TV has no pull to refresh, so a
+    // reload of the feed is the refresh, and Spotify's rows aren't part of YouTube's feed.
+    val homeLoading = homeState is UiState.Loading
+    LaunchedEffect(spotifyConnected, homeLoading) { if (!homeLoading) SpotifyHomeFeed.refresh(spotifyConnected) }
     val yourPlaylistsTitle = stringResource(R.string.home_your_playlists)
     val chartsTitle = stringResource(R.string.home_spotify_charts)
     val fullFeed = (homeState as? UiState.Success)?.data?.withLayaSections(

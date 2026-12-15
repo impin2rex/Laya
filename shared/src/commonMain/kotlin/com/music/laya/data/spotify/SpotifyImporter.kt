@@ -29,6 +29,9 @@ import kotlin.concurrent.atomics.AtomicInt
 data class SpotifyImportTrack(
     val title: String,
     val artist: String,
+    /** Spotify's track id and length, when the embed page gives them (it does for playlist rows). */
+    val id: String? = null,
+    val durationMs: Int = 0,
 )
 
 /** The result of fetching and resolving a Spotify playlist's tracks. */
@@ -81,30 +84,7 @@ object SpotifyImporter {
      */
     suspend fun fetchPlaylistTracks(playlistId: String): Pair<String, List<SpotifyImportTrack>> =
         withContext(ioDispatcher) {
-            val url = "https://open.spotify.com/embed/playlist/$playlistId"
-            val html = NetHttp.execute(HttpRequest(url, headers = mapOf("User-Agent" to USER_AGENT))).let { response ->
-                val body = response.text()
-                if (!response.isSuccessful || body.isBlank()) {
-                    error("Failed to load Spotify playlist (HTTP ${response.code})")
-                }
-                body
-            }
-
-            // Extract <script id="__NEXT_DATA__" type="application/json">...</script>
-            val scriptRegex = Regex("""<script id="__NEXT_DATA__" type="application/json">(.*?)</script>""", RegexOption.DOT_MATCHES_ALL)
-            val match = scriptRegex.find(html)
-                ?: error("Could not parse Spotify playlist metadata. Make sure the playlist is public.")
-
-            val jsonString = match.groupValues[1]
-            val root = json.parseToJsonElement(jsonString).jsonObject
-
-            val props = root["props"]?.jsonObject
-                ?.get("pageProps")?.jsonObject
-            val stateData = props?.get("state")?.jsonObject
-                ?.get("data")?.jsonObject
-                ?.get("entity")?.jsonObject
-                ?: props?.get("entity")?.jsonObject
-                ?: error("Spotify playlist entity missing or private")
+            val (props, stateData) = embedEntity("playlist", playlistId)
 
             val playlistTitle = stateData["name"]?.jsonPrimitive?.content
                 ?: stateData["title"]?.jsonPrimitive?.content
@@ -126,7 +106,14 @@ object SpotifyImporter {
                     }
                     ?: ""
                 if (title.isNotBlank()) {
-                    tracks.add(SpotifyImportTrack(title = title.trim(), artist = subtitle.trim()))
+                    tracks.add(
+                        SpotifyImportTrack(
+                            title = title.trim(),
+                            artist = subtitle.trim(),
+                            id = obj["uri"]?.jsonPrimitive?.content?.takeIf { it.startsWith("spotify:track:") }?.substringAfterLast(':'),
+                            durationMs = obj["duration"]?.jsonPrimitive?.content?.toIntOrNull() ?: 0,
+                        ),
+                    )
                 }
             }
 
@@ -151,6 +138,53 @@ object SpotifyImporter {
 
             Pair(playlistTitle, tracks)
         }
+
+    /**
+     * A public Spotify page's `__NEXT_DATA__`: its page props and the entity (playlist, track…) it shows.
+     * Read off the embed page, which needs no sign-in.
+     */
+    private suspend fun embedEntity(kind: String, id: String): Pair<JsonObject?, JsonObject> {
+        val response = NetHttp.execute(
+            HttpRequest("https://open.spotify.com/embed/$kind/$id", headers = mapOf("User-Agent" to USER_AGENT)),
+        )
+        val html = response.text()
+        if (!response.isSuccessful || html.isBlank()) error("Failed to load Spotify $kind (HTTP ${response.code})")
+        val match = Regex("""<script id="__NEXT_DATA__" type="application/json">(.*?)</script>""", RegexOption.DOT_MATCHES_ALL)
+            .find(html) ?: error("Could not parse Spotify $kind metadata. Make sure it is public.")
+        val props = json.parseToJsonElement(match.groupValues[1]).jsonObject["props"]?.jsonObject?.get("pageProps")?.jsonObject
+        val entity = props?.get("state")?.jsonObject?.get("data")?.jsonObject?.get("entity")?.jsonObject
+            ?: props?.get("entity")?.jsonObject
+            ?: error("Spotify $kind entity missing or private")
+        return props to entity
+    }
+
+    /** A Spotify track's name, artists and length, from its public embed page (no sign-in), for matching. */
+    suspend fun fetchTrack(trackId: String): SpotifyTrack = withContext(ioDispatcher) {
+        val (_, entity) = embedEntity("track", trackId)
+        val title = (entity["name"] ?: entity["title"])?.jsonPrimitive?.content?.trim()
+            ?.takeIf { it.isNotEmpty() } ?: error("Spotify track has no title")
+        val artist = (entity["artists"] as? JsonArray)
+            ?.mapNotNull { (it as? JsonObject)?.get("name")?.jsonPrimitive?.content }
+            ?.joinToString(", ")
+            ?: entity["subtitle"]?.jsonPrimitive?.content.orEmpty()
+        SpotifyTrack(
+            id = trackId,
+            title = title,
+            artist = artist.trim(),
+            album = null,
+            durationMs = entity["duration"]?.jsonPrimitive?.content?.toIntOrNull() ?: 0,
+            imageUrl = null,
+        )
+    }
+
+    /** A public Spotify page's title and cover from oEmbed: one small JSON read, no sign-in. */
+    suspend fun oEmbed(kind: String, id: String): Pair<String?, String?> = withContext(ioDispatcher) {
+        runCatching {
+            val url = "https://open.spotify.com/oembed?url=https://open.spotify.com/$kind/$id"
+            val root = json.parseToJsonElement(NetHttp.execute(HttpRequest(url)).text()).jsonObject
+            root["title"]?.jsonPrimitive?.content to root["thumbnail_url"]?.jsonPrimitive?.content
+        }.getOrDefault(null to null)
+    }
 
     /**
      * The YouTube Music song that is [track], or null if there is none: the

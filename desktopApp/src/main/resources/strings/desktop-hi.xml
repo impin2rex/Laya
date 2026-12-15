@@ -195,4 +195,20 @@
     <string name="search_source_youtube">YouTube</string>
     <string name="search_source_addons">ऐडऑन</string>
     <string name="search_addons_none">कोई ऐडऑन चालू नहीं है। सेटिंग → स्रोत में जाकर एक जोड़ें।</string>
+    <string name="d_bit_perfect">Bit-perfect · कोई रूपांतरण नहीं</string>
+    <string name="d_system_mixer">सिस्टम मिक्सर</string>
+    <string name="d_windows_mixer_converts">Windows अपने मिक्स फ़ॉर्मैट में बदलता है</string>
+    <string name="d_bit_perfect_output">Bit-perfect</string>
+    <string name="d_yes">हाँ</string>
+    <string name="d_bit_perfect_dsp_active">नहीं · वॉल्यूम या इफ़ेक्ट सैंपल बदलते हैं</string>
+    <string name="d_exclusive_output">एक्सक्लूसिव मोड (bit-perfect)</string>
+    <string name="d_exclusive_output_subtitle">Windows मिक्सर को बायपास करता है ताकि आपका DAC हर ट्रैक को उसकी अपनी सैंपल रेट पर चलाए। जब तक Laya डिवाइस इस्तेमाल कर रहा है, दूसरे ऐप्स की आवाज़ बंद रहती है और Windows वॉल्यूम स्लाइडर काम नहीं करता।</string>
+    <string name="d_match_sample_rate">सैंपल रेट मिलाएँ (bit-perfect)</string>
+    <string name="d_match_sample_rate_subtitle">आउटपुट डिवाइस को हर ट्रैक की अपनी सैंपल रेट पर बदलता है और 24-बिट सैंपल भेजता है, ताकि macOS री-सैंपल न करे। सेट रहने तक दूसरे ऐप्स भी उसी रेट पर चलते हैं।</string>
+    <string name="d_automix_model">ऑटोमिक्स मॉडल</string>
+    <string name="d_karaoke_model">कराओके मॉडल</string>
+    <string name="d_model_missing">डाउनलोड नहीं हुआ · %1$d MB. चालू करने पर डाउनलोड होगा।</string>
+    <string name="d_model_downloading">डाउनलोड हो रहा है… %1$d%%</string>
+    <string name="d_model_ready">डाउनलोड हो गया · इस डिवाइस पर %1$d MB</string>
+    <string name="d_model_failed">डाउनलोड नहीं हो सका। अपना कनेक्शन जाँचें और फिर से कोशिश करें।</string>
 </resources>

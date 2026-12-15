@@ -315,4 +315,6 @@
     <string name="home_source_youtube">YouTube Music</string>
     <string name="home_source_library">आपकी लाइब्रेरी</string>
     <string name="home_source_spotify">Spotify</string>
+    <string name="karaoke_model_first_use">पहली बार इस्तेमाल के लिए कराओके मॉडल (%1$d MB) डाउनलोड हो रहा है। तैयार होते ही कराओके शुरू हो जाएगा।</string>
+    <string name="model_failed">डाउनलोड नहीं हो सका। अपना कनेक्शन जाँचें और फिर से कोशिश करें।</string>
 </resources>

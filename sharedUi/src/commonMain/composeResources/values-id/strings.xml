@@ -858,6 +858,8 @@
     <string name="copy_log">Salin log</string>
     <string name="pipeline_track_info">Info trek</string>
     <string name="pipeline_source">Sumber</string>
+    <string name="pipeline_upgrade">Peningkatan</string>
+    <string name="pipeline_upgrade_not_used">Tidak dipakai: %1$s</string>
     <string name="pipeline_format">Format</string>
     <string name="pipeline_bit_depth">Kedalaman bit</string>
     <string name="pipeline_sample_rate">Laju sampel</string>
@@ -1090,4 +1092,19 @@
     <string name="delete_spotify_playlist_question">Hapus “%1$s”? Playlist ini akan dihapus dari akun Spotify kamu.</string>
     <string name="add_songs">Tambah lagu</string>
     <string name="search_for_songs">Cari lagu</string>
+    <string name="preview">Pratinjau</string>
+    <string name="preview_subtitle">Pratinjau pilihan dari yang kamu dengarkan</string>
+    <string name="preview_play_full">Putar lagu lengkap</string>
+    <string name="preview_empty">Belum ada yang bisa dipratinjau. Putar beberapa lagu lalu kembali lagi.</string>
+    <string name="mute">Bisukan</string>
+    <string name="unmute">Bunyikan</string>
+    <string name="automix_model">Model Automix</string>
+    <string name="karaoke_model">Model karaoke</string>
+    <string name="model_missing">Belum diunduh · %1$d MB. Diunduh saat Anda menyalakannya.</string>
+    <string name="model_downloading">Mengunduh… %1$d%</string>
+    <string name="model_ready">Sudah diunduh · %1$d MB di perangkat ini</string>
+    <string name="model_failed">Gagal mengunduh. Periksa koneksi Anda dan coba lagi.</string>
+    <string name="karaoke_model_first_use">Mengunduh model karaoke (%1$d MB) untuk penggunaan pertama. Karaoke dimulai saat sudah siap.</string>
+    <string name="open_supported_links">Buka link yang didukung</string>
+    <string name="open_supported_links_subtitle">Buka link YouTube Music dan Spotify di Laya</string>
 </resources>

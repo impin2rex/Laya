@@ -29,6 +29,10 @@ data class CanvasArtwork(
     val artist: String? = null,
     val album: String? = null,
     val source: CanvasSource = CanvasSource.OTHER,
+    /** Where in the clip to start, and loop back to: past a music video's intro, in Preview. */
+    val startMs: Long = 0,
+    /** Apple's 3:4 rendition of the same motion art: the only shape the iPhone's lock screen takes (#90). */
+    val tallUrl: String? = null,
 ) {
     /**
      * Whether this clip really belongs to the track we asked about.
@@ -43,7 +47,8 @@ data class CanvasArtwork(
      */
     fun matches(wantTitle: String, wantArtist: String, wantAlbum: String?): Boolean {
         val titleOk = title == null || wantTitle.isBlank() ||
-            title.normalizeForMatch() == wantTitle.normalizeForMatch()
+            title.normalizeForMatch() == wantTitle.normalizeForMatch() ||
+            title.bareTitle().let { it.isNotEmpty() && it == wantTitle.bareTitle() }
 
         val titleArtists = splitArtists(wantArtist)
         val ourArtists = splitArtists(artist.orEmpty())
@@ -70,6 +75,15 @@ fun String.normalizeForMatch(): String =
         .replace(Regex("[^a-z0-9\\s]"), " ")
         .replace(Regex("\\s+"), " ")
         .trim()
+
+/**
+ * A title without its bracketed parts. Services annotate one release differently: YouTube's
+ * `Chann (Ranjha Jogiya [From "Udta Teer"])` is Apple's `Chann (From "Udta Teer")`.
+ */
+fun String.bareTitle(): String =
+    replace(Regex("[(\\[][^()\\[\\]]*[)\\]]"), " ")
+        .replace(Regex("[(\\[][^()\\[\\]]*[)\\]]"), " ")
+        .normalizeForMatch()
 
 /**
  * One credit string into its individual artists. Every service picks its own

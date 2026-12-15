@@ -17,7 +17,8 @@ internal object DesktopWindowsAudio {
                 .isSuccess
     }
 
-    fun open(device: String, format: DesktopPcmFormat): Result<Int> = runCatching {
+    /** [exclusive] tries WASAPI exclusive first and falls back to shared mode on its own. */
+    fun open(device: String, format: DesktopPcmFormat, exclusive: Boolean = false): Result<Int> = runCatching {
         check(available) { "native Windows audio is unavailable" }
         val bytes = nativeOpen(
             device,
@@ -25,6 +26,7 @@ internal object DesktopWindowsAudio {
             format.channels,
             format.bytesPerSample,
             format.isFloat,
+            exclusive,
         )
         check(bytes > 0) { nativeLastError().ifBlank { "WASAPI could not open the audio endpoint" } }
         bytes
@@ -55,6 +57,21 @@ internal object DesktopWindowsAudio {
         if (available) nativeClose()
     }
 
+    /** What the open stream actually is; exclusive mode picks its own integer format. */
+    fun outputFormat(): OutputFormat? =
+        if (!available) {
+            null
+        } else {
+            nativeOutputFormat()?.takeIf { it.size == 4 }?.let {
+                OutputFormat(bytesPerSample = it[0], validBits = it[1], isFloat = it[2] == 1, exclusive = it[3] == 1)
+            }
+        }
+
+    /** Why the last open fell short, including an exclusive attempt that ended in shared mode. */
+    fun lastError(): String = if (available) nativeLastError() else ""
+
+    data class OutputFormat(val bytesPerSample: Int, val validBits: Int, val isFloat: Boolean, val exclusive: Boolean)
+
     fun deviceName(): String? =
         if (available) nativeDeviceName().takeIf(String::isNotBlank) else null
 
@@ -79,7 +96,10 @@ internal object DesktopWindowsAudio {
         channels: Int,
         bytesPerSample: Int,
         floatingPoint: Boolean,
+        exclusive: Boolean,
     ): Int
+
+    @JvmStatic private external fun nativeOutputFormat(): IntArray?
 
     @JvmStatic private external fun nativeDevices(): Array<String>
     @JvmStatic private external fun nativeWrite(samples: FloatArray, count: Int, gain: Float): Int

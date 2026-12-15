@@ -93,8 +93,8 @@ android {
         // Haze falls back to a translucent scrim below that.
         minSdk = 26
         targetSdk = 36
-        versionCode = 39
-        versionName = "1.9.8"
+        versionCode = 40
+        versionName = "1.9.9"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -116,6 +116,12 @@ android {
         // the updater installs the TV app here, never the phone app. See
         // AppUpdateChecker.apkAssetUrl.
         buildConfigField("String", "UPDATE_APK_KIND", "\"android-tv\"")
+        // Shared AndroidSources.kt reads these; same sources as app/build.gradle.kts.
+        fun nightly(key: String) = (localProps.getProperty(key) ?: System.getenv(key) ?: "").trim()
+            .replace("\\", "\\\\").replace("\"", "\\\"")
+        buildConfigField("String", "NIGHTLY_URL", "\"${nightly("NIGHTLY_URL").trimEnd('/')}\"")
+        buildConfigField("String", "NIGHTLY_TOKEN", "\"${nightly("NIGHTLY_TOKEN")}\"")
+        buildConfigField("String", "NIGHTLY_UA", "\"${nightly("NIGHTLY_UA")}\"")
     }
 
     splits {
@@ -378,6 +384,12 @@ dependencies {
     // ---- Frosted glass / progressive blur (Telegram-style bars) ----
     implementation("dev.chrisbanes.haze:haze:1.3.1")
     implementation("dev.chrisbanes.haze:haze-materials:1.3.1")
+
+    // ---- WebView document-start scripts (Spotify token harvest) ----
+    // WebViewCompat.addDocumentStartJavaScript: the hook must be in before the web player's own bundle asks for
+    // its token, as iOS's WKUserScript at document start is. evaluateJavascript from onPageStarted raced it and
+    // often missed, leaving the canvas to wait out the 20 s harvest timeout.
+    implementation("androidx.webkit:webkit:1.12.1")
 
     // ---- QR encoding, for the party invite ----
     // `core` only: the `android-core`/`zxing-android-embedded` artifacts bring

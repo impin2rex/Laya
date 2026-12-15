@@ -16,10 +16,11 @@
 [![Latest release](https://img.shields.io/github/v/release/impin2rex/Laya?style=for-the-badge&labelColor=0d1117)](https://github.com/impin2rex/Laya/releases)
 [![License](https://img.shields.io/github/license/impin2rex/Laya?style=for-the-badge&labelColor=0d1117)](https://github.com/impin2rex/Laya/blob/main/LICENSE)
 [![Downloads](https://img.shields.io/github/downloads/impin2rex/Laya/total?style=for-the-badge&labelColor=0d1117)](https://github.com/impin2rex/Laya/releases)
+[![Reddit](https://img.shields.io/badge/Reddit-r%2FLayaMusic-FF4500?style=for-the-badge&logo=reddit&logoColor=white&labelColor=0d1117)](https://www.reddit.com/r/LayaMusic)
 
 <br/>
 
-[**Screenshots**](#screenshots) · [**Features**](#features) · [**Download**](#download) · [**iPhone**](#install-on-iphone-with-sidestore) · [**FAQ**](#faq) · [**Disclaimer**](#disclaimer)
+[**Screenshots**](#screenshots) · [**Features**](#features) · [**Download**](#download) · [**iPhone**](#install-on-iphone-with-sidestore) · [**FAQ**](#faq) · [**Community**](https://www.reddit.com/r/LayaMusic) · [**Disclaimer**](#disclaimer)
 
 <br/>
 
@@ -62,6 +63,7 @@
 
 #### Playback
 - **Search, browse and play** anything available on YouTube Music.
+- **Preview** — swipe through a reel-style feed of songs picked from your listening. Each one plays its music video or Spotify Canvas with a 30-second clip, and the next is loaded ahead so every swipe starts instantly. Open it from its tab, the Home card, the Quick Settings tile (Android), Control Center (iOS) or the app icon's long-press menu. Android and iPhone.
 - **Recognize music** — name the song playing around you and play it on Laya, with a history of what you've found. Start it from the Quick Settings tile (Android), Control Center (iOS), the app icon's long-press menu, your Wear OS watch, or the app on any platform.
 - **Hi-Res lossless audio** — FLAC/ALAC from a configured module source, with YouTube Music as fallback.
 - **Gapless playback with true crossfade**, adjustable 0–12s.
@@ -74,6 +76,7 @@
 #### Connectivity & Accounts
 - **Sign in with your Google account** for personalized content.
 - **Spotify integration** — connect your account to play your playlists and Liked Songs.
+- **Listen Together** — start a party, share its code, link or QR code, and everyone hears the same song at the same moment. The host can take sole control or remove listeners. Android, iPhone, desktop and Android TV.
 - **Discord Rich Presence** — in-app login, live track/artist/album and progress.
 - **Scrobbling** to Last.fm and ListenBrainz.
 - **Pluggable sources** — add, edit, test and health-check module sources.
@@ -86,6 +89,7 @@
 - **Word-synced lyrics** — word/syllable-level highlighting from multiple sources.
 - **Lyrics providers** — credit to [lrc.red](https://lrc.red), [BiniLyrics](https://github.com/binimum), [BetterLyrics](https://github.com/better-lyrics/better-lyrics), [PaxSenix](https://lyrics.paxsenix.org), [LyricsPlus](https://github.com/ibratabian17/YouLyPlus), [SimpMusic](https://github.com/maxrave-dev/SimpMusic), [Unison](https://unison.boidu.dev), [Megalobiz](https://www.megalobiz.com), [KuGou](https://www.kugou.com), [LRCLIB](https://lrclib.net), [Musixmatch](https://www.musixmatch.com) and [Genius](https://genius.com).
 - **Built-in Tidal & Qobuz lossless** — no addon needed; a one-time verification on the Sources screen. Protocol ported from [Mornye](https://github.com/mornyeapp/Mornye) and [SpotiFLAC-Extension](https://github.com/mornyeapp/Mornye-Extension) (LGPL-3.0). iPhone has Qobuz only: Tidal streams as segmented DASH, which the iOS player can't play.
+- **HiRes-Nightly addon** — a built-in lossless FLAC source on every platform, matched to the exact song and checked against its length so a wrong copy never plays. Turn it on in the Sources screen (off by default). Included in release builds only.
 - **Dynamic, artwork-driven theming** — Material palette extracted from album art.
 - **Frosted-glass UI** — Telegram-style translucent bars via Haze, Material 3 theming.
 

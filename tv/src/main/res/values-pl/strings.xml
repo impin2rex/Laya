@@ -247,7 +247,6 @@
     <string name="tv_turn_off_app_lock">Wyłącz blokadę aplikacji</string>
     <string name="tv_turn_off_timer">Wyłącz wyłącznik</string>
     <string name="tv_turn_on">Włącz</string>
-    <string name="tv_tv_app">Aplikacja TV</string>
     <string name="tv_unlove">Cofnij polubienie</string>
     <string name="tv_up_next">Następne</string>
     <string name="tv_update_available_title">Dostępna jest Laya %1$s</string>
@@ -305,4 +304,12 @@
     <string name="tv_blurb_spotify">Twoje playlisty Spotify w Bibliotece, Spotify Canvas w tle ekranu odtwarzania i zsynchronizowane polubienia.</string>
     <string name="tv_home_section_shown">Widoczne</string>
     <string name="tv_home_section_hidden">Ukryte</string>
+    <string name="tv_automix_model">Model Automix</string>
+    <string name="tv_karaoke_model">Model karaoke</string>
+    <string name="tv_model_missing">Nie pobrano · %1$d MB. Pobierze się po włączeniu.</string>
+    <string name="tv_model_downloading">Pobieranie… %1$d%%</string>
+    <string name="tv_model_ready">Pobrano · %1$d MB na tym urządzeniu</string>
+    <string name="tv_model_failed">Nie udało się pobrać. Sprawdź połączenie i spróbuj ponownie.</string>
+    <string name="tv_blurb_model">Wybierz, aby pobrać. Wybranie pobranego modelu usuwa go i wyłącza jego funkcję.</string>
+    <string name="tv_karaoke_model_first_use">Pobieranie modelu karaoke (%1$d MB) przy pierwszym użyciu. Karaoke włączy się, gdy model będzie gotowy.</string>
 </resources>

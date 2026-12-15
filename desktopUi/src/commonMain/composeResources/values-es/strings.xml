@@ -315,4 +315,6 @@
     <string name="home_source_youtube">YouTube Music</string>
     <string name="home_source_library">Tu biblioteca</string>
     <string name="home_source_spotify">Spotify</string>
+    <string name="karaoke_model_first_use">Descargando el modelo de karaoke (%1$d MB) para el primer uso. El karaoke empezará cuando esté listo.</string>
+    <string name="model_failed">No se pudo descargar. Revisa tu conexión e inténtalo de nuevo.</string>
 </resources>

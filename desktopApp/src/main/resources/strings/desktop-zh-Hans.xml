@@ -193,4 +193,20 @@
     <string name="search_source_youtube">YouTube</string>
     <string name="search_source_addons">插件</string>
     <string name="search_addons_none">未启用任何插件。请在“设置 → 音源”中添加。</string>
+    <string name="d_bit_perfect">比特完美 · 无转换</string>
+    <string name="d_system_mixer">系统混音器</string>
+    <string name="d_windows_mixer_converts">Windows 会转换为其混音格式</string>
+    <string name="d_bit_perfect_output">比特完美</string>
+    <string name="d_yes">是</string>
+    <string name="d_bit_perfect_dsp_active">否 · 音量或音效会改变采样</string>
+    <string name="d_exclusive_output">独占模式（比特完美）</string>
+    <string name="d_exclusive_output_subtitle">绕过 Windows 混音器，让 DAC 以每首歌曲自身的采样率播放。Laya 占用设备期间其他应用将无声，Windows 音量滑块也不起作用。</string>
+    <string name="d_match_sample_rate">匹配采样率（比特完美）</string>
+    <string name="d_match_sample_rate_subtitle">将输出设备切换到每首歌曲自身的采样率并发送 24 位采样，使 macOS 不进行重采样。开启期间其他应用也以该采样率播放。</string>
+    <string name="d_automix_model">Automix 模型</string>
+    <string name="d_karaoke_model">卡拉 OK 模型</string>
+    <string name="d_model_missing">未下载 · %1$d MB。开启时下载。</string>
+    <string name="d_model_downloading">正在下载… %1$d%%</string>
+    <string name="d_model_ready">已下载 · 在此设备上占用 %1$d MB</string>
+    <string name="d_model_failed">下载失败。请检查网络连接后重试。</string>
 </resources>

@@ -247,7 +247,6 @@
     <string name="tv_turn_off_app_lock">Désactiver le verrouillage de l’app</string>
     <string name="tv_turn_off_timer">Désactiver le minuteur</string>
     <string name="tv_turn_on">Activer</string>
-    <string name="tv_tv_app">App TV</string>
     <string name="tv_unlove">Ne plus adorer</string>
     <string name="tv_up_next">À suivre</string>
     <string name="tv_update_available_title">Laya %1$s est disponible</string>
@@ -304,4 +303,12 @@
     <string name="tv_blurb_spotify">Vos playlists Spotify dans la Bibliothèque, Spotify Canvas derrière la lecture en cours et des J\'aime synchronisés.</string>
     <string name="tv_home_section_shown">Affichées</string>
     <string name="tv_home_section_hidden">Masquées</string>
+    <string name="tv_automix_model">Modèle Automix</string>
+    <string name="tv_karaoke_model">Modèle karaoké</string>
+    <string name="tv_model_missing">Non téléchargé · %1$d Mo. Se télécharge quand vous l’activez.</string>
+    <string name="tv_model_downloading">Téléchargement… %1$d %%</string>
+    <string name="tv_model_ready">Téléchargé · %1$d Mo sur cet appareil</string>
+    <string name="tv_model_failed">Échec du téléchargement. Vérifiez votre connexion et réessayez.</string>
+    <string name="tv_blurb_model">Sélectionnez pour télécharger. Sélectionner un modèle téléchargé le supprime et désactive sa fonction.</string>
+    <string name="tv_karaoke_model_first_use">Téléchargement du modèle karaoké (%1$d Mo) pour une première utilisation. Le karaoké démarre dès qu’il est prêt.</string>
 </resources>

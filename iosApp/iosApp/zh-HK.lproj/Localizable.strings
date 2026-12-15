@@ -1,2 +1,9 @@
 "Recognize Music" = "辨識音樂";
 "Identify the song playing around you with Laya." = "用 Laya 辨識你周圍正在播放的歌曲。";
+"Play or Pause" = "播放或暫停";
+"Resume or pause Laya without opening it." = "毋須打開 Laya 即可繼續播放或暫停。";
+"Playing" = "播放中";
+"Paused" = "已暫停";
+"Preview" = "預覽";
+"Open Laya's feed of song previews." = "打開 Laya 的歌曲預覽動態。";
+"Open Preview" = "打開預覽";

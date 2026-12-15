@@ -195,4 +195,20 @@
     <string name="search_source_youtube">YouTube</string>
     <string name="search_source_addons">Addon</string>
     <string name="search_addons_none">Nessun addon attivo. Aggiungine uno in Impostazioni → Fonti.</string>
+    <string name="d_bit_perfect">Bit-perfect · nessuna conversione</string>
+    <string name="d_system_mixer">Mixer di sistema</string>
+    <string name="d_windows_mixer_converts">Windows converte nel suo formato di mix</string>
+    <string name="d_bit_perfect_output">Bit-perfect</string>
+    <string name="d_yes">Sì</string>
+    <string name="d_bit_perfect_dsp_active">No · volume o effetti modificano i campioni</string>
+    <string name="d_exclusive_output">Modalità esclusiva (bit-perfect)</string>
+    <string name="d_exclusive_output_subtitle">Salta il mixer di Windows così il tuo DAC riproduce ogni brano alla sua frequenza di campionamento. Le altre app restano in silenzio mentre Laya occupa il dispositivo e il cursore del volume di Windows non ha effetto.</string>
+    <string name="d_match_sample_rate">Adatta frequenza di campionamento (bit-perfect)</string>
+    <string name="d_match_sample_rate_subtitle">Porta il dispositivo di uscita alla frequenza di campionamento di ogni brano e invia campioni a 24 bit, così macOS non ricampiona. Anche le altre app suonano a quella frequenza finché è impostata.</string>
+    <string name="d_automix_model">Modello Automix</string>
+    <string name="d_karaoke_model">Modello karaoke</string>
+    <string name="d_model_missing">Non scaricato · %1$d MB. Viene scaricato quando lo attivi.</string>
+    <string name="d_model_downloading">Download in corso… %1$d%%</string>
+    <string name="d_model_ready">Scaricato · %1$d MB su questo dispositivo</string>
+    <string name="d_model_failed">Download non riuscito. Controlla la connessione e riprova.</string>
 </resources>

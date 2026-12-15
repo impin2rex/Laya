@@ -66,31 +66,17 @@ import java.util.Locale
 class TrackAnalyzer(private val context: Context, private val cache: AudioCache) {
 
     private val tracker = BeatTracker(
-        modelPath = { unpackedAsset(BeatTracker.MODEL_ASSET) },
+        modelPath = { modelPath(com.music.laya.playback.ModelDownloads.BEAT) },
         inferenceThreads = { AppSettings.automixPerformanceMode.value.inferenceThreads },
     )
     private val vocals = VocalTracker(
-        modelPath = { unpackedAsset(VocalTracker.MODEL_ASSET) },
+        modelPath = { modelPath(com.music.laya.playback.ModelDownloads.VOCALS) },
         inferenceThreads = { AppSettings.automixPerformanceMode.value.inferenceThreads },
     )
 
-    /**
-     * A model's weights on disk, unpacked from assets the first time they are
-     * asked for.
-     *
-     * ONNX Runtime wants a file it can memory-map, and an asset inside the APK
-     * is not one. This used to live inside each tracker; it moved out when they
-     * became shared with the desktop build, which unpacks from the jar instead.
-     */
-    private fun unpackedAsset(name: String): String {
-        val file = java.io.File(context.filesDir, name)
-        if (!file.exists() || file.length() == 0L) {
-            context.assets.open(name).use { input ->
-                file.outputStream().use { output -> input.copyTo(output) }
-            }
-        }
-        return file.absolutePath
-    }
+    /** A downloaded model's file; the trackers read a throw as no model and measure nothing. */
+    private fun modelPath(model: com.music.laya.playback.ModelDownloads.Model): String =
+        requireNotNull(com.music.laya.playback.ModelDownloads.path(model)) { "${model.fileName} not downloaded" }
 
     /**
      * Whether analysis is switched off entirely right now.
@@ -106,8 +92,13 @@ class TrackAnalyzer(private val context: Context, private val cache: AudioCache)
      * Read fresh at every entry point and between the stages of a pass in
      * flight, rather than latched when the party starts, so joining one stops
      * the work already running instead of only the work not yet queued.
+     *
+     * Likewise until Automix's models are downloaded: the pass would decode the
+     * whole track only to find no model to run.
      */
-    private val stopped: Boolean get() = ListenTogether.state.value.inParty
+    private val stopped: Boolean
+        get() = ListenTogether.state.value.inParty ||
+            !com.music.laya.playback.ModelDownloads.ready(com.music.laya.playback.ModelDownloads.automix)
 
     /**
      * Resolved on first use, not at construction, for the reason [AnalysisStore]
@@ -196,6 +187,10 @@ class TrackAnalyzer(private val context: Context, private val cache: AudioCache)
     private val discarded = ConcurrentHashMap<String, Int>()
 
     private fun discardsOf(key: String): Int = discarded[key] ?: 0
+
+    private val isTv: Boolean by lazy {
+        context.packageManager.hasSystemFeature(android.content.pm.PackageManager.FEATURE_LEANBACK)
+    }
 
     private val executor = Executors.newSingleThreadExecutor { runnable ->
         Thread(runnable, "laya-smart-analysis").apply {
@@ -370,8 +365,9 @@ class TrackAnalyzer(private val context: Context, private val cache: AudioCache)
             try {
                 // Efficient mode yields to decoding and playback rather than
                 // competing for a core. Thread count remains the speed knob.
+                // A TV box always yields: a full-core pass there ran ~150s per track and starved the UI.
                 Process.setThreadPriority(
-                    if (AppSettings.automixPerformanceMode.value == AutomixPerformanceMode.EFFICIENT) {
+                    if (AppSettings.automixPerformanceMode.value == AutomixPerformanceMode.EFFICIENT || isTv) {
                         Process.THREAD_PRIORITY_BACKGROUND
                     } else {
                         Process.THREAD_PRIORITY_DEFAULT

@@ -12,6 +12,8 @@ struct LayaWidgetBundle: WidgetBundle {
         LibraryWidget()
         if #available(iOS 18.0, *) {
             RecognizeControl()
+            PlaybackControl()
+            PreviewControl()
         }
         RecognitionLiveActivity()
     }
@@ -28,6 +30,46 @@ struct RecognizeControl: ControlWidget {
         }
         .displayName("Recognize Music")
         .description("Identify the song playing around you with Laya.")
+    }
+}
+
+/// Control Center's play/pause (#96): resumes or pauses Laya with the song's title on it, as Android's tile.
+@available(iOS 18.0, *)
+struct PlaybackControl: ControlWidget {
+    struct State { var playing: Bool; var title: String }
+
+    struct Provider: ControlValueProvider {
+        var previewValue: State { State(playing: false, title: "Laya") }
+        func currentValue() async throws -> State {
+            let s = LayaWidgetStore.load()
+            return State(playing: s.isPlaying, title: s.hasTrack ? s.title : "Laya")
+        }
+    }
+
+    var body: some ControlWidgetConfiguration {
+        StaticControlConfiguration(kind: LayaWidgetStore.playbackControlKind, provider: Provider()) { state in
+            ControlWidgetToggle(isOn: state.playing, action: LayaPlaybackToggleIntent()) {
+                Label(state.title, systemImage: state.playing ? "pause.fill" : "play.fill")
+            } valueLabel: { isOn in
+                Text(isOn ? "Playing" : "Paused")
+            }
+        }
+        .displayName("Play or Pause")
+        .description("Resume or pause Laya without opening it.")
+    }
+}
+
+/// Control Center's "Preview" button: opens Laya's feed of song previews (see LayaOpenPreviewIntent).
+@available(iOS 18.0, *)
+struct PreviewControl: ControlWidget {
+    var body: some ControlWidgetConfiguration {
+        StaticControlConfiguration(kind: "com.music.laya.preview") {
+            ControlWidgetButton(action: LayaOpenPreviewIntent()) {
+                Label("Preview", image: "ic_preview")
+            }
+        }
+        .displayName("Preview")
+        .description("Open Laya's feed of song previews.")
     }
 }
 

@@ -4,6 +4,8 @@ import android.os.SystemClock
 import androidx.media3.common.Player
 import com.music.laya.data.DebugLog as Log
 import com.music.laya.data.listentogether.ListenTogether
+import com.music.laya.data.settings.AppSettings
+import com.music.laya.data.settings.BitPerfectMode
 import com.music.laya.data.listentogether.PartyTrack
 import com.music.laya.data.listentogether.partyQueueIndexOf
 import com.music.laya.data.model.QueueTier
@@ -229,7 +231,13 @@ class PartySync(
      * app is `setMediaItems` then `prepare` then `play`, and publishing each
      * would put three controls on the wire for one tap.
      */
-    fun onLocalIntent() {
+    /**
+     * [endedVideoId] marks the queue moving on by itself off that track. Every member reaches the
+     * end at about the same moment, so that advance is only the party's next track if no other
+     * device has already got there: otherwise this one follows the party rather than publishing,
+     * which raced the others and let the last to load pull everybody back to where it was.
+     */
+    fun onLocalIntent(endedVideoId: String? = null) {
         val party = ListenTogether.state.value
         if (!party.inParty) return
         // Nothing this device does while the host holds control is the party's
@@ -264,6 +272,12 @@ class PartySync(
         publishJob?.cancel()
         publishJob = scope.launch {
             delay(PUBLISH_DEBOUNCE_MS)
+            val partyVideoId = ListenTogether.state.value.playback.track?.videoId
+            if (endedVideoId != null && partyVideoId != null && partyVideoId != endedVideoId) {
+                reconcileQuietUntilMs = 0L
+                reconcile()
+                return@launch
+            }
             publish()
         }
     }
@@ -461,6 +475,8 @@ class PartySync(
             deferredPlayPending = false
             locallyPaused = false
             drift.reset()
+            // The service puts the listener's own speed back on leaving; only the record goes here.
+            partyRate = 1f
             return
         }
         // Before any of the early returns below, so a local pause cannot
@@ -514,6 +530,7 @@ class PartySync(
 
         if (!target.isPlaying) {
             deferredPlayPending = false
+            setRate(exo, 1f)
             if (exo.playWhenReady) exo.pause()
             // Held where the party paused it, so that everybody resumes from the
             // same place rather than from wherever their own playhead stopped.
@@ -551,6 +568,7 @@ class PartySync(
                 }
                 return
             }
+            setRate(exo, 1f)
             if (want != null) exo.seekTo(drift.startAt(want, target, SystemClock.elapsedRealtime()))
             deferredPlayPending = false
             startJob?.cancel()
@@ -565,6 +583,24 @@ class PartySync(
         // that branch is the only other place that puts the wait down.
         deferredPlayPending = false
 
+        // A seek or a new track while playing arrives scheduled, as a resume does (the server's lead): hold at its
+        // position and start with everyone at that moment. Jumping there now played it early by the lead, plus
+        // however long the jump took on this device, and drift seeks then chased that; only a pause/play lined
+        // the devices up again, because that path already waited. The pause here is the player's, not the
+        // listener's: nothing is published for it.
+        val lead = ListenTogether.msUntilStart()
+        if (lead > 0) {
+            exo.pause()
+            setRate(exo, 1f)
+            exo.seekTo(target.positionMs)
+            startJob?.cancel()
+            startJob = scope.launch {
+                delay(lead)
+                reconcile()
+            }
+            return
+        }
+
         if (want == null) return
 
         // Only a settled player can be measured. While it is buffering,
@@ -572,10 +608,30 @@ class PartySync(
         // the party runs on and this reads as drift that is not there.
         if (exo.playbackState != Player.STATE_READY) return
 
-        drift.correct(exo.currentPosition, want, target, SystemClock.elapsedRealtime())?.let { to ->
+        // Bit-perfect output carries the samples unchanged, and a nudge would resample them: a listener who
+        // chose it keeps it, and this device is held by seeks alone.
+        val bitPerfect = AppSettings.bitPerfectMode.value != BitPerfectMode.OFF
+        val seekTo = drift.correct(exo.currentPosition, want, target, SystemClock.elapsedRealtime())
+        if (seekTo != null) {
             Log.i(TAG, "${exo.currentPosition - want}ms off the party, seeking with ${drift.seekLagMs}ms lead")
-            exo.seekTo(to)
+            setRate(exo, 1f)
+            exo.seekTo(seekTo)
+        } else {
+            setRate(exo, if (bitPerfect) 1f else drift.rate(exo.currentPosition, want))
         }
+    }
+
+    /** The speed nudge this player is on ([PartyDriftCorrector.rate]); 1 when none. */
+    private var partyRate = 1f
+
+    /**
+     * Applied only on a change. In a party the listener's own speed is always 1 ([effectivePlaybackSpeed]), so
+     * the nudge is the whole rate; leaving the party re-applies the listener's speed over it.
+     */
+    private fun setRate(exo: Player, rate: Float) {
+        if (rate == partyRate) return
+        partyRate = rate
+        exo.setPlaybackSpeed(rate)
     }
 
     /**
@@ -1061,3 +1117,15 @@ internal fun detectSingleMove(
     }
     return null
 }
+
+/**
+ * The listener's speed, except in a party: every device there runs on the party's clock, and one
+ * playing at 1.25x (or skipping silences) walks away from the others between corrections. The
+ * listener's settings stay saved and apply again once they leave.
+ */
+internal fun effectivePlaybackSpeed(): Float =
+    if (ListenTogether.state.value.inParty) 1f else AppSettings.playbackSpeed.value
+
+/** @see effectivePlaybackSpeed */
+internal fun effectiveSkipSilence(): Boolean =
+    AppSettings.skipSilence.value && !ListenTogether.state.value.inParty

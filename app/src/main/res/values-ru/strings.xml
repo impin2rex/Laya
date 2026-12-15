@@ -1217,6 +1217,8 @@
     <string name="pipeline_output_device">Устройство вывода</string>
 
     <string name="pipeline_source">Источник</string>
+    <string name="pipeline_upgrade">Улучшение</string>
+    <string name="pipeline_upgrade_not_used">Не использовано: %1$s</string>
 
     <string name="pipeline_format">Формат</string>
 
@@ -1512,4 +1514,7 @@
     <string name="crop_photo">Обрезать фото</string>
     <string name="add_songs">Добавить треки</string>
     <string name="search_for_songs">Поиск треков</string>
+    <string name="tile_playback">Воспроизвести или пауза</string>
+    <string name="tile_playing">Играет</string>
+    <string name="tile_paused">На паузе</string>
 </resources>

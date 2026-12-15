@@ -1,2 +1,9 @@
 "Recognize Music" = "Nhận diện nhạc";
 "Identify the song playing around you with Laya." = "Dùng Laya để nhận diện bài hát đang phát quanh bạn.";
+"Play or Pause" = "Phát hoặc tạm dừng";
+"Resume or pause Laya without opening it." = "Tiếp tục hoặc tạm dừng Laya mà không cần mở ứng dụng.";
+"Playing" = "Đang phát";
+"Paused" = "Đã tạm dừng";
+"Preview" = "Xem trước";
+"Open Laya's feed of song previews." = "Mở bảng tin xem trước bài hát của Laya.";
+"Open Preview" = "Mở Xem trước";

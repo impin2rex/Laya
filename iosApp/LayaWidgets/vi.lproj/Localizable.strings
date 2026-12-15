@@ -9,3 +9,10 @@
 "Song title" = "Tên bài hát";
 "Artist" = "Nghệ sĩ";
 "Nothing played yet" = "Chưa phát bài nào";
+"Play or Pause" = "Phát hoặc tạm dừng";
+"Resume or pause Laya without opening it." = "Tiếp tục hoặc tạm dừng Laya mà không cần mở ứng dụng.";
+"Playing" = "Đang phát";
+"Paused" = "Đã tạm dừng";
+"Preview" = "Xem trước";
+"Open Laya's feed of song previews." = "Mở bảng tin xem trước bài hát của Laya.";
+"Open Preview" = "Mở Xem trước";

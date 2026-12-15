@@ -1,2 +1,9 @@
 "Recognize Music" = "গান শনাক্ত করুন";
 "Identify the song playing around you with Laya." = "Laya দিয়ে আপনার আশেপাশে বাজতে থাকা গানটি শনাক্ত করুন।";
+"Play or Pause" = "চালান বা থামান";
+"Resume or pause Laya without opening it." = "Laya না খুলেই চালান বা থামান।";
+"Playing" = "চলছে";
+"Paused" = "থামানো";
+"Preview" = "প্রিভিউ";
+"Open Laya's feed of song previews." = "Laya-র গানের প্রিভিউ ফিড খুলুন।";
+"Open Preview" = "প্রিভিউ খুলুন";

@@ -282,6 +282,8 @@ fun DetailScreen(
     onSongLongPress: (Song) -> Unit,
     onSongSwipe: (Song) -> Unit,
     onShuffle: (List<Song>) -> Unit,
+    /** The Play button: the list in order, shuffle off — not a tap on its first song, which keeps shuffle (#97). */
+    onPlay: (List<Song>) -> Unit,
     onSectionItemClick: (ShelfItem) -> Unit,
     onArtistClick: (String, String) -> Unit,
     onAddSuggested: (Song) -> Unit,
@@ -363,6 +365,7 @@ fun DetailScreen(
         rawSongs.withIndex().associate { (i, s) -> s.videoId to ((if (byTag) s.trackNumber else null) ?: (i + 1)) }
     }
     val isArtist = page.type == BrowseType.ARTIST
+    val fullBleed = isArtist || page.thumbnailUrl != null
     // Whether the top release card's album is already saved isn't on the shelf
     // item; it is read off the album once, as soon as the card is known.
     val topReleaseId = if (isArtist) page.sections.topRelease()?.browseId else null
@@ -513,11 +516,7 @@ fun DetailScreen(
         modifier = modifier.fillMaxSize(),
     ) { targetShelf ->
         if (targetShelf == null) {
-            // An artist's photograph dissolves into [ArtworkPalette.wash]; a
-            // release's sleeve sits framed on one flat colour with nothing to
-            // dissolve, so it takes the same [ArtworkPalette.background] the
-            // bars at either end of the screen are already fading into.
-            val pageColor = if (isArtist) palette.wash else palette.background
+            val pageColor = if (fullBleed) palette.wash else palette.background
             BoxWithConstraints(Modifier.fillMaxSize().background(pageColor)) {
                 // Measured rather than read off the window. The player runs
                 // full-screen at every window size, so this page's own width in
@@ -533,11 +532,8 @@ fun DetailScreen(
                 // "Show all" grids reach at this width.
                 val gridColumns = libraryGrid(maxWidth - PAGE_GUTTER * 2).columns
 
-                // The artist photo is drawn behind the list rather than in it, so
-                // both need to agree on its height without being able to ask each
-                // other — see [artHeight]. A release has no such layer: its sleeve
-                // is an ordinary item at the top of the list.
-                if (isArtist) {
+                // Not under the reorder list, which doesn't scroll with [listState].
+                if (fullBleed && reorder == null) {
                     PageBackground(
                         page = page,
                         palette = palette,
@@ -554,8 +550,6 @@ fun DetailScreen(
                 } else LazyColumn(
                     state = listState,
                     modifier = Modifier.fillMaxSize(),
-                    // The artist photo runs edge-to-edge up under the glass bar;
-                    // a release header clears the bar itself, see [ReleaseHeader].
                     contentPadding = PaddingValues(bottom = contentPadding.calculateBottomPadding()),
                 ) {
             item(key = "header") {
@@ -566,9 +560,10 @@ fun DetailScreen(
                         page = page,
                         palette = palette,
                         sleeveSize = sleeveSize,
+                        artHeight = artHeight.takeIf { fullBleed },
                         canvas = canvas,
                         songs = songs,
-                        onPlay = { onSongClick(songs, 0) },
+                        onPlay = { onPlay(songs) },
                         onShuffle = { onShuffle(songs) },
                         // A folder's credit says where its tracks live, not who made them.
                         onArtistClick = onArtistClick.takeIf { folder == null },
@@ -598,7 +593,7 @@ fun DetailScreen(
             if (songs.isNotEmpty() && isArtist) {
                 item(key = "actions") {
                     ActionRow(
-                        onPlay = { onSongClick(songs, 0) },
+                        onPlay = { onPlay(songs) },
                         onShuffle = { onShuffle(songs) },
                         subscription = page.subscription?.takeIf { onToggleSubscription != null },
                         onToggleSubscription = onToggleSubscription,
@@ -861,20 +856,19 @@ fun DetailScreen(
 }
 
 /**
- * An album or playlist, laid out as Apple Music does: the sleeve framed in the
- * middle of the page, the title, credit and meta under it, then Shuffle, a
- * labelled Play pill and Add to Library across one row.
- *
- * One flat page colour behind all of it — the sleeve is a picture *on* the
- * page, not the page's top edge, so there is nothing to blend into and no
- * layer drawn behind the list. Search, sort and the overflow menu are the top
- * bar's, not this header's.
+ * An album or playlist, laid out as Apple Music does: the cover edge to edge
+ * behind the top of the page (drawn by [PageBackground], this item only
+ * reserves its room), the title, credit and meta over its faded foot, then
+ * Shuffle, a labelled Play pill and Add to Library across one row. A release
+ * with no cover gets a framed placeholder sleeve instead. Search, sort and the
+ * overflow menu are the top bar's, not this header's.
  */
 @Composable
 private fun ReleaseHeader(
     page: DetailPage,
     palette: ArtworkPalette,
     sleeveSize: Dp,
+    artHeight: Dp?,
     canvas: CanvasArtwork?,
     songs: List<Song>,
     onPlay: () -> Unit,
@@ -894,11 +888,12 @@ private fun ReleaseHeader(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            // Clear of the floating bar, which the sleeve no longer runs under.
-            .padding(top = topBarContentPadding(), bottom = 18.dp),
+            .padding(top = if (artHeight == null) topBarContentPadding() else 0.dp, bottom = 18.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Box(
+        if (artHeight != null) {
+            Spacer(Modifier.fillMaxWidth().height(artHeight + HEADER_DROP - ARTIST_HEADER_LIFT))
+        } else Box(
             Modifier
                 .size(sleeveSize)
                 .shadow(SLEEVE_SHADOW, SLEEVE_SHAPE)
@@ -938,7 +933,7 @@ private fun ReleaseHeader(
             }
         }
 
-        Spacer(Modifier.height(20.dp))
+        if (artHeight == null) Spacer(Modifier.height(20.dp))
         Text(
             text = page.title,
             style = MaterialTheme.typography.headlineMedium,
@@ -1334,9 +1329,9 @@ private fun ArtistHeader(
 }
 
 /**
- * Everything on an artist page that is colour rather than words: the photo,
- * with its foot dissolved into the solid [ArtworkPalette.wash] the page is
- * painted in. A release page has no such layer — its sleeve is framed.
+ * Everything on an artist or release page that is colour rather than words: the
+ * photo or cover, with its foot dissolved into the solid [ArtworkPalette.wash]
+ * the page is painted in.
  *
  * A layer of its own so the list can be scrolled over it rather than carry it.
  * It follows the scroll instead of being scrolled: the list owns the gesture

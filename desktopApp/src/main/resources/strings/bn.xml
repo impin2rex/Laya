@@ -226,8 +226,8 @@
     <string name="blocking">ব্লক করছে</string>
     <string name="crossfade">ক্রসফেড</string>
     <string name="crossfade_subtitle">একটা গান থেকে পরের গানে মিশে যায়</string>
-    <string name="automix">Automix [BETA]</string>
-    <string name="automix_performance">Automix পারফরম্যান্স</string>
+    <string name="automix">অটোমিক্স [BETA]</string>
+    <string name="automix_performance">অটোমিক্স পারফরম্যান্স</string>
     <string name="automix_performance_subtitle">ব্যাকগ্রাউন্ড অ্যানালিসিস কতটা CPU নেবে, ঠিক করুন</string>
     <string name="automix_performance_warning">বেশি পারফরম্যান্সে গান তাড়াতাড়ি অ্যানালাইজ হয়, তবে ব্যাটারি বেশি খরচ হতে পারে আর ফোন গরম হতে পারে।</string>
     <string name="automix_mode_efficient">সাশ্রয়ী</string>
@@ -236,7 +236,7 @@
     <string name="automix_mode_balanced_subtitle">2টো থ্রেড · স্পিড, গরম আর ব্যাটারির সুপারিশকৃত ভারসাম্য</string>
     <string name="automix_mode_performance">পারফরম্যান্স</string>
     <string name="automix_mode_performance_subtitle">4টে থ্রেড · সবচেয়ে দ্রুত অ্যানালিসিস · গরম আর ব্যাটারি খরচ বেশি</string>
-    <string name="automix_phrase_length">Automix ফ্রেজের দৈর্ঘ্য</string>
+    <string name="automix_phrase_length">অটোমিক্স ফ্রেজের দৈর্ঘ্য</string>
     <string name="automix_phrase_length_subtitle">নির্দিষ্ট সংখ্যক বার জুড়ে, বিটের সঙ্গে মিলিয়ে মেশান</string>
     <string name="automix_phrase_auto">অটো</string>
     <string name="automix_phrase_auto_detail">দুটো গান দেখে প্রতিটা ট্রানজিশনের দৈর্ঘ্য ঠিক করে</string>
@@ -435,6 +435,8 @@
     <string name="pipeline_dsp">DSP</string>
     <string name="pipeline_output_device">আউটপুট ডিভাইস</string>
     <string name="pipeline_source">সোর্স</string>
+    <string name="pipeline_upgrade">আপগ্রেড</string>
+    <string name="pipeline_upgrade_not_used">ব্যবহৃত হয়নি: %1$s</string>
     <string name="pipeline_format">ফরম্যাট</string>
     <string name="pipeline_bit_depth">বিট ডেপথ</string>
     <string name="pipeline_sample_rate">স্যাম্পল রেট</string>
@@ -739,8 +741,8 @@
     <string name="delete_playlist_confirmation">“%1$s” মুছবেন? নিশ্চিত করতে আবার ট্যাপ করুন।</string>
     <string name="delete_download_confirmation">এই ডিভাইস থেকে “%1$s” সরাবেন? নিশ্চিত করতে আবার ট্যাপ করুন।</string>
     <string name="running">চলছে</string>
-    <string name="automix_analysis_status">Automix · এই গান: %1$s · পরের: %2$s</string>
-    <string name="automix_not_supported_video">ভিডিও গানে Automix চলে না</string>
+    <string name="automix_analysis_status">অটোমিক্স · এই গান: %1$s · পরের: %2$s</string>
+    <string name="automix_not_supported_video">ভিডিও গানে অটোমিক্স চলে না</string>
     <string name="analysis_complete">বিশ্লেষণ হয়ে গেছে</string>
     <string name="analysis_refining">বিশ্লেষণ হয়েছে, আরও নিখুঁত করা হচ্ছে…</string>
     <string name="analysis_in_progress">বিশ্লেষণ হচ্ছে…</string>

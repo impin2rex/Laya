@@ -20,6 +20,7 @@ import android.widget.FrameLayout
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -47,12 +48,16 @@ import androidx.media3.common.Player
 import androidx.media3.common.VideoSize
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.okhttp.OkHttpDataSource
+import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.datasource.DefaultDataSource
+import androidx.media3.exoplayer.source.ProgressiveMediaSource
 import com.music.laya.ui.rememberIsForeground
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import com.music.laya.data.Http
 import com.music.laya.data.canvas.CanvasArtwork
 import com.music.laya.data.canvas.CanvasCache
+import com.music.laya.data.settings.AppSettings
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlin.math.ceil
@@ -193,6 +198,10 @@ internal fun AndroidCanvasArtworkPlayer(
 
     val player = remember {
         ExoPlayer.Builder(context)
+            // A short buffer: a Canvas is a few seconds anyway, and Preview's music videos are
+            // seen for 30 s, two pages of them readied ahead. Media3's default holds up to 50 s
+            // of 1080p each, tens of MB of memory and data for frames nobody may reach.
+            .setLoadControl(DefaultLoadControl.Builder().setBufferDurationsMs(2_500, 12_000, 1_000, 1_000).build())
             // Shares the app's one OkHttp client, as everything that fetches
             // over the network here does — and wrapped in CanvasCache so a
             // loop past the first is read off disk rather than re-fetched;
@@ -250,7 +259,16 @@ internal fun AndroidCanvasArtworkPlayer(
         reportAspect(0f)
         val item = MediaItem.Builder().setUri(url)
         mimeTypeOf(url)?.let { item.setMimeType(it) }
-        player.setMediaItem(item.build())
+        if (canvas.startMs > 0) {
+            item.setClippingConfiguration(MediaItem.ClippingConfiguration.Builder().setStartPositionMs(canvas.startMs).build())
+        }
+        // A file Preview fetched ahead is read straight off disk: not through the network
+        // stack, nor copied a second time into CanvasCache.
+        if (url.startsWith("file:")) {
+            player.setMediaSource(ProgressiveMediaSource.Factory(DefaultDataSource.Factory(context)).createMediaSource(item.build()))
+        } else {
+            player.setMediaItem(item.build())
+        }
         player.prepare()
     }
 
@@ -270,6 +288,21 @@ internal fun AndroidCanvasArtworkPlayer(
     val foreground = rememberIsForeground()
     LaunchedEffect(foreground, pausedForTransition) {
         player.playWhenReady = foreground && !pausedForTransition
+        // A clip readied ahead of time (Preview's next pages) can fail while it waits, out of
+        // decoders or on a dropped connection: try it again as it comes on.
+        if (foreground && !pausedForTransition && player.playerError != null) player.prepare()
+    }
+
+    // Only a music video's HLS ladder has renditions to choose from; a Canvas is one file, which
+    // these limits never turn away. Its highest at once, not a ramp up from the blurriest that a
+    // 30-second preview is over before it climbs: up to 1080p on Wi-Fi, 720p on mobile data.
+    val metered by AppSettings.meteredConnection.collectAsState()
+    LaunchedEffect(metered) {
+        val (w, h) = if (metered == true) 1280 to 720 else 1920 to 1080
+        player.trackSelectionParameters = player.trackSelectionParameters.buildUpon()
+            .setForceHighestSupportedBitrate(true)
+            .setMaxVideoSize(w, h)
+            .build()
     }
 
     // Repaint onto a surface that has just been handed back. A TextureView's

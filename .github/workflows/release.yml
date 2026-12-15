@@ -45,6 +45,9 @@ jobs:
           echo "LOSSLESS_USER_AGENT=${{ vars.LOSSLESS_USER_AGENT }}" >> local.properties
           echo "LISTEN_TOGETHER_SERVER=${{ secrets.LISTEN_TOGETHER_SERVER }}" >> local.properties
           echo "SIGNATURE_API_URL=${{ secrets.SIGNATURE_API_URL }}" >> local.properties
+          echo "NIGHTLY_URL=${{ secrets.NIGHTLY_URL }}" >> local.properties
+          echo "NIGHTLY_TOKEN=${{ secrets.NIGHTLY_TOKEN }}" >> local.properties
+          echo "NIGHTLY_UA=${{ vars.NIGHTLY_UA }}" >> local.properties
 
       - name: Packaging tools
         run: |
@@ -68,7 +71,6 @@ jobs:
         run: |
           jar=$(ls desktopApp/build/compose/binaries/main/app/Laya/lib/app/desktopApp*.jar)
           jar tf "$jar" | grep -q 'native/liblaya_analysis.so'
-          jar tf "$jar" | grep -q 'models/.*\.onnx'
 
       - name: Build the AppImage
         run: |
@@ -132,6 +134,9 @@ jobs:
           echo "LOSSLESS_USER_AGENT=${{ vars.LOSSLESS_USER_AGENT }}" >> local.properties
           echo "LISTEN_TOGETHER_SERVER=${{ secrets.LISTEN_TOGETHER_SERVER }}" >> local.properties
           echo "SIGNATURE_API_URL=${{ secrets.SIGNATURE_API_URL }}" >> local.properties
+          echo "NIGHTLY_URL=${{ secrets.NIGHTLY_URL }}" >> local.properties
+          echo "NIGHTLY_TOKEN=${{ secrets.NIGHTLY_TOKEN }}" >> local.properties
+          echo "NIGHTLY_UA=${{ vars.NIGHTLY_UA }}" >> local.properties
 
       - name: Tests
         run: .\gradlew.bat :shared:jvmTest :desktopUi:jvmTest :desktopApp:test "-Playa.version=${{ steps.version.outputs.value }}"
@@ -145,7 +150,6 @@ jobs:
         run: |
           jar=$(ls desktopApp/build/compose/binaries/main/app/Laya/app/desktopApp*.jar)
           jar tf "$jar" | grep -q 'native/laya_analysis.dll'
-          jar tf "$jar" | grep -q 'models/.*\.onnx'
           # WinRT, so only MSVC can build it and only this job ever does.
           jar tf "$jar" | grep -q 'native/laya_smtc.dll'
           jar tf "$jar" | grep -q 'native/laya_speech.dll'
@@ -202,6 +206,9 @@ jobs:
           echo "LOSSLESS_USER_AGENT=${{ vars.LOSSLESS_USER_AGENT }}" >> local.properties
           echo "LISTEN_TOGETHER_SERVER=${{ secrets.LISTEN_TOGETHER_SERVER }}" >> local.properties
           echo "SIGNATURE_API_URL=${{ secrets.SIGNATURE_API_URL }}" >> local.properties
+          echo "NIGHTLY_URL=${{ secrets.NIGHTLY_URL }}" >> local.properties
+          echo "NIGHTLY_TOKEN=${{ secrets.NIGHTLY_TOKEN }}" >> local.properties
+          echo "NIGHTLY_UA=${{ vars.NIGHTLY_UA }}" >> local.properties
 
       - run: chmod +x gradlew
 
@@ -216,7 +223,6 @@ jobs:
       - name: The analyser and models are in the jar
         run: |
           jar=$(ls desktopApp/build/compose/binaries/main/app/Laya.app/Contents/app/desktopApp*.jar)
-          jar tf "$jar" | grep -q 'models/.*\.onnx'
 
       - name: Collect
         run: |
@@ -246,6 +252,9 @@ jobs:
       LASTFM_API_KEY: ${{ secrets.LASTFM_API_KEY }}
       LASTFM_SECRET: ${{ secrets.LASTFM_SECRET }}
       LOSSLESS_USER_AGENT: ${{ vars.LOSSLESS_USER_AGENT }}
+      NIGHTLY_URL: ${{ secrets.NIGHTLY_URL }}
+      NIGHTLY_TOKEN: ${{ secrets.NIGHTLY_TOKEN }}
+      NIGHTLY_UA: ${{ vars.NIGHTLY_UA }}
     steps:
       - uses: actions/checkout@v4
 
@@ -306,7 +315,8 @@ jobs:
   ios:
     name: iOS · unsigned IPA
     # Xcode 26+: the alternate app icons are Icon Composer (.icon) documents, which Xcode 16 silently leaves out.
-    runs-on: macos-26
+    # Xcode 27.1+ (iOS 27.1 SDK): built with an older SDK the app runs letterboxed on iPhone Duo's inner display.
+    runs-on: xcode-27
     timeout-minutes: 150
     env:
       # Runner has an Android SDK; point at nothing so settings.gradle.kts only configures KMP modules.
@@ -316,6 +326,9 @@ jobs:
       LASTFM_API_KEY: ${{ secrets.LASTFM_API_KEY }}
       LASTFM_SECRET: ${{ secrets.LASTFM_SECRET }}
       LOSSLESS_USER_AGENT: ${{ vars.LOSSLESS_USER_AGENT }}
+      NIGHTLY_URL: ${{ secrets.NIGHTLY_URL }}
+      NIGHTLY_TOKEN: ${{ secrets.NIGHTLY_TOKEN }}
+      NIGHTLY_UA: ${{ vars.NIGHTLY_UA }}
     steps:
       - uses: actions/checkout@v4
 
@@ -344,6 +357,7 @@ jobs:
 
       - name: Generate Xcode project
         run: |
+          sudo xcode-select -s /Applications/Xcode_27.2.app
           xcodebuild -version
           brew install xcodegen
           cd iosApp && xcodegen generate
@@ -367,6 +381,9 @@ jobs:
             -destination 'generic/platform=iOS' \
             -derivedDataPath build/dd \
             MARKETING_VERSION=${{ steps.version.outputs.value }} \
+            NIGHTLY_URL="$NIGHTLY_URL" \
+            NIGHTLY_TOKEN="$NIGHTLY_TOKEN" \
+            NIGHTLY_UA="$NIGHTLY_UA" \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \

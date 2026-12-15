@@ -1191,6 +1191,8 @@
     <string name="pipeline_output_device">Dispositivo de saída</string>
 
     <string name="pipeline_source">Origem</string>
+    <string name="pipeline_upgrade">Melhoria</string>
+    <string name="pipeline_upgrade_not_used">Não usada: %1$s</string>
 
     <string name="pipeline_format">Formato</string>
 
@@ -1482,4 +1484,7 @@
     <string name="crop_photo">Cortar foto</string>
     <string name="add_songs">Adicionar músicas</string>
     <string name="search_for_songs">Buscar músicas</string>
+    <string name="tile_playback">Reproduzir ou pausar</string>
+    <string name="tile_playing">Tocando</string>
+    <string name="tile_paused">Pausado</string>
 </resources>

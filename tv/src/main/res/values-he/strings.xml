@@ -247,7 +247,6 @@
     <string name="tv_turn_off_app_lock">כיבוי נעילת האפליקציה</string>
     <string name="tv_turn_off_timer">כיבוי הטיימר</string>
     <string name="tv_turn_on">הפעלה</string>
-    <string name="tv_tv_app">אפליקציית טלוויזיה</string>
     <string name="tv_unlove">ביטול אהבתי</string>
     <string name="tv_up_next">הבא בתור</string>
     <string name="tv_update_available_title">Laya %1$s זמינה</string>
@@ -304,4 +303,12 @@
     <string name="tv_blurb_spotify">הפלייליסטים שלך ב-Spotify בספרייה, Spotify Canvas מאחורי הניגון הנוכחי, ולייקים מסונכרנים.</string>
     <string name="tv_home_section_shown">מוצגים</string>
     <string name="tv_home_section_hidden">מוסתרים</string>
+    <string name="tv_automix_model">מודל Automix</string>
+    <string name="tv_karaoke_model">מודל קריוקי</string>
+    <string name="tv_model_missing">לא הורד · %1$d MB. יורד כשמפעילים אותו.</string>
+    <string name="tv_model_downloading">מוריד… %1$d%%</string>
+    <string name="tv_model_ready">הורד · %1$d MB במכשיר הזה</string>
+    <string name="tv_model_failed">ההורדה נכשלה. בדקו את החיבור ונסו שוב.</string>
+    <string name="tv_blurb_model">בחרו כדי להוריד. בחירה במודל שהורד מוחקת אותו ומכבה את התכונה שלו.</string>
+    <string name="tv_karaoke_model_first_use">מוריד את מודל הקריוקי (%1$d MB) לשימוש ראשון. הקריוקי יתחיל כשהוא יהיה מוכן.</string>
 </resources>

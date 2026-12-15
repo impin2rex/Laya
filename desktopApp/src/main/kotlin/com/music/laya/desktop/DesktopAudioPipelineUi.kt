@@ -12,6 +12,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -32,7 +34,9 @@ internal fun DesktopAudioPipelineDialog(
     sourceName: String?,
     pipeline: DesktopAudioPipeline,
     onDismiss: () -> Unit,
+    mediaId: String? = null,
 ) {
+    val upgradeMisses by com.music.laya.data.NerdStats.upgradeMisses.collectAsState()
     DesktopDialogPanel(onDismiss = onDismiss, maxWidth = 460) {
         Column(Modifier.padding(22.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
             Text(
@@ -52,6 +56,9 @@ internal fun DesktopAudioPipelineDialog(
                 PipelineRow(DesktopStrings["pipeline_bit_depth", "Bit depth"], source?.bitDepth?.let { "$it-bit" })
                 PipelineRow(DesktopStrings["pipeline_channels", "Channels"], channelLabel(source?.channels))
                 PipelineRow(DesktopStrings["source", "Source"], sourceName)
+                mediaId?.let { upgradeMisses[it] }?.let { why ->
+                    PipelineRow(DesktopStrings["pipeline_upgrade", "Upgrade"], DesktopStrings.format("pipeline_upgrade_not_used", why, fallback = "Not used: %1\$s"))
+                }
             }
             PipelineStage(DesktopStrings["pipeline_decoder", "Decoder"]) {
                 PipelineRow(DesktopStrings["pipeline_decoder_name", "Decoder"], pipeline.decoderLabel)
@@ -90,7 +97,23 @@ internal fun DesktopAudioPipelineDialog(
                 )
             }
             PipelineStage(DesktopStrings["pipeline_output_device", "Output"]) {
-                PipelineRow(DesktopStrings["pipeline_output_api", "Output API"], "javax.sound")
+                PipelineRow(DesktopStrings["pipeline_output_api", "Output API"], pipeline.outputApi)
+                if (pipeline.outputApi == "WASAPI shared") {
+                    PipelineRow(
+                        DesktopStrings["d_system_mixer", "System mixer"],
+                        DesktopStrings["d_windows_mixer_converts", "Windows converts to its mix format"],
+                    )
+                }
+                if (pipeline.outputApi == "WASAPI exclusive" || pipeline.outputApi == "CoreAudio · rate matched") {
+                    PipelineRow(
+                        DesktopStrings["d_bit_perfect_output", "Bit-perfect"],
+                        if (pipeline.bitPerfect) {
+                            DesktopStrings["d_yes", "Yes"]
+                        } else {
+                            DesktopStrings["d_bit_perfect_dsp_active", "No · volume or effects change the samples"]
+                        },
+                    )
+                }
                 PipelineRow(DesktopStrings["pipeline_device_name", "Device"], pipeline.deviceName)
                 PipelineRow(
                     DesktopStrings["pipeline_pcm_format", "PCM format"],

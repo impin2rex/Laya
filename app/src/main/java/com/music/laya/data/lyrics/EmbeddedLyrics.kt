@@ -73,20 +73,8 @@ object EmbeddedLyrics {
                 ?: return@withContext null
             // The same last pass the network sources get, so a downloaded track
             // and a streamed one draw their backing vocals the same way.
-            linesOf(raw)?.withBackgroundVocals()
+            TagLyrics.linesOf(raw)?.withBackgroundVocals()
         }
-
-    /**
-     * [raw] as lines: LRC where it is stamped, else the words as plain,
-     * unsynced lines — which is how most taggers store lyrics, and what an
-     * MP3's `USLT` usually holds (#1020). Null when there is nothing to show.
-     */
-    internal fun linesOf(raw: String): List<LyricLine>? {
-        val synced = LrcLib.parseLrc(raw).takeIf { lines -> lines.any { it.text.isNotBlank() } }
-        if (synced != null) return synced
-        return raw.lineSequence().map { it.trim() }.filter { it.isNotEmpty() }
-            .map { LyricLine(0L, it) }.toList().ifEmpty { null }
-    }
 
     /** The raw LRC text for the file, preferring this app's word-timed field. */
     private fun read(context: Context, uri: Uri): String? =

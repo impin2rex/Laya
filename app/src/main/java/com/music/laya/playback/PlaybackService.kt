@@ -1,5 +1,6 @@
 package com.music.laya.playback
 
+import com.music.laya.data.spotify.SpotifyAccount
 import com.music.laya.data.settings.MusicVideoChoice
 import com.music.laya.data.aifilter.AiSongs
 import android.app.KeyguardManager
@@ -126,6 +127,7 @@ import com.music.laya.data.model.artworkAt
 import com.music.laya.data.model.QueueTier
 import com.music.laya.data.sources.SourceRegistry
 import com.music.laya.download.Downloads
+import com.music.laya.download.FlacTagger
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CopyOnWriteArraySet
 import java.util.concurrent.atomic.AtomicLong
@@ -319,6 +321,7 @@ private const val INITIAL_STATION_TRACKS = 24
  * parallel, so it bounds the pair rather than being paid twice.
  */
 private const val ALIGNMENT_HEAD_TIMEOUT_MS = 20_000L
+private const val ALIGNMENT_MIN_HEARD_MS = 1_500L
 
 /**
  * How long the cross-correlation itself may take once both heads are on disk.
@@ -1059,6 +1062,7 @@ class PlaybackService : MediaLibraryService() {
         }
 
         override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+            val previousMediaId = playingMediaId
             playingMediaId = mediaItem?.mediaId
             // The player this fired on, which is by definition the one the
             // session is currently pointed at.
@@ -1077,6 +1081,7 @@ class PlaybackService : MediaLibraryService() {
                 mediaItem.mediaId == swappingMediaId
             ) {
                 swappingMediaId = null
+                if (mediaItem.mediaId != previousMediaId) NerdStats.onTrackTransition(mediaItem.mediaId)
                 return
             }
             // A different track: what the last one's versions were playing is no longer wanted.
@@ -1108,7 +1113,7 @@ class PlaybackService : MediaLibraryService() {
             // the session wrapper. A skip does pass through it, and is reported
             // there; publishing is debounced, so being told twice costs nothing.
             if (reason == Player.MEDIA_ITEM_TRANSITION_REASON_AUTO) {
-                partySync?.onLocalIntent()
+                partySync?.onLocalIntent(endedVideoId = previousMediaId)
             }
             autoplayLoadJob?.cancel()
             autoplayLoadJob = null
@@ -1646,7 +1651,6 @@ class PlaybackService : MediaLibraryService() {
                     dataSpec.uri.getQueryParameter(AutomixAnalysisSource.OPUS_QUERY_PARAMETER),
                 )
             ) {
-                NerdStats.recordSource(videoId, "YouTube")
                 val streamUrl = try {
                     runBlocking(about) {
                         withTimeout(RESOLVE_TIMEOUT_MS) { StreamResolver.resolve(videoId) }
@@ -2110,7 +2114,7 @@ class PlaybackService : MediaLibraryService() {
      * against, and a local file or a download has no YouTube identity to rate.
      */
     private fun canLike(item: MediaItem?): Boolean =
-        item != null && SignedIn.state(this).value && item.toSong().localUri == null
+        item != null && (SignedIn.state(this).value || SpotifyAccount.likeSyncOn) && item.toSong().localUri == null
 
     /** Favorite and Shuffle: the only actions shown on the phone notification. */
     private fun notificationButtons(): List<CommandButton> {
@@ -2297,7 +2301,8 @@ class PlaybackService : MediaLibraryService() {
             }
             try {
                 val startPosition = activePlayer.currentPosition
-                val alignmentOffsetMs = if (smartAlignEnabled) {
+                val heard = startPosition >= ALIGNMENT_MIN_HEARD_MS
+                val alignmentOffsetMs = if (smartAlignEnabled && heard) {
                     prepareVersionAlignment(sourceSong, targetSong, startPosition)
                 } else {
                     0L
@@ -2346,7 +2351,7 @@ class PlaybackService : MediaLibraryService() {
             // The listener's speed, not the active player's: straight after an
             // Advanced Automix blend the active player is still easing off its
             // beatmatch stretch, and copying that would keep it for good.
-            standbyPlayer.setPlaybackSpeed(AppSettings.playbackSpeed.value)
+            standbyPlayer.setPlaybackSpeed(effectivePlaybackSpeed())
             standbyPlayer.volume = 0f
             standbyPlayer.setMediaItems(newItems, currentIndex, alignedStartPos)
             spareLoudness().track(mediaId, nextMediaIdOf(standbyPlayer))
@@ -3421,6 +3426,14 @@ class PlaybackService : MediaLibraryService() {
         // the optimistic state with YouTube in the background.
         LikeState.set(videoId, target)
         refreshCustomLayouts()
+        // As MainViewModel.setLike: mirrored to Spotify's Liked Songs, and Spotify alone takes it when signed out.
+        scope.launch {
+            val song = player?.currentMediaItem?.takeIf { it.mediaId == videoId }?.toSong()
+            if (SpotifyAccount.syncLike(videoId, target == LikeStatus.LIKE, song) == SpotifyAccount.LikeSync.FAILED) {
+                TrackLog.w("Laya", "notification favorite: Spotify sync failed", about = videoId)
+            }
+        }
+        if (!SignedIn.state(this).value) return
         favoriteActionJob = scope.launch {
             YtMusicRepository.rate(videoId, target)
                 .onFailure {
@@ -5082,6 +5095,7 @@ class PlaybackService : MediaLibraryService() {
                 ?: "Upgrade"
             NerdStats.onSourceStream(mediaId, stream.format, upgradedSourceName)
             NerdStats.recordSource(mediaId, upgradedSourceName)
+            NerdStats.clearUpgradeMiss(mediaId)
             player.seekTo(player.currentMediaItemIndex, now.position)
             player.prepare()
             QualityUpgrade.unshelve(mediaId)
@@ -5204,6 +5218,7 @@ class PlaybackService : MediaLibraryService() {
         renditionAlreadyFilled: Boolean,
     ): Long? {
         QualityUpgrade.beginAudition(mediaId)
+        NerdStats.clearUpgradeMiss(mediaId)
         val startedAt = SystemClock.elapsedRealtime()
         // Bytes actually read, since bufferedPosition can run far ahead of them on DASH.
         val meter = CountingBandwidthMeter(DefaultBandwidthMeter.getSingletonInstance(this))
@@ -5260,6 +5275,10 @@ class PlaybackService : MediaLibraryService() {
                         is Audition.Ready -> return@withTimeoutOrNull verdict.bufferedTo
                         is Audition.Rejected -> {
                             TrackLog.w("Laya", "upgrade dropped before it was heard: ${verdict.why}")
+                            NerdStats.noteUpgradeMiss(
+                                mediaId,
+                                "${stream.sourceConfigId?.let { SourceRegistry.config(it)?.displayName } ?: "Source"}: ${verdict.why}",
+                            )
                             return@withTimeoutOrNull null
                         }
                         Audition.Waiting -> delay(UPGRADE_PROVE_STEP_MS)
@@ -5277,6 +5296,13 @@ class PlaybackService : MediaLibraryService() {
         val took = SystemClock.elapsedRealtime() - startedAt
         if (warmedThrough == null) {
             TrackLog.d("Laya", "upgrade for $mediaId never proved itself in ${took}ms")
+            if (NerdStats.upgradeMisses.value[mediaId] == null) {
+                NerdStats.noteUpgradeMiss(
+                    mediaId,
+                    "${stream.sourceConfigId?.let { SourceRegistry.config(it)?.displayName } ?: "Source"}: " +
+                        "${stream.format.summary} did not buffer within ${UPGRADE_AUDITION_MS / 1000}s",
+                )
+            }
             return null
         }
         TrackLog.d(
@@ -5337,7 +5363,7 @@ class PlaybackService : MediaLibraryService() {
         bytesLoaded: Long,
     ): Audition {
         audition.playerError?.let {
-            return Audition.Rejected("${it.errorCodeName} opening ${stream.format.summary}")
+            return Audition.Rejected("stream refused (${it.errorCodeName}) opening ${stream.format.summary}")
         }
         // The failure a mid-track swap cannot survive, and the one that never
         // raises an error: a replacement that came up short does not fail, it
@@ -5345,13 +5371,16 @@ class PlaybackService : MediaLibraryService() {
         // here it costs nothing at all; caught after the swap it costs the
         // listener their song. See [watchUpgrade].
         if (audition.playbackState == Player.STATE_ENDED) {
-            return Audition.Rejected("replacement ended immediately")
+            return Audition.Rejected("copy ended immediately (cut short)")
         }
         if (audition.playbackState != Player.STATE_READY) return Audition.Waiting
         val length = audition.duration
         if (length <= 0) return Audition.Waiting
         if (previousDuration > 0 && abs(length - previousDuration) > upgradeLengthSlackMs) {
-            return Audition.Rejected("replacement is ${length}ms against ${previousDuration}ms")
+            return Audition.Rejected(
+                "copy is ${NerdStats.clock((length / 1000).toInt())}, track is " +
+                    "${NerdStats.clock((previousDuration / 1000).toInt())} (duration mismatch)",
+            )
         }
         // What the decoder was actually configured with, against what the
         // source said it was sending. The one failure mode a claim cannot
@@ -5360,7 +5389,7 @@ class PlaybackService : MediaLibraryService() {
         // for no gain whatsoever.
         val mime = audition.audioFormat?.sampleMimeType
         if (mime != null && stream.format.isLossless == true && !NerdStats.isLosslessMime(mime)) {
-            return Audition.Rejected("promised ${stream.format.summary}, decoder was handed $mime")
+            return Audition.Rejected("promised ${stream.format.summary}, but it is $mime (fake lossless)")
         }
         val buffered = audition.bufferedPosition
         // Aimed at where the listener will be, not where they were when this
@@ -6028,14 +6057,19 @@ class PlaybackService : MediaLibraryService() {
                     retriever.release()
                 }
 
-                if (bps != null && bps > 0) {
+                val sizeBytes = when (uri.scheme) {
+                    "file" -> uri.path?.let { java.io.File(it).length() }
+                    "content" -> contentResolver.openFileDescriptor(uri, "r")?.use { it.statSize }
+                    else -> null
+                }
+                // A downloaded FLAC carries its cover and lyrics ahead of the
+                // audio, and the retriever's figure counts them as audio.
+                val flacAudioStart = contentResolver.openInputStream(uri)?.use(FlacTagger::audioStart)
+                if (flacAudioStart != null && sizeBytes != null && durMs != null && durMs > 0) {
+                    ((sizeBytes - flacAudioStart) * 8L / durMs).toInt().takeIf { it > 0 }
+                } else if (bps != null && bps > 0) {
                     ((bps + 500L) / 1000L).toInt()
                 } else if (durMs != null && durMs > 0) {
-                    val sizeBytes = when (uri.scheme) {
-                        "file" -> uri.path?.let { java.io.File(it).length() }
-                        "content" -> contentResolver.openFileDescriptor(uri, "r")?.use { it.statSize }
-                        else -> null
-                    }
                     if (sizeBytes != null && sizeBytes > 0) {
                         ((sizeBytes * 8000L) / durMs / 1000L).toInt().takeIf { it > 0 }
                     } else null
@@ -6126,7 +6160,15 @@ class PlaybackService : MediaLibraryService() {
                     val bytes = AudioCache.contentLengthOf(uri)
                     if (bytes > 0) {
                         val kbps = (bytes * 8 / durationMs).toInt()
-                        if (kbps > 0) measuredBitrateCache[key] = kbps
+                        if (kbps > 0) {
+                            measuredBitrateCache[key] = kbps
+                            // Shown now, not on the next 5s progress tick.
+                            withContext(Dispatchers.Main) {
+                                if (player.currentMediaItem?.localConfiguration?.uri?.toString() == key) {
+                                    publishNerdStats()
+                                }
+                            }
+                        }
                     }
                 } finally {
                     measuringBitrate.remove(key)
@@ -6237,7 +6279,12 @@ class PlaybackService : MediaLibraryService() {
     private fun restoreLastQueue(player: ExoPlayer): Boolean {
         val last = LastPlayed.load() ?: return false
         persistedQueueStart = 0
-        player.setMediaItems(last.songs.map { it.toMediaItem() }, last.index, last.positionMs)
+        // A queue saved before playSongs dropped unmatched Spotify rows may still hold one.
+        val songs = last.songs.filterNot { it.isUnresolvedSpotify }
+        if (songs.isEmpty()) return false
+        val index = last.index - last.songs.take(last.index).count { it.isUnresolvedSpotify }
+        val position = if (last.songs.getOrNull(last.index)?.isUnresolvedSpotify == true) 0L else last.positionMs
+        player.setMediaItems(songs.map { it.toMediaItem() }, index.coerceIn(songs.indices), position)
         return true
     }
 
@@ -6906,8 +6953,8 @@ class PlaybackService : MediaLibraryService() {
      * cannot be left on stale settings.
      */
     private fun applySettings(player: ExoPlayer) {
-        player.skipSilenceEnabled = AppSettings.skipSilence.value
-        player.setPlaybackSpeed(AppSettings.playbackSpeed.value)
+        player.skipSilenceEnabled = effectiveSkipSilence()
+        player.setPlaybackSpeed(effectivePlaybackSpeed())
         // Restore persisted shuffle and repeat states on startup. Assign both
         // values: Android can destroy and recreate the service while retaining
         // this process, so QueueShuffle's process-wide object may still hold
@@ -7236,7 +7283,10 @@ class PlaybackService : MediaLibraryService() {
             combine(AiSongs.hide, AiSongs.flagged) { _, flagged -> flagged }.collect(::dropAiAutoplay)
         }
         scope.launch {
-            AppSettings.skipSilence.collect { on -> eachPlayer { it.skipSilenceEnabled = on } }
+            // Re-applied on joining or leaving a party too: see [effectiveSkipSilence].
+            combine(AppSettings.skipSilence, ListenTogether.state.map { it.inParty }) { _, _ -> effectiveSkipSilence() }
+                .distinctUntilChanged()
+                .collect { on -> eachPlayer { it.skipSilenceEnabled = on } }
         }
         scope.launch {
             // Re-evaluate the already queued next track immediately when this
@@ -7308,7 +7358,10 @@ class PlaybackService : MediaLibraryService() {
             // raw value over it would drop the incoming track back to its own
             // tempo halfway through a blend. The controller re-reads the setting
             // when it restores the rate, so the change still lands.
-            AppSettings.playbackSpeed.collect { speed ->
+            // Re-applied on joining or leaving a party too: see [effectivePlaybackSpeed].
+            combine(AppSettings.playbackSpeed, ListenTogether.state.map { it.inParty }) { _, _ -> effectivePlaybackSpeed() }
+                .distinctUntilChanged()
+                .collect { speed ->
                 if (crossfade?.isTransitioning() == true) return@collect
                 crossfade?.applyPlaybackSpeed(speed) ?: eachPlayer { it.setPlaybackSpeed(speed) }
             }
@@ -7798,7 +7851,7 @@ class PlaybackService : MediaLibraryService() {
         // track that had already been put back on the listener's own tempo.
         // The setting is what the track plays at for all but the handoff, so
         // it is both the honest tag and the right divisor for the countdown.
-        val speed = AppSettings.playbackSpeed.value
+        val speed = effectivePlaybackSpeed()
         val audioQuality = discordAudioQualityLine(NerdStats.current.value)
             .takeIf { AppSettings.discordShowAudioQuality.value }
 

@@ -12,8 +12,7 @@ object ProviderLyrics {
     fun parse(raw: String): List<LyricLine>? {
         val content = unescapeTtml(unwrap(raw) ?: return null)
         val lines = when {
-            content.contains(Regex("""<tt(?:\s|>)""", RegexOption.IGNORE_CASE)) ||
-                content.contains("http://www.w3.org/ns/ttml", ignoreCase = true) -> TtmlLyrics.parse(content)
+            TtmlLyrics.looksLike(content) -> TtmlLyrics.parse(content)
             KaraokeLrc.looksLike(content) -> KaraokeLrc.parse(content)
             content.trimStart().startsWith("<") -> emptyList()
             else -> EnhancedLrc.parse(content).ifEmpty { LrcLib.parseLrc(content) }

@@ -247,7 +247,6 @@
     <string name="tv_turn_off_app_lock">ऐप लॉक बंद करें</string>
     <string name="tv_turn_off_timer">टाइमर बंद करें</string>
     <string name="tv_turn_on">चालू करें</string>
-    <string name="tv_tv_app">टीवी ऐप</string>
     <string name="tv_unlove">नापसंद करें</string>
     <string name="tv_up_next">अगला</string>
     <string name="tv_update_available_title">Laya %1$s उपलब्ध है</string>
@@ -303,4 +302,12 @@
     <string name="tv_blurb_spotify">लाइब्रेरी में आपकी Spotify प्लेलिस्ट, अभी चल रहे गाने के पीछे Spotify Canvas, और लाइक सिंक में।</string>
     <string name="tv_home_section_shown">दिख रहे हैं</string>
     <string name="tv_home_section_hidden">छिपे हैं</string>
+    <string name="tv_automix_model">ऑटोमिक्स मॉडल</string>
+    <string name="tv_karaoke_model">कराओके मॉडल</string>
+    <string name="tv_model_missing">डाउनलोड नहीं हुआ · %1$d MB. चालू करने पर डाउनलोड होगा।</string>
+    <string name="tv_model_downloading">डाउनलोड हो रहा है… %1$d%%</string>
+    <string name="tv_model_ready">डाउनलोड हो गया · इस डिवाइस पर %1$d MB</string>
+    <string name="tv_model_failed">डाउनलोड नहीं हो सका। अपना कनेक्शन जाँचें और फिर से कोशिश करें।</string>
+    <string name="tv_blurb_model">डाउनलोड करने के लिए चुनें। डाउनलोड किया गया मॉडल चुनने पर वह हट जाएगा और उसकी सुविधा बंद हो जाएगी।</string>
+    <string name="tv_karaoke_model_first_use">पहली बार इस्तेमाल के लिए कराओके मॉडल (%1$d MB) डाउनलोड हो रहा है। तैयार होते ही कराओके शुरू हो जाएगा।</string>
 </resources>

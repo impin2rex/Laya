@@ -3,7 +3,6 @@ package com.music.laya.ios
 import com.music.laya.data.listentogether.ListenTogether
 import com.music.laya.data.listentogether.partyQueueIndexOf
 import com.music.laya.data.listentogether.partyUpcomingAfter
-import com.music.laya.platform.nanoTime
 import com.music.laya.playback.PartyDriftCorrector
 import com.music.laya.playback.PartySyncLogic
 import com.music.laya.playback.toPartyTrack
@@ -59,6 +58,8 @@ internal class IosPartySync(private val scope: CoroutineScope, private val playe
                         lastPartyCode = key.third
                         loadingVideoId = null
                         drift.reset()
+                        // IosPlayer puts the listener's own speed back on leaving; only the record goes here.
+                        partyRate = 1f
                         locallyPaused = false
                         detached = false
                     }
@@ -77,8 +78,31 @@ internal class IosPartySync(private val scope: CoroutineScope, private val playe
         }
     }
 
-    /** Something the listener asked for here, which the party should be told about. */
-    fun onLocalIntent() {
+    /**
+     * The track playing here ran out. True when the party has already moved on from it, so this
+     * device follows the party rather than advancing on its own: every member reaches the end at
+     * about the same moment, and each one advancing and publishing raced the others, with the
+     * slowest to load its next track pulling everybody back to where it was.
+     */
+    fun followsPartyAfter(endedVideoId: String?): Boolean =
+        ListenTogether.state.value.inParty && movedOnFrom(endedVideoId)
+
+    /** Whether the party is on another track than [endedVideoId]; if so this device goes after it. */
+    private fun movedOnFrom(endedVideoId: String?): Boolean {
+        val partyVideoId = ListenTogether.state.value.playback.track?.videoId
+        if (endedVideoId == null || partyVideoId == null || partyVideoId == endedVideoId) return false
+        pendingIntentVideoId = null
+        quietUntilMs = 0L
+        reconcile()
+        return true
+    }
+
+    /**
+     * Something the listener asked for here, which the party should be told about. [endedVideoId]
+     * marks an automatic advance off that track, which is only the party's next track if no other
+     * device has got there first.
+     */
+    fun onLocalIntent(endedVideoId: String? = null) {
         val party = ListenTogether.state.value
         if (!party.inParty || party.controlsLocked) return
         // Coming back after a system pause: the gap is this device's to close, and published as a
@@ -99,6 +123,7 @@ internal class IosPartySync(private val scope: CoroutineScope, private val playe
             delay(PartySyncLogic.PUBLISH_DEBOUNCE_MS)
             if (waitFor != null) {
                 repeat(PartySyncLogic.PUBLISH_WAIT_ATTEMPTS) {
+                    if (movedOnFrom(endedVideoId)) return@launch
                     if (player.song?.videoId == waitFor && !player.isLoading) {
                         pendingIntentVideoId = null
                         quietUntilMs = nowMs() + PartySyncLogic.INTENT_QUIET_MS
@@ -111,6 +136,7 @@ internal class IosPartySync(private val scope: CoroutineScope, private val playe
                 quietUntilMs = nowMs()
                 return@launch
             }
+            if (movedOnFrom(endedVideoId)) return@launch
             publish()
         }
     }
@@ -172,11 +198,10 @@ internal class IosPartySync(private val scope: CoroutineScope, private val playe
         if (player.isLoading) return
         reconcileQueue(party)
 
-        val position = PartySyncLogic.livePositionMs(
-            player.position.positionMs, player.position.sampledAtNanos, nanoTime(), player.isPlaying,
-        )
+        val position = player.partyPositionMs()
         if (!target.isPlaying) {
             locallyPaused = false
+            setRate(1f)
             if (player.isPlaying) player.partyPause()
             if (abs(position - target.positionMs) > PartySyncLogic.PAUSED_TOLERANCE_MS) {
                 player.partySeek(target.positionMs)
@@ -196,20 +221,49 @@ internal class IosPartySync(private val scope: CoroutineScope, private val playe
                 }
                 return
             }
+            setRate(1f)
             if (want != null) player.partySeek(drift.startAt(want, target, nowMs()))
             startJob?.cancel()
             player.partyResume()
             return
         }
 
+        // A seek or a new track while playing is scheduled like a resume: hold at its position, start with everyone
+        // (Android's PartySync, which says why).
+        val lead = ListenTogether.msUntilStart()
+        if (lead > 0) {
+            player.partyPause()
+            setRate(1f)
+            player.partySeek(target.positionMs)
+            startJob?.cancel()
+            startJob = scope.launch {
+                delay(lead)
+                reconcile()
+            }
+            return
+        }
+
         if (want == null) return
-        drift.correct(position, want, target, nowMs())?.let { to ->
+        val seekTo = drift.correct(position, want, target, nowMs())
+        if (seekTo != null) {
             println("IosPartySync: ${position - want}ms off the party, seeking with ${drift.seekLagMs}ms lead")
-            player.partySeek(to)
+            setRate(1f)
+            player.partySeek(seekTo)
+        } else {
+            setRate(drift.rate(position, want))
         }
     }
 
     /** Puts what plays after this track into line with the party's, every tick, so a local edit the party never took is put right. */
+    /** The speed nudge the player is on (PartyDriftCorrector.rate), applied only on a change. */
+    private var partyRate = 1f
+
+    private fun setRate(rate: Float) {
+        if (rate == partyRate) return
+        partyRate = rate
+        player.partyRate(rate)
+    }
+
     private fun reconcileQueue(party: ListenTogether.State) {
         if (party.queue.items.isEmpty()) return
         val currentId = player.song?.videoId ?: return

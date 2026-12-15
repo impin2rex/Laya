@@ -1189,6 +1189,8 @@
     <string name="pipeline_output_device">आउटपुट डिवाइस</string>
 
     <string name="pipeline_source">स्रोत</string>
+    <string name="pipeline_upgrade">अपग्रेड</string>
+    <string name="pipeline_upgrade_not_used">इस्तेमाल नहीं हुआ: %1$s</string>
 
     <string name="pipeline_format">फ़ॉर्मैट</string>
 
@@ -1480,4 +1482,7 @@
     <string name="crop_photo">फ़ोटो क्रॉप करें</string>
     <string name="add_songs">गाने जोड़ें</string>
     <string name="search_for_songs">गाने खोजें</string>
+    <string name="tile_playback">चलाएं या रोकें</string>
+    <string name="tile_playing">चल रहा है</string>
+    <string name="tile_paused">रुका हुआ</string>
 </resources>

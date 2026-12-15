@@ -118,6 +118,27 @@ object CanvasRepository {
     }
 
     /**
+     * The clip for [song] on a lock screen (iOS's, and Android's lock-screen player): the square motion art Apple
+     * and Tidal publish, then the community index's — whose clips come in any shape, so the caller keeps only a
+     * square one. Never Spotify's Canvas, whatever "Prefer Spotify Canvas" says: it is 9:16, and the lock screens
+     * show a square cover (iOS's may refuse a tall clip outright). Null when there is none. Never throws.
+     */
+    suspend fun lockScreenCanvasFor(song: Song): CanvasArtwork? {
+        if (song.videoId.isBlank() && (song.localUri != null || song.localPath != null)) return null
+        val title = song.title.cleaned()
+        val artist = song.artist.cleaned()
+        if (title.isBlank() || artist.isBlank()) return null
+        val album = song.albumName
+        return resolve("lock|song|${song.videoId}", album != null) {
+            firstHit(
+                { AppleMusicCanvas.search(title, artist, album) },
+                { TidalCanvas.search(title, artist, album) },
+                { CommunityCanvas.search(title, artist, album) },
+            ) { it.matches(title, artist, album) }
+        }
+    }
+
+    /**
      * A canvas already worked out for [song], without going near the network.
      *
      * Lets a caller paint what it knows before it starts waiting on anything —
@@ -130,6 +151,15 @@ object CanvasRepository {
             spotifyFirst = AppSettings.prioritizeSpotifyCanvas.value,
         )
         return lookup(key)?.artwork
+    }
+
+    /**
+     * Takes [artwork], found for [song] elsewhere (Preview's reel), as [song]'s answer, whichever
+     * source goes first: the player opening on it paints that clip at once, from the bytes
+     * already on disk, rather than searching again for another.
+     */
+    fun adopt(song: Song, artwork: CanvasArtwork) {
+        for (spotifyFirst in listOf(true, false)) store(cacheKey("song|${song.videoId}", spotifyFirst), Entry(artwork, withAlbum = true))
     }
 
     /**

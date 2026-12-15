@@ -20,10 +20,6 @@ final class AutomixNativeImpl: NSObject, AutomixNative {
     private var sessions: [String: (session: ORTSession, threads: Int)] = [:]
     private let lock = NSLock()
 
-    func modelPath() -> String { Bundle.main.path(forResource: "beat_this_int8", ofType: "onnx") ?? "" }
-
-    func vocalModelPath() -> String { Bundle.main.path(forResource: "vocals_umxhq_int8", ofType: "onnx") ?? "" }
-
     /// Called on Kotlin/Native threads, which drain no autorelease pool: ORT's tensors would stay until the thread ends.
     func vocalBands(modelPath: String, threads: Int32, url: String, headers: [String: String], mimeType: String,
                     contentLength: Int64, chunkBytes: Int64, startSec: Double, seconds: Double,

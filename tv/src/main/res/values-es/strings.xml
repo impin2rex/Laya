@@ -247,7 +247,6 @@
     <string name="tv_turn_off_app_lock">Desactivar bloqueo de la app</string>
     <string name="tv_turn_off_timer">Desactivar temporizador</string>
     <string name="tv_turn_on">Activar</string>
-    <string name="tv_tv_app">App de TV</string>
     <string name="tv_unlove">Quitar Me encanta</string>
     <string name="tv_up_next">A continuación</string>
     <string name="tv_update_available_title">Laya %1$s ya está disponible</string>
@@ -304,4 +303,12 @@
     <string name="tv_blurb_spotify">Tus playlists de Spotify en Biblioteca, Spotify Canvas detrás de Reproduciendo y los Me gusta sincronizados.</string>
     <string name="tv_home_section_shown">Visibles</string>
     <string name="tv_home_section_hidden">Ocultas</string>
+    <string name="tv_automix_model">Modelo de Mezcla automática</string>
+    <string name="tv_karaoke_model">Modelo de karaoke</string>
+    <string name="tv_model_missing">No descargado · %1$d MB. Se descarga al activarlo.</string>
+    <string name="tv_model_downloading">Descargando… %1$d %%</string>
+    <string name="tv_model_ready">Descargado · %1$d MB en este dispositivo</string>
+    <string name="tv_model_failed">No se pudo descargar. Revisa tu conexión e inténtalo de nuevo.</string>
+    <string name="tv_blurb_model">Selecciona para descargar. Al seleccionar un modelo descargado, se elimina y se desactiva su función.</string>
+    <string name="tv_karaoke_model_first_use">Descargando el modelo de karaoke (%1$d MB) para el primer uso. El karaoke empezará cuando esté listo.</string>
 </resources>

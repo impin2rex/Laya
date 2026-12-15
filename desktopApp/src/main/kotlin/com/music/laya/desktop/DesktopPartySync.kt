@@ -82,6 +82,12 @@ internal class DesktopPartySync(
     private var pendingIntentVideoId: String? = null
 
     /**
+     * The track that just ran out, while the app moves this device on to the next one: set around
+     * that advance so the [onLocalIntent] it makes knows it was not something the listener pressed.
+     */
+    var advancingFrom: String? = null
+
+    /**
      * Until when inbound reconciliation is held off.
      *
      * A control this device issued takes a moment to come back as a state frame; without a quiet
@@ -134,6 +140,8 @@ internal class DesktopPartySync(
         publishJob = null
         loadingVideoId = null
         drift.reset()
+        // DesktopApp puts the listener's own speed back on leaving; only the record goes here.
+        partyRate = 1f
         awaitPlaybackSeq = Long.MAX_VALUE
         awaitQueueSeq = Long.MAX_VALUE
         locallyPaused = false
@@ -142,10 +150,35 @@ internal class DesktopPartySync(
         pendingIntentVideoId = null
     }
 
+    /**
+     * The track playing here ran out. True when the party has already moved on from it, so this
+     * device follows the party rather than advancing on its own: every member reaches the end at
+     * about the same moment, and each one advancing and publishing raced the others, with the
+     * slowest to load its next track pulling everybody back to where it was.
+     */
+    fun followsPartyAfter(endedVideoId: String?): Boolean {
+        if (!DesktopListenTogether.state.value.inParty) return false
+        // A track already loading here means this end is the old one's, overtaken by the party.
+        if (engine.state.value.isLoading) return true
+        return movedOnFrom(endedVideoId)
+    }
+
+    /** Whether the party is on another track than [endedVideoId]; if so this device goes after it. */
+    private fun movedOnFrom(endedVideoId: String?): Boolean {
+        val partyVideoId = DesktopListenTogether.state.value.playback.track?.videoId
+        if (endedVideoId == null || partyVideoId == null || partyVideoId == endedVideoId) return false
+        pendingIntentVideoId = null
+        quietUntilMs = 0L
+        reconcile()
+        return true
+    }
+
     /** Something the listener asked for here, which the party should be told about. */
     fun onLocalIntent(expectedVideoId: String? = null) {
         val party = DesktopListenTogether.state.value
         if (!party.inParty || party.controlsLocked) return
+        // An automatic advance is only the party's next track if nobody has got there first.
+        val endedVideoId = advancingFrom
         // Queue/transport gestures can arrive while a preceding song selection is still loading.
         // Keep waiting for that selection rather than letting the later gesture cancel its guard.
         val waitForVideoId = expectedVideoId
@@ -164,6 +197,7 @@ internal class DesktopPartySync(
             delay(PUBLISH_DEBOUNCE_MS)
             if (waitForVideoId != null) {
                 repeat(PUBLISH_WAIT_ATTEMPTS) {
+                    if (movedOnFrom(endedVideoId)) return@launch
                     val playback = engine.state.value
                     if (playback.song?.videoId == waitForVideoId && !playback.isLoading) {
                         pendingIntentVideoId = null
@@ -179,6 +213,7 @@ internal class DesktopPartySync(
                 quietUntilMs = nowMs()
                 return@launch
             }
+            if (movedOnFrom(endedVideoId)) return@launch
             publish()
         }
     }
@@ -247,6 +282,7 @@ internal class DesktopPartySync(
 
         if (!target.isPlaying) {
             locallyPaused = false
+            setRate(1f)
             if (playback.isPlaying) engine.pause()
             if (abs(playback.positionMs - target.positionMs) > PAUSED_TOLERANCE_MS) {
                 engine.seekTo(target.positionMs)
@@ -266,9 +302,25 @@ internal class DesktopPartySync(
                 }
                 return
             }
+            setRate(1f)
             if (want != null) engine.seekTo(drift.startAt(want, target, nowMs()))
             startJob?.cancel()
             engine.play()
+            return
+        }
+
+        // A seek or a new track while playing is scheduled like a resume: hold at its position, start with everyone
+        // (Android's PartySync, which says why).
+        val lead = DesktopListenTogether.msUntilStart()
+        if (lead > 0) {
+            engine.pause()
+            setRate(1f)
+            engine.seekTo(target.positionMs)
+            startJob?.cancel()
+            startJob = scope.launch {
+                delay(lead)
+                reconcile()
+            }
             return
         }
 
@@ -276,9 +328,16 @@ internal class DesktopPartySync(
         val position = PartySyncLogic.livePositionMs(
             playback.positionMs, playback.positionSampledAtNanos, System.nanoTime(), playback.isPlaying,
         )
-        drift.correct(position, want, target, nowMs())?.let { to ->
+        // Exclusive output is for bit-perfect playback, which a nudge would resample: held by seeks alone then
+        // (Android's PartySync does the same for its bit-perfect modes).
+        val exclusive = engine.exclusiveOutputRequested
+        val seekTo = drift.correct(position, want, target, nowMs())
+        if (seekTo != null) {
             DesktopTrackLog.log("party: ${position - want}ms off, seeking with ${drift.seekLagMs}ms lead")
-            engine.seekTo(to)
+            setRate(1f)
+            engine.seekTo(seekTo)
+        } else {
+            setRate(if (exclusive) 1f else drift.rate(position, want))
         }
     }
 
@@ -288,6 +347,15 @@ internal class DesktopPartySync(
      * with until the next track. Only while the track playing here is in the party's queue; a new
      * empty party keeps the host's queue, which [publish] is about to seed it with.
      */
+    /** The speed nudge the engine is on (PartyDriftCorrector.rate), applied only on a change. */
+    private var partyRate = 1f
+
+    private fun setRate(rate: Float) {
+        if (rate == partyRate) return
+        partyRate = rate
+        engine.setPlaybackSpeed(rate)
+    }
+
     private fun reconcileQueue(party: DesktopListenTogether.State) {
         if (party.queue.items.isEmpty()) return
         val (songs, index) = localQueue()

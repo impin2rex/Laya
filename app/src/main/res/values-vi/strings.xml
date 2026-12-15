@@ -947,6 +947,8 @@
     <string name="pipeline_output_device">Thiết bị đầu ra</string>
 
     <string name="pipeline_source">Nguồn</string>
+    <string name="pipeline_upgrade">Nâng cấp</string>
+    <string name="pipeline_upgrade_not_used">Không dùng: %1$s</string>
 
     <string name="pipeline_format">Định dạng</string>
 
@@ -1397,4 +1399,7 @@
     <string name="crop_photo">Cắt ảnh</string>
     <string name="add_songs">Thêm bài hát</string>
     <string name="search_for_songs">Tìm bài hát</string>
+    <string name="tile_playback">Phát hoặc tạm dừng</string>
+    <string name="tile_playing">Đang phát</string>
+    <string name="tile_paused">Đã tạm dừng</string>
 </resources>

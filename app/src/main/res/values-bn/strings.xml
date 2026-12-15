@@ -254,8 +254,8 @@
     <string name="blocking">ব্লক করছে</string>
     <string name="crossfade">ক্রসফেড</string>
     <string name="crossfade_subtitle">একটা গান থেকে পরের গানে মিশে যায়</string>
-    <string name="automix">Automix [BETA]</string>
-    <string name="automix_performance">Automix পারফরম্যান্স</string>
+    <string name="automix">অটোমিক্স [BETA]</string>
+    <string name="automix_performance">অটোমিক্স পারফরম্যান্স</string>
     <string name="automix_performance_subtitle">ব্যাকগ্রাউন্ড অ্যানালিসিস কতটা CPU নেবে, ঠিক করুন</string>
     <string name="automix_performance_warning">বেশি পারফরম্যান্সে গান তাড়াতাড়ি অ্যানালাইজ হয়, তবে ব্যাটারি বেশি খরচ হতে পারে আর ফোন গরম হতে পারে।</string>
     <string name="automix_mode_efficient">সাশ্রয়ী</string>
@@ -466,6 +466,8 @@
     <string name="pipeline_dsp">DSP</string>
     <string name="pipeline_output_device">আউটপুট ডিভাইস</string>
     <string name="pipeline_source">সোর্স</string>
+    <string name="pipeline_upgrade">আপগ্রেড</string>
+    <string name="pipeline_upgrade_not_used">ব্যবহৃত হয়নি: %1$s</string>
     <string name="pipeline_format">ফরম্যাট</string>
     <string name="pipeline_bit_depth">বিট ডেপথ</string>
     <string name="pipeline_sample_rate">স্যাম্পল রেট</string>
@@ -845,7 +847,7 @@
     <string name="version_cut_aligned">মিলিয়ে নেওয়া হয়েছে</string>
     <string name="automix_enabled_subtitle">গানগুলো থেকেই প্রতিটি ট্রানজিশনের সময় ঠিক করে মিশিয়ে দেয়। ফোন গরম হলে বা প্লেব্যাক আটকে গেলে এটা বন্ধ করুন।</string>
     <string name="automix_disabled_subtitle">স্লাইডার ছাড়াই নিজে থেকে ট্রানজিশনের সময় ঠিক করে মিশিয়ে দেয়। ধীর ডিভাইসে পারফরম্যান্স আলাদা হতে পারে।</string>
-    <string name="advanced_automix">অ্যাডভান্সড Automix</string>
+    <string name="advanced_automix">অ্যাডভান্সড অটোমিক্স</string>
     <string name="advanced_automix_subtitle">DJ-এর মতো মেশায়: বিট মিলিয়ে রাখে, প্রতিটি বদল বিটের তালে করে, আর যে গান মেশে না সেখানে সরাসরি কাট করে। বাড়তি প্রসেসিং লাগে না।</string>
     <string name="no_lyrics_sources_enabled">কোনোটাই নয়। লিরিক্স আনা হবে না।</string>
     <string name="song_cache_large_subtitle">ডাউনলোড করা অডিওর সর্বোচ্চ %1$s ডিস্কে রাখে। এতে আপনার খালি জায়গার বেশ খানিকটা লাগতে পারে।</string>
@@ -1213,7 +1215,7 @@
     <string name="history_removed">ইতিহাস থেকে সরানো হয়েছে</string>
     <string name="history_remove_failed">ইতিহাস থেকে সরানো যায়নি</string>
     <string name="lock_screen_art_transition">আর্টওয়ার্ক ট্রানজিশন</string>
-    <string name="lock_screen_art_transition_subtitle">Automix গান মেশানোর সময় কভার পরের গানের কভারে মিশে যায়।</string>
+    <string name="lock_screen_art_transition_subtitle">অটোমিক্স গান মেশানোর সময় কভার পরের গানের কভারে মিশে যায়।</string>
     <string name="all_cache_cleared">সব ক্যাশ মুছে ফেলা হয়েছে</string>
     <string name="lossless_expiring_title">%1$s সেশন শীঘ্রই শেষ হবে</string>
     <string name="lossless_expiring_body">%1$d মিনিটে শেষ হবে। নবায়ন করতে ট্যাপ করুন।</string>
@@ -1248,4 +1250,7 @@
     <string name="crop_photo">ছবি ক্রপ করুন</string>
     <string name="add_songs">গান যোগ করুন</string>
     <string name="search_for_songs">গান খুঁজুন</string>
+    <string name="tile_playback">চালান বা থামান</string>
+    <string name="tile_playing">চলছে</string>
+    <string name="tile_paused">থামানো</string>
 </resources>

@@ -45,6 +45,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -204,7 +205,9 @@ fun TvCard(
                     .fillMaxWidth()
                     .aspectRatio(aspectRatio),
             ) {
-                TvArtwork(url = artworkUrl, shape = RectangleShape, modifier = Modifier.fillMaxSize())
+                val density = LocalDensity.current
+                val px = remember(cardWidth, density) { with(density) { (cardWidth * 2f).roundToPx() }.coerceAtLeast(400) }
+                TvArtwork(url = artworkUrl, px = px, shape = RectangleShape, modifier = Modifier.fillMaxSize())
                 if (isPlaying) {
                     Box(
                         modifier = Modifier

@@ -247,7 +247,6 @@
     <string name="tv_turn_off_app_lock">关闭应用锁</string>
     <string name="tv_turn_off_timer">关闭定时器</string>
     <string name="tv_turn_on">开启</string>
-    <string name="tv_tv_app">电视应用</string>
     <string name="tv_unlove">取消喜爱</string>
     <string name="tv_up_next">接下来播放</string>
     <string name="tv_update_available_title">Laya %1$s 现已推出</string>
@@ -302,4 +301,12 @@
     <string name="tv_blurb_spotify">在音乐库中查看你的 Spotify 播放列表，在正在播放页面背后显示 Spotify Canvas，并同步你的喜欢。</string>
     <string name="tv_home_section_shown">已显示</string>
     <string name="tv_home_section_hidden">已隐藏</string>
+    <string name="tv_automix_model">Automix 模型</string>
+    <string name="tv_karaoke_model">卡拉 OK 模型</string>
+    <string name="tv_model_missing">未下载 · %1$d MB。开启时下载。</string>
+    <string name="tv_model_downloading">正在下载… %1$d%%</string>
+    <string name="tv_model_ready">已下载 · 在此设备上占用 %1$d MB</string>
+    <string name="tv_model_failed">下载失败。请检查网络连接后重试。</string>
+    <string name="tv_blurb_model">选择即可下载。选择已下载的模型会将其删除并关闭对应功能。</string>
+    <string name="tv_karaoke_model_first_use">首次使用，正在下载卡拉 OK 模型（%1$d MB）。准备好后卡拉 OK 会自动开始。</string>
 </resources>

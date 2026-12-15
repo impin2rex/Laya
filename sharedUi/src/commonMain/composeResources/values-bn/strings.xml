@@ -7,9 +7,9 @@
     <string name="audio_output">অডিও আউটপুট</string>
     <string name="audio_output_playing">এখানে চলছে</string>
     <string name="audio_pipeline">অডিও পাইপলাইন</string>
-    <string name="automix_analysis_status">Automix · এই গান: %1$s · পরের: %2$s</string>
-    <string name="automix_not_supported_video">ভিডিও গানে Automix চলে না</string>
-    <string name="automix_stopped_in_party">Automix: একসঙ্গে শোনার সময় বন্ধ</string>
+    <string name="automix_analysis_status">অটোমিক্স · এই গান: %1$s · পরের: %2$s</string>
+    <string name="automix_not_supported_video">ভিডিও গানে অটোমিক্স চলে না</string>
+    <string name="automix_stopped_in_party">অটোমিক্স: একসঙ্গে শোনার সময় বন্ধ</string>
     <string name="autoplay">অটোপ্লে</string>
     <string name="autoplay_empty_description">একই ধরনের গান চলতে থাকবে</string>
     <string name="autoplay_off">অটোপ্লে বন্ধ</string>
@@ -257,7 +257,7 @@
     <string name="artist_signatures_url">সিগনেচার API URL</string>
     <string name="audio_quality">অডিও কোয়ালিটি</string>
     <string name="audio_quality_connection">%1$s-এ থাকাকালীন</string>
-    <string name="automix">Automix [BETA]</string>
+    <string name="automix">অটোমিক্স [BETA]</string>
     <string name="automix_disabled_subtitle">স্লাইডার ছাড়াই নিজে থেকে ট্রানজিশনের সময় ঠিক করে মিশিয়ে দেয়। ধীর ডিভাইসে পারফরম্যান্স আলাদা হতে পারে।</string>
     <string name="automix_enabled_subtitle">গানগুলো থেকেই প্রতিটি ট্রানজিশনের সময় ঠিক করে মিশিয়ে দেয়। ফোন গরম হলে বা প্লেব্যাক আটকে গেলে এটা বন্ধ করুন।</string>
     <string name="automix_mode_balanced">ব্যালান্সড</string>
@@ -266,7 +266,7 @@
     <string name="automix_mode_efficient_subtitle">1টা থ্রেড · সবচেয়ে কম গরম আর ব্যাটারি খরচ · অ্যানালিসিসে সময় বেশি লাগতে পারে</string>
     <string name="automix_mode_performance">পারফরম্যান্স</string>
     <string name="automix_mode_performance_subtitle">4টে থ্রেড · সবচেয়ে দ্রুত অ্যানালিসিস · গরম আর ব্যাটারি খরচ বেশি</string>
-    <string name="automix_performance">Automix পারফরম্যান্স</string>
+    <string name="automix_performance">অটোমিক্স পারফরম্যান্স</string>
     <string name="automix_performance_subtitle">ব্যাকগ্রাউন্ড অ্যানালিসিস কতটা CPU নেবে, ঠিক করুন</string>
     <string name="automix_performance_warning">বেশি পারফরম্যান্সে গান তাড়াতাড়ি অ্যানালাইজ হয়, তবে ব্যাটারি বেশি খরচ হতে পারে আর ফোন গরম হতে পারে।</string>
     <string name="blocking">ব্লক করছে</string>
@@ -741,9 +741,9 @@
     <string name="lossless_verify_expired">যাচাইয়ের মেয়াদ শেষ · আবার চালু করুন</string>
     <string name="lossless_verified_until">যাচাই করা হয়েছে · %1$s পর্যন্ত</string>
     <string name="automix_art_transition">আর্ট ট্রানজিশন</string>
-    <string name="automix_art_transition_subtitle">Automix-এর সময় ট্র্যাকের মধ্যে কভার আর্ট মসৃণভাবে মিশ্রিত করে।</string>
+    <string name="automix_art_transition_subtitle">অটোমিক্স-এর সময় ট্র্যাকের মধ্যে কভার আর্ট মসৃণভাবে মিশ্রিত করে।</string>
     <string name="automix_mini_art_transition">মিনি-প্লেয়ার আর্ট ট্রানজিশন</string>
-    <string name="automix_mini_art_transition_subtitle">Automix-এর সময় মিনি-প্লেয়ারে আর্টওয়ার্ক ট্রানজিশন দেখায়।</string>
+    <string name="automix_mini_art_transition_subtitle">অটোমিক্স-এর সময় মিনি-প্লেয়ারে আর্টওয়ার্ক ট্রানজিশন দেখায়।</string>
     <string name="artist_signatures_builtin">বিল্ট-ইন সার্ভার</string>
     <string name="artist_signatures_online">অনলাইন</string>
     <string name="accounts">অ্যাকাউন্ট</string>
@@ -858,6 +858,8 @@
     <string name="copy_log">লগ কপি করুন</string>
     <string name="pipeline_track_info">গানের তথ্য</string>
     <string name="pipeline_source">সোর্স</string>
+    <string name="pipeline_upgrade">আপগ্রেড</string>
+    <string name="pipeline_upgrade_not_used">ব্যবহৃত হয়নি: %1$s</string>
     <string name="pipeline_format">ফরম্যাট</string>
     <string name="pipeline_bit_depth">বিট ডেপথ</string>
     <string name="pipeline_sample_rate">স্যাম্পল রেট</string>
@@ -981,7 +983,7 @@
     <string name="delete_playlist_question">“%1$s” মুছবেন? এটি আপনার YouTube Music অ্যাকাউন্ট থেকে সরে যাবে।</string>
     <string name="bit_perfect_output">বিট-পারফেক্ট আউটপুট</string>
     <string name="bit_perfect_bypassed_footer">বিট-পারফেক্ট আউটপুট প্রস্তুত, তাই ম্লান সেটিংসগুলো এড়িয়ে যাওয়া হচ্ছে এবং Dolby Atmos সংস্করণ চাওয়া হচ্ছে না। DAC খুলে নিলে বা মোড বন্ধ করলে এগুলো আবার কাজ করবে।</string>
-    <string name="bit_perfect_sheet_warning">গানটি অপরিবর্তিত অবস্থায় DAC-এ পাঠায়। ইকুয়ালাইজার, লাউডনেস নরমালাইজেশন, ক্রসফেড, Automix, প্লেব্যাক স্পিড ও Laya-র ভলিউম এড়িয়ে যাওয়া হয়।</string>
+    <string name="bit_perfect_sheet_warning">গানটি অপরিবর্তিত অবস্থায় DAC-এ পাঠায়। ইকুয়ালাইজার, লাউডনেস নরমালাইজেশন, ক্রসফেড, অটোমিক্স, প্লেব্যাক স্পিড ও Laya-র ভলিউম এড়িয়ে যাওয়া হয়।</string>
     <string name="bit_perfect_mode_off_subtitle">অডিও Android-এর মিক্সার ও Laya-র ইফেক্টের মধ্য দিয়ে যায়।</string>
     <string name="bit_perfect_mode_usb_android">USB DAC</string>
     <string name="bit_perfect_mode_usb_android_subtitle">Android 14 প্রতিটি গানের নিজস্ব রেট ও বিট ডেপ্থে DAC খোলে, মিক্সিং বা রিস্যাম্পলিং ছাড়াই।</string>
@@ -1096,4 +1098,19 @@
     <string name="delete_spotify_playlist_question">“%1$s” মুছবেন? এটি আপনার Spotify অ্যাকাউন্ট থেকে সরানো হবে।</string>
     <string name="add_songs">গান যোগ করুন</string>
     <string name="search_for_songs">গান খুঁজুন</string>
+    <string name="preview">প্রিভিউ</string>
+    <string name="preview_subtitle">আপনার শোনা গান থেকে বাছাই করা প্রিভিউ</string>
+    <string name="preview_play_full">পুরো গান চালান</string>
+    <string name="preview_empty">প্রিভিউ করার মতো কিছু নেই। কয়েকটি গান চালিয়ে আবার আসুন।</string>
+    <string name="mute">মিউট</string>
+    <string name="unmute">আনমিউট</string>
+    <string name="automix_model">অটোমিক্স মডেল</string>
+    <string name="karaoke_model">কারাওকে মডেল</string>
+    <string name="model_missing">ডাউনলোড করা হয়নি · %1$d MB। চালু করলে ডাউনলোড হবে।</string>
+    <string name="model_downloading">ডাউনলোড হচ্ছে… %1$d%</string>
+    <string name="model_ready">ডাউনলোড হয়েছে · এই ডিভাইসে %1$d MB</string>
+    <string name="model_failed">ডাউনলোড ব্যর্থ হয়েছে। সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।</string>
+    <string name="karaoke_model_first_use">প্রথমবার ব্যবহারের জন্য কারাওকে মডেল (%1$d MB) ডাউনলোড হচ্ছে। প্রস্তুত হলেই কারাওকে শুরু হবে।</string>
+    <string name="open_supported_links">সমর্থিত লিঙ্ক খুলুন</string>
+    <string name="open_supported_links_subtitle">YouTube Music ও Spotify লিঙ্ক Laya-তে খুলুন</string>
 </resources>

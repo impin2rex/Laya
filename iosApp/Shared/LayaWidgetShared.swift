@@ -57,7 +57,11 @@ enum LayaWidgetStore {
         guard let url = directory?.appendingPathComponent("snapshot.json"), let data = try? JSONEncoder().encode(snapshot) else { return }
         try? data.write(to: url, options: .atomic)
         WidgetCenter.shared.reloadAllTimelines()
+        // The Control Center play/pause control shows the song and whether it plays, from the same snapshot.
+        if #available(iOS 18.0, *) { ControlCenter.shared.reloadControls(ofKind: playbackControlKind) }
     }
+
+    static let playbackControlKind = "com.music.laya.playback"
 
     static func fileURL(_ name: String?) -> URL? { name.flatMap { directory?.appendingPathComponent($0) } }
 
@@ -135,6 +139,53 @@ struct LayaRecognizeIntent: AppIntent {
         #if !LAYA_WIDGET_EXTENSION
         // Queued until the UI is up when the intent cold-starts the app.
         _ = LayaWidgetCommands.handler?("recognize")
+        #endif
+        return .result()
+    }
+}
+
+/// The Control Center play/pause control (#96): resumes the last queue, or pauses, without opening Laya. As the
+/// widget's play button, an AudioPlaybackIntent run in the app's process, which plays headless when no UI is up.
+@available(iOS 18.0, *)
+struct LayaPlaybackToggleIntent: SetValueIntent, AudioPlaybackIntent {
+    static var title: LocalizedStringResource = "Play or Pause"
+    static var isDiscoverable = false
+
+    @available(iOS 26.0, *)
+    static var supportedModes: IntentModes { [.background, .foreground(.dynamic)] }
+
+    @Parameter(title: "Playing") var value: Bool
+
+    init() {}
+
+    func perform() async throws -> some IntentResult {
+        #if !LAYA_WIDGET_EXTENSION
+        if LayaWidgetCommands.handler?("toggle") == true {
+            LayaWidgetStore.applyOptimistically("toggle")
+            return .result()
+        }
+        throw needsToContinueInForegroundError()
+        #else
+        return .result()
+        #endif
+    }
+}
+
+#if !LAYA_WIDGET_EXTENSION
+@available(iOS 18.0, *)
+extension LayaPlaybackToggleIntent: ForegroundContinuableIntent {}
+#endif
+
+/// "Open Preview": the Control Center control. Opens Laya on Preview's feed of song previews.
+struct LayaOpenPreviewIntent: AppIntent {
+    static var title: LocalizedStringResource = "Open Preview"
+    static var description = IntentDescription("Open Laya's feed of song previews.")
+    static var openAppWhenRun = true
+
+    func perform() async throws -> some IntentResult {
+        #if !LAYA_WIDGET_EXTENSION
+        // Queued until the UI is up when the intent cold-starts the app.
+        _ = LayaWidgetCommands.handler?("preview")
         #endif
         return .result()
     }

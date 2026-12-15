@@ -13,6 +13,12 @@ final class QuickActionsAppDelegate: NSObject, UIApplicationDelegate {
         return true
     }
 
+    /// The orientations Info.plist lists, or upright only while a page holds it (Preview's reels).
+    func application(_ application: UIApplication, supportedInterfaceOrientationsFor window: UIWindow?) -> UIInterfaceOrientationMask {
+        if PortraitLock.shared.held { return .portrait }
+        return UIDevice.current.userInterfaceIdiom == .pad ? .all : .allButUpsideDown
+    }
+
     func application(
         _ application: UIApplication,
         configurationForConnecting session: UISceneSession,
@@ -37,10 +43,10 @@ final class QuickActionsSceneDelegate: NSObject, UIWindowSceneDelegate {
 }
 
 enum QuickActions {
-    /// "search" or "recognize", the commands IosWidgets.perform already takes.
+    /// The commands IosWidgets.perform already takes.
     @discardableResult
     static func perform(_ item: UIApplicationShortcutItem) -> Bool {
-        guard item.type == "search" || item.type == "recognize" else { return false }
+        guard ["preview", "search", "recognize"].contains(item.type) else { return false }
         _ = IosWidgets.shared.perform(command: item.type)
         return true
     }

@@ -247,7 +247,6 @@
     <string name="tv_turn_off_app_lock">Tắt khóa ứng dụng</string>
     <string name="tv_turn_off_timer">Tắt hẹn giờ</string>
     <string name="tv_turn_on">Bật</string>
-    <string name="tv_tv_app">Ứng dụng TV</string>
     <string name="tv_unlove">Bỏ yêu thích</string>
     <string name="tv_up_next">Tiếp theo</string>
     <string name="tv_update_available_title">Laya %1$s đã có sẵn</string>
@@ -302,4 +301,12 @@
     <string name="tv_blurb_spotify">Danh sách phát Spotify trong Thư viện, Spotify Canvas phía sau màn hình Đang phát, và lượt thích luôn đồng bộ.</string>
     <string name="tv_home_section_shown">Hiển thị</string>
     <string name="tv_home_section_hidden">Đã ẩn</string>
+    <string name="tv_automix_model">Mô hình Automix</string>
+    <string name="tv_karaoke_model">Mô hình karaoke</string>
+    <string name="tv_model_missing">Chưa tải xuống · %1$d MB. Sẽ tải xuống khi bạn bật.</string>
+    <string name="tv_model_downloading">Đang tải xuống… %1$d%%</string>
+    <string name="tv_model_ready">Đã tải xuống · %1$d MB trên thiết bị này</string>
+    <string name="tv_model_failed">Tải xuống không thành công. Hãy kiểm tra kết nối và thử lại.</string>
+    <string name="tv_blurb_model">Chọn để tải xuống. Chọn một mô hình đã tải xuống sẽ xóa nó và tắt tính năng đó.</string>
+    <string name="tv_karaoke_model_first_use">Đang tải mô hình karaoke (%1$d MB) cho lần dùng đầu tiên. Karaoke sẽ bắt đầu khi sẵn sàng.</string>
 </resources>

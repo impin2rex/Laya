@@ -197,4 +197,20 @@
     <string name="search_source_youtube">YouTube</string>
     <string name="search_source_addons">תוספים</string>
     <string name="search_addons_none">אין תוספים מופעלים. אפשר להוסיף אחד בהגדרות ← מקורות.</string>
+    <string name="d_bit_perfect">Bit-perfect · ללא המרה</string>
+    <string name="d_system_mixer">מיקסר המערכת</string>
+    <string name="d_windows_mixer_converts">Windows ממיר לפורמט המיקס שלו</string>
+    <string name="d_bit_perfect_output">Bit-perfect</string>
+    <string name="d_yes">כן</string>
+    <string name="d_bit_perfect_dsp_active">לא · עוצמת השמע או האפקטים משנים את הדגימות</string>
+    <string name="d_exclusive_output">מצב בלעדי (bit-perfect)</string>
+    <string name="d_exclusive_output_subtitle">עוקף את המיקסר של Windows כדי שה-DAC ינגן כל רצועה בקצב הדגימה שלה. אפליקציות אחרות מושתקות כל עוד Laya מחזיקה במכשיר, ומחוון עוצמת השמע של Windows לא משפיע.</string>
+    <string name="d_match_sample_rate">התאמת קצב דגימה (bit-perfect)</string>
+    <string name="d_match_sample_rate_subtitle">מעביר את התקן הפלט לקצב הדגימה של כל רצועה ושולח דגימות של 24 סיביות, כך ש-macOS לא מבצע דגימה מחדש. אפליקציות אחרות מתנגנות באותו קצב בזמן שהוא מוגדר.</string>
+    <string name="d_automix_model">מודל Automix</string>
+    <string name="d_karaoke_model">מודל קריוקי</string>
+    <string name="d_model_missing">לא הורד · %1$d MB. יורד כשמפעילים אותו.</string>
+    <string name="d_model_downloading">מוריד… %1$d%%</string>
+    <string name="d_model_ready">הורד · %1$d MB במכשיר הזה</string>
+    <string name="d_model_failed">ההורדה נכשלה. בדקו את החיבור ונסו שוב.</string>
 </resources>

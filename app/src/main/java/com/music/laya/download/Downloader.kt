@@ -7,6 +7,7 @@ import com.music.laya.data.innertube.StreamResolver
 import com.music.laya.data.sources.StreamFormat
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
@@ -74,6 +75,7 @@ object Downloader {
 
         var position = 0L
         var reresolved = false
+        var transientRetries = 0
         val buffer = ByteArray(BUFFER_BYTES)
 
         while (position < total) {
@@ -106,6 +108,15 @@ object Downloader {
                 // the right length and unplayable, so a length that has moved
                 // is a failure rather than something to work around.
                 if (contentLength(url) != total) error("The stream changed mid-download — try again")
+                continue
+            }
+
+            // Overloaded, not refused: the same range again in a moment.
+            if (response.code in TRANSIENT_CODES && transientRetries < TRANSIENT_RETRIES) {
+                response.close()
+                transientRetries++
+                Log.w(TAG, "HTTP ${response.code} at $position for $videoId; retrying")
+                delay(TRANSIENT_BACKOFF_MS * transientRetries)
                 continue
             }
 
@@ -173,7 +184,18 @@ object Downloader {
             .apply { headers.forEach { (name, value) -> header(name, value) } }
             .build()
 
-        Http.client.newCall(request).execute().use { response ->
+        // A 503 from a source's backend is it being busy, usually with this
+        // very queue: wait and ask again before giving the track up (#100).
+        var call = Http.client.newCall(request).execute()
+        var attempt = 0
+        while (call.code in TRANSIENT_CODES && attempt < TRANSIENT_RETRIES) {
+            call.close()
+            attempt++
+            Log.w(TAG, "HTTP ${call.code} from source; retry $attempt")
+            delay(TRANSIENT_BACKOFF_MS * attempt)
+            call = Http.client.newCall(request).execute()
+        }
+        call.use { response ->
             if (response.code !in 200..299) error("Download failed (HTTP ${response.code})")
             val body = response.body
             val total = response.header("Content-Length")?.toLongOrNull()?.takeIf { it > 0 }
@@ -278,4 +300,9 @@ object Downloader {
     }
 
     private val REFUSAL_CODES = setOf(403, 404, 410)
+
+    /** Server busy or briefly down: worth the same request again after a pause. */
+    private val TRANSIENT_CODES = setOf(429, 500, 502, 503, 504)
+    private const val TRANSIENT_RETRIES = 2
+    private const val TRANSIENT_BACKOFF_MS = 2_000L
 }

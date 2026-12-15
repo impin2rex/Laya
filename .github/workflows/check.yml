@@ -29,6 +29,9 @@ jobs:
           echo "LASTFM_API_KEY=${{ secrets.LASTFM_API_KEY }}" > local.properties
           echo "LASTFM_SECRET=${{ secrets.LASTFM_SECRET }}" >> local.properties
           echo "LOSSLESS_USER_AGENT=${{ vars.LOSSLESS_USER_AGENT }}" >> local.properties
+          echo "NIGHTLY_URL=${{ secrets.NIGHTLY_URL }}" >> local.properties
+          echo "NIGHTLY_TOKEN=${{ secrets.NIGHTLY_TOKEN }}" >> local.properties
+          echo "NIGHTLY_UA=${{ vars.NIGHTLY_UA }}" >> local.properties
 
       - run: chmod +x gradlew
 
@@ -42,7 +45,6 @@ jobs:
         run: |
           jar=$(ls desktopApp/build/compose/binaries/main/app/Laya/lib/app/desktopApp*.jar)
           jar tf "$jar" | grep -q 'native/liblaya_analysis.so'
-          jar tf "$jar" | grep -q 'models/.*\.onnx'
 
       - name: Upload test reports
         if: failure()
@@ -73,6 +75,9 @@ jobs:
           echo "LASTFM_API_KEY=${{ secrets.LASTFM_API_KEY }}" > local.properties
           echo "LASTFM_SECRET=${{ secrets.LASTFM_SECRET }}" >> local.properties
           echo "LOSSLESS_USER_AGENT=${{ vars.LOSSLESS_USER_AGENT }}" >> local.properties
+          echo "NIGHTLY_URL=${{ secrets.NIGHTLY_URL }}" >> local.properties
+          echo "NIGHTLY_TOKEN=${{ secrets.NIGHTLY_TOKEN }}" >> local.properties
+          echo "NIGHTLY_UA=${{ vars.NIGHTLY_UA }}" >> local.properties
 
       - name: CMake version
         run: cmake --version
@@ -88,7 +93,6 @@ jobs:
         run: |
           jar=$(ls desktopApp/build/compose/binaries/main/app/Laya/app/desktopApp*.jar)
           jar tf "$jar" | grep -q 'native/laya_analysis.dll'
-          jar tf "$jar" | grep -q 'models/.*\.onnx'
           # WinRT, so only MSVC can build it and only this job ever does.
           jar tf "$jar" | grep -q 'native/laya_smtc.dll'
           jar tf "$jar" | grep -q 'native/laya_speech.dll'
@@ -121,6 +125,9 @@ jobs:
           echo "LASTFM_API_KEY=${{ secrets.LASTFM_API_KEY }}" > local.properties
           echo "LASTFM_SECRET=${{ secrets.LASTFM_SECRET }}" >> local.properties
           echo "LOSSLESS_USER_AGENT=${{ vars.LOSSLESS_USER_AGENT }}" >> local.properties
+          echo "NIGHTLY_URL=${{ secrets.NIGHTLY_URL }}" >> local.properties
+          echo "NIGHTLY_TOKEN=${{ secrets.NIGHTLY_TOKEN }}" >> local.properties
+          echo "NIGHTLY_UA=${{ vars.NIGHTLY_UA }}" >> local.properties
 
       - run: chmod +x gradlew
 
@@ -133,7 +140,6 @@ jobs:
       - name: The analyser and models are in the jar
         run: |
           jar=$(ls desktopApp/build/compose/binaries/main/app/Laya.app/Contents/app/desktopApp*.jar)
-          jar tf "$jar" | grep -q 'models/.*\.onnx'
 
       - name: Upload test reports
         if: failure()
@@ -163,6 +169,9 @@ jobs:
           echo "LASTFM_API_KEY=${{ secrets.LASTFM_API_KEY }}" > local.properties
           echo "LASTFM_SECRET=${{ secrets.LASTFM_SECRET }}" >> local.properties
           echo "LOSSLESS_USER_AGENT=${{ vars.LOSSLESS_USER_AGENT }}" >> local.properties
+          echo "NIGHTLY_URL=${{ secrets.NIGHTLY_URL }}" >> local.properties
+          echo "NIGHTLY_TOKEN=${{ secrets.NIGHTLY_TOKEN }}" >> local.properties
+          echo "NIGHTLY_UA=${{ vars.NIGHTLY_UA }}" >> local.properties
           echo "LISTEN_TOGETHER_SERVER=${{ secrets.LISTEN_TOGETHER_SERVER }}" >> local.properties
           echo "SIGNATURE_API_URL=${{ secrets.SIGNATURE_API_URL }}" >> local.properties
       # The local debug key, so this APK installs over a local dev build and

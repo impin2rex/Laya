@@ -90,4 +90,24 @@ class PartyDriftCorrectorTest {
         assertEquals(10_250L, PartySyncLogic.livePositionMs(10_000, 1_000_000_000, 1_250_000_000, playing = true))
         assertEquals(10_000L, PartySyncLogic.livePositionMs(10_000, 1_000_000_000, 1_250_000_000, playing = false))
     }
+
+    @Test
+    fun `small drift is closed by speed, not a seek`() {
+        val c = PartyDriftCorrector()
+        val target = control(10_000)
+        assertNull(c.correct(10_000, 10_000, target, 0))
+        assertEquals(1f, c.rate(10_030, 10_000), "inside the start gate: left alone")
+        assertEquals(0.98f, c.rate(10_060, 10_000), "60ms ahead: 2% slower closes it in about 3s")
+        assertEquals(1.02f, c.rate(9_940, 10_000), "behind: faster")
+        assertEquals(0.97f, c.rate(10_140, 10_000), "capped at 3%")
+        assertEquals(0.995f, c.rate(10_020, 10_000), "once nudging, it keeps going until close")
+        assertEquals(1f, c.rate(10_010, 10_000), "and stops inside the stop gate")
+    }
+
+    @Test
+    fun `no nudge while a seek settles`() {
+        val c = PartyDriftCorrector()
+        assertEquals(10_000L, c.correct(10_300, 10_000, control(10_000), 0))
+        assertEquals(1f, c.rate(10_100, 10_000))
+    }
 }

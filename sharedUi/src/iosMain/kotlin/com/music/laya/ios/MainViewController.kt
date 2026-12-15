@@ -24,10 +24,8 @@ import com.music.laya.data.lyrics.LyricsTranslation
 import com.music.laya.ui.AppUi
 import com.music.laya.ui.player.PlayerPlatform
 import com.music.laya.ui.screens.SettingsExtras
-import com.music.laya.playback.karaoke.KaraokeModel
 import com.music.laya.playback.karaoke.KaraokeStems
 import okio.Path.Companion.toPath
-import platform.Foundation.NSBundle
 import platform.Foundation.NSApplicationSupportDirectory
 import platform.Foundation.NSCachesDirectory
 import platform.Foundation.NSFileManager
@@ -74,7 +72,6 @@ fun MainViewController(engine: AudioEngine, cast: CastNative, onStatusBarLight: 
         },
         poTokenProvider = null,
     )
-    KaraokeModel.install { NSBundle.mainBundle.pathForResource("UVR_MDXNET_9482", "onnx")!! }
     KaraokeStems.install(LyricsTranslation.cacheDir!!.div("karaoke"))
     KaraokeStems.exactClock = true // IosDsp counts the tap's frames, so the offset holds across seeks
     AppSettings.init(
@@ -84,6 +81,12 @@ fun MainViewController(engine: AudioEngine, cast: CastNative, onStatusBarLight: 
             override val lastfmApiKey = LASTFM_API_KEY
             override val lastfmSecret = LASTFM_SECRET
         },
+    )
+    // Automix's and karaoke's models, downloaded when each is first switched on.
+    com.music.laya.playback.ModelDownloads.install(
+        dir.toPath() / "models",
+        listOf(com.music.laya.playback.ModelDownloads.BEAT, com.music.laya.playback.ModelDownloads.VOCALS),
+        AppSettings.smartFadeEnabled,
     )
     // Falls back to the built-in signature server when a saved one is down.
     kotlinx.coroutines.MainScope().launch { com.music.laya.data.canvas.ArtistSignatureRepository.refreshServer() }
@@ -138,6 +141,12 @@ fun MainViewController(engine: AudioEngine, cast: CastNative, onStatusBarLight: 
         androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize()) {
             LayaIosApp(engine, onStatusBarLight)
             com.music.laya.ui.components.ColdStartSplash()
+            // iOS suspends the app while it isn't playing, and the party socket with it: back on screen, retry
+            // it now so a membership swept meanwhile clears the member list at once (ListenTogether.onForeground).
+            val foreground = com.music.laya.ui.rememberIsForeground()
+            androidx.compose.runtime.LaunchedEffect(foreground) {
+                if (foreground) com.music.laya.data.listentogether.ListenTogether.onForeground()
+            }
         }
     }
 }

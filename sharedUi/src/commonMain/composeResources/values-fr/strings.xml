@@ -864,6 +864,8 @@
     <string name="copy_log">Copier le journal</string>
     <string name="pipeline_track_info">Informations sur la piste</string>
     <string name="pipeline_source">Source</string>
+    <string name="pipeline_upgrade">Mise à niveau</string>
+    <string name="pipeline_upgrade_not_used">Non utilisée : %1$s</string>
     <string name="pipeline_format">Format</string>
     <string name="pipeline_bit_depth">Profondeur de bits</string>
     <string name="pipeline_sample_rate">Fréquence d'échantillonnage</string>
@@ -1102,4 +1104,19 @@
     <string name="delete_spotify_playlist_question">Supprimer « %1$s » ? Elle sera retirée de votre compte Spotify.</string>
     <string name="add_songs">Ajouter des titres</string>
     <string name="search_for_songs">Rechercher des titres</string>
+    <string name="preview">Aperçu</string>
+    <string name="preview_subtitle">Des extraits choisis selon ce que vous écoutez</string>
+    <string name="preview_play_full">Écouter le titre complet</string>
+    <string name="preview_empty">Rien à prévisualiser pour l’instant. Écoutez quelques titres, puis revenez.</string>
+    <string name="mute">Couper le son</string>
+    <string name="unmute">Activer le son</string>
+    <string name="automix_model">Modèle Automix</string>
+    <string name="karaoke_model">Modèle karaoké</string>
+    <string name="model_missing">Non téléchargé · %1$d Mo. Se télécharge quand vous l’activez.</string>
+    <string name="model_downloading">Téléchargement… %1$d %</string>
+    <string name="model_ready">Téléchargé · %1$d Mo sur cet appareil</string>
+    <string name="model_failed">Échec du téléchargement. Vérifiez votre connexion et réessayez.</string>
+    <string name="karaoke_model_first_use">Téléchargement du modèle karaoké (%1$d Mo) pour une première utilisation. Le karaoké démarre dès qu’il est prêt.</string>
+    <string name="open_supported_links">Ouvrir les liens compatibles</string>
+    <string name="open_supported_links_subtitle">Ouvrir les liens YouTube Music et Spotify dans Laya</string>
 </resources>

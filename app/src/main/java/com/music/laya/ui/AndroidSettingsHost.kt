@@ -39,6 +39,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.Link
+import com.music.laya.sharedui.resources.Res as SharedRes
+import com.music.laya.sharedui.resources.open_supported_links
+import com.music.laya.sharedui.resources.open_supported_links_subtitle
 import androidx.compose.material.icons.rounded.LinearScale
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.TouchApp
@@ -192,6 +196,7 @@ object AndroidSettingsHost : SettingsHost {
 
     override val appIconRow: (@Composable () -> Unit) = { AppIconPicker() }
     override val lockScreenRow: (@Composable () -> Unit) = { LockScreenPlayerRow() }
+    override val supportedLinksRow: (@Composable () -> Unit) = { SupportedLinksRow() }
 
     @Composable
     override fun versionName(): String {
@@ -540,6 +545,25 @@ private fun openManufacturerPermissions(context: Context) {
         else -> emptyList()
     }
     if (candidates.none { runCatching { context.startActivity(it) }.isSuccess }) openAppDetails(context)
+}
+
+/** Android 12+ has a page for just this ("Open by default"); before that, the app's details page holds it. */
+@Composable
+private fun SupportedLinksRow() {
+    val context = LocalContext.current
+    SettingsRow(
+        icon = Icons.Rounded.Link,
+        title = org.jetbrains.compose.resources.stringResource(SharedRes.string.open_supported_links),
+        subtitle = org.jetbrains.compose.resources.stringResource(SharedRes.string.open_supported_links_subtitle),
+        onClick = {
+            val opened = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && runCatching {
+                context.startActivity(
+                    Intent(Settings.ACTION_APP_OPEN_BY_DEFAULT_SETTINGS, Uri.parse("package:${context.packageName}")),
+                )
+            }.isSuccess
+            if (!opened) openAppDetails(context)
+        },
+    )
 }
 
 private fun openAppDetails(context: Context) {

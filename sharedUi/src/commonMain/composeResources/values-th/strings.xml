@@ -858,6 +858,8 @@
     <string name="copy_log">คัดลอกล็อก</string>
     <string name="pipeline_track_info">ข้อมูลเพลง</string>
     <string name="pipeline_source">แหล่งที่มา</string>
+    <string name="pipeline_upgrade">อัปเกรด</string>
+    <string name="pipeline_upgrade_not_used">ไม่ได้ใช้: %1$s</string>
     <string name="pipeline_format">รูปแบบ</string>
     <string name="pipeline_bit_depth">บิตเดปธ์</string>
     <string name="pipeline_sample_rate">อัตราสุ่มตัวอย่าง</string>
@@ -1090,4 +1092,19 @@
     <string name="delete_spotify_playlist_question">ลบ “%1$s” ไหม จะถูกนำออกจากบัญชี Spotify ของคุณ</string>
     <string name="add_songs">เพิ่มเพลง</string>
     <string name="search_for_songs">ค้นหาเพลง</string>
+    <string name="preview">ตัวอย่าง</string>
+    <string name="preview_subtitle">ตัวอย่างเพลงที่เลือกจากสิ่งที่คุณฟัง</string>
+    <string name="preview_play_full">เล่นเพลงเต็ม</string>
+    <string name="preview_empty">ยังไม่มีตัวอย่างให้ฟัง ลองเล่นเพลงสักสองสามเพลงแล้วกลับมาใหม่</string>
+    <string name="mute">ปิดเสียง</string>
+    <string name="unmute">เปิดเสียง</string>
+    <string name="automix_model">โมเดล Automix</string>
+    <string name="karaoke_model">โมเดลคาราโอเกะ</string>
+    <string name="model_missing">ยังไม่ได้ดาวน์โหลด · %1$d MB จะดาวน์โหลดเมื่อคุณเปิดใช้งาน</string>
+    <string name="model_downloading">กำลังดาวน์โหลด… %1$d%</string>
+    <string name="model_ready">ดาวน์โหลดแล้ว · ใช้พื้นที่ %1$d MB ในอุปกรณ์นี้</string>
+    <string name="model_failed">ดาวน์โหลดไม่สำเร็จ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง</string>
+    <string name="karaoke_model_first_use">กำลังดาวน์โหลดโมเดลคาราโอเกะ (%1$d MB) สำหรับการใช้งานครั้งแรก คาราโอเกะจะเริ่มเมื่อพร้อม</string>
+    <string name="open_supported_links">เปิดลิงก์ที่รองรับ</string>
+    <string name="open_supported_links_subtitle">เปิดลิงก์ YouTube Music และ Spotify ใน Laya</string>
 </resources>

@@ -247,7 +247,6 @@
     <string name="tv_turn_off_app_lock">App-Sperre ausschalten</string>
     <string name="tv_turn_off_timer">Timer ausschalten</string>
     <string name="tv_turn_on">Einschalten</string>
-    <string name="tv_tv_app">TV-App</string>
     <string name="tv_unlove">Nicht mehr lieben</string>
     <string name="tv_up_next">Als Nächstes</string>
     <string name="tv_update_available_title">Laya %1$s ist verfügbar</string>
@@ -303,4 +302,12 @@
     <string name="tv_blurb_spotify">Deine Spotify-Playlists in der Bibliothek, Spotify Canvas hinter der Wiedergabe und synchron gehaltene Likes.</string>
     <string name="tv_home_section_shown">Angezeigt</string>
     <string name="tv_home_section_hidden">Ausgeblendet</string>
+    <string name="tv_automix_model">Automix-Modell</string>
+    <string name="tv_karaoke_model">Karaoke-Modell</string>
+    <string name="tv_model_missing">Nicht heruntergeladen · %1$d MB. Wird beim Einschalten heruntergeladen.</string>
+    <string name="tv_model_downloading">Wird heruntergeladen… %1$d %%</string>
+    <string name="tv_model_ready">Heruntergeladen · %1$d MB auf diesem Gerät</string>
+    <string name="tv_model_failed">Download fehlgeschlagen. Prüfe deine Verbindung und versuche es erneut.</string>
+    <string name="tv_blurb_model">Zum Herunterladen auswählen. Ein heruntergeladenes Modell wird beim Auswählen gelöscht und seine Funktion ausgeschaltet.</string>
+    <string name="tv_karaoke_model_first_use">Das Karaoke-Modell (%1$d MB) wird für die erste Nutzung heruntergeladen. Karaoke startet, sobald es bereit ist.</string>
 </resources>

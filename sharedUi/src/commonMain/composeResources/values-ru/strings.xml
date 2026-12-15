@@ -873,6 +873,8 @@
     <string name="copy_log">Скопировать журнал</string>
     <string name="pipeline_track_info">Сведения о треке</string>
     <string name="pipeline_source">Источник</string>
+    <string name="pipeline_upgrade">Улучшение</string>
+    <string name="pipeline_upgrade_not_used">Не использовано: %1$s</string>
     <string name="pipeline_format">Формат</string>
     <string name="pipeline_bit_depth">Разрядность</string>
     <string name="pipeline_sample_rate">Частота дискретизации</string>
@@ -1118,4 +1120,19 @@
     <string name="delete_spotify_playlist_question">Удалить «%1$s»? Плейлист будет удалён из вашего аккаунта Spotify.</string>
     <string name="add_songs">Добавить треки</string>
     <string name="search_for_songs">Поиск треков</string>
+    <string name="preview">Превью</string>
+    <string name="preview_subtitle">Отрывки, подобранные по тому, что вы слушаете</string>
+    <string name="preview_play_full">Включить трек целиком</string>
+    <string name="preview_empty">Пока нечего показать. Послушайте несколько треков и возвращайтесь.</string>
+    <string name="mute">Без звука</string>
+    <string name="unmute">Включить звук</string>
+    <string name="automix_model">Модель Автомикса</string>
+    <string name="karaoke_model">Модель караоке</string>
+    <string name="model_missing">Не загружена · %1$d МБ. Загрузится при включении.</string>
+    <string name="model_downloading">Загрузка… %1$d%</string>
+    <string name="model_ready">Загружена · %1$d МБ на этом устройстве</string>
+    <string name="model_failed">Не удалось загрузить. Проверьте подключение и повторите попытку.</string>
+    <string name="karaoke_model_first_use">Загружается модель караоке (%1$d МБ) для первого запуска. Караоке включится, когда она будет готова.</string>
+    <string name="open_supported_links">Открывать поддерживаемые ссылки</string>
+    <string name="open_supported_links_subtitle">Открывать ссылки YouTube Music и Spotify в Laya</string>
 </resources>

@@ -314,4 +314,6 @@
     <string name="home_source_youtube">YouTube Music</string>
     <string name="home_source_library">あなたのライブラリ</string>
     <string name="home_source_spotify">Spotify</string>
+    <string name="karaoke_model_first_use">初回利用のため、カラオケのモデル（%1$d MB）をダウンロードしています。準備ができるとカラオケが始まります。</string>
+    <string name="model_failed">ダウンロードできませんでした。接続を確認してもう一度お試しください。</string>
 </resources>

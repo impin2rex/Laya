@@ -26,6 +26,7 @@ import androidx.media3.session.SessionToken
 import com.music.laya.data.model.ArtistRef
 import com.music.laya.data.model.NOTIFICATION_ART_PX
 import com.music.laya.data.model.PlaybackSourceType
+import com.music.laya.data.model.isUnresolvedSpotify
 import com.music.laya.data.model.QueueTier
 import com.music.laya.data.model.Song
 import com.music.laya.data.model.artworkAt
@@ -236,7 +237,9 @@ fun Song.toSongBundle(): Bundle = bundleOf(
     "playbackSource" to playbackSource,
     "playbackSourceType" to playbackSourceType?.name,
     "playbackSourceId" to playbackSourceId,
-    "isExplicit" to (isExplicit ?: false),
+    // Null stays null: "no badge" is unknown, not clean, and a false here makes
+    // the matcher refuse every explicit catalogue copy of the track (#100).
+    "isExplicit" to isExplicit,
     "queueTier" to queueTier.name,
     "queueEntryId" to queueEntryId,
     // `bundleOf` has no overload for a list of strings, so the two halves of
@@ -271,7 +274,7 @@ fun songFromBundle(b: Bundle): Song {
         playbackSource = b.getString("playbackSource"),
         playbackSourceType = b.getString("playbackSourceType")?.let { runCatching { com.music.laya.data.model.PlaybackSourceType.valueOf(it) }.getOrNull() },
         playbackSourceId = b.getString("playbackSourceId"),
-        isExplicit = if (b.containsKey("isExplicit")) b.getBoolean("isExplicit") else null,
+        isExplicit = @Suppress("DEPRECATION") (b.get("isExplicit") as? Boolean),
         queueTier = queueTier,
         queueEntryId = b.getString("queueEntryId"),
     )
@@ -457,8 +460,8 @@ fun MediaItem.toSong() = Song(
     artists = mediaMetadata.extras?.artistsFromBundle() ?: emptyList(),
     albumId = mediaMetadata.extras?.getString(EXTRA_ALBUM_ID),
     albumName = mediaMetadata.albumTitle?.toString(),
-    isExplicit = mediaMetadata.extras?.takeIf { it.containsKey(EXTRA_EXPLICIT) }
-        ?.getBoolean(EXTRA_EXPLICIT),
+    // `bundleOf` stores a null as a null entry, which `getBoolean` reads as false.
+    isExplicit = @Suppress("DEPRECATION") (mediaMetadata.extras?.get(EXTRA_EXPLICIT) as? Boolean),
     isVideo = mediaMetadata.extras?.getBoolean(EXTRA_IS_VIDEO) == true,
     isVideoOrigin = mediaMetadata.extras?.getBoolean(EXTRA_VIDEO_ORIGIN) == true ||
         mediaMetadata.extras?.getBoolean(EXTRA_IS_VIDEO) == true,
@@ -897,7 +900,11 @@ fun mediaIdIn(uri: Uri): String? = if (uri.authority == "source") {
  * starts. Built off the main thread and handed to the player back on it, which
  * is where Media3 requires the call to be made.
  */
-suspend fun MediaController.playSongs(songs: List<Song>, startIndex: Int) {
+suspend fun MediaController.playSongs(allSongs: List<Song>, requestedIndex: Int) {
+    // A Spotify row still matching (or unmatched) has no YouTube id: queued, the player tries `sp:…` forever.
+    if (allSongs.getOrNull(requestedIndex)?.isUnresolvedSpotify == true) return
+    val songs = allSongs.filterNot { it.isUnresolvedSpotify }
+    val startIndex = requestedIndex - allSongs.take(requestedIndex).count { it.isUnresolvedSpotify }
     if (songs.isEmpty()) return
     sendCustomCommand(
         SessionCommand(ACTION_CLEAR_BOUNDED_CONTEXT, Bundle.EMPTY),

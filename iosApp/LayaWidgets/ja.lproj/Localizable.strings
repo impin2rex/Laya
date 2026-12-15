@@ -9,3 +9,10 @@
 "Song title" = "曲名";
 "Artist" = "アーティスト";
 "Nothing played yet" = "まだ何も再生されていません";
+"Play or Pause" = "再生または一時停止";
+"Resume or pause Laya without opening it." = "Layaを開かずに再生を再開または一時停止します。";
+"Playing" = "再生中";
+"Paused" = "一時停止中";
+"Preview" = "プレビュー";
+"Open Laya's feed of song previews." = "Layaの曲プレビューのフィードを開きます。";
+"Open Preview" = "プレビューを開く";

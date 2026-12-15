@@ -8,6 +8,7 @@
 #include <dwmapi.h>
 #include <functiondiscoverykeys_devpkey.h>
 #include <mmdeviceapi.h>
+#include <mmreg.h>
 #include <propvarutil.h>
 #include <windowsx.h>
 
@@ -337,6 +338,14 @@ int g_audio_rate = 0;
 UINT32 g_audio_channels = 0;
 UINT32 g_audio_bytes_per_sample = 0;
 bool g_audio_float = false;
+// What Kotlin asked for, kept apart from the above: an exclusive stream takes whatever integer
+// format the device accepts, and a fallback to shared mode goes back to this.
+UINT32 g_audio_requested_bytes = 0;
+bool g_audio_requested_float = false;
+// Exclusive mode skips the Windows mixer, so the DAC runs at the track's own rate.
+bool g_audio_exclusive_wanted = false;
+bool g_audio_exclusive = false;
+UINT32 g_audio_valid_bits = 0;
 // Whether playback wants the stream running — independent of there being a client right now.
 bool g_audio_started = false;
 uint64_t g_audio_submitted_frames = 0;
@@ -472,6 +481,11 @@ void release_audio_locked() {
     g_audio_channels = 0;
     g_audio_bytes_per_sample = 0;
     g_audio_float = false;
+    g_audio_requested_bytes = 0;
+    g_audio_requested_float = false;
+    g_audio_exclusive_wanted = false;
+    g_audio_exclusive = false;
+    g_audio_valid_bits = 0;
     g_audio_started = false;
     g_audio_submitted_frames = 0;
     g_audio_played_offset = 0;
@@ -571,8 +585,7 @@ IMMDevice* resolve_device_locked(const std::wstring& wanted) {
     return default_device(enumerator);
 }
 
-/** Builds the render stream on [device] in the stored format; starts it if playback is running. */
-bool start_client_locked(IMMDevice* device) {
+bool activate_client_locked(IMMDevice* device) {
     HRESULT status = device->Activate(
         __uuidof(IAudioClient), CLSCTX_ALL, nullptr,
         reinterpret_cast<void**>(&g_audio_client));
@@ -581,6 +594,113 @@ bool start_client_locked(IMMDevice* device) {
         set_audio_error(L"Opening the audio endpoint", status);
         return false;
     }
+    return true;
+}
+
+/** Buffer size and render service for a freshly initialized client; starts it if playing. */
+bool finish_client_locked(IMMDevice* device, const wchar_t* operation) {
+    HRESULT status = g_audio_client->GetBufferSize(&g_audio_buffer_frames);
+    if (SUCCEEDED(status)) {
+        status = g_audio_client->GetService(
+            __uuidof(IAudioRenderClient), reinterpret_cast<void**>(&g_audio_render));
+    }
+    if (SUCCEEDED(status) && g_audio_started) status = g_audio_client->Start();
+    if (FAILED(status) || g_audio_render == nullptr) {
+        set_audio_error(operation, status);
+        release_client_locked();
+        return false;
+    }
+    g_audio_endpoint_id = endpoint_id(device);
+    g_audio_device_name = property_string(device, PKEY_Device_FriendlyName);
+    return true;
+}
+
+DWORD channel_mask(UINT32 channels) {
+    switch (channels) {
+        case 1: return SPEAKER_FRONT_CENTER;
+        case 2: return SPEAKER_FRONT_LEFT | SPEAKER_FRONT_RIGHT;
+        case 4: return SPEAKER_FRONT_LEFT | SPEAKER_FRONT_RIGHT | SPEAKER_BACK_LEFT | SPEAKER_BACK_RIGHT;
+        case 6: return SPEAKER_FRONT_LEFT | SPEAKER_FRONT_RIGHT | SPEAKER_FRONT_CENTER |
+            SPEAKER_LOW_FREQUENCY | SPEAKER_BACK_LEFT | SPEAKER_BACK_RIGHT;
+        case 8: return SPEAKER_FRONT_LEFT | SPEAKER_FRONT_RIGHT | SPEAKER_FRONT_CENTER |
+            SPEAKER_LOW_FREQUENCY | SPEAKER_BACK_LEFT | SPEAKER_BACK_RIGHT |
+            SPEAKER_SIDE_LEFT | SPEAKER_SIDE_RIGHT;
+        default: return 0;
+    }
+}
+
+// KSDATAFORMAT_SUBTYPE_PCM, spelled out so neither toolchain needs ksuser or INITGUID for it.
+const GUID kSubtypePcm = {0x00000001, 0x0000, 0x0010, {0x80, 0x00, 0x00, 0xaa, 0x00, 0x38, 0x9b, 0x71}};
+
+/**
+ * Exclusive mode at the stored rate: the DAC switches to the track's own rate and no mixer touches
+ * the samples. Integer PCM only, widest the device takes first. False — with the client released —
+ * when the device refuses (another app holds it, exclusive control is disabled in Sound settings,
+ * or no format at this rate), and the caller falls back to shared mode.
+ */
+bool start_exclusive_locked(IMMDevice* device) {
+    if (!activate_client_locked(device)) return false;
+    struct Rung { WORD container; WORD valid; };
+    static const Rung rungs[] = {{32, 32}, {32, 24}, {24, 24}, {16, 16}};
+    WAVEFORMATEXTENSIBLE format{};
+    bool found = false;
+    for (const Rung& rung : rungs) {
+        format = WAVEFORMATEXTENSIBLE{};
+        format.Format.wFormatTag = WAVE_FORMAT_EXTENSIBLE;
+        format.Format.nChannels = static_cast<WORD>(g_audio_channels);
+        format.Format.nSamplesPerSec = static_cast<DWORD>(g_audio_rate);
+        format.Format.wBitsPerSample = rung.container;
+        format.Format.nBlockAlign = static_cast<WORD>(g_audio_channels * rung.container / 8);
+        format.Format.nAvgBytesPerSec = format.Format.nSamplesPerSec * format.Format.nBlockAlign;
+        format.Format.cbSize = sizeof(WAVEFORMATEXTENSIBLE) - sizeof(WAVEFORMATEX);
+        format.Samples.wValidBitsPerSample = rung.valid;
+        format.dwChannelMask = channel_mask(g_audio_channels);
+        format.SubFormat = kSubtypePcm;
+        if (g_audio_client->IsFormatSupported(AUDCLNT_SHAREMODE_EXCLUSIVE, &format.Format, nullptr) == S_OK) {
+            found = true;
+            break;
+        }
+    }
+    if (!found) {
+        g_audio_error = L"The device takes no exclusive PCM format at this rate";
+        release_client_locked();
+        return false;
+    }
+    // Polled, not event-driven, like the shared stream; the default device period.
+    REFERENCE_TIME duration = 2'000'000;
+    HRESULT status = g_audio_client->Initialize(
+        AUDCLNT_SHAREMODE_EXCLUSIVE, 0, duration, 0, &format.Format, nullptr);
+    if (status == AUDCLNT_E_BUFFER_SIZE_NOT_ALIGNED) {
+        // Microsoft's documented retry: ask again for exactly the aligned size it reported.
+        UINT32 frames = 0;
+        g_audio_client->GetBufferSize(&frames);
+        duration = static_cast<REFERENCE_TIME>(10'000'000.0 * frames / g_audio_rate + 0.5);
+        release_client_locked();
+        if (!activate_client_locked(device)) return false;
+        status = g_audio_client->Initialize(
+            AUDCLNT_SHAREMODE_EXCLUSIVE, 0, duration, 0, &format.Format, nullptr);
+    }
+    if (FAILED(status)) {
+        set_audio_error(L"Starting WASAPI exclusive mode", status);
+        release_client_locked();
+        return false;
+    }
+    g_audio_bytes_per_sample = format.Format.wBitsPerSample / 8;
+    g_audio_valid_bits = format.Samples.wValidBitsPerSample;
+    g_audio_float = false;
+    if (!finish_client_locked(device, L"Starting the WASAPI exclusive stream")) return false;
+    g_audio_exclusive = true;
+    return true;
+}
+
+/** Builds the render stream on [device] in the stored format; starts it if playback is running. */
+bool start_client_locked(IMMDevice* device) {
+    if (g_audio_exclusive_wanted && start_exclusive_locked(device)) return true;
+    g_audio_exclusive = false;
+    g_audio_bytes_per_sample = g_audio_requested_bytes;
+    g_audio_float = g_audio_requested_float;
+    g_audio_valid_bits = g_audio_bytes_per_sample * 8;
+    if (!activate_client_locked(device)) return false;
 
     WAVEFORMATEX format{};
     format.wFormatTag = g_audio_float ? WAVE_FORMAT_IEEE_FLOAT : WAVE_FORMAT_PCM;
@@ -599,27 +719,14 @@ bool start_client_locked(IMMDevice* device) {
 #endif
     const DWORD flags = AUDCLNT_STREAMFLAGS_AUTOCONVERTPCM | AUDCLNT_STREAMFLAGS_SRC_DEFAULT_QUALITY;
     // 200 ms keeps network/decoder jitter away from the device without making controls sluggish.
-    status = g_audio_client->Initialize(
+    const HRESULT status = g_audio_client->Initialize(
         AUDCLNT_SHAREMODE_SHARED, flags, 2'000'000, 0, &format, nullptr);
     if (FAILED(status)) {
         set_audio_error(L"Starting WASAPI shared mode", status);
         release_client_locked();
         return false;
     }
-    status = g_audio_client->GetBufferSize(&g_audio_buffer_frames);
-    if (SUCCEEDED(status)) {
-        status = g_audio_client->GetService(
-            __uuidof(IAudioRenderClient), reinterpret_cast<void**>(&g_audio_render));
-    }
-    if (SUCCEEDED(status) && g_audio_started) status = g_audio_client->Start();
-    if (FAILED(status) || g_audio_render == nullptr) {
-        set_audio_error(L"Starting the WASAPI render stream", status);
-        release_client_locked();
-        return false;
-    }
-    g_audio_endpoint_id = endpoint_id(device);
-    g_audio_device_name = property_string(device, PKEY_Device_FriendlyName);
-    return true;
+    return finish_client_locked(device, L"Starting the WASAPI render stream");
 }
 
 uint64_t played_frames_locked() {
@@ -657,7 +764,8 @@ void reroute_locked() {
     device->Release();
 }
 
-int open_audio(const std::wstring& wanted, int sample_rate, int channels, int bytes_per_sample, bool floating) {
+int open_audio(
+    const std::wstring& wanted, int sample_rate, int channels, int bytes_per_sample, bool floating, bool exclusive) {
     std::lock_guard<std::mutex> guard(g_audio_mutex);
     release_audio_locked();
     g_audio_error.clear();
@@ -676,8 +784,9 @@ int open_audio(const std::wstring& wanted, int sample_rate, int channels, int by
     g_audio_wanted = wanted;
     g_audio_rate = sample_rate;
     g_audio_channels = static_cast<UINT32>(channels);
-    g_audio_bytes_per_sample = static_cast<UINT32>(bytes_per_sample);
-    g_audio_float = floating;
+    g_audio_requested_bytes = static_cast<UINT32>(bytes_per_sample);
+    g_audio_requested_float = floating;
+    g_audio_exclusive_wanted = exclusive;
     g_audio_started = true;
     const bool opened = start_client_locked(device);
     device->Release();
@@ -687,6 +796,40 @@ int open_audio(const std::wstring& wanted, int sample_rate, int channels, int by
     }
     g_audio_reroute = false;
     return static_cast<int>(g_audio_buffer_frames * g_audio_channels * g_audio_bytes_per_sample);
+}
+
+/**
+ * Floats to the stream's format. Power-of-two scales, so 16- and 24-bit samples the decoder turned
+ * into floats come back out bit for bit when [gain] is 1 — what makes exclusive mode bit-perfect.
+ */
+void write_samples(BYTE* target, const float* samples, size_t values, float gain) {
+    if (g_audio_float) {
+        auto* output = reinterpret_cast<float*>(target);
+        for (size_t index = 0; index < values; ++index) {
+            output[index] = std::clamp(samples[index] * gain, -1.0f, 1.0f);
+        }
+    } else if (g_audio_bytes_per_sample == 2) {
+        auto* output = reinterpret_cast<int16_t*>(target);
+        for (size_t index = 0; index < values; ++index) {
+            const double value = std::clamp(static_cast<double>(samples[index] * gain) * 32768.0, -32768.0, 32767.0);
+            output[index] = static_cast<int16_t>(std::lrint(value));
+        }
+    } else if (g_audio_bytes_per_sample == 3) {
+        for (size_t index = 0; index < values; ++index) {
+            const double value = std::clamp(static_cast<double>(samples[index] * gain) * 8388608.0, -8388608.0, 8388607.0);
+            const auto packed = static_cast<int32_t>(std::lrint(value));
+            target[index * 3] = static_cast<BYTE>(packed);
+            target[index * 3 + 1] = static_cast<BYTE>(packed >> 8);
+            target[index * 3 + 2] = static_cast<BYTE>(packed >> 16);
+        }
+    } else {
+        auto* output = reinterpret_cast<int32_t*>(target);
+        for (size_t index = 0; index < values; ++index) {
+            const double value = std::clamp(
+                static_cast<double>(samples[index] * gain) * 2147483648.0, -2147483648.0, 2147483647.0);
+            output[index] = static_cast<int32_t>(std::llrint(value));
+        }
+    }
 }
 
 int write_audio(const float* samples, int sample_count, float gain) {
@@ -742,24 +885,7 @@ int write_audio(const float* samples, int sample_count, float gain) {
         }
         const size_t first = static_cast<size_t>(frame_at) * g_audio_channels;
         const size_t values = static_cast<size_t>(frames) * g_audio_channels;
-        if (g_audio_float) {
-            auto* output = reinterpret_cast<float*>(target);
-            for (size_t index = 0; index < values; ++index) {
-                output[index] = std::clamp(samples[first + index] * gain, -1.0f, 1.0f);
-            }
-        } else if (g_audio_bytes_per_sample == 2) {
-            auto* output = reinterpret_cast<int16_t*>(target);
-            for (size_t index = 0; index < values; ++index) {
-                const float value = std::clamp(samples[first + index] * gain, -1.0f, 1.0f);
-                output[index] = static_cast<int16_t>(value * 32767.0f);
-            }
-        } else {
-            auto* output = reinterpret_cast<int32_t*>(target);
-            for (size_t index = 0; index < values; ++index) {
-                const double value = std::clamp(static_cast<double>(samples[first + index] * gain), -1.0, 1.0);
-                output[index] = static_cast<int32_t>(value * 2147483647.0);
-            }
-        }
+        write_samples(target, samples + first, values, gain);
         status = g_audio_render->ReleaseBuffer(frames, 0);
         if (FAILED(status)) {
             set_audio_error(L"Submitting the WASAPI buffer", status);
@@ -853,7 +979,8 @@ Java_com_music_laya_desktop_DesktopWindowsAudio_nativeOpen(
     jint sample_rate,
     jint channels,
     jint bytes_per_sample,
-    jboolean floating) {
+    jboolean floating,
+    jboolean exclusive) {
     if (g_vm == nullptr) env->GetJavaVM(&g_vm);
     const jchar* chars = env->GetStringChars(device, nullptr);
     const jsize length = env->GetStringLength(device);
@@ -864,7 +991,24 @@ Java_com_music_laya_desktop_DesktopWindowsAudio_nativeOpen(
         static_cast<int>(sample_rate),
         static_cast<int>(channels),
         static_cast<int>(bytes_per_sample),
-        floating == JNI_TRUE));
+        floating == JNI_TRUE,
+        exclusive == JNI_TRUE));
+}
+
+/** [bytes per sample, valid bits, float, exclusive] of the stream actually open. */
+JNIEXPORT jintArray JNICALL
+Java_com_music_laya_desktop_DesktopWindowsAudio_nativeOutputFormat(JNIEnv* env, jclass) {
+    jint values[4];
+    {
+        std::lock_guard<std::mutex> guard(g_audio_mutex);
+        values[0] = static_cast<jint>(g_audio_bytes_per_sample);
+        values[1] = static_cast<jint>(g_audio_valid_bits);
+        values[2] = g_audio_float ? 1 : 0;
+        values[3] = g_audio_exclusive ? 1 : 0;
+    }
+    jintArray result = env->NewIntArray(4);
+    if (result != nullptr) env->SetIntArrayRegion(result, 0, 4, values);
+    return result;
 }
 
 JNIEXPORT jobjectArray JNICALL

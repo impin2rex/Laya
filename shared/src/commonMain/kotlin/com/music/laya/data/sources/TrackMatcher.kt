@@ -51,6 +51,8 @@ object TrackMatcher {
         val isExplicit: Boolean? = null,
         /** Music-video timing includes visual intros/outros that catalogue audio omits. */
         val isVideo: Boolean = false,
+        /** The YouTube video id, when the track is one. Lets ID-keyed addons skip search. */
+        val videoId: String? = null,
     )
 
     fun targetOf(song: Song) = Target(
@@ -60,6 +62,7 @@ object TrackMatcher {
         song.albumName,
         song.isExplicit,
         song.isVideo,
+        song.videoId.takeIf { SourceTrackKeys.parse(it) == null },
     )
 
     // ── Asking ──────────────────────────────────────────────────────────────
@@ -211,11 +214,15 @@ object TrackMatcher {
         // romaji tail instead, and English loans like ドア/door don't
         // transliterate to each other either). Past that, a guarded
         // containment absorbs minor punctuation and symbol differences.
+        // Accents folded for the comparison only: "Sabor a Mí" and a
+        // catalogue's "Sabor a Mi" are one title (#100).
+        val wantedCore = foldAccents(wanted.core)
+        val gotCore = foldAccents(got.core)
         val isTitleMatch = when {
-            wanted.core == got.core -> true
+            wantedCore == gotCore -> true
             romajiOf(wanted.core) == romajiOf(got.core) -> true
-            wanted.core.length <= 3 || got.core.length <= 3 -> false
-            else -> wanted.core.contains(got.core) || got.core.contains(wanted.core)
+            wantedCore.length <= 3 || gotCore.length <= 3 -> false
+            else -> wantedCore.contains(gotCore) || gotCore.contains(wantedCore)
         }
         if (!isTitleMatch) return null
         // Direction matters both ways round: asking for the album cut must not
@@ -659,11 +666,20 @@ object TrackMatcher {
         .split(ARTIST_SEPARATORS)
         .map { name ->
             name.split(WORD_SPLIT)
-                .map { it.replace(NON_ALNUM, "") }
+                .map { foldAccents(it.replace(NON_ALNUM, "")) }
                 .filter { it.length > 1 }
         }
         .filter { it.isNotEmpty() }
         .toSet()
+
+    /**
+     * Latin letters with their accents taken off: catalogues disagree on
+     * "Beyoncé"/"Beyonce" and "Mí"/"Mi". Kana and other scripts pass through
+     * untouched — decomposing them would strip dakuten and change the word.
+     */
+    internal fun foldAccents(text: String): String =
+        if (text.none { it in ACCENTED }) text
+        else buildString(text.length) { text.forEach { append(ACCENTED[it] ?: it) } }
 
     private fun sameArtist(a: List<String>, b: List<String>) = runOf(a, b) || runOf(b, a)
 
@@ -934,6 +950,11 @@ object TrackMatcher {
         "song", "songs", "video", "audio", "lyrics", "lyric", "lyrical",
         "official", "full", "hd", "hq", "4k", "mp3", "ost", "soundtrack",
     )
+
+    private val ACCENTED: Map<Char, Char> =
+        "àáâãäåāăąçćĉċčďđèéêëēĕėęěĝğġģĥħìíîïĩīĭįıĵķĺļľŀłñńņňòóôõöøōŏőŕŗřśŝşšșţťŧțùúûüũūŭůűųŵýÿŷźżž"
+            .zip("aaaaaaaaacccccddeeeeeeeeegggghhiiiiiiiiijklllllnnnnooooooooorrrsssssttttuuuuuuuuuuwyyyzzz")
+            .toMap()
 
     /** Dropped from the core so that "Jack and Jill" and "Jack & Jill" are one title. */
     private val JOINING_WORDS = setOf("and")

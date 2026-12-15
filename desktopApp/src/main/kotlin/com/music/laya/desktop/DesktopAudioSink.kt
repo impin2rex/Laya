@@ -37,12 +37,35 @@ internal class DesktopAudioSink {
     /** Whether the live line already belongs to the choice currently shown in the player. */
     fun isUsingSelection(id: String): Boolean = isOpen && openedForSelection == id
 
-    /** Opens the best line the mixer will give for [requested]. */
-    fun open(requested: DesktopPcmFormat): Result<DesktopPcmFormat> = runCatching {
+    /** What the samples go through to reach the device, for the pipeline readout. */
+    var outputApi: String = "javax.sound"
+        private set
+
+    /**
+     * True while nothing between here and the DAC converts the samples: WASAPI exclusive on
+     * Windows, or a macOS device switched to the track's rate.
+     */
+    val isExclusive: Boolean get() = outputApi == EXCLUSIVE || outputApi == MAC_RATE_MATCHED
+
+    /**
+     * Opens the best line the mixer will give for [requested]. [exclusive] asks Windows for
+     * exclusive mode, and macOS to switch the device to the track's rate; anything that refuses
+     * plays through the system mixer instead.
+     */
+    fun open(requested: DesktopPcmFormat, exclusive: Boolean = false): Result<DesktopPcmFormat> = runCatching {
         val selectedDevice = DesktopAudioDevices.selected.value
         if (DesktopPlatform.isWindows) {
-            val native = DesktopWindowsAudio.open(selectedDevice, requested)
+            val native = DesktopWindowsAudio.open(selectedDevice, requested, exclusive)
             if (native.isSuccess) {
+                val actual = DesktopWindowsAudio.outputFormat()
+                val opened = if (actual?.exclusive == true) {
+                    requested.copy(bytesPerSample = actual.bytesPerSample, isFloat = false)
+                } else {
+                    requested
+                }
+                if (exclusive && actual?.exclusive != true) {
+                    DesktopTrackLog.log("WASAPI exclusive refused; playing shared: ${DesktopWindowsAudio.lastError()}")
+                }
                 val previous = line
                 line = null
                 windowsOutput = true
@@ -51,14 +74,17 @@ internal class DesktopAudioSink {
                 // Windows default changes or a chosen device is unplugged.
                 openedOn = null
                 openedForSelection = selectedDevice
-                format = requested
+                format = opened
+                outputApi = if (actual?.exclusive == true) EXCLUSIVE else "WASAPI shared"
                 diagnosticBlocks = 0
                 closeLine(previous)
                 DesktopTrackLog.log(
                     "audio output opened: ${deviceName ?: "Windows system default"} · " +
-                        "${requested.sampleRate} Hz · ${requested.channels} ch · WASAPI shared",
+                        "${opened.sampleRate} Hz · ${opened.channels} ch · " +
+                        (actual?.takeIf { it.exclusive }?.let { "${it.validBits}-bit in ${it.bytesPerSample * 8} · " } ?: "") +
+                        outputApi,
                 )
-                return@runCatching requested
+                return@runCatching opened
             }
             DesktopTrackLog.log("WASAPI output unavailable; trying Java Sound: ${native.exceptionOrNull()?.message}")
         }
@@ -68,8 +94,14 @@ internal class DesktopAudioSink {
             windowsOutput = false
             windowsBufferBytes = 0
         }
+        // macOS: Java Sound takes 16- or 24-bit integers only, never float, so a matched rate goes
+        // out as 24-bit — enough for every source bit, where 16 would truncate hi-res.
+        val rateMatched = exclusive && DesktopPlatform.isMac &&
+            DesktopMacAudio.matchRate(selectedDevice, requested.sampleRate)
         val ladder = buildList {
+            if (rateMatched) add(requested.copy(bytesPerSample = 3, isFloat = false))
             add(requested)
+            if (requested.isFloat) add(requested.copy(bytesPerSample = 3, isFloat = false))
             if (requested.isFloat) add(requested.copy(bytesPerSample = 2, isFloat = false))
             // A device that will not take the source's own rate is rare, but a 44.1k-only or
             // 48k-only card does exist and silence is not the right answer for it.
@@ -117,6 +149,7 @@ internal class DesktopAudioSink {
         openedOn = mixer?.mixerInfo?.name
         openedForSelection = selectedDevice
         format = accepted
+        outputApi = if (rateMatched && accepted.sampleRate == requested.sampleRate) MAC_RATE_MATCHED else "javax.sound"
         diagnosticBlocks = 0
         closeLine(previous)
         DesktopTrackLog.log(
@@ -190,13 +223,23 @@ internal class DesktopAudioSink {
             current.isFloat -> for (index in 0 until count) {
                 writeIntLe(out, index * 4, (samples[index] * volume).toRawBits())
             }
+            // Power-of-two scales: a 16- or 24-bit sample the decoder made a float comes back out
+            // bit for bit at full volume.
             current.bytesPerSample == 4 -> for (index in 0 until count) {
-                val scaled = (samples[index] * volume).coerceIn(-1f, 1f)
-                writeIntLe(out, index * 4, (scaled * Int.MAX_VALUE).toInt())
+                val scaled = (samples[index] * volume).toDouble() * 2_147_483_648.0
+                writeIntLe(out, index * 4, Math.rint(scaled.coerceIn(-2_147_483_648.0, 2_147_483_647.0)).toInt())
+            }
+            current.bytesPerSample == 3 -> for (index in 0 until count) {
+                val scaled = (samples[index] * volume).toDouble() * 8_388_608.0
+                val value = Math.rint(scaled.coerceIn(-8_388_608.0, 8_388_607.0)).toInt()
+                val at = index * 3
+                out[at] = value.toByte()
+                out[at + 1] = (value shr 8).toByte()
+                out[at + 2] = (value shr 16).toByte()
             }
             else -> for (index in 0 until count) {
-                val scaled = (samples[index] * volume).coerceIn(-1f, 1f)
-                val value = (scaled * 32_767f).toInt()
+                val scaled = (samples[index] * volume).toDouble() * 32_768.0
+                val value = Math.rint(scaled.coerceIn(-32_768.0, 32_767.0)).toInt()
                 val at = index * 2
                 out[at] = value.toByte()
                 out[at + 1] = (value shr 8).toByte()
@@ -265,6 +308,8 @@ internal class DesktopAudioSink {
         DataLine.Info(SourceDataLine::class.java, candidate.toAudioFormat())
 
     private companion object {
+        const val EXCLUSIVE = "WASAPI exclusive"
+        const val MAC_RATE_MATCHED = "CoreAudio · rate matched"
         const val DIAGNOSTIC_BLOCK_LIMIT = 50
         const val AUDIBLE_SIGNAL_FLOOR = 0.001f
     }

@@ -36,12 +36,15 @@ internal object DesktopAnalysisRuntime {
                 },
             )
         }
-        // Karaoke's vocal model ships in the jar like Automix's; where builds that
-        // downloaded one kept it goes.
+        // Where builds that downloaded karaoke's model into its own folder kept it goes.
         home.parent.resolve("models").toFile().deleteRecursively()
-        com.music.laya.playback.karaoke.KaraokeModel.install {
-            modelPath(com.music.laya.playback.karaoke.KaraokeModel.ASSET)
-        }
+        // Downloaded into the folder earlier builds unpacked the bundled copies to, so those are
+        // kept. Desktop measures no vocals, so Automix needs only the beat model here.
+        com.music.laya.playback.ModelDownloads.install(
+            home.toOkioPath(),
+            listOf(com.music.laya.playback.ModelDownloads.BEAT),
+            DesktopPlayerSettings.smartFadeEnabled,
+        )
         com.music.laya.playback.karaoke.KaraokeStems.install(home.parent.resolve("karaoke-cache").toOkioPath())
         NativeAnalysisLibrary.install {
             // `mapLibraryName` gives `liblaya_analysis.so` on Linux and `laya_analysis.dll`
@@ -83,7 +86,7 @@ internal object DesktopAnalysisRuntime {
         System.load(unpack("/native/$fileName", fileName).toString())
     }
 
-    /** The absolute path of a model, unpacked on first use. */
+    /** The absolute path of a model shipped in the jar (Linux's voice-search models), unpacked on first use. */
     fun modelPath(asset: String): String = unpack("/models/$asset", asset).toString()
 
     /**

@@ -1,2 +1,9 @@
 "Recognize Music" = "Rozpoznaj muzykę";
 "Identify the song playing around you with Laya." = "Rozpoznaj za pomocą Layi utwór, który gra wokół ciebie.";
+"Play or Pause" = "Odtwórz lub wstrzymaj";
+"Resume or pause Laya without opening it." = "Wznów lub wstrzymaj Laya bez otwierania aplikacji.";
+"Playing" = "Odtwarzanie";
+"Paused" = "Wstrzymano";
+"Preview" = "Podgląd";
+"Open Laya's feed of song previews." = "Otwórz kanał podglądów utworów w Laya.";
+"Open Preview" = "Otwórz podgląd";

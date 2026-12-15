@@ -247,7 +247,6 @@
     <string name="tv_turn_off_app_lock">ปิดล็อกแอป</string>
     <string name="tv_turn_off_timer">ปิดตัวจับเวลา</string>
     <string name="tv_turn_on">เปิด</string>
-    <string name="tv_tv_app">แอปทีวี</string>
     <string name="tv_unlove">เลิกรัก</string>
     <string name="tv_up_next">เล่นต่อไป</string>
     <string name="tv_update_available_title">Laya %1$s พร้อมให้ใช้งานแล้ว</string>
@@ -302,4 +301,12 @@
     <string name="tv_blurb_spotify">เพลย์ลิสต์ Spotify ของคุณในคลังเพลง, Spotify Canvas ด้านหลังหน้ากำลังเล่น และเพลงที่ถูกใจซิงค์ตรงกัน</string>
     <string name="tv_home_section_shown">แสดง</string>
     <string name="tv_home_section_hidden">ซ่อน</string>
+    <string name="tv_automix_model">โมเดล Automix</string>
+    <string name="tv_karaoke_model">โมเดลคาราโอเกะ</string>
+    <string name="tv_model_missing">ยังไม่ได้ดาวน์โหลด · %1$d MB จะดาวน์โหลดเมื่อคุณเปิดใช้งาน</string>
+    <string name="tv_model_downloading">กำลังดาวน์โหลด… %1$d%%</string>
+    <string name="tv_model_ready">ดาวน์โหลดแล้ว · ใช้พื้นที่ %1$d MB ในอุปกรณ์นี้</string>
+    <string name="tv_model_failed">ดาวน์โหลดไม่สำเร็จ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง</string>
+    <string name="tv_blurb_model">เลือกเพื่อดาวน์โหลด การเลือกโมเดลที่ดาวน์โหลดแล้วจะลบโมเดลและปิดฟีเจอร์นั้น</string>
+    <string name="tv_karaoke_model_first_use">กำลังดาวน์โหลดโมเดลคาราโอเกะ (%1$d MB) สำหรับการใช้งานครั้งแรก คาราโอเกะจะเริ่มเมื่อพร้อม</string>
 </resources>

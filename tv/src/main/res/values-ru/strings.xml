@@ -247,7 +247,6 @@
     <string name="tv_turn_off_app_lock">Отключить блокировку приложения</string>
     <string name="tv_turn_off_timer">Выключить таймер</string>
     <string name="tv_turn_on">Включить</string>
-    <string name="tv_tv_app">Приложение для ТВ</string>
     <string name="tv_unlove">Не нравится</string>
     <string name="tv_up_next">Далее</string>
     <string name="tv_update_available_title">Доступна версия Laya %1$s</string>
@@ -305,4 +304,12 @@
     <string name="tv_blurb_spotify">Ваши плейлисты Spotify в Библиотеке, Spotify Canvas на фоне экрана «Сейчас играет» и синхронизация лайков.</string>
     <string name="tv_home_section_shown">Показаны</string>
     <string name="tv_home_section_hidden">Скрыты</string>
+    <string name="tv_automix_model">Модель Автомикса</string>
+    <string name="tv_karaoke_model">Модель караоке</string>
+    <string name="tv_model_missing">Не загружена · %1$d МБ. Загрузится при включении.</string>
+    <string name="tv_model_downloading">Загрузка… %1$d%%</string>
+    <string name="tv_model_ready">Загружена · %1$d МБ на этом устройстве</string>
+    <string name="tv_model_failed">Не удалось загрузить. Проверьте подключение и повторите попытку.</string>
+    <string name="tv_blurb_model">Выберите, чтобы загрузить. Выбор загруженной модели удаляет её и выключает функцию.</string>
+    <string name="tv_karaoke_model_first_use">Загружается модель караоке (%1$d МБ) для первого запуска. Караоке включится, когда она будет готова.</string>
 </resources>

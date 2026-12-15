@@ -1168,6 +1168,8 @@
     <string name="pipeline_output_device">Perangkat keluaran</string>
 
     <string name="pipeline_source">Sumber</string>
+    <string name="pipeline_upgrade">Peningkatan</string>
+    <string name="pipeline_upgrade_not_used">Tidak dipakai: %1$s</string>
 
     <string name="pipeline_format">Format</string>
 
@@ -1457,4 +1459,7 @@
     <string name="crop_photo">Pangkas foto</string>
     <string name="add_songs">Tambah lagu</string>
     <string name="search_for_songs">Cari lagu</string>
+    <string name="tile_playback">Putar atau Jeda</string>
+    <string name="tile_playing">Diputar</string>
+    <string name="tile_paused">Dijeda</string>
 </resources>

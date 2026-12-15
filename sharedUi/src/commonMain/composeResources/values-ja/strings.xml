@@ -858,6 +858,8 @@
     <string name="copy_log">ログをコピー</string>
     <string name="pipeline_track_info">トラック情報</string>
     <string name="pipeline_source">ソース</string>
+    <string name="pipeline_upgrade">アップグレード</string>
+    <string name="pipeline_upgrade_not_used">未使用: %1$s</string>
     <string name="pipeline_format">フォーマット</string>
     <string name="pipeline_bit_depth">ビット深度</string>
     <string name="pipeline_sample_rate">サンプルレート</string>
@@ -1090,4 +1092,19 @@
     <string name="delete_spotify_playlist_question">「%1$s」を削除しますか？Spotify アカウントから削除されます。</string>
     <string name="add_songs">曲を追加</string>
     <string name="search_for_songs">曲を検索</string>
+    <string name="preview">プレビュー</string>
+    <string name="preview_subtitle">あなたの再生履歴から選んだプレビュー</string>
+    <string name="preview_play_full">曲をすべて再生</string>
+    <string name="preview_empty">プレビューできる曲はまだありません。何曲か再生してからまた来てください。</string>
+    <string name="mute">ミュート</string>
+    <string name="unmute">ミュート解除</string>
+    <string name="automix_model">オートミックスのモデル</string>
+    <string name="karaoke_model">カラオケのモデル</string>
+    <string name="model_missing">未ダウンロード · %1$d MB。オンにするとダウンロードされます。</string>
+    <string name="model_downloading">ダウンロード中… %1$d%</string>
+    <string name="model_ready">ダウンロード済み · このデバイスで %1$d MB を使用</string>
+    <string name="model_failed">ダウンロードできませんでした。接続を確認してもう一度お試しください。</string>
+    <string name="karaoke_model_first_use">初回利用のため、カラオケのモデル（%1$d MB）をダウンロードしています。準備ができるとカラオケが始まります。</string>
+    <string name="open_supported_links">対応リンクを開く</string>
+    <string name="open_supported_links_subtitle">YouTube Music と Spotify のリンクを Laya で開きます</string>
 </resources>

@@ -197,4 +197,20 @@
     <string name="search_source_youtube">YouTube</string>
     <string name="search_source_addons">Addons</string>
     <string name="search_addons_none">No addons are enabled. Add one in Settings → Sources.</string>
+    <string name="d_bit_perfect">Bit-perfect · no conversion</string>
+    <string name="d_system_mixer">System mixer</string>
+    <string name="d_windows_mixer_converts">Windows converts to its mix format</string>
+    <string name="d_bit_perfect_output">Bit-perfect</string>
+    <string name="d_yes">Yes</string>
+    <string name="d_bit_perfect_dsp_active">No · volume or effects change the samples</string>
+    <string name="d_exclusive_output">Exclusive mode (bit-perfect)</string>
+    <string name="d_exclusive_output_subtitle">Bypasses the Windows mixer so your DAC plays each track at its own sample rate. Other apps go silent while Laya holds the device, and the Windows volume slider has no effect.</string>
+    <string name="d_match_sample_rate">Match sample rate (bit-perfect)</string>
+    <string name="d_match_sample_rate_subtitle">Switches your output device to each track\'s own sample rate and sends 24-bit samples, so macOS does not resample. Other apps play at that rate too while it is set.</string>
+    <string name="d_automix_model">Automix model</string>
+    <string name="d_karaoke_model">Karaoke model</string>
+    <string name="d_model_missing">Not downloaded · %1$d MB. Downloads when you turn it on.</string>
+    <string name="d_model_downloading">Downloading… %1$d%%</string>
+    <string name="d_model_ready">Downloaded · %1$d MB on this device</string>
+    <string name="d_model_failed">Download failed. Check your connection and try again.</string>
 </resources>

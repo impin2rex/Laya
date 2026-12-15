@@ -1146,6 +1146,8 @@
     <string name="pipeline_output_device">Çıkış Cihazı</string>
 
     <string name="pipeline_source">Kaynak</string>
+    <string name="pipeline_upgrade">Yükseltme</string>
+    <string name="pipeline_upgrade_not_used">Kullanılmadı: %1$s</string>
 
     <string name="pipeline_format">Biçim</string>
 
@@ -1437,4 +1439,7 @@
     <string name="crop_photo">Fotoğrafı kırp</string>
     <string name="add_songs">Şarkı ekle</string>
     <string name="search_for_songs">Şarkı ara</string>
+    <string name="tile_playback">Oynat veya Duraklat</string>
+    <string name="tile_playing">Çalıyor</string>
+    <string name="tile_paused">Duraklatıldı</string>
 </resources>

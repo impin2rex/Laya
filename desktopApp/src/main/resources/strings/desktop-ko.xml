@@ -197,4 +197,20 @@
     <string name="search_source_youtube">YouTube</string>
     <string name="search_source_addons">애드온</string>
     <string name="search_addons_none">사용 설정된 애드온이 없습니다. 설정 → 소스에서 추가하세요.</string>
+    <string name="d_bit_perfect">비트 퍼펙트 · 변환 없음</string>
+    <string name="d_system_mixer">시스템 믹서</string>
+    <string name="d_windows_mixer_converts">Windows가 믹스 형식으로 변환함</string>
+    <string name="d_bit_perfect_output">비트 퍼펙트</string>
+    <string name="d_yes">예</string>
+    <string name="d_bit_perfect_dsp_active">아니요 · 볼륨이나 효과가 샘플을 변경함</string>
+    <string name="d_exclusive_output">독점 모드(비트 퍼펙트)</string>
+    <string name="d_exclusive_output_subtitle">Windows 믹서를 거치지 않아 DAC가 각 트랙을 원래 샘플 레이트로 재생합니다. Laya가 장치를 사용하는 동안 다른 앱은 소리가 나지 않으며 Windows 볼륨 슬라이더는 적용되지 않습니다.</string>
+    <string name="d_match_sample_rate">샘플 레이트 맞추기(비트 퍼펙트)</string>
+    <string name="d_match_sample_rate_subtitle">출력 장치를 각 트랙의 샘플 레이트로 전환하고 24비트 샘플을 보내 macOS가 리샘플링하지 않게 합니다. 설정된 동안 다른 앱도 그 레이트로 재생됩니다.</string>
+    <string name="d_automix_model">자동 믹스 모델</string>
+    <string name="d_karaoke_model">노래방 모델</string>
+    <string name="d_model_missing">다운로드 안 됨 · %1$d MB. 켜면 다운로드됩니다.</string>
+    <string name="d_model_downloading">다운로드 중… %1$d%%</string>
+    <string name="d_model_ready">다운로드됨 · 이 기기에서 %1$d MB 사용</string>
+    <string name="d_model_failed">다운로드하지 못했습니다. 연결을 확인하고 다시 시도하세요.</string>
 </resources>

@@ -864,6 +864,8 @@
     <string name="copy_log">लॉग कॉपी करें</string>
     <string name="pipeline_track_info">ट्रैक की जानकारी</string>
     <string name="pipeline_source">स्रोत</string>
+    <string name="pipeline_upgrade">अपग्रेड</string>
+    <string name="pipeline_upgrade_not_used">इस्तेमाल नहीं हुआ: %1$s</string>
     <string name="pipeline_format">फ़ॉर्मैट</string>
     <string name="pipeline_bit_depth">बिट डेप्थ</string>
     <string name="pipeline_sample_rate">सैंपल रेट</string>
@@ -1102,4 +1104,19 @@
     <string name="delete_spotify_playlist_question">“%1$s” हटाएँ? इसे आपके Spotify खाते से हटा दिया जाएगा।</string>
     <string name="add_songs">गाने जोड़ें</string>
     <string name="search_for_songs">गाने खोजें</string>
+    <string name="preview">प्रीव्यू</string>
+    <string name="preview_subtitle">आपकी सुनी हुई पसंद से चुने गए प्रीव्यू</string>
+    <string name="preview_play_full">पूरा गाना चलाएं</string>
+    <string name="preview_empty">अभी प्रीव्यू के लिए कुछ नहीं है। कुछ गाने चलाएं और फिर आएं।</string>
+    <string name="mute">म्यूट करें</string>
+    <string name="unmute">अनम्यूट करें</string>
+    <string name="automix_model">ऑटोमिक्स मॉडल</string>
+    <string name="karaoke_model">कराओके मॉडल</string>
+    <string name="model_missing">डाउनलोड नहीं हुआ · %1$d MB. चालू करने पर डाउनलोड होगा।</string>
+    <string name="model_downloading">डाउनलोड हो रहा है… %1$d%</string>
+    <string name="model_ready">डाउनलोड हो गया · इस डिवाइस पर %1$d MB</string>
+    <string name="model_failed">डाउनलोड नहीं हो सका। अपना कनेक्शन जाँचें और फिर से कोशिश करें।</string>
+    <string name="karaoke_model_first_use">पहली बार इस्तेमाल के लिए कराओके मॉडल (%1$d MB) डाउनलोड हो रहा है। तैयार होते ही कराओके शुरू हो जाएगा।</string>
+    <string name="open_supported_links">समर्थित लिंक खोलें</string>
+    <string name="open_supported_links_subtitle">YouTube Music और Spotify लिंक Laya में खोलें</string>
 </resources>

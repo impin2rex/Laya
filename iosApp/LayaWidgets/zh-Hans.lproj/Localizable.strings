@@ -9,3 +9,10 @@
 "Song title" = "歌曲标题";
 "Artist" = "艺人";
 "Nothing played yet" = "尚未播放任何内容";
+"Play or Pause" = "播放或暂停";
+"Resume or pause Laya without opening it." = "无需打开 Laya 即可继续播放或暂停。";
+"Playing" = "正在播放";
+"Paused" = "已暂停";
+"Preview" = "预览";
+"Open Laya's feed of song previews." = "打开 Laya 的歌曲预览信息流。";
+"Open Preview" = "打开预览";

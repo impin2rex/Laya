@@ -131,6 +131,7 @@ abstract class MediaWidget : AppWidgetProvider() {
             val app = context.applicationContext
             MediaWidgetPill.refresh(app)
             MediaWidgetLibrary.refresh(app)
+            PlaybackTileService.refresh(app)
             scope.launch {
                 val manager = runCatching { AppWidgetManager.getInstance(app) }.getOrNull() ?: return@launch
                 for ((provider, fallbackWidthDp) in PROVIDERS) {

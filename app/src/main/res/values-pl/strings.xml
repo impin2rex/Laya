@@ -1226,6 +1226,8 @@
     <string name="pipeline_output_device">Urządzenie wyjściowe</string>
 
     <string name="pipeline_source">Źródło</string>
+    <string name="pipeline_upgrade">Ulepszenie</string>
+    <string name="pipeline_upgrade_not_used">Nie użyto: %1$s</string>
 
     <string name="pipeline_format">Format</string>
 
@@ -1517,4 +1519,7 @@
     <string name="crop_photo">Przytnij zdjęcie</string>
     <string name="add_songs">Dodaj utwory</string>
     <string name="search_for_songs">Szukaj utworów</string>
+    <string name="tile_playback">Odtwórz lub wstrzymaj</string>
+    <string name="tile_playing">Odtwarzanie</string>
+    <string name="tile_paused">Wstrzymano</string>
 </resources>

@@ -45,6 +45,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -55,6 +56,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
@@ -200,17 +202,21 @@ fun TvApp(
     }
 
 
-    Box(
-        modifier = modifier
-            .fillMaxSize()
-            .tvCanvas(playerState.song?.thumbnailUrl),
-    ) {
+    Box(modifier = modifier.fillMaxSize()) {
         val playingArt = playerState.song?.thumbnailUrl
         LaunchedEffect(playingArt) { com.music.laya.ui.theme.AmbientArtwork.url.value = playingArt }
-        // Melo's colour background, from the playing song, over the canvas and under every page.
-        com.music.laya.ui.theme.AmbientBackgroundLayer(
-            com.music.laya.ui.theme.rememberAmbientBackground(com.music.laya.ui.theme.ambientIdleColors(clearIcon = false)),
-            Modifier.fillMaxSize(),
+        // Canvas and Melo's colour background, drawn once into a cached layer: redrawing these full-screen
+        // gradients every frame took a low-end TV GPU from ~8 ms to ~22 ms a frame. Hence no drift either.
+        val ambient = com.music.laya.ui.theme.rememberAmbientBackground(
+            com.music.laya.ui.theme.ambientIdleColors(clearIcon = false),
+            drift = false,
+        )
+        Spacer(
+            Modifier
+                .fillMaxSize()
+                .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+                .tvCanvas(playingArt)
+                .drawBehind { ambient?.invoke(this) },
         )
         AnimatedContent(
             targetState = isRunningSetup,
@@ -267,6 +273,16 @@ fun TvApp(
                 },
                 allowPhoneSignIn = false,
             )
+        }
+
+        // A Listen Together invite the TV was opened with: the party dialog, at its preview-and-confirm step.
+        val incomingInvite by com.music.laya.data.listentogether.JamInviteLink.pending.collectAsState()
+        var partyInvite by remember { mutableStateOf<com.music.laya.data.listentogether.ParsedJamInvite?>(null) }
+        LaunchedEffect(incomingInvite) {
+            incomingInvite?.let { partyInvite = it; com.music.laya.data.listentogether.JamInviteLink.handled() }
+        }
+        partyInvite?.takeIf { !isRunningSetup && !showAccountDialog }?.let { invite ->
+            com.music.laya.ui.tv.dialogs.TvListenTogetherDialog(invite = invite, onDismiss = { partyInvite = null })
         }
 
         val pendingUpdate = update

@@ -768,6 +768,7 @@ fun LayaDesktopApp() {
     var dolbyAtmos by remember { mutableStateOf(persistence.boolean("dolby_atmos", true)) }
     var skipSilence by remember { mutableStateOf(persistence.boolean("skip_silence", false)) }
     var outputPrecision by remember { mutableStateOf(persistence.string("output_precision", "PCM_16")) }
+    var exclusiveOutput by remember { mutableStateOf(persistence.boolean("exclusive_output", false)) }
     // The blob backdrop the mesh replaced, kept as an opt-out.
     var legacyMeshGradient by remember { mutableStateOf(persistence.boolean("legacy_mesh_gradient", false)) }
     var animatedCanvas by remember { mutableStateOf(persistence.boolean("animated_canvas", true)) }
@@ -1598,6 +1599,16 @@ fun LayaDesktopApp() {
      * Shuffle rearranges the queue rather than switching playback to a hidden random order, so what
      * the queue shows stays what plays.
      */
+    // The Play button: the list in order, as Shuffle is the list shuffled. Shuffle left on from an earlier Shuffle
+    // would otherwise reorder it (#97); playSongs replaces the queue, so there is nothing to put back in order.
+    fun playInOrder(songs: List<Song>, source: DesktopQueueSource?) {
+        if (shuffle && !DesktopListenTogether.state.value.controlsLocked) {
+            shuffle = false
+            persistence.saveBoolean("shuffle", false)
+        }
+        playSongs(songs, 0, source)
+    }
+
     fun setShuffle(enabled: Boolean) {
         if (DesktopListenTogether.state.value.controlsLocked) return
         shuffle = enabled
@@ -1830,7 +1841,25 @@ fun LayaDesktopApp() {
                         song?.let { startSong(it, true) }
                     }
                 } else {
-                    playNext()
+                    val sync = partySyncHolder[0]
+                    if (sync == null || !DesktopListenTogether.state.value.inParty) {
+                        playNext()
+                    } else {
+                        // In a party the next track is the party's: follow it if another device
+                        // already moved on, and say so only if this one got there first. On the UI
+                        // thread, where the party's own reconcile runs, not this audio thread.
+                        val ended = playbackEngine.state.value.song?.videoId
+                        scope.launch {
+                            if (!sync.followsPartyAfter(ended)) {
+                                sync.advancingFrom = ended
+                                try {
+                                    playNext()
+                                } finally {
+                                    sync.advancingFrom = null
+                                }
+                            }
+                        }
+                    }
                 }
             },
             onCrossfaded = { song ->
@@ -2014,7 +2043,11 @@ fun LayaDesktopApp() {
         onDispose { DesktopWindowsMedia.stop() }
     }
 
-    LaunchedEffect(playbackSpeed) { playbackEngine.setPlaybackSpeed(playbackSpeed) }
+    // In a party every device runs on the party's clock: no speed change, no skipped silences
+    // (the listener's settings stay saved and come back on leaving).
+    LaunchedEffect(playbackSpeed, partyState.inParty) {
+        playbackEngine.setPlaybackSpeed(if (partyState.inParty) 1f else playbackSpeed)
+    }
     LaunchedEffect(volume) { playbackEngine.setVolume(volume) }
     LaunchedEffect(audioQuality) { playbackEngine.setAudioQuality(audioQuality.name) }
     LaunchedEffect(automixPerformance) {
@@ -2041,10 +2074,11 @@ fun LayaDesktopApp() {
     val karaokeEnabled by com.music.laya.playback.Karaoke.enabled.collectAsState()
     val karaokeWarm by com.music.laya.playback.Karaoke.warm.collectAsState()
     LaunchedEffect(karaokeEnabled, karaokeWarm) { playbackEngine.setKaraoke(karaokeEnabled) }
-    LaunchedEffect(spatialAudio, skipSilence, outputPrecision) {
+    LaunchedEffect(spatialAudio, skipSilence, outputPrecision, exclusiveOutput, partyState.inParty) {
         playbackEngine.setSpatialAudio(spatialAudio)
-        playbackEngine.setSkipSilence(skipSilence)
+        playbackEngine.setSkipSilence(skipSilence && !partyState.inParty)
         playbackEngine.setOutputPrecision(outputPrecision)
+        playbackEngine.setExclusiveOutput(exclusiveOutput && (DesktopPlatform.isWindows || DesktopPlatform.isMac))
     }
     // Not while listening together, exactly as on the phone: a blend starts the next track early,
     // by a length this computer decides from its own copy of the audio, so every member would begin
@@ -3716,6 +3750,7 @@ fun LayaDesktopApp() {
             },
             pipeline = playbackEngine.pipeline(),
             onDismiss = onDismiss,
+            mediaId = playback.song?.videoId,
         )
     }
 
@@ -4557,6 +4592,7 @@ fun LayaDesktopApp() {
                             },
                             pipeline = playbackEngine.pipeline(),
                             onDismiss = { overlays.pipeline = false },
+                            mediaId = playback.song?.videoId,
                         )
                     }
                 },
@@ -4733,6 +4769,11 @@ fun LayaDesktopApp() {
                                         outputPrecision = it
                                         persistence.saveString("output_precision", it)
                                     },
+                                    exclusiveOutput = exclusiveOutput,
+                                    onExclusiveOutputChange = {
+                                        exclusiveOutput = it
+                                        persistence.saveBoolean("exclusive_output", it)
+                                    },
                                     outputSummary = playbackEngine.outputSummary(),
                                     trayIconEnabled = trayIconEnabled,
                                     closeToTray = closeToTray,
@@ -4884,6 +4925,7 @@ fun LayaDesktopApp() {
                             onPlaySongs = { songs, index ->
                                 playSongs(songs, index, openedArtist?.let { artistSource(it) })
                             },
+                            onPlay = { songs -> playInOrder(songs, openedArtist?.let { artistSource(it) }) },
                             onShuffle = { songs ->
                                 playSongs(songs, 0, openedArtist?.let { artistSource(it) })
                             },
@@ -4936,6 +4978,7 @@ fun LayaDesktopApp() {
                             onPlaySongs = { songs, index ->
                                 playSongs(songs, index, openedCollection?.let { collectionSource(it) })
                             },
+                            onPlay = { songs -> playInOrder(songs, openedCollection?.let { collectionSource(it) }) },
                             onShuffle = { songs ->
                                 playSongs(songs.shuffled(), 0, openedCollection?.let { collectionSource(it) })
                             },
@@ -6331,6 +6374,8 @@ private fun DesktopArtistPage(
     fallbackName: String,
     onRetry: () -> Unit,
     onPlaySongs: (List<Song>, Int) -> Unit,
+    /** The Play button: the list in order, shuffle off. */
+    onPlay: (List<Song>) -> Unit,
     onShuffle: (List<Song>) -> Unit,
     /** The ⋮ on a top song, or a right-click on it. */
     onOpenMenu: (Song) -> Unit,
@@ -6410,7 +6455,7 @@ private fun DesktopArtistPage(
                                 }
                                 DesktopPlayPill(
                                     label = DesktopStrings["play", "Play"],
-                                    onClick = { if (top.isNotEmpty()) onPlaySongs(top, 0) },
+                                    onClick = { if (top.isNotEmpty()) onPlay(top) },
                                 )
                                 DesktopCircleButton(LayaIcons.Shuffle, DesktopStrings["shuffle", "Shuffle"], onClick = { onShuffle(top) })
                             }
@@ -7032,6 +7077,8 @@ private fun DesktopSettingsScreen(
     onSkipSilenceChange: (Boolean) -> Unit,
     outputPrecision: String,
     onOutputPrecisionChange: (String) -> Unit,
+    exclusiveOutput: Boolean,
+    onExclusiveOutputChange: (Boolean) -> Unit,
     outputSummary: String,
     downloadQuality: String,
     onDownloadQualityChange: (String) -> Unit,
@@ -7271,6 +7318,14 @@ private fun DesktopSettingsScreen(
                             )
                         }
                     }
+                    DesktopModelRow(
+                        DesktopStrings["d_automix_model", "Automix model"],
+                        com.music.laya.playback.ModelDownloads.automix,
+                    ) { onAutomixChange(false) }
+                    DesktopModelRow(
+                        DesktopStrings["d_karaoke_model", "Karaoke model"],
+                        com.music.laya.playback.ModelDownloads.karaoke,
+                    ) {}
                     val eqOn by DesktopEqualizerSettings.enabled.collectAsState()
                     SettingsToggle(
                         DesktopStrings["skip_silence", "Skip silence"],
@@ -7829,6 +7884,31 @@ private fun DesktopSettingsScreen(
                         )
                     }
                     }
+                    if (DesktopPlatform.isWindows) {
+                        SettingsToggle(
+                            DesktopStrings["d_exclusive_output", "Exclusive mode (bit-perfect)"],
+                            DesktopStrings[
+                                "d_exclusive_output_subtitle",
+                                "Bypasses the Windows mixer so your DAC plays each track at its own sample rate. " +
+                                    "Other apps go silent while Laya holds the device, and the Windows volume " +
+                                    "slider has no effect.",
+                            ],
+                            exclusiveOutput,
+                            onExclusiveOutputChange,
+                        )
+                    } else if (DesktopPlatform.isMac) {
+                        SettingsToggle(
+                            DesktopStrings["d_match_sample_rate", "Match sample rate (bit-perfect)"],
+                            DesktopStrings[
+                                "d_match_sample_rate_subtitle",
+                                "Switches your output device to each track's own sample rate and sends 24-bit " +
+                                    "samples, so macOS does not resample. Other apps play at that rate too " +
+                                    "while it is set.",
+                            ],
+                            exclusiveOutput,
+                            onExclusiveOutputChange,
+                        )
+                    }
                 }
             }
             if (section == DesktopSettingsSection.DOWNLOADS) item {
@@ -7854,7 +7934,7 @@ private fun DesktopSettingsScreen(
                 SettingsGroup(DesktopStrings["sources_order_header", "Sources · tried in this order"]) {
                     val sourcesHeading = DesktopStrings["sources_order_header", "Sources · tried in this order"]
                     val userAddedIds = sourceConfigs.inSourceOrder()
-                        .filter(DesktopSourceConfig::isUserAdded)
+                        .filter(DesktopSourceConfig::isReorderable)
                         .map(DesktopSourceConfig::id)
                     sourceConfigs.inSourceOrder().forEachIndexed { index, config ->
                         if (!settingsRowVisible(sourcesHeading, config.displayName)) return@forEachIndexed
@@ -7876,7 +7956,7 @@ private fun DesktopSettingsScreen(
                             },
                             skippedByQuality = config.enabled && !audioQuality.permits(config.kind),
                             onEdit = when {
-                                config.kind.needsServer -> ({ editingSource = config })
+                                config.kind.needsServer && config.id != NIGHTLY_SOURCE_ID -> ({ editingSource = config })
                                 else -> null
                             },
                             onToggle = if (config.kind == DesktopSourceKind.YOUTUBE) {
@@ -7979,7 +8059,7 @@ private fun DesktopSettingsScreen(
 /** The line at the foot of the settings sheet, as Android has it. */
 @Composable
 private fun DesktopSettingsFooter(onLicenses: () -> Unit) {
-    val version = remember { System.getProperty("laya.version") ?: "1.9.8" }
+    val version = remember { System.getProperty("laya.version") ?: "1.9.9" }
     val linkStyles = TextLinkStyles(
         style = SpanStyle(color = DesktopAccent, textDecoration = TextDecoration.Underline),
     )
@@ -7994,10 +8074,14 @@ private fun DesktopSettingsFooter(onLicenses: () -> Unit) {
                 append("Developer")
             }
             append("  ")
+            withLink(LinkAnnotation.Url("https://www.reddit.com/r/LayaMusic", linkStyles)) {
+                append("Reddit")
+            }
+            append("  ")
             withLink(LinkAnnotation.Clickable("licenses", linkStyles) { onLicenses() }) {
                 append("Licenses")
             }
-            append("\n~YouTube Music Backend")
+            append("\n~YouTube Music, Spotify & Listen Together Backend")
         },
         style = MaterialTheme.typography.labelSmall,
         color = DesktopSecondary,
@@ -8327,6 +8411,8 @@ private fun DesktopCollectionPage(
     onRemoveFromPlaylist: ((Song) -> Unit)?,
     likedIds: Set<String>,
     onPlaySongs: (List<Song>, Int) -> Unit,
+    /** The Play button: the list in order, shuffle off. */
+    onPlay: (List<Song>) -> Unit,
     onShuffle: (List<Song>) -> Unit,
     onDownloadAll: (List<Song>) -> Unit,
     animatedCanvas: Boolean,
@@ -8464,7 +8550,7 @@ private fun DesktopCollectionPage(
                             DesktopCircleButton(LayaIcons.Shuffle, DesktopStrings["shuffle", "Shuffle"], onClick = { onShuffle(songs) })
                             DesktopPlayPill(
                                 label = DesktopStrings["play", "Play"],
-                                onClick = { if (songs.isNotEmpty()) onPlaySongs(songs, 0) },
+                                onClick = { if (songs.isNotEmpty()) onPlay(songs) },
                                 iconOnly = true,
                             )
                             DesktopCircleButton(
@@ -9413,6 +9499,46 @@ internal fun DesktopBareSlider(
         },
         modifier = modifier,
     )
+}
+
+/**
+ * A downloadable model: what is on this computer and the one thing to do about it.
+ * Deleting turns its feature off ([onDeleted]), or switching it on would fetch it back.
+ */
+@Composable
+private fun DesktopModelRow(title: String, pack: com.music.laya.playback.ModelDownloads.Pack, onDeleted: () -> Unit) {
+    val state by pack.status.collectAsState()
+    val subtitle = when (val s = state) {
+        com.music.laya.playback.ModelDownloads.State.Missing ->
+            DesktopStrings.format("d_model_missing", pack.megabytes, fallback = "Not downloaded · %1\$d MB. Downloads when you turn it on.")
+        is com.music.laya.playback.ModelDownloads.State.Downloading ->
+            DesktopStrings.format("d_model_downloading", (s.fraction * 100).toInt(), fallback = "Downloading… %1\$d%%")
+        com.music.laya.playback.ModelDownloads.State.Ready ->
+            DesktopStrings.format("d_model_ready", pack.megabytes, fallback = "Downloaded · %1\$d MB on this device")
+        com.music.laya.playback.ModelDownloads.State.Failed ->
+            DesktopStrings["d_model_failed", "Download failed. Check your connection and try again."]
+    }
+    if (!settingsRowVisible(title, subtitle)) return
+    Row(
+        Modifier.fillMaxWidth().padding(vertical = 13.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.bodyLarge)
+            Text(subtitle, color = DesktopSecondary, style = MaterialTheme.typography.bodyMedium, maxLines = 3)
+        }
+        val (label, action) = when (state) {
+            com.music.laya.playback.ModelDownloads.State.Ready ->
+                DesktopStrings["delete", "Delete"] to { onDeleted(); com.music.laya.playback.ModelDownloads.delete(pack) }
+            com.music.laya.playback.ModelDownloads.State.Failed ->
+                DesktopStrings["retry", "Retry"] to { com.music.laya.playback.ModelDownloads.download(pack) }
+            com.music.laya.playback.ModelDownloads.State.Missing ->
+                DesktopStrings["download", "Download"] to { com.music.laya.playback.ModelDownloads.download(pack) }
+            is com.music.laya.playback.ModelDownloads.State.Downloading -> return@Row
+        }
+        Spacer(Modifier.width(18.dp))
+        androidx.compose.material3.TextButton(onClick = action) { Text(label, color = DesktopAccent) }
+    }
 }
 
 @Composable

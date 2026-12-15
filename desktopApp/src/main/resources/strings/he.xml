@@ -801,6 +801,8 @@
     <string name="pipeline_dsp">DSP</string>
     <string name="pipeline_output_device">התקן פלט</string>
     <string name="pipeline_source">מקור</string>
+    <string name="pipeline_upgrade">שדרוג</string>
+    <string name="pipeline_upgrade_not_used">לא בשימוש: %1$s</string>
     <string name="pipeline_format">פורמט</string>
     <string name="pipeline_bit_depth">עומק סיביות</string>
     <string name="pipeline_sample_rate">קצב דגימה</string>

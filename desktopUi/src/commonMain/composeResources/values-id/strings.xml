@@ -314,4 +314,6 @@
     <string name="home_source_youtube">YouTube Music</string>
     <string name="home_source_library">Perpustakaan Anda</string>
     <string name="home_source_spotify">Spotify</string>
+    <string name="karaoke_model_first_use">Mengunduh model karaoke (%1$d MB) untuk penggunaan pertama. Karaoke dimulai saat sudah siap.</string>
+    <string name="model_failed">Gagal mengunduh. Periksa koneksi Anda dan coba lagi.</string>
 </resources>

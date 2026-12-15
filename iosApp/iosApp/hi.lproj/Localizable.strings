@@ -1,2 +1,9 @@
 "Recognize Music" = "संगीत पहचानें";
 "Identify the song playing around you with Laya." = "Laya से अपने आसपास बज रहा गाना पहचानें।";
+"Play or Pause" = "चलाएं या रोकें";
+"Resume or pause Laya without opening it." = "Laya खोले बिना चलाएं या रोकें।";
+"Playing" = "चल रहा है";
+"Paused" = "रुका हुआ";
+"Preview" = "प्रीव्यू";
+"Open Laya's feed of song previews." = "Laya की गानों के प्रीव्यू वाली फ़ीड खोलें।";
+"Open Preview" = "प्रीव्यू खोलें";

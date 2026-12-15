@@ -864,6 +864,8 @@
     <string name="copy_log">העתק יומן</string>
     <string name="pipeline_track_info">פרטי רצועה</string>
     <string name="pipeline_source">מקור</string>
+    <string name="pipeline_upgrade">שדרוג</string>
+    <string name="pipeline_upgrade_not_used">לא בשימוש: %1$s</string>
     <string name="pipeline_format">פורמט</string>
     <string name="pipeline_bit_depth">עומק סיביות</string>
     <string name="pipeline_sample_rate">קצב דגימה</string>
@@ -1102,4 +1104,19 @@
     <string name="delete_spotify_playlist_question">למחוק את “%1$s”? הפלייליסט יוסר מחשבון Spotify שלך.</string>
     <string name="add_songs">הוספת שירים</string>
     <string name="search_for_songs">חיפוש שירים</string>
+    <string name="preview">תצוגה מקדימה</string>
+    <string name="preview_subtitle">קטעים שנבחרו לפי מה שאתה שומע</string>
+    <string name="preview_play_full">השמע את השיר המלא</string>
+    <string name="preview_empty">אין עדיין מה להציג. נגן כמה שירים וחזור.</string>
+    <string name="mute">השתק</string>
+    <string name="unmute">בטל השתקה</string>
+    <string name="automix_model">מודל Automix</string>
+    <string name="karaoke_model">מודל קריוקי</string>
+    <string name="model_missing">לא הורד · %1$d MB. יורד כשמפעילים אותו.</string>
+    <string name="model_downloading">מוריד… %1$d%</string>
+    <string name="model_ready">הורד · %1$d MB במכשיר הזה</string>
+    <string name="model_failed">ההורדה נכשלה. בדקו את החיבור ונסו שוב.</string>
+    <string name="karaoke_model_first_use">מוריד את מודל הקריוקי (%1$d MB) לשימוש ראשון. הקריוקי יתחיל כשהוא יהיה מוכן.</string>
+    <string name="open_supported_links">פתיחת קישורים נתמכים</string>
+    <string name="open_supported_links_subtitle">פתיחת קישורים של YouTube Music ו-Spotify ב-Laya</string>
 </resources>

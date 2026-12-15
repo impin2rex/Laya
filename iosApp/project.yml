@@ -8,8 +8,13 @@ options:
 settings:
   base:
     # A tag build overrides this with the tag's version (.github/workflows/release.yml).
-    MARKETING_VERSION: "1.9.8"
-    CURRENT_PROJECT_VERSION: "39"
+    MARKETING_VERSION: "1.9.9"
+    CURRENT_PROJECT_VERSION: "40"
+    # Your own stream backend. Set in local.properties or override in an xcconfig.
+    # GET {url}/stream/{songId} → {"url":"..."}
+    NIGHTLY_URL: ""
+    NIGHTLY_TOKEN: ""
+    NIGHTLY_UA: ""
 packages:
   # Vendored: Microsoft deleted microsoft/onnxruntime-swift-package-manager (and
   # onnxruntime itself) in November 2026, so the remote package cannot resolve.
@@ -24,15 +29,8 @@ targets:
       - iosApp
       # The widgets' snapshot and button intents: compiled into the app too, where the intents run.
       - Shared
-      # Neural karaoke's model, the same file Android bundles.
-      - path: ../app/src/main/assets/UVR_MDXNET_9482.onnx
-        buildPhase: resources
-      # Automix's beat model, and the C++ analyzer Android and the desktop compile behind JNI.
-      - path: ../app/src/main/assets/beat_this_int8.onnx
-        buildPhase: resources
-      # The vocal-activity model Automix plans vocal rides with, and its STFT front end.
-      - path: ../app/src/main/assets/vocals_umxhq_int8.onnx
-        buildPhase: resources
+      # The C++ analyzer Android and the desktop compile behind JNI. Automix's and karaoke's
+      # models are downloaded on first use (ModelDownloads), not bundled.
       - path: ../native/analyzer
         includes: [audio_analysis.cpp, tempo_analysis.cpp, resampler.cpp, mel_spectrogram.cpp, vocal_spectrogram.cpp]
     dependencies:

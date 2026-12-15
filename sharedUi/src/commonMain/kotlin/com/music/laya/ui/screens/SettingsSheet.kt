@@ -151,6 +151,7 @@ import com.music.laya.data.canvas.ArtistSignatureRepository
 import com.music.laya.data.settings.AppSettings
 import com.music.laya.data.settings.OutputPcmMode
 import com.music.laya.data.settings.AutomixPerformanceMode
+import com.music.laya.playback.ModelDownloads
 import com.music.laya.data.settings.AudioQuality
 import com.music.laya.data.settings.DownloadQuality
 import com.music.laya.data.settings.ThemeMode
@@ -794,6 +795,14 @@ fun SettingsScreen(
                         onClick = { pickingAutomixPerformance = true },
                     )
                 }
+            }
+            val automixModelTitle = stringResource(Res.string.automix_model)
+            row(automixModelTitle, "automix", "model", "download", "storage", available = automixOption) {
+                ModelRow(automixModelTitle, ModelDownloads.automix) { AppSettings.setSmartFadeEnabled(false) }
+            }
+            val karaokeModelTitle = stringResource(Res.string.karaoke_model)
+            row(karaokeModelTitle, "karaoke", "model", "download", "storage", "vocals") {
+                ModelRow(karaokeModelTitle, ModelDownloads.karaoke) {}
             }
             val skipSilenceTitle = stringResource(Res.string.skip_silence)
             row(skipSilenceTitle, "silence") {
@@ -1888,6 +1897,10 @@ fun SettingsScreen(
                 val appIconTitle = stringResource(Res.string.app_icon)
                 row(appIconTitle, "icon", "launcher", "logo") { appIconRow() }
             }
+            host.supportedLinksRow?.let { linksRow ->
+                val linksTitle = stringResource(Res.string.open_supported_links)
+                row(linksTitle, "links", "open by default", "youtube", "spotify", "share") { linksRow() }
+            }
         }
 
         // Read after every group above has had its turn at the query, which is
@@ -1915,7 +1928,11 @@ fun SettingsScreen(
                 withLink(LinkAnnotation.Url("https://github.com/impin2rex", linkStyles)) {
                     append("Developer")
                 }
-                append("\n~YouTube Music & Listen Together Backend")
+                append("  ")
+                withLink(LinkAnnotation.Url("https://www.reddit.com/r/LayaMusic", linkStyles)) {
+                    append("Reddit")
+                }
+                append("\n~YouTube Music, Spotify & Listen Together Backend")
             },
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -2901,6 +2918,46 @@ fun RowDivider() {
  * to approximate with the nearest speaker outline. Exactly one of it and [icon]
  * is expected; the painter wins where both are given.
  */
+/**
+ * A downloadable model: what is on the device and the one thing to do about it.
+ * Deleting turns its feature off ([onDeleted]), or switching it on would fetch it back.
+ */
+@Composable
+private fun ModelRow(title: String, pack: ModelDownloads.Pack, onDeleted: () -> Unit) {
+    val state by pack.status.collectAsStateWithLifecycle()
+    val subtitle = when (val s = state) {
+        ModelDownloads.State.Missing -> stringResource(Res.string.model_missing, pack.megabytes)
+        is ModelDownloads.State.Downloading -> stringResource(Res.string.model_downloading, (s.fraction * 100).roundToInt())
+        ModelDownloads.State.Ready -> stringResource(Res.string.model_ready, pack.megabytes)
+        ModelDownloads.State.Failed -> stringResource(Res.string.model_failed)
+    }
+    val action: (() -> Unit)? = when (state) {
+        ModelDownloads.State.Missing, ModelDownloads.State.Failed -> { { ModelDownloads.download(pack) } }
+        ModelDownloads.State.Ready -> { { onDeleted(); ModelDownloads.delete(pack) } }
+        is ModelDownloads.State.Downloading -> null
+    }
+    SettingsRow(
+        icon = Icons.Rounded.Download,
+        title = title,
+        subtitle = subtitle,
+        trailing = action?.let {
+            {
+                TextButton(onClick = it) {
+                    Text(
+                        stringResource(
+                            when (state) {
+                                ModelDownloads.State.Ready -> Res.string.delete
+                                ModelDownloads.State.Failed -> Res.string.retry
+                                else -> Res.string.download
+                            },
+                        ),
+                    )
+                }
+            }
+        },
+    )
+}
+
 @Composable
 fun SettingsRow(
     icon: ImageVector? = null,

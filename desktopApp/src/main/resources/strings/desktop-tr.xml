@@ -195,4 +195,20 @@
     <string name="search_source_youtube">YouTube</string>
     <string name="search_source_addons">Eklentiler</string>
     <string name="search_addons_none">Etkin eklenti yok. Ayarlar → Kaynaklar bölümünden bir tane ekleyin.</string>
+    <string name="d_bit_perfect">Bit-perfect · dönüştürme yok</string>
+    <string name="d_system_mixer">Sistem mikseri</string>
+    <string name="d_windows_mixer_converts">Windows kendi miks biçimine dönüştürüyor</string>
+    <string name="d_bit_perfect_output">Bit-perfect</string>
+    <string name="d_yes">Evet</string>
+    <string name="d_bit_perfect_dsp_active">Hayır · ses düzeyi veya efektler örnekleri değiştiriyor</string>
+    <string name="d_exclusive_output">Özel mod (bit-perfect)</string>
+    <string name="d_exclusive_output_subtitle">Windows mikserini atlar, böylece DAC her parçayı kendi örnekleme hızında çalar. Laya cihazı kullanırken diğer uygulamalar sessiz kalır ve Windows ses kaydırıcısı etkisizdir.</string>
+    <string name="d_match_sample_rate">Örnekleme hızını eşle (bit-perfect)</string>
+    <string name="d_match_sample_rate_subtitle">Çıkış cihazını her parçanın kendi örnekleme hızına geçirir ve 24 bit örnekler gönderir, böylece macOS yeniden örnekleme yapmaz. Ayar etkinken diğer uygulamalar da bu hızda çalar.</string>
+    <string name="d_automix_model">Automix modeli</string>
+    <string name="d_karaoke_model">Karaoke modeli</string>
+    <string name="d_model_missing">İndirilmedi · %1$d MB. Açtığınızda indirilir.</string>
+    <string name="d_model_downloading">İndiriliyor… %%%1$d</string>
+    <string name="d_model_ready">İndirildi · bu cihazda %1$d MB</string>
+    <string name="d_model_failed">İndirilemedi. Bağlantınızı kontrol edip tekrar deneyin.</string>
 </resources>

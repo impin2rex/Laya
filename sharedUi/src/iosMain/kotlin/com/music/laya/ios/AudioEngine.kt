@@ -30,6 +30,12 @@ interface AudioEngine {
     fun pause()
     fun resume()
     fun seekTo(positionMs: Long)
+    /**
+     * The playhead right now, read off the player (main thread), or -1 with nothing loaded or a seek still landing.
+     * Listen Together reads it at each check, as Android reads ExoPlayer, rather than running on from [AudioEngineListener.onProgress]'s
+     * last report, which is up to a quarter second old.
+     */
+    fun currentPositionMs(): Long
     fun stop()
 
     /** Playback rate with pitch preserved. */
@@ -42,6 +48,12 @@ interface AudioEngine {
     fun setEffects(dsp: Boolean, skipSilence: Boolean)
 
     fun setNowPlaying(title: String, artist: String, album: String?, artworkUrl: String?)
+
+    /**
+     * The lock screen's animated cover (iOS 26+, #90): [fileUrl] is the track's looping clip on disk, added to what
+     * [setNowPlaying] set for [title] if that is still the track. Ignored where iOS can't show it.
+     */
+    fun setAnimatedArtwork(title: String, fileUrl: String)
     fun setQueueCapabilities(hasNext: Boolean, hasPrevious: Boolean)
 
     /** The lock screen's Like / Favorite: offered only when [available] (signed in, an online YouTube track), filled when [liked]. */

@@ -54,6 +54,9 @@ private fun localProperty(name: String): String = rootProject.file("local.proper
     ?: System.getenv(name).orEmpty().trim()
 
 val desktopModuleIndexUrl = localProperty("MODULE_INDEX_URL")
+val nightlyUrl = localProperty("NIGHTLY_URL").trimEnd('/')
+val nightlyToken = localProperty("NIGHTLY_TOKEN")
+val nightlyUa = localProperty("NIGHTLY_UA")
 
 // Last.fm signs every request with these, so signing in from inside the app
 // needs them at hand. Supplied locally and never committed, as on Android.
@@ -506,11 +509,6 @@ tasks.named<ProcessResources>("processResources") {
         include("*.dll")
         into("native")
     }
-    // The Automix models, taken from the Android module rather than copied into this one.
-    from(rootProject.file("app/src/main/assets")) {
-        include("*.onnx")
-        into("models")
-    }
 }
 
 // Kotlin 2.4 no longer contributes this JVM target's compiler output to Gradle's plain `jar`
@@ -657,6 +655,15 @@ compose.desktop {
         }
         if (signatureApiUrl.isNotBlank()) {
             jvmArgs("-Dlaya.signature.url=$signatureApiUrl")
+        }
+        if (nightlyUrl.isNotBlank()) {
+            jvmArgs("-Dlaya.nightly.url=$nightlyUrl")
+        }
+        if (nightlyToken.isNotBlank()) {
+            jvmArgs("-Dlaya.nightly.token=$nightlyToken")
+        }
+        if (nightlyUa.isNotBlank()) {
+            jvmArgs("-Dlaya.nightly.ua=$nightlyUa")
         }
 
         buildTypes.release.proguard {

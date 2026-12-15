@@ -86,7 +86,7 @@ private val TV_SETTINGS_SECTIONS = listOf(
     R.string.tv_settings_section_app to listOf(TvSettingsPage.ACCOUNT, TvSettingsPage.CONNECTIONS, TvSettingsPage.GENERAL),
 )
 
-private enum class SettingsSheet { Spotify, Theme, RefreshRate, Equalizer, Reverb, Scrobbling, LyricsSources, Sources, SignatureApi, Update, About }
+private enum class SettingsSheet { Spotify, Theme, RefreshRate, Equalizer, Reverb, Scrobbling, LyricsSources, Sources, SignatureApi, Update, About, ListenTogether }
 
 
 /**
@@ -277,6 +277,14 @@ fun TvSettingsScreen(
                     onFocused = { blurb = context.getString(R.string.tv_blurb_automix) },
                     onClick = { AppSettings.setSmartFadeEnabled(!automix) },
                 )
+            }
+            item {
+                TvModelRow(R.string.tv_automix_model, com.music.laya.playback.ModelDownloads.automix, { blurb = it }) {
+                    AppSettings.setSmartFadeEnabled(false)
+                }
+            }
+            item {
+                TvModelRow(R.string.tv_karaoke_model, com.music.laya.playback.ModelDownloads.karaoke, { blurb = it }) {}
             }
             item {
                 TvListRow(
@@ -608,6 +616,14 @@ fun TvSettingsScreen(
                     onClick = { sheet = SettingsSheet.Scrobbling },
                 )
             }
+            item {
+                TvListRow(
+                    title = stringResource(R.string.listen_together),
+                    value = party.code?.let { stringResource(R.string.listen_together_in_party, it) },
+                    onFocused = { blurb = context.getString(R.string.listen_together_subtitle) },
+                    onClick = { sheet = SettingsSheet.ListenTogether },
+                )
+            }
 
             }
             if (page == TvSettingsPage.GENERAL) {
@@ -653,9 +669,43 @@ fun TvSettingsScreen(
         SettingsSheet.SignatureApi -> TvSignatureApiDialog(onDismiss = { sheet = null })
         SettingsSheet.Update -> update?.let { TvUpdateDialog(update = it, onDismiss = { sheet = null }) }
         SettingsSheet.About -> TvAboutDialog(onDismiss = { sheet = null })
+        SettingsSheet.ListenTogether -> com.music.laya.ui.tv.dialogs.TvListenTogetherDialog(onDismiss = { sheet = null })
         null -> Unit
     }
 }
 
 @Composable
 private fun onOff(value: Boolean) = if (value) stringResource(R.string.tv_on) else stringResource(R.string.off)
+
+/** A downloadable model: select to download, or to delete one that is here (which turns its feature off). */
+@Composable
+private fun TvModelRow(
+    title: Int,
+    pack: com.music.laya.playback.ModelDownloads.Pack,
+    onBlurb: (String) -> Unit,
+    onDeleted: () -> Unit,
+) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val state by pack.status.collectAsState()
+    TvListRow(
+        title = stringResource(title),
+        subtitle = when (val s = state) {
+            com.music.laya.playback.ModelDownloads.State.Missing -> stringResource(R.string.tv_model_missing, pack.megabytes)
+            is com.music.laya.playback.ModelDownloads.State.Downloading ->
+                stringResource(R.string.tv_model_downloading, (s.fraction * 100).toInt())
+            com.music.laya.playback.ModelDownloads.State.Ready -> stringResource(R.string.tv_model_ready, pack.megabytes)
+            com.music.laya.playback.ModelDownloads.State.Failed -> stringResource(R.string.tv_model_failed)
+        },
+        onFocused = { onBlurb(context.getString(R.string.tv_blurb_model)) },
+        onClick = {
+            when (state) {
+                com.music.laya.playback.ModelDownloads.State.Ready -> {
+                    onDeleted()
+                    com.music.laya.playback.ModelDownloads.delete(pack)
+                }
+                is com.music.laya.playback.ModelDownloads.State.Downloading -> Unit
+                else -> com.music.laya.playback.ModelDownloads.download(pack)
+            }
+        },
+    )
+}

@@ -26,6 +26,7 @@ import com.music.laya.data.spotify.SpotifyImporter
 import com.music.laya.data.spotify.SpotifyLibrary
 import com.music.laya.data.spotify.SpotifyAccount
 import com.music.laya.data.spotify.SpotifyPlaylist
+import com.music.laya.data.spotify.SpotifyTrack
 import com.music.laya.data.spotify.asPendingSong
 import com.music.laya.data.spotify.spotifyTrackUri
 import com.music.laya.data.lyrics.EmbeddedLyrics
@@ -3008,9 +3009,24 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                     if (it.browseId == browseId) it.copy(thumbnailUrl = cover) else it
                 }
             }
+            // A shared link names the playlist and nothing else: its title (and, signed out, its cover) from oEmbed.
+            if (title.isBlank()) launch {
+                val (name, cover) = SpotifyImporter.oEmbed("playlist", playlistId)
+                _detailStack.value = _detailStack.value.map {
+                    if (it.browseId == browseId) it.copy(title = name ?: it.title, thumbnailUrl = it.thumbnailUrl ?: cover) else it
+                }
+            }
             val tracks = runCatching {
                 SpotifyLibrary.tracks(playlistId) { soFar ->
                     setSongs(UiState.Success(soFar.map { it.asPendingSong() }))
+                }
+            }.recoverCatching { signedInError ->
+                // Signed out (or someone else's playlist the account can't read): the public embed page, as the
+                // importer reads it. Private playlists fail both ways; the account's error is the one worth showing.
+                val public = runCatching { SpotifyImporter.fetchPlaylistTracks(playlistId).second }
+                    .getOrElse { if (SpotifyAccount.connected.value) throw signedInError else throw it }
+                public.mapIndexed { i, t ->
+                    SpotifyTrack(id = t.id ?: "embed$i", title = t.title, artist = t.artist, album = null, durationMs = t.durationMs, imageUrl = null)
                 }
             }.getOrElse {
                 setSongs(UiState.Error(it.message ?: text(R.string.failed)))

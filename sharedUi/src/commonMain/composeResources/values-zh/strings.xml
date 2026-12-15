@@ -858,6 +858,8 @@
     <string name="copy_log">复制日志</string>
     <string name="pipeline_track_info">曲目信息</string>
     <string name="pipeline_source">来源</string>
+    <string name="pipeline_upgrade">升级</string>
+    <string name="pipeline_upgrade_not_used">未使用：%1$s</string>
     <string name="pipeline_format">格式</string>
     <string name="pipeline_bit_depth">位深度</string>
     <string name="pipeline_sample_rate">采样率</string>
@@ -1090,4 +1092,19 @@
     <string name="delete_spotify_playlist_question">删除“%1$s”？它将从你的 Spotify 账号中移除。</string>
     <string name="add_songs">添加歌曲</string>
     <string name="search_for_songs">搜索歌曲</string>
+    <string name="preview">预览</string>
+    <string name="preview_subtitle">根据你的收听挑选的预览</string>
+    <string name="preview_play_full">播放完整歌曲</string>
+    <string name="preview_empty">暂无可预览内容。先播放几首歌再回来吧。</string>
+    <string name="mute">静音</string>
+    <string name="unmute">取消静音</string>
+    <string name="automix_model">Automix 模型</string>
+    <string name="karaoke_model">卡拉 OK 模型</string>
+    <string name="model_missing">未下载 · %1$d MB。开启时下载。</string>
+    <string name="model_downloading">正在下载… %1$d%</string>
+    <string name="model_ready">已下载 · 在此设备上占用 %1$d MB</string>
+    <string name="model_failed">下载失败。请检查网络连接后重试。</string>
+    <string name="karaoke_model_first_use">首次使用，正在下载卡拉 OK 模型（%1$d MB）。准备好后卡拉 OK 会自动开始。</string>
+    <string name="open_supported_links">打开支持的链接</string>
+    <string name="open_supported_links_subtitle">在 Laya 中打开 YouTube Music 和 Spotify 链接</string>
 </resources>

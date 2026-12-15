@@ -195,4 +195,20 @@
     <string name="search_source_youtube">YouTube</string>
     <string name="search_source_addons">Add-ons</string>
     <string name="search_addons_none">Es sind keine Addons aktiviert. Füge eines unter Einstellungen → Quellen hinzu.</string>
+    <string name="d_bit_perfect">Bit-perfect · keine Umwandlung</string>
+    <string name="d_system_mixer">System-Mixer</string>
+    <string name="d_windows_mixer_converts">Windows wandelt in sein Mixformat um</string>
+    <string name="d_bit_perfect_output">Bit-perfect</string>
+    <string name="d_yes">Ja</string>
+    <string name="d_bit_perfect_dsp_active">Nein · Lautstärke oder Effekte verändern die Samples</string>
+    <string name="d_exclusive_output">Exklusiver Modus (bit-perfect)</string>
+    <string name="d_exclusive_output_subtitle">Umgeht den Windows-Mixer, damit dein DAC jeden Titel mit seiner eigenen Abtastrate spielt. Andere Apps bleiben stumm, solange Laya das Gerät belegt, und der Windows-Lautstärkeregler hat keine Wirkung.</string>
+    <string name="d_match_sample_rate">Abtastrate anpassen (bit-perfect)</string>
+    <string name="d_match_sample_rate_subtitle">Stellt dein Ausgabegerät auf die Abtastrate jedes Titels um und sendet 24-Bit-Samples, damit macOS nicht umrechnet. Andere Apps spielen währenddessen ebenfalls mit dieser Rate.</string>
+    <string name="d_automix_model">Automix-Modell</string>
+    <string name="d_karaoke_model">Karaoke-Modell</string>
+    <string name="d_model_missing">Nicht heruntergeladen · %1$d MB. Wird beim Einschalten heruntergeladen.</string>
+    <string name="d_model_downloading">Wird heruntergeladen… %1$d %%</string>
+    <string name="d_model_ready">Heruntergeladen · %1$d MB auf diesem Gerät</string>
+    <string name="d_model_failed">Download fehlgeschlagen. Prüfe deine Verbindung und versuche es erneut.</string>
 </resources>

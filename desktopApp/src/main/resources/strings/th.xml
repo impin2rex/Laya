@@ -804,6 +804,8 @@
     <string name="pipeline_dsp">DSP</string>
     <string name="pipeline_output_device">อุปกรณ์เอาต์พุต</string>
     <string name="pipeline_source">แหล่งที่มา</string>
+    <string name="pipeline_upgrade">อัปเกรด</string>
+    <string name="pipeline_upgrade_not_used">ไม่ได้ใช้: %1$s</string>
     <string name="pipeline_format">รูปแบบ</string>
     <string name="pipeline_bit_depth">บิตเดปธ์</string>
     <string name="pipeline_sample_rate">อัตราสุ่มตัวอย่าง</string>

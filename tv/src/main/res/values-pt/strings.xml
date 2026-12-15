@@ -247,7 +247,6 @@
     <string name="tv_turn_off_app_lock">Desativar bloqueio do app</string>
     <string name="tv_turn_off_timer">Desativar temporizador</string>
     <string name="tv_turn_on">Ativar</string>
-    <string name="tv_tv_app">App para TV</string>
     <string name="tv_unlove">Desfazer Amar</string>
     <string name="tv_up_next">A seguir</string>
     <string name="tv_update_available_title">O Laya %1$s está disponível</string>
@@ -304,4 +303,12 @@
     <string name="tv_blurb_spotify">Suas playlists do Spotify na Biblioteca, Spotify Canvas atrás da tela Tocando agora e curtidas sincronizadas.</string>
     <string name="tv_home_section_shown">Visíveis</string>
     <string name="tv_home_section_hidden">Ocultas</string>
+    <string name="tv_automix_model">Modelo do Automix</string>
+    <string name="tv_karaoke_model">Modelo de karaokê</string>
+    <string name="tv_model_missing">Não baixado · %1$d MB. É baixado quando você ativa.</string>
+    <string name="tv_model_downloading">Baixando… %1$d%%</string>
+    <string name="tv_model_ready">Baixado · %1$d MB neste dispositivo</string>
+    <string name="tv_model_failed">Falha no download. Verifique sua conexão e tente novamente.</string>
+    <string name="tv_blurb_model">Selecione para baixar. Selecionar um modelo baixado o exclui e desativa o recurso.</string>
+    <string name="tv_karaoke_model_first_use">Baixando o modelo de karaokê (%1$d MB) para o primeiro uso. O karaokê começa quando estiver pronto.</string>
 </resources>

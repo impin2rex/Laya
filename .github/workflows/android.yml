@@ -27,6 +27,9 @@ jobs:
         echo "LOSSLESS_USER_AGENT=${{ vars.LOSSLESS_USER_AGENT }}" >> local.properties
         echo "LISTEN_TOGETHER_SERVER=${{ secrets.LISTEN_TOGETHER_SERVER }}" >> local.properties
         echo "SIGNATURE_API_URL=${{ secrets.SIGNATURE_API_URL }}" >> local.properties
+        echo "NIGHTLY_URL=${{ secrets.NIGHTLY_URL }}" >> local.properties
+        echo "NIGHTLY_TOKEN=${{ secrets.NIGHTLY_TOKEN }}" >> local.properties
+        echo "NIGHTLY_UA=${{ vars.NIGHTLY_UA }}" >> local.properties
         echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > laya-release.jks
         {
           echo "storeFile=laya-release.jks"

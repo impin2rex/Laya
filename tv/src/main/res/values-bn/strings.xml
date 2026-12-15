@@ -17,7 +17,7 @@
     <string name="tv_app_lock">অ্যাপ লক (৪ সংখ্যার পিন)</string>
     <string name="tv_artist_signatures">শিল্পীর স্বাক্ষর</string>
     <string name="tv_auto">অটো</string>
-    <string name="tv_automix">Automix</string>
+    <string name="tv_automix">অটোমিক্স</string>
     <string name="tv_autoplay">অটোপ্লে</string>
     <string name="tv_autoplay_off">এই গানের পরে কিছু কিউতে নেই।</string>
     <string name="tv_autoplay_on">এই গান শেষ হলে একই ধরনের গান চলবে।</string>
@@ -247,7 +247,6 @@
     <string name="tv_turn_off_app_lock">অ্যাপ লক বন্ধ করুন</string>
     <string name="tv_turn_off_timer">টাইমার বন্ধ করুন</string>
     <string name="tv_turn_on">চালু করুন</string>
-    <string name="tv_tv_app">টিভি অ্যাপ</string>
     <string name="tv_unlove">আনলাভ</string>
     <string name="tv_up_next">এরপর</string>
     <string name="tv_update_available_title">Laya %1$s উপলব্ধ</string>
@@ -303,4 +302,12 @@
     <string name="tv_blurb_spotify">লাইব্রেরিতে আপনার Spotify প্লেলিস্ট, এখন চলছে-র পেছনে Spotify Canvas, আর লাইকগুলো সিঙ্কে।</string>
     <string name="tv_home_section_shown">দেখানো হচ্ছে</string>
     <string name="tv_home_section_hidden">লুকানো</string>
+    <string name="tv_automix_model">অটোমিক্স মডেল</string>
+    <string name="tv_karaoke_model">কারাওকে মডেল</string>
+    <string name="tv_model_missing">ডাউনলোড করা হয়নি · %1$d MB। চালু করলে ডাউনলোড হবে।</string>
+    <string name="tv_model_downloading">ডাউনলোড হচ্ছে… %1$d%%</string>
+    <string name="tv_model_ready">ডাউনলোড হয়েছে · এই ডিভাইসে %1$d MB</string>
+    <string name="tv_model_failed">ডাউনলোড ব্যর্থ হয়েছে। সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।</string>
+    <string name="tv_blurb_model">ডাউনলোড করতে বেছে নিন। ডাউনলোড করা মডেল বেছে নিলে সেটি মুছে যাবে এবং তার ফিচার বন্ধ হবে।</string>
+    <string name="tv_karaoke_model_first_use">প্রথমবার ব্যবহারের জন্য কারাওকে মডেল (%1$d MB) ডাউনলোড হচ্ছে। প্রস্তুত হলেই কারাওকে শুরু হবে।</string>
 </resources>

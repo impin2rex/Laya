@@ -54,6 +54,8 @@ import com.music.laya.sharedui.resources.pipeline_output_device
 import com.music.laya.sharedui.resources.pipeline_resampler
 import com.music.laya.sharedui.resources.pipeline_route
 import com.music.laya.sharedui.resources.pipeline_source
+import com.music.laya.sharedui.resources.pipeline_upgrade
+import com.music.laya.sharedui.resources.pipeline_upgrade_not_used
 import com.music.laya.sharedui.resources.pipeline_surround_channels
 import com.music.laya.sharedui.resources.pipeline_track_info
 import com.music.laya.sharedui.resources.stereo
@@ -138,6 +140,7 @@ internal fun outputSummary(): String = outputRateHz()?.let(::rateText) ?: ""
 @Composable
 internal fun IosAudioPipeline(hazeState: HazeState, onDismiss: () -> Unit) {
     val stats by NerdStats.current.collectAsStateWithLifecycle()
+    val upgradeMisses by NerdStats.upgradeMisses.collectAsStateWithLifecycle()
     val outputs = rememberCurrentOutputs()
     val route = IosRoute.info()
     val none = "—"
@@ -152,6 +155,9 @@ internal fun IosAudioPipeline(hazeState: HazeState, onDismiss: () -> Unit) {
             Line(stringResource(Res.string.pipeline_sample_rate), inRate?.let(::rateText) ?: none)
             Line(stringResource(Res.string.pipeline_bitrate), stats?.bitrateKbps?.let { "$it kbps" } ?: none)
             Line(stringResource(Res.string.pipeline_channels), when (val c = stats?.channels) { null -> none; 1 -> stringResource(Res.string.mono); 2 -> stringResource(Res.string.stereo); else -> stringResource(Res.string.pipeline_surround_channels, c) })
+            stats?.mediaId?.let { upgradeMisses[it] }?.let { why ->
+                Line(stringResource(Res.string.pipeline_upgrade), stringResource(Res.string.pipeline_upgrade_not_used, why))
+            }
         }
         Section(stringResource(Res.string.pipeline_resampler)) {
             Line(stringResource(Res.string.pipeline_io_rate), if (inRate != null && outRate != null) "${rateText(inRate)} → ${rateText(outRate)}" else none)

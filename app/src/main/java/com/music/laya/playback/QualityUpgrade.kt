@@ -4,6 +4,7 @@ import android.net.Uri
 import android.util.Log
 import com.music.laya.data.TrackLog
 import com.music.laya.data.NerdStats
+import com.music.laya.data.sources.SourceRegistry
 import com.music.laya.data.sources.SourceResolver
 import com.music.laya.data.sources.SourceStream
 import com.music.laya.data.sources.StreamFormat
@@ -490,6 +491,18 @@ object QualityUpgrade {
             // which played for five seconds of silence and was then put back.
             waiting.inFlight?.let { lookup ->
                 val late = runCatching { lookup.await() }.getOrNull()
+                val lateSec = late?.durationSec
+                if (late != null && lateSec != null && effectiveDurationSec != null &&
+                    SourceResolver.worthSwapping(late.format, waiting.playing) &&
+                    !SourceResolver.sameRecordingAs(lateSec, effectiveDurationSec)
+                ) {
+                    NerdStats.noteDurationMiss(
+                        mediaId,
+                        late.sourceConfigId?.let { SourceRegistry.config(it)?.displayName } ?: "Source",
+                        lateSec,
+                        effectiveDurationSec,
+                    )
+                }
                 if (late != null &&
                     SourceResolver.worthSwapping(late.format, waiting.playing) &&
                     SourceResolver.sameRecordingAs(late.durationSec, effectiveDurationSec)

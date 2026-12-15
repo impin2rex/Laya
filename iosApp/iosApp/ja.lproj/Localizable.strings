@@ -1,2 +1,9 @@
 "Recognize Music" = "音楽を認識";
 "Identify the song playing around you with Laya." = "Laya で周囲に流れている曲を調べます。";
+"Play or Pause" = "再生または一時停止";
+"Resume or pause Laya without opening it." = "Layaを開かずに再生を再開または一時停止します。";
+"Playing" = "再生中";
+"Paused" = "一時停止中";
+"Preview" = "プレビュー";
+"Open Laya's feed of song previews." = "Layaの曲プレビューのフィードを開きます。";
+"Open Preview" = "プレビューを開く";

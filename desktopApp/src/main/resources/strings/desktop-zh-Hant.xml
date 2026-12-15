@@ -193,4 +193,20 @@
     <string name="search_source_youtube">YouTube</string>
     <string name="search_source_addons">外掛</string>
     <string name="search_addons_none">尚未啟用任何外掛。請在「設定 → 來源」中新增。</string>
+    <string name="d_bit_perfect">位元完美 · 無轉換</string>
+    <string name="d_system_mixer">系統混音器</string>
+    <string name="d_windows_mixer_converts">Windows 會轉換為其混音格式</string>
+    <string name="d_bit_perfect_output">位元完美</string>
+    <string name="d_yes">是</string>
+    <string name="d_bit_perfect_dsp_active">否 · 音量或音效會改變取樣</string>
+    <string name="d_exclusive_output">獨佔模式（位元完美）</string>
+    <string name="d_exclusive_output_subtitle">略過 Windows 混音器，讓 DAC 以每首歌曲本身的取樣率播放。Laya 佔用裝置期間其他應用程式將無聲，Windows 音量滑桿也不起作用。</string>
+    <string name="d_match_sample_rate">配合取樣率（位元完美）</string>
+    <string name="d_match_sample_rate_subtitle">將輸出裝置切換為每首歌曲本身的取樣率並傳送 24 位元取樣，讓 macOS 不進行重新取樣。開啟期間其他應用程式也以該取樣率播放。</string>
+    <string name="d_automix_model">Automix 模型</string>
+    <string name="d_karaoke_model">卡拉 OK 模型</string>
+    <string name="d_model_missing">未下載 · %1$d MB。開啟時下載。</string>
+    <string name="d_model_downloading">正在下載… %1$d%%</string>
+    <string name="d_model_ready">已下載 · 在此裝置上佔用 %1$d MB</string>
+    <string name="d_model_failed">下載失敗。請檢查網路連線後重試。</string>
 </resources>

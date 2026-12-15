@@ -193,4 +193,20 @@
     <string name="search_source_youtube">YouTube</string>
     <string name="search_source_addons">แอดออน</string>
     <string name="search_addons_none">ยังไม่ได้เปิดใช้แอดออน เพิ่มได้ที่ การตั้งค่า → แหล่งที่มา</string>
+    <string name="d_bit_perfect">Bit-perfect · ไม่มีการแปลง</string>
+    <string name="d_system_mixer">มิกเซอร์ของระบบ</string>
+    <string name="d_windows_mixer_converts">Windows แปลงเป็นรูปแบบมิกซ์ของตัวเอง</string>
+    <string name="d_bit_perfect_output">Bit-perfect</string>
+    <string name="d_yes">ใช่</string>
+    <string name="d_bit_perfect_dsp_active">ไม่ใช่ · ระดับเสียงหรือเอฟเฟกต์เปลี่ยนแปลงตัวอย่างเสียง</string>
+    <string name="d_exclusive_output">โหมดเอกสิทธิ์ (bit-perfect)</string>
+    <string name="d_exclusive_output_subtitle">ข้ามมิกเซอร์ของ Windows เพื่อให้ DAC เล่นแต่ละเพลงที่อัตราสุ่มตัวอย่างของเพลงนั้นเอง แอปอื่นจะไม่มีเสียงขณะที่ Laya ใช้อุปกรณ์อยู่ และแถบปรับระดับเสียงของ Windows จะไม่มีผล</string>
+    <string name="d_match_sample_rate">ปรับอัตราสุ่มตัวอย่างให้ตรง (bit-perfect)</string>
+    <string name="d_match_sample_rate_subtitle">เปลี่ยนอุปกรณ์เอาต์พุตเป็นอัตราสุ่มตัวอย่างของแต่ละเพลงและส่งตัวอย่างเสียง 24 บิต เพื่อไม่ให้ macOS สุ่มตัวอย่างใหม่ แอปอื่นจะเล่นที่อัตรานั้นด้วยขณะที่ตั้งค่าไว้</string>
+    <string name="d_automix_model">โมเดล Automix</string>
+    <string name="d_karaoke_model">โมเดลคาราโอเกะ</string>
+    <string name="d_model_missing">ยังไม่ได้ดาวน์โหลด · %1$d MB จะดาวน์โหลดเมื่อคุณเปิดใช้งาน</string>
+    <string name="d_model_downloading">กำลังดาวน์โหลด… %1$d%%</string>
+    <string name="d_model_ready">ดาวน์โหลดแล้ว · ใช้พื้นที่ %1$d MB ในอุปกรณ์นี้</string>
+    <string name="d_model_failed">ดาวน์โหลดไม่สำเร็จ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง</string>
 </resources>

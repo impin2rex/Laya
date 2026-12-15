@@ -100,9 +100,9 @@ object AppleMusicCanvas {
             // Some searches already carry the motion artwork inline, which
             // saves the album round trip entirely.
             attributes["editorialVideo"]?.jsonObject?.let { video ->
-                motionUrls(video)?.let { (primary, alternate) ->
+                motionUrls(video)?.let { (primary, alternate, tall) ->
                     Log.d(TAG, "inline motion artwork for '$songName'")
-                    return CanvasArtwork(primary, alternate, songName, songArtist, albumName)
+                    return CanvasArtwork(primary, alternate, songName, songArtist, albumName, tallUrl = tall)
                 }
             }
 
@@ -149,12 +149,13 @@ object AppleMusicCanvas {
             val name = attributes["name"]?.jsonPrimitive?.contentOrNull
             if (name != null && isCompilation(name)) continue
             val video = attributes["editorialVideo"]?.jsonObject ?: continue
-            val (primary, alternate) = motionUrls(video) ?: continue
+            val (primary, alternate, tall) = motionUrls(video) ?: continue
 
             Log.d(TAG, "motion artwork for album '$name'")
             return CanvasArtwork(
                 url = primary,
                 fallbackUrl = alternate,
+                tallUrl = tall,
                 title = name,
                 artist = attributes["artistName"]?.jsonPrimitive?.contentOrNull,
                 album = name,
@@ -208,6 +209,7 @@ object AppleMusicCanvas {
         score += when {
             hitTitle == wantTitle -> 15
             hitTitle.contains(wantTitle) || wantTitle.contains(hitTitle) -> 7
+            hitName.bareTitle().let { it.isNotEmpty() && it == title.bareTitle() } -> 7
             // Same artist, different song. Apple returns these freely and
             // they are exactly the mismatch that has to be kept out.
             else -> -10
@@ -293,12 +295,13 @@ object AppleMusicCanvas {
             Log.d(TAG, "album '$albumName' ($albumId) has no editorialVideo")
             return null
         }
-        val (primary, alternate) = motionUrls(video) ?: return null
+        val (primary, alternate, tall) = motionUrls(video) ?: return null
 
         Log.d(TAG, "motion artwork on album '$albumName' ($albumId)")
         return CanvasArtwork(
             url = primary,
             fallbackUrl = alternate,
+            tallUrl = tall,
             title = songTitle,
             artist = songArtist ?: attributes["artistName"]?.jsonPrimitive?.contentOrNull,
             album = albumName,
@@ -310,7 +313,7 @@ object AppleMusicCanvas {
      * The tall one is the same clip framed for a phone-shaped surface and is
      * only worth having as the retry when the square won't play.
      */
-    private fun motionUrls(video: JsonObject): Pair<String, String?>? {
+    private fun motionUrls(video: JsonObject): Triple<String, String?, String?>? {
         fun link(key: String): String? = video[key]?.jsonObject?.let { asset ->
             asset["video"]?.jsonPrimitive?.contentOrNull
                 ?: asset["videoUrl"]?.jsonPrimitive?.contentOrNull
@@ -323,7 +326,7 @@ object AppleMusicCanvas {
         val tall = link("motionDetailTall") ?: link("motionTallVideo3x4")
         val primary = square ?: raw ?: tall ?: return null
         val alternate = listOfNotNull(square, raw, tall).firstOrNull { it != primary }
-        return primary to alternate
+        return Triple(primary, alternate, tall)
     }
 
     // ---- Token ---------------------------------------------------------

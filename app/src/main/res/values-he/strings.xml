@@ -1191,6 +1191,8 @@
     <string name="pipeline_output_device">התקן פלט</string>
 
     <string name="pipeline_source">מקור</string>
+    <string name="pipeline_upgrade">שדרוג</string>
+    <string name="pipeline_upgrade_not_used">לא בשימוש: %1$s</string>
 
     <string name="pipeline_format">פורמט</string>
 
@@ -1482,4 +1484,7 @@
     <string name="crop_photo">חיתוך תמונה</string>
     <string name="add_songs">הוספת שירים</string>
     <string name="search_for_songs">חיפוש שירים</string>
+    <string name="tile_playback">הפעלה או השהיה</string>
+    <string name="tile_playing">מתנגן</string>
+    <string name="tile_paused">מושהה</string>
 </resources>

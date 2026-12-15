@@ -199,4 +199,20 @@
     <string name="search_source_youtube">YouTube</string>
     <string name="search_source_addons">Dodatki</string>
     <string name="search_addons_none">Brak włączonych dodatków. Dodaj jeden w Ustawienia → Źródła.</string>
+    <string name="d_bit_perfect">Bit-perfect · bez konwersji</string>
+    <string name="d_system_mixer">Mikser systemowy</string>
+    <string name="d_windows_mixer_converts">Windows konwertuje do swojego formatu miksu</string>
+    <string name="d_bit_perfect_output">Bit-perfect</string>
+    <string name="d_yes">Tak</string>
+    <string name="d_bit_perfect_dsp_active">Nie · głośność lub efekty zmieniają próbki</string>
+    <string name="d_exclusive_output">Tryb wyłączny (bit-perfect)</string>
+    <string name="d_exclusive_output_subtitle">Omija mikser Windows, aby DAC odtwarzał każdy utwór z jego własną częstotliwością próbkowania. Inne aplikacje są wyciszone, gdy Laya zajmuje urządzenie, a suwak głośności Windows nie działa.</string>
+    <string name="d_match_sample_rate">Dopasuj częstotliwość próbkowania (bit-perfect)</string>
+    <string name="d_match_sample_rate_subtitle">Przełącza urządzenie wyjściowe na częstotliwość próbkowania każdego utworu i wysyła próbki 24-bitowe, więc macOS nie przepróbkowuje dźwięku. Inne aplikacje też grają z tą częstotliwością, dopóki jest ustawiona.</string>
+    <string name="d_automix_model">Model Automix</string>
+    <string name="d_karaoke_model">Model karaoke</string>
+    <string name="d_model_missing">Nie pobrano · %1$d MB. Pobierze się po włączeniu.</string>
+    <string name="d_model_downloading">Pobieranie… %1$d%%</string>
+    <string name="d_model_ready">Pobrano · %1$d MB na tym urządzeniu</string>
+    <string name="d_model_failed">Nie udało się pobrać. Sprawdź połączenie i spróbuj ponownie.</string>
 </resources>

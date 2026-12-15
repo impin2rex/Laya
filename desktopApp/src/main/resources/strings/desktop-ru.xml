@@ -199,4 +199,20 @@
     <string name="search_source_youtube">YouTube</string>
     <string name="search_source_addons">Аддоны</string>
     <string name="search_addons_none">Нет включённых аддонов. Добавьте аддон в Настройки → Источники.</string>
+    <string name="d_bit_perfect">Bit-perfect · без преобразования</string>
+    <string name="d_system_mixer">Системный микшер</string>
+    <string name="d_windows_mixer_converts">Windows преобразует в свой формат микширования</string>
+    <string name="d_bit_perfect_output">Bit-perfect</string>
+    <string name="d_yes">Да</string>
+    <string name="d_bit_perfect_dsp_active">Нет · громкость или эффекты изменяют сэмплы</string>
+    <string name="d_exclusive_output">Эксклюзивный режим (bit-perfect)</string>
+    <string name="d_exclusive_output_subtitle">Обходит микшер Windows, чтобы ЦАП воспроизводил каждый трек с его собственной частотой дискретизации. Пока Laya занимает устройство, другие приложения не звучат, а регулятор громкости Windows не действует.</string>
+    <string name="d_match_sample_rate">Подстраивать частоту дискретизации (bit-perfect)</string>
+    <string name="d_match_sample_rate_subtitle">Переключает устройство вывода на частоту дискретизации каждого трека и отправляет 24-битные сэмплы, чтобы macOS не выполняла передискретизацию. Пока режим включён, другие приложения тоже играют с этой частотой.</string>
+    <string name="d_automix_model">Модель Автомикса</string>
+    <string name="d_karaoke_model">Модель караоке</string>
+    <string name="d_model_missing">Не загружена · %1$d МБ. Загрузится при включении.</string>
+    <string name="d_model_downloading">Загрузка… %1$d%%</string>
+    <string name="d_model_ready">Загружена · %1$d МБ на этом устройстве</string>
+    <string name="d_model_failed">Не удалось загрузить. Проверьте подключение и повторите попытку.</string>
 </resources>

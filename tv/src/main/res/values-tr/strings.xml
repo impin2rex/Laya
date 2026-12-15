@@ -247,7 +247,6 @@
     <string name="tv_turn_off_app_lock">Uygulama Kilidini Kapat</string>
     <string name="tv_turn_off_timer">Zamanlayıcıyı Kapat</string>
     <string name="tv_turn_on">Aç</string>
-    <string name="tv_tv_app">TV Uygulaması</string>
     <string name="tv_unlove">Beğenmekten Vazgeç</string>
     <string name="tv_up_next">Sıradaki</string>
     <string name="tv_update_available_title">Laya %1$s Kullanıma Hazır</string>
@@ -303,4 +302,12 @@
     <string name="tv_blurb_spotify">Spotify çalma listelerin Kitaplık\'ta, Spotify Canvas Çalan Parça ekranının arkasında ve beğeniler senkronda.</string>
     <string name="tv_home_section_shown">Gösterilen</string>
     <string name="tv_home_section_hidden">Gizli</string>
+    <string name="tv_automix_model">Automix modeli</string>
+    <string name="tv_karaoke_model">Karaoke modeli</string>
+    <string name="tv_model_missing">İndirilmedi · %1$d MB. Açtığınızda indirilir.</string>
+    <string name="tv_model_downloading">İndiriliyor… %%%1$d</string>
+    <string name="tv_model_ready">İndirildi · bu cihazda %1$d MB</string>
+    <string name="tv_model_failed">İndirilemedi. Bağlantınızı kontrol edip tekrar deneyin.</string>
+    <string name="tv_blurb_model">İndirmek için seçin. İndirilmiş bir modeli seçmek onu siler ve özelliğini kapatır.</string>
+    <string name="tv_karaoke_model_first_use">Karaoke modeli (%1$d MB) ilk kullanım için indiriliyor. Hazır olduğunda karaoke başlar.</string>
 </resources>

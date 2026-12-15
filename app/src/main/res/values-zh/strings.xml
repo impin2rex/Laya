@@ -1168,6 +1168,8 @@
     <string name="pipeline_output_device">输出设备</string>
 
     <string name="pipeline_source">来源</string>
+    <string name="pipeline_upgrade">升级</string>
+    <string name="pipeline_upgrade_not_used">未使用：%1$s</string>
 
     <string name="pipeline_format">格式</string>
 
@@ -1457,4 +1459,7 @@
     <string name="crop_photo">裁剪照片</string>
     <string name="add_songs">添加歌曲</string>
     <string name="search_for_songs">搜索歌曲</string>
+    <string name="tile_playback">播放或暂停</string>
+    <string name="tile_playing">正在播放</string>
+    <string name="tile_paused">已暂停</string>
 </resources>

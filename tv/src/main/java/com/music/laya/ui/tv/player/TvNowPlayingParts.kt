@@ -392,6 +392,28 @@ internal fun TvTransport(
             Toast.makeText(context, context.getString(R.string.tv_mono_toast), Toast.LENGTH_SHORT).show()
         }
     }
+    // Switched on before its model is here: say it is being fetched for first use (Settings
+    // shows how far it has got), and say so if it fails (karaoke switches itself off then).
+    val karaokeModel by com.music.laya.playback.ModelDownloads.karaoke.status.collectAsState()
+    var karaokeFetching by remember { mutableStateOf(false) }
+    LaunchedEffect(karaokeModel is com.music.laya.playback.ModelDownloads.State.Downloading, karaokeModel == com.music.laya.playback.ModelDownloads.State.Failed) {
+        val downloading = karaokeModel is com.music.laya.playback.ModelDownloads.State.Downloading
+        when {
+            downloading && karaokeOn && !karaokeFetching -> {
+                karaokeFetching = true
+                Toast.makeText(
+                    context,
+                    context.getString(R.string.tv_karaoke_model_first_use, com.music.laya.playback.ModelDownloads.karaoke.megabytes),
+                    Toast.LENGTH_LONG,
+                ).show()
+            }
+            karaokeModel == com.music.laya.playback.ModelDownloads.State.Failed && karaokeFetching -> {
+                karaokeFetching = false
+                Toast.makeText(context, context.getString(R.string.tv_model_failed), Toast.LENGTH_LONG).show()
+            }
+            !downloading -> karaokeFetching = false
+        }
+    }
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -414,7 +436,16 @@ internal fun TvTransport(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
+                com.music.laya.data.listentogether.ListenTogether.state.collectAsState().value.code?.let { partyCode ->
+                    Text(
+                        text = stringResource(R.string.listen_together_in_party, partyCode),
+                        style = TvType.Caption,
+                        color = TvGlass.TextSecondary,
+                        modifier = Modifier.padding(top = 6.dp),
+                    )
+                }
                 TvQualityLine(showStats = showStats, modifier = Modifier.padding(top = 6.dp))
+                if (showStats) TvUpgradeMissLine(song.videoId)
             }
             Row(horizontalArrangement = Arrangement.spacedBy(11.dp)) {
                 TvTransportButton(
@@ -600,7 +631,11 @@ private fun TvScrubber(
     val focused by interaction.collectIsFocusedAsState()
     val frame = remember { mutableLongStateOf(0L) }
     LaunchedEffect(isPlaying) {
-        if (isPlaying) while (true) withFrameNanos { frame.longValue = it }
+        // ~10 redraws a second, not every vsync: the bar moves a few px per second.
+        if (isPlaying) while (true) {
+            withFrameNanos { frame.longValue = it }
+            delay(100)
+        }
     }
     val thickness by animateDpAsState(if (focused) 6.dp else 4.dp, tween(160), label = "scrubThickness")
     // Automix's planned blend, as the phone's scrubber marks it (ThinSlider): a white patch, feathered at both ends,
@@ -731,6 +766,20 @@ internal fun formatClock(ms: Long): String {
 // ─────────────────────────────────────────────────────────────────────────────
 // Quality
 // ─────────────────────────────────────────────────────────────────────────────
+
+@Composable
+private fun TvUpgradeMissLine(mediaId: String) {
+    val misses by NerdStats.upgradeMisses.collectAsState()
+    val why = misses[mediaId] ?: return
+    Text(
+        text = stringResource(R.string.pipeline_upgrade_not_used, why),
+        style = TvType.Body.copy(fontWeight = FontWeight.W400, fontSize = 12.sp),
+        color = TvGlass.TextSecondary,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        modifier = Modifier.padding(top = 4.dp),
+    )
+}
 
 /**
  * Apple Music's quality badge — Dolby Atmos, Hi-Res Lossless or Lossless — read

@@ -411,3 +411,26 @@ fun MiniPlayerPreviousGlyph(tint: Color) {
 }
 
 private val NEXT_GLYPH_SIZE = 25.dp
+
+/**
+ * Preview sits in the tab bar, after Home, without being a tab: it opens over
+ * the whole window instead of swapping the page. So the bar alone counts it,
+ * and every tab keeps the index the rest of the app knows it by.
+ */
+class PreviewInBar(private val tabs: List<BottomTab>, preview: BottomTab) {
+    val barTabs: List<BottomTab> = tabs.toMutableList().apply { add(PREVIEW_SLOT, preview) }
+
+    /** Where tab [tab] sits on the bar. */
+    fun barIndex(tab: Int): Int = if (tab >= PREVIEW_SLOT) tab + 1 else tab
+
+    /** A press on the bar at [barIndex]: Preview, or the tab there by its own index. */
+    fun select(barIndex: Int, onTab: (Int) -> Unit, onPreview: () -> Unit) = when {
+        barIndex == PREVIEW_SLOT -> onPreview()
+        barIndex > PREVIEW_SLOT -> onTab(barIndex - 1)
+        else -> onTab(barIndex)
+    }
+
+    private companion object {
+        const val PREVIEW_SLOT = 1
+    }
+}
