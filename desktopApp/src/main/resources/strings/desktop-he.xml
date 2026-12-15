@@ -207,4 +207,10 @@
     <string name="d_exclusive_output_subtitle">עוקף את המיקסר של Windows כדי שה-DAC ינגן כל רצועה בקצב הדגימה שלה. אפליקציות אחרות מושתקות כל עוד Laya מחזיקה במכשיר, ומחוון עוצמת השמע של Windows לא משפיע.</string>
     <string name="d_match_sample_rate">התאמת קצב דגימה (bit-perfect)</string>
     <string name="d_match_sample_rate_subtitle">מעביר את התקן הפלט לקצב הדגימה של כל רצועה ושולח דגימות של 24 סיביות, כך ש-macOS לא מבצע דגימה מחדש. אפליקציות אחרות מתנגנות באותו קצב בזמן שהוא מוגדר.</string>
+    <string name="d_automix_model">מודל Automix</string>
+    <string name="d_karaoke_model">מודל קריוקי</string>
+    <string name="d_model_missing">לא הורד · %1$d MB. יורד כשמפעילים אותו.</string>
+    <string name="d_model_downloading">מוריד… %1$d%%</string>
+    <string name="d_model_ready">הורד · %1$d MB במכשיר הזה</string>
+    <string name="d_model_failed">ההורדה נכשלה. בדקו את החיבור ונסו שוב.</string>
 </resources>

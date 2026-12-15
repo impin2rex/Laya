@@ -1098,4 +1098,11 @@
     <string name="preview_empty">プレビューできる曲はまだありません。何曲か再生してからまた来てください。</string>
     <string name="mute">ミュート</string>
     <string name="unmute">ミュート解除</string>
+    <string name="automix_model">オートミックスのモデル</string>
+    <string name="karaoke_model">カラオケのモデル</string>
+    <string name="model_missing">未ダウンロード · %1$d MB。オンにするとダウンロードされます。</string>
+    <string name="model_downloading">ダウンロード中… %1$d%</string>
+    <string name="model_ready">ダウンロード済み · このデバイスで %1$d MB を使用</string>
+    <string name="model_failed">ダウンロードできませんでした。接続を確認してもう一度お試しください。</string>
+    <string name="karaoke_model_first_use">初回利用のため、カラオケのモデル（%1$d MB）をダウンロードしています。準備ができるとカラオケが始まります。</string>
 </resources>

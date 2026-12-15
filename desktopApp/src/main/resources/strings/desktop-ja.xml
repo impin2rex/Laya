@@ -203,4 +203,10 @@
     <string name="d_exclusive_output_subtitle">Windows のミキサーを経由せず、DAC が各曲を本来のサンプルレートで再生します。Laya がデバイスを使用中は他のアプリは無音になり、Windows の音量スライダーは効きません。</string>
     <string name="d_match_sample_rate">サンプルレートを合わせる（ビットパーフェクト）</string>
     <string name="d_match_sample_rate_subtitle">出力デバイスを各曲のサンプルレートに切り替え、24 ビットのサンプルを送るため、macOS によるリサンプリングが行われません。設定中は他のアプリもそのレートで再生されます。</string>
+    <string name="d_automix_model">オートミックスのモデル</string>
+    <string name="d_karaoke_model">カラオケのモデル</string>
+    <string name="d_model_missing">未ダウンロード · %1$d MB。オンにするとダウンロードされます。</string>
+    <string name="d_model_downloading">ダウンロード中… %1$d%%</string>
+    <string name="d_model_ready">ダウンロード済み · このデバイスで %1$d MB を使用</string>
+    <string name="d_model_failed">ダウンロードできませんでした。接続を確認してもう一度お試しください。</string>
 </resources>

@@ -491,11 +491,18 @@ internal fun DesktopSongMenu(
                 val karaokeOn by Karaoke.enabled.collectAsState()
                 val karaokeMono by Karaoke.unavailable.collectAsState()
                 val karaokeLevel by Karaoke.level.collectAsState()
+                val karaokeModel by com.music.laya.playback.ModelDownloads.karaoke.status.collectAsState()
                 DesktopMenuRow(
                     icon = LayaIcons.KaraokeMic,
                     label = DesktopStrings["sing_along", "Sing along"],
                     value = when {
                         karaokeMono -> DesktopStrings["karaoke_mono_short", "Mono track"]
+                        // Its model still coming down on first use.
+                        karaokeOn && karaokeModel is com.music.laya.playback.ModelDownloads.State.Downloading -> DesktopStrings.format(
+                            "d_model_downloading",
+                            ((karaokeModel as com.music.laya.playback.ModelDownloads.State.Downloading).fraction * 100).roundToInt(),
+                            fallback = "Downloading… %1\$d%%",
+                        )
                         karaokeOn -> "${(karaokeLevel * 100).roundToInt()}%"
                         else -> ""
                     },

@@ -1,8 +1,9 @@
 # Karaoke
 
 Karaoke takes the vocals out of the song that's playing so you can sing along.
-The lyrics keep scrolling while it's on. Everything runs on the device, and the
-vocal model ships inside the app, so karaoke works the first time and offline.
+The lyrics keep scrolling while it's on. Everything runs on the device. The
+vocal model (30 MB) downloads the first time you turn karaoke on; after that,
+karaoke works offline.
 
 ## Where it is
 
@@ -50,12 +51,15 @@ published benchmarks), but it is slower than real time on a phone CPU: 6–10 s
 per 5.9 s chunk on the Snapdragon 8 Elite. NNAPI and XNNPACK were no faster,
 and the LiteRT GPU delegate only took half the graph.
 
-The model ships in `app/src/main/assets/UVR_MDXNET_9482.onnx` (30 MB). The
-desktop build packs the same assets folder, and TV shares it. ONNX Runtime wants
-a file, so the model is copied out of the APK or jar the first time karaoke
-runs (`KaraokeModel.kt`). That copy takes another 30 MB of app storage on
-Android. Bundling it adds about 28 MB to each APK, since the weights barely
-compress, and about the same to the desktop installer. ONNX Runtime was
+The model is not bundled. It lives in `models/UVR_MDXNET_9482.onnx` in the repo
+and on the pinned `models-v1` GitHub release (mirrored on Hugging Face as `impin2rex/laya-models` at tag `v1`, tried first), and `ModelDownloads.kt` fetches it
+the first time karaoke is switched on (or from Settings → Karaoke model), checks
+its size and SHA-256, and keeps it in app storage: `filesDir` on Android and TV,
+Application Support on iOS, `~/.local/share/laya/analysis` on desktop. On
+Android, TV and desktop those are where earlier builds unpacked the bundled copy,
+so an update keeps it. Settings
+can delete it, which turns karaoke off. Bundling it used to add about 28 MB to
+every APK and installer, since the weights barely compress. ONNX Runtime was
 already part of the app for Automix, so there is no new runtime.
 
 The pipeline (`shared/.../playback/karaoke/`):

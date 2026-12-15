@@ -314,4 +314,6 @@
     <string name="home_source_youtube">YouTube Music</string>
     <string name="home_source_library">Thư viện của bạn</string>
     <string name="home_source_spotify">Spotify</string>
+    <string name="karaoke_model_first_use">Đang tải mô hình karaoke (%1$d MB) cho lần dùng đầu tiên. Karaoke sẽ bắt đầu khi sẵn sàng.</string>
+    <string name="model_failed">Tải xuống không thành công. Hãy kiểm tra kết nối và thử lại.</string>
 </resources>

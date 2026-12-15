@@ -392,6 +392,28 @@ internal fun TvTransport(
             Toast.makeText(context, context.getString(R.string.tv_mono_toast), Toast.LENGTH_SHORT).show()
         }
     }
+    // Switched on before its model is here: say it is being fetched for first use (Settings
+    // shows how far it has got), and say so if it fails (karaoke switches itself off then).
+    val karaokeModel by com.music.laya.playback.ModelDownloads.karaoke.status.collectAsState()
+    var karaokeFetching by remember { mutableStateOf(false) }
+    LaunchedEffect(karaokeModel is com.music.laya.playback.ModelDownloads.State.Downloading, karaokeModel == com.music.laya.playback.ModelDownloads.State.Failed) {
+        val downloading = karaokeModel is com.music.laya.playback.ModelDownloads.State.Downloading
+        when {
+            downloading && karaokeOn && !karaokeFetching -> {
+                karaokeFetching = true
+                Toast.makeText(
+                    context,
+                    context.getString(R.string.tv_karaoke_model_first_use, com.music.laya.playback.ModelDownloads.karaoke.megabytes),
+                    Toast.LENGTH_LONG,
+                ).show()
+            }
+            karaokeModel == com.music.laya.playback.ModelDownloads.State.Failed && karaokeFetching -> {
+                karaokeFetching = false
+                Toast.makeText(context, context.getString(R.string.tv_model_failed), Toast.LENGTH_LONG).show()
+            }
+            !downloading -> karaokeFetching = false
+        }
+    }
     Column(
         modifier = Modifier
             .fillMaxWidth()

@@ -1110,4 +1110,11 @@
     <string name="preview_empty">Rien à prévisualiser pour l’instant. Écoutez quelques titres, puis revenez.</string>
     <string name="mute">Couper le son</string>
     <string name="unmute">Activer le son</string>
+    <string name="automix_model">Modèle Automix</string>
+    <string name="karaoke_model">Modèle karaoké</string>
+    <string name="model_missing">Non téléchargé · %1$d Mo. Se télécharge quand vous l’activez.</string>
+    <string name="model_downloading">Téléchargement… %1$d %</string>
+    <string name="model_ready">Téléchargé · %1$d Mo sur cet appareil</string>
+    <string name="model_failed">Échec du téléchargement. Vérifiez votre connexion et réessayez.</string>
+    <string name="karaoke_model_first_use">Téléchargement du modèle karaoké (%1$d Mo) pour une première utilisation. Le karaoké démarre dès qu’il est prêt.</string>
 </resources>

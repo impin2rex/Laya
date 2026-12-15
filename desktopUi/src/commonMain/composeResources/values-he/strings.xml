@@ -315,4 +315,6 @@
     <string name="home_source_youtube">YouTube Music</string>
     <string name="home_source_library">הספרייה שלך</string>
     <string name="home_source_spotify">Spotify</string>
+    <string name="karaoke_model_first_use">מוריד את מודל הקריוקי (%1$d MB) לשימוש ראשון. הקריוקי יתחיל כשהוא יהיה מוכן.</string>
+    <string name="model_failed">ההורדה נכשלה. בדקו את החיבור ונסו שוב.</string>
 </resources>

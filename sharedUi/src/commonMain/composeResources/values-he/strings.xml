@@ -1110,4 +1110,11 @@
     <string name="preview_empty">אין עדיין מה להציג. נגן כמה שירים וחזור.</string>
     <string name="mute">השתק</string>
     <string name="unmute">בטל השתקה</string>
+    <string name="automix_model">מודל Automix</string>
+    <string name="karaoke_model">מודל קריוקי</string>
+    <string name="model_missing">לא הורד · %1$d MB. יורד כשמפעילים אותו.</string>
+    <string name="model_downloading">מוריד… %1$d%</string>
+    <string name="model_ready">הורד · %1$d MB במכשיר הזה</string>
+    <string name="model_failed">ההורדה נכשלה. בדקו את החיבור ונסו שוב.</string>
+    <string name="karaoke_model_first_use">מוריד את מודל הקריוקי (%1$d MB) לשימוש ראשון. הקריוקי יתחיל כשהוא יהיה מוכן.</string>
 </resources>

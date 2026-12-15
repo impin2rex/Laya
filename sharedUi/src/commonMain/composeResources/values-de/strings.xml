@@ -1110,4 +1110,11 @@
     <string name="preview_empty">Noch keine Vorschauen. Hör ein paar Songs und schau dann wieder vorbei.</string>
     <string name="mute">Stummschalten</string>
     <string name="unmute">Ton an</string>
+    <string name="automix_model">Automix-Modell</string>
+    <string name="karaoke_model">Karaoke-Modell</string>
+    <string name="model_missing">Nicht heruntergeladen · %1$d MB. Wird beim Einschalten heruntergeladen.</string>
+    <string name="model_downloading">Wird heruntergeladen… %1$d %</string>
+    <string name="model_ready">Heruntergeladen · %1$d MB auf diesem Gerät</string>
+    <string name="model_failed">Download fehlgeschlagen. Prüfe deine Verbindung und versuche es erneut.</string>
+    <string name="karaoke_model_first_use">Das Karaoke-Modell (%1$d MB) wird für die erste Nutzung heruntergeladen. Karaoke startet, sobald es bereit ist.</string>
 </resources>

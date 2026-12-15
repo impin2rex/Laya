@@ -71,7 +71,6 @@ jobs:
         run: |
           jar=$(ls desktopApp/build/compose/binaries/main/app/Laya/lib/app/desktopApp*.jar)
           jar tf "$jar" | grep -q 'native/liblaya_analysis.so'
-          jar tf "$jar" | grep -q 'models/.*\.onnx'
 
       - name: Build the AppImage
         run: |
@@ -151,7 +150,6 @@ jobs:
         run: |
           jar=$(ls desktopApp/build/compose/binaries/main/app/Laya/app/desktopApp*.jar)
           jar tf "$jar" | grep -q 'native/laya_analysis.dll'
-          jar tf "$jar" | grep -q 'models/.*\.onnx'
           # WinRT, so only MSVC can build it and only this job ever does.
           jar tf "$jar" | grep -q 'native/laya_smtc.dll'
           jar tf "$jar" | grep -q 'native/laya_speech.dll'
@@ -225,7 +223,6 @@ jobs:
       - name: The analyser and models are in the jar
         run: |
           jar=$(ls desktopApp/build/compose/binaries/main/app/Laya.app/Contents/app/desktopApp*.jar)
-          jar tf "$jar" | grep -q 'models/.*\.onnx'
 
       - name: Collect
         run: |

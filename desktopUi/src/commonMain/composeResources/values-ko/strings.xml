@@ -315,4 +315,6 @@
     <string name="home_source_youtube">YouTube Music</string>
     <string name="home_source_library">내 라이브러리</string>
     <string name="home_source_spotify">Spotify</string>
+    <string name="karaoke_model_first_use">처음 사용을 위해 노래방 모델(%1$d MB)을 다운로드하는 중입니다. 준비되면 노래방이 시작됩니다.</string>
+    <string name="model_failed">다운로드하지 못했습니다. 연결을 확인하고 다시 시도하세요.</string>
 </resources>

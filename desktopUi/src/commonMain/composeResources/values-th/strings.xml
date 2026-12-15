@@ -314,4 +314,6 @@
     <string name="home_source_youtube">YouTube Music</string>
     <string name="home_source_library">คลังเพลงของคุณ</string>
     <string name="home_source_spotify">Spotify</string>
+    <string name="karaoke_model_first_use">กำลังดาวน์โหลดโมเดลคาราโอเกะ (%1$d MB) สำหรับการใช้งานครั้งแรก คาราโอเกะจะเริ่มเมื่อพร้อม</string>
+    <string name="model_failed">ดาวน์โหลดไม่สำเร็จ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง</string>
 </resources>

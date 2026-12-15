@@ -1132,4 +1132,11 @@
     <string name="preview_empty">Na razie nie ma czego podglądać. Posłuchaj kilku utworów i wróć.</string>
     <string name="mute">Wycisz</string>
     <string name="unmute">Wyłącz wyciszenie</string>
+    <string name="automix_model">Model Automix</string>
+    <string name="karaoke_model">Model karaoke</string>
+    <string name="model_missing">Nie pobrano · %1$d MB. Pobierze się po włączeniu.</string>
+    <string name="model_downloading">Pobieranie… %1$d%</string>
+    <string name="model_ready">Pobrano · %1$d MB na tym urządzeniu</string>
+    <string name="model_failed">Nie udało się pobrać. Sprawdź połączenie i spróbuj ponownie.</string>
+    <string name="karaoke_model_first_use">Pobieranie modelu karaoke (%1$d MB) przy pierwszym użyciu. Karaoke włączy się, gdy model będzie gotowy.</string>
 </resources>

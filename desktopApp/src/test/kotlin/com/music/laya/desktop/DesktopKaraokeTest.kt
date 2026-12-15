@@ -24,9 +24,12 @@ class DesktopKaraokeTest {
     fun `a deck takes the vocal out of a real song`() {
         val models = System.getenv("LAYA_KARAOKE_REF")?.let(::File) ?: return
         val track = System.getenv("LAYA_KARAOKE_TRACK")?.let(::File) ?: return
+        // Before the runtime's own install, which would point at the user's folder.
+        com.music.laya.playback.ModelDownloads.install(
+            models.toOkioPath(), emptyList(), kotlinx.coroutines.flow.flowOf(false),
+        )
         DesktopAnalysisRuntime.ensureStarted()
         val model = KaraokeModel.model
-        KaraokeModel.install { File(models, KaraokeModel.ASSET).path }
         KaraokeStems.install(kotlin.io.path.createTempDirectory("karaoke").toOkioPath())
         Karaoke.setEnabled(true)
 

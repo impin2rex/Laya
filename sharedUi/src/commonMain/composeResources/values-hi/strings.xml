@@ -1110,4 +1110,11 @@
     <string name="preview_empty">अभी प्रीव्यू के लिए कुछ नहीं है। कुछ गाने चलाएं और फिर आएं।</string>
     <string name="mute">म्यूट करें</string>
     <string name="unmute">अनम्यूट करें</string>
+    <string name="automix_model">ऑटोमिक्स मॉडल</string>
+    <string name="karaoke_model">कराओके मॉडल</string>
+    <string name="model_missing">डाउनलोड नहीं हुआ · %1$d MB. चालू करने पर डाउनलोड होगा।</string>
+    <string name="model_downloading">डाउनलोड हो रहा है… %1$d%</string>
+    <string name="model_ready">डाउनलोड हो गया · इस डिवाइस पर %1$d MB</string>
+    <string name="model_failed">डाउनलोड नहीं हो सका। अपना कनेक्शन जाँचें और फिर से कोशिश करें।</string>
+    <string name="karaoke_model_first_use">पहली बार इस्तेमाल के लिए कराओके मॉडल (%1$d MB) डाउनलोड हो रहा है। तैयार होते ही कराओके शुरू हो जाएगा।</string>
 </resources>

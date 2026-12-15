@@ -29,15 +29,8 @@ targets:
       - iosApp
       # The widgets' snapshot and button intents: compiled into the app too, where the intents run.
       - Shared
-      # Neural karaoke's model, the same file Android bundles.
-      - path: ../app/src/main/assets/UVR_MDXNET_9482.onnx
-        buildPhase: resources
-      # Automix's beat model, and the C++ analyzer Android and the desktop compile behind JNI.
-      - path: ../app/src/main/assets/beat_this_int8.onnx
-        buildPhase: resources
-      # The vocal-activity model Automix plans vocal rides with, and its STFT front end.
-      - path: ../app/src/main/assets/vocals_umxhq_int8.onnx
-        buildPhase: resources
+      # The C++ analyzer Android and the desktop compile behind JNI. Automix's and karaoke's
+      # models are downloaded on first use (ModelDownloads), not bundled.
       - path: ../native/analyzer
         includes: [audio_analysis.cpp, tempo_analysis.cpp, resampler.cpp, mel_spectrogram.cpp, vocal_spectrogram.cpp]
     dependencies:

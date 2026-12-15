@@ -7,9 +7,9 @@
     <string name="audio_output">অডিও আউটপুট</string>
     <string name="audio_output_playing">এখানে চলছে</string>
     <string name="audio_pipeline">অডিও পাইপলাইন</string>
-    <string name="automix_analysis_status">Automix · এই গান: %1$s · পরের: %2$s</string>
-    <string name="automix_not_supported_video">ভিডিও গানে Automix চলে না</string>
-    <string name="automix_stopped_in_party">Automix: একসঙ্গে শোনার সময় বন্ধ</string>
+    <string name="automix_analysis_status">অটোমিক্স · এই গান: %1$s · পরের: %2$s</string>
+    <string name="automix_not_supported_video">ভিডিও গানে অটোমিক্স চলে না</string>
+    <string name="automix_stopped_in_party">অটোমিক্স: একসঙ্গে শোনার সময় বন্ধ</string>
     <string name="autoplay">অটোপ্লে</string>
     <string name="autoplay_empty_description">একই ধরনের গান চলতে থাকবে</string>
     <string name="autoplay_off">অটোপ্লে বন্ধ</string>
@@ -309,4 +309,6 @@
     <string name="home_source_youtube">YouTube Music</string>
     <string name="home_source_library">আপনার লাইব্রেরি</string>
     <string name="home_source_spotify">Spotify</string>
+    <string name="karaoke_model_first_use">প্রথমবার ব্যবহারের জন্য কারাওকে মডেল (%1$d MB) ডাউনলোড হচ্ছে। প্রস্তুত হলেই কারাওকে শুরু হবে।</string>
+    <string name="model_failed">ডাউনলোড ব্যর্থ হয়েছে। সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।</string>
 </resources>

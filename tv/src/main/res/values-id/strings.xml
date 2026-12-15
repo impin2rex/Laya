@@ -302,4 +302,12 @@
     <string name="tv_blurb_spotify">Playlist Spotify Anda di Perpustakaan, Spotify Canvas di balik Sedang Diputar, dan suka tetap sinkron.</string>
     <string name="tv_home_section_shown">Ditampilkan</string>
     <string name="tv_home_section_hidden">Disembunyikan</string>
+    <string name="tv_automix_model">Model Automix</string>
+    <string name="tv_karaoke_model">Model karaoke</string>
+    <string name="tv_model_missing">Belum diunduh · %1$d MB. Diunduh saat Anda menyalakannya.</string>
+    <string name="tv_model_downloading">Mengunduh… %1$d%%</string>
+    <string name="tv_model_ready">Sudah diunduh · %1$d MB di perangkat ini</string>
+    <string name="tv_model_failed">Gagal mengunduh. Periksa koneksi Anda dan coba lagi.</string>
+    <string name="tv_blurb_model">Pilih untuk mengunduh. Memilih model yang sudah diunduh akan menghapusnya dan mematikan fiturnya.</string>
+    <string name="tv_karaoke_model_first_use">Mengunduh model karaoke (%1$d MB) untuk penggunaan pertama. Karaoke dimulai saat sudah siap.</string>
 </resources>

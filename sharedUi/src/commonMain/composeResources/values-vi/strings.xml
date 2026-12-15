@@ -1098,4 +1098,11 @@
     <string name="preview_empty">Chưa có gì để xem trước. Hãy nghe vài bài rồi quay lại.</string>
     <string name="mute">Tắt tiếng</string>
     <string name="unmute">Bật tiếng</string>
+    <string name="automix_model">Mô hình Automix</string>
+    <string name="karaoke_model">Mô hình karaoke</string>
+    <string name="model_missing">Chưa tải xuống · %1$d MB. Sẽ tải xuống khi bạn bật.</string>
+    <string name="model_downloading">Đang tải xuống… %1$d%</string>
+    <string name="model_ready">Đã tải xuống · %1$d MB trên thiết bị này</string>
+    <string name="model_failed">Tải xuống không thành công. Hãy kiểm tra kết nối và thử lại.</string>
+    <string name="karaoke_model_first_use">Đang tải mô hình karaoke (%1$d MB) cho lần dùng đầu tiên. Karaoke sẽ bắt đầu khi sẵn sàng.</string>
 </resources>

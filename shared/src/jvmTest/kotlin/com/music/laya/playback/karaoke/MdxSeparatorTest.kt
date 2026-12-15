@@ -55,7 +55,7 @@ class MdxSeparatorTest {
             val reference = read(File(dir, referenceName))
             val vocalLeft = FloatArray(chunk)
             val vocalRight = FloatArray(chunk)
-            MdxSeparator(File(dir, KaraokeModel.ASSET).path, threads = 4, model).use { separator ->
+            MdxSeparator(File(dir, com.music.laya.playback.ModelDownloads.KARAOKE.fileName).path, threads = 4, model).use { separator ->
                 val started = System.nanoTime()
                 separator.separate(left, right, vocalLeft, vocalRight)
                 println("$model chunk separated in ${(System.nanoTime() - started) / 1_000_000} ms")

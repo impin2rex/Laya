@@ -209,4 +209,10 @@
     <string name="d_exclusive_output_subtitle">Обходит микшер Windows, чтобы ЦАП воспроизводил каждый трек с его собственной частотой дискретизации. Пока Laya занимает устройство, другие приложения не звучат, а регулятор громкости Windows не действует.</string>
     <string name="d_match_sample_rate">Подстраивать частоту дискретизации (bit-perfect)</string>
     <string name="d_match_sample_rate_subtitle">Переключает устройство вывода на частоту дискретизации каждого трека и отправляет 24-битные сэмплы, чтобы macOS не выполняла передискретизацию. Пока режим включён, другие приложения тоже играют с этой частотой.</string>
+    <string name="d_automix_model">Модель Автомикса</string>
+    <string name="d_karaoke_model">Модель караоке</string>
+    <string name="d_model_missing">Не загружена · %1$d МБ. Загрузится при включении.</string>
+    <string name="d_model_downloading">Загрузка… %1$d%%</string>
+    <string name="d_model_ready">Загружена · %1$d МБ на этом устройстве</string>
+    <string name="d_model_failed">Не удалось загрузить. Проверьте подключение и повторите попытку.</string>
 </resources>

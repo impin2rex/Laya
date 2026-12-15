@@ -305,4 +305,12 @@
     <string name="tv_blurb_spotify">Twoje playlisty Spotify w Bibliotece, Spotify Canvas w tle ekranu odtwarzania i zsynchronizowane polubienia.</string>
     <string name="tv_home_section_shown">Widoczne</string>
     <string name="tv_home_section_hidden">Ukryte</string>
+    <string name="tv_automix_model">Model Automix</string>
+    <string name="tv_karaoke_model">Model karaoke</string>
+    <string name="tv_model_missing">Nie pobrano · %1$d MB. Pobierze się po włączeniu.</string>
+    <string name="tv_model_downloading">Pobieranie… %1$d%%</string>
+    <string name="tv_model_ready">Pobrano · %1$d MB na tym urządzeniu</string>
+    <string name="tv_model_failed">Nie udało się pobrać. Sprawdź połączenie i spróbuj ponownie.</string>
+    <string name="tv_blurb_model">Wybierz, aby pobrać. Wybranie pobranego modelu usuwa go i wyłącza jego funkcję.</string>
+    <string name="tv_karaoke_model_first_use">Pobieranie modelu karaoke (%1$d MB) przy pierwszym użyciu. Karaoke włączy się, gdy model będzie gotowy.</string>
 </resources>
