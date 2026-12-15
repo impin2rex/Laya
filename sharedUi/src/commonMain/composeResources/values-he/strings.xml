@@ -1117,4 +1117,6 @@
     <string name="model_ready">הורד · %1$d MB במכשיר הזה</string>
     <string name="model_failed">ההורדה נכשלה. בדקו את החיבור ונסו שוב.</string>
     <string name="karaoke_model_first_use">מוריד את מודל הקריוקי (%1$d MB) לשימוש ראשון. הקריוקי יתחיל כשהוא יהיה מוכן.</string>
+    <string name="open_supported_links">פתיחת קישורים נתמכים</string>
+    <string name="open_supported_links_subtitle">פתיחת קישורים של YouTube Music ו-Spotify ב-Laya</string>
 </resources>

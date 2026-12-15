@@ -1270,11 +1270,11 @@ fun TvAboutDialog(onDismiss: () -> Unit) {
         TvAppMark(size = 77.dp, modifier = Modifier.padding(bottom = 21.dp))
         Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
             TvListRow(title = "Pintu Das", value = stringResource(R.string.tv_maintainer), enabled = false, onClick = {})
-            TvListRow(title = "Nithyanantha", value = stringResource(R.string.tv_tv_app), enabled = false, onClick = {})
+            TvListRow(title = "r/LayaMusic", value = "Reddit", enabled = false, onClick = {})
         }
         Spacer(modifier = Modifier.height(14.dp))
         Text(
-            text = stringResource(R.string.tv_about_footer),
+            text = stringResource(R.string.tv_about_footer) + "\n~YouTube Music & Spotify Backend",
             style = TvType.Caption,
             color = TvGlass.TextTertiary,
             textAlign = TextAlign.Center,

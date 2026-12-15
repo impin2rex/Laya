@@ -3,7 +3,6 @@ package com.music.laya.ios
 import com.music.laya.data.listentogether.ListenTogether
 import com.music.laya.data.listentogether.partyQueueIndexOf
 import com.music.laya.data.listentogether.partyUpcomingAfter
-import com.music.laya.platform.nanoTime
 import com.music.laya.playback.PartyDriftCorrector
 import com.music.laya.playback.PartySyncLogic
 import com.music.laya.playback.toPartyTrack
@@ -59,6 +58,8 @@ internal class IosPartySync(private val scope: CoroutineScope, private val playe
                         lastPartyCode = key.third
                         loadingVideoId = null
                         drift.reset()
+                        // IosPlayer puts the listener's own speed back on leaving; only the record goes here.
+                        partyRate = 1f
                         locallyPaused = false
                         detached = false
                     }
@@ -197,11 +198,10 @@ internal class IosPartySync(private val scope: CoroutineScope, private val playe
         if (player.isLoading) return
         reconcileQueue(party)
 
-        val position = PartySyncLogic.livePositionMs(
-            player.position.positionMs, player.position.sampledAtNanos, nanoTime(), player.isPlaying,
-        )
+        val position = player.partyPositionMs()
         if (!target.isPlaying) {
             locallyPaused = false
+            setRate(1f)
             if (player.isPlaying) player.partyPause()
             if (abs(position - target.positionMs) > PartySyncLogic.PAUSED_TOLERANCE_MS) {
                 player.partySeek(target.positionMs)
@@ -221,20 +221,49 @@ internal class IosPartySync(private val scope: CoroutineScope, private val playe
                 }
                 return
             }
+            setRate(1f)
             if (want != null) player.partySeek(drift.startAt(want, target, nowMs()))
             startJob?.cancel()
             player.partyResume()
             return
         }
 
+        // A seek or a new track while playing is scheduled like a resume: hold at its position, start with everyone
+        // (Android's PartySync, which says why).
+        val lead = ListenTogether.msUntilStart()
+        if (lead > 0) {
+            player.partyPause()
+            setRate(1f)
+            player.partySeek(target.positionMs)
+            startJob?.cancel()
+            startJob = scope.launch {
+                delay(lead)
+                reconcile()
+            }
+            return
+        }
+
         if (want == null) return
-        drift.correct(position, want, target, nowMs())?.let { to ->
+        val seekTo = drift.correct(position, want, target, nowMs())
+        if (seekTo != null) {
             println("IosPartySync: ${position - want}ms off the party, seeking with ${drift.seekLagMs}ms lead")
-            player.partySeek(to)
+            setRate(1f)
+            player.partySeek(seekTo)
+        } else {
+            setRate(drift.rate(position, want))
         }
     }
 
     /** Puts what plays after this track into line with the party's, every tick, so a local edit the party never took is put right. */
+    /** The speed nudge the player is on (PartyDriftCorrector.rate), applied only on a change. */
+    private var partyRate = 1f
+
+    private fun setRate(rate: Float) {
+        if (rate == partyRate) return
+        partyRate = rate
+        player.partyRate(rate)
+    }
+
     private fun reconcileQueue(party: ListenTogether.State) {
         if (party.queue.items.isEmpty()) return
         val currentId = player.song?.videoId ?: return

@@ -385,6 +385,12 @@ dependencies {
     implementation("dev.chrisbanes.haze:haze:1.3.1")
     implementation("dev.chrisbanes.haze:haze-materials:1.3.1")
 
+    // ---- WebView document-start scripts (Spotify token harvest) ----
+    // WebViewCompat.addDocumentStartJavaScript: the hook must be in before the web player's own bundle asks for
+    // its token, as iOS's WKUserScript at document start is. evaluateJavascript from onPageStarted raced it and
+    // often missed, leaving the canvas to wait out the 20 s harvest timeout.
+    implementation("androidx.webkit:webkit:1.12.1")
+
     // ---- QR encoding, for the party invite ----
     // `core` only: the `android-core`/`zxing-android-embedded` artifacts bring
     // a camera scanner and an Activity with it, and nothing here reads a code —

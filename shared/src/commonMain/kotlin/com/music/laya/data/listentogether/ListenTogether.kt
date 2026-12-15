@@ -666,7 +666,10 @@ object ListenTogether {
         val normalizedSaved = when (val res = parseAndNormalizeServerUrl(rawSaved)) {
             is ServerUrlValidationResult.Valid -> res.normalizedUrl
             is ServerUrlValidationResult.Invalid -> ""
-        }
+        }.takeUnless { it.equals(defaultServerBase, ignoreCase = true) }.orEmpty()
+        // The built-in server saved as "your own" is no custom server: left set, every official invite asked to
+        // "switch" to the server already in use. Cleared once here for devices that saved it earlier.
+        if (normalizedSaved.isEmpty() && rawSaved.isNotEmpty()) prefs.remove(KEY_SERVER)
         _customServer.value = normalizedSaved
         _effectiveIdleServer.value = if (normalizedSaved.isNotBlank()) {
             normalizedSaved
@@ -736,8 +739,10 @@ object ListenTogether {
             "setCustomServerUrl accepts only canonical URLs produced by parseAndNormalizeServerUrl"
         }
 
-        prefs.putString(KEY_SERVER, normalizedUrl)
-        _customServer.value = normalizedUrl
+        // The built-in server entered by hand is stored as no custom server (see init).
+        val custom = normalizedUrl.takeUnless { it.equals(defaultServerBase, ignoreCase = true) }.orEmpty()
+        if (custom.isEmpty()) prefs.remove(KEY_SERVER) else prefs.putString(KEY_SERVER, custom)
+        _customServer.value = custom
 
         val (job, _) = resolutionMutex.withLock {
             activeResolutionJob?.cancel()

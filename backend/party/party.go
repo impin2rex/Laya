@@ -179,7 +179,7 @@ func (p *PlaybackState) Seek(memberId *string, positionMs int64) {
 	p.PositionMs = positionMs
 	lead := int64(0)
 	if p.IsPlaying {
-		lead = int64(config.PlayLeadMs)
+		lead = int64(config.ChangeLeadMs)
 	}
 	p.AnchorMs = clock.NowMs() + lead
 	p.touch(memberId)
@@ -201,7 +201,7 @@ func (p *PlaybackState) SetTrack(
 	p.IsPlaying = isPlaying && track != nil
 	lead := int64(0)
 	if p.IsPlaying {
-		lead = int64(config.PlayLeadMs)
+		lead = int64(config.ChangeLeadMs)
 	}
 	p.AnchorMs = clock.NowMs() + lead
 

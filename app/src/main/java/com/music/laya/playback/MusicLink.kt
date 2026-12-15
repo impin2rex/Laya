@@ -13,7 +13,10 @@ sealed interface LinkRequest {
     /** A song, by video id — `watch?v=`, a `youtu.be` short link, a Short. */
     data class Track(val videoId: String) : LinkRequest
 
-    /** An album, playlist or artist page, by browse id. */
+    /** A Spotify track, by its Spotify id: matched to its YouTube Music song before it plays. */
+    data class SpotifyTrack(val trackId: String) : LinkRequest
+
+    /** An album, playlist or artist page, by browse id (a Spotify playlist's is `spotify:playlist:<id>`). */
     data class Page(val browseId: String) : LinkRequest
 
     /**
@@ -118,6 +121,7 @@ object MusicLink {
         if (host == "youtu.be") {
             return segments.firstOrNull()?.let(::track)
         }
+        if (host == "open.spotify.com" || host == "play.spotify.com") return spotify(segments)
         if (host != "youtube.com" && host != "music.youtube.com" && host != "m.youtube.com") {
             return null
         }
@@ -143,6 +147,22 @@ object MusicLink {
             else -> list.takeIf { it.isNotEmpty() }?.let { playlist(it) }
         }
     }
+
+    /**
+     * `open.spotify.com/track/<id>` and `/playlist/<id>`, with or without the `intl-xx` locale segment Spotify
+     * puts in front of shared links. Albums and artists aren't Spotify pages Laya has, so they open nothing.
+     */
+    private fun spotify(segments: List<String>): LinkRequest? {
+        val path = segments.dropWhile { it.startsWith("intl-") }
+        val id = path.getOrNull(1)?.takeIf { SPOTIFY_ID.matches(it) } ?: return null
+        return when (path.first()) {
+            "track" -> LinkRequest.SpotifyTrack(id)
+            "playlist" -> LinkRequest.Page(com.music.laya.data.spotify.SPOTIFY_PAGE_PREFIX + id)
+            else -> null
+        }
+    }
+
+    private val SPOTIFY_ID = Regex("""[A-Za-z0-9]{22}""")
 
     private fun track(videoId: String): LinkRequest.Track? =
         videoId.trim().takeIf { it.isNotEmpty() }?.let(LinkRequest::Track)

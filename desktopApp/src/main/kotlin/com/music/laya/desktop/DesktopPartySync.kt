@@ -140,6 +140,8 @@ internal class DesktopPartySync(
         publishJob = null
         loadingVideoId = null
         drift.reset()
+        // DesktopApp puts the listener's own speed back on leaving; only the record goes here.
+        partyRate = 1f
         awaitPlaybackSeq = Long.MAX_VALUE
         awaitQueueSeq = Long.MAX_VALUE
         locallyPaused = false
@@ -280,6 +282,7 @@ internal class DesktopPartySync(
 
         if (!target.isPlaying) {
             locallyPaused = false
+            setRate(1f)
             if (playback.isPlaying) engine.pause()
             if (abs(playback.positionMs - target.positionMs) > PAUSED_TOLERANCE_MS) {
                 engine.seekTo(target.positionMs)
@@ -299,9 +302,25 @@ internal class DesktopPartySync(
                 }
                 return
             }
+            setRate(1f)
             if (want != null) engine.seekTo(drift.startAt(want, target, nowMs()))
             startJob?.cancel()
             engine.play()
+            return
+        }
+
+        // A seek or a new track while playing is scheduled like a resume: hold at its position, start with everyone
+        // (Android's PartySync, which says why).
+        val lead = DesktopListenTogether.msUntilStart()
+        if (lead > 0) {
+            engine.pause()
+            setRate(1f)
+            engine.seekTo(target.positionMs)
+            startJob?.cancel()
+            startJob = scope.launch {
+                delay(lead)
+                reconcile()
+            }
             return
         }
 
@@ -309,9 +328,16 @@ internal class DesktopPartySync(
         val position = PartySyncLogic.livePositionMs(
             playback.positionMs, playback.positionSampledAtNanos, System.nanoTime(), playback.isPlaying,
         )
-        drift.correct(position, want, target, nowMs())?.let { to ->
+        // Exclusive output is for bit-perfect playback, which a nudge would resample: held by seeks alone then
+        // (Android's PartySync does the same for its bit-perfect modes).
+        val exclusive = engine.exclusiveOutputRequested
+        val seekTo = drift.correct(position, want, target, nowMs())
+        if (seekTo != null) {
             DesktopTrackLog.log("party: ${position - want}ms off, seeking with ${drift.seekLagMs}ms lead")
-            engine.seekTo(to)
+            setRate(1f)
+            engine.seekTo(seekTo)
+        } else {
+            setRate(if (exclusive) 1f else drift.rate(position, want))
         }
     }
 
@@ -321,6 +347,15 @@ internal class DesktopPartySync(
      * with until the next track. Only while the track playing here is in the party's queue; a new
      * empty party keeps the host's queue, which [publish] is about to seed it with.
      */
+    /** The speed nudge the engine is on (PartyDriftCorrector.rate), applied only on a change. */
+    private var partyRate = 1f
+
+    private fun setRate(rate: Float) {
+        if (rate == partyRate) return
+        partyRate = rate
+        engine.setPlaybackSpeed(rate)
+    }
+
     private fun reconcileQueue(party: DesktopListenTogether.State) {
         if (party.queue.items.isEmpty()) return
         val (songs, index) = localQueue()

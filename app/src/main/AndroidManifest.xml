@@ -287,6 +287,23 @@
                 <data android:scheme="https" />
                 <data android:host="youtu.be" />
             </intent-filter>
+            <!--
+              Spotify song and playlist links. Spotify verifies its own domain, so
+              a tap goes to Spotify when it is installed; Laya shows up when it
+              isn't, when chosen under "Open supported links", and always in the
+              share sheet (ACTION_SEND), which MusicLink reads either way.
+            -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:host="open.spotify.com" />
+                <data android:pathPrefix="/track/" />
+                <data android:pathPrefix="/playlist/" />
+                <data android:pathPattern="/intl-.*/track/.*" />
+                <data android:pathPattern="/intl-.*/playlist/.*" />
+            </intent-filter>
 
             <!-- Public Listen Together invites. autoVerify makes a tap open
                  Laya directly once the domain publishes its assetlinks

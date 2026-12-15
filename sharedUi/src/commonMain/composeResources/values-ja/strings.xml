@@ -1105,4 +1105,6 @@
     <string name="model_ready">ダウンロード済み · このデバイスで %1$d MB を使用</string>
     <string name="model_failed">ダウンロードできませんでした。接続を確認してもう一度お試しください。</string>
     <string name="karaoke_model_first_use">初回利用のため、カラオケのモデル（%1$d MB）をダウンロードしています。準備ができるとカラオケが始まります。</string>
+    <string name="open_supported_links">対応リンクを開く</string>
+    <string name="open_supported_links_subtitle">YouTube Music と Spotify のリンクを Laya で開きます</string>
 </resources>

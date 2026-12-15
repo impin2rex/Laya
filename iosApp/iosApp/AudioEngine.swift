@@ -270,6 +270,13 @@ final class AVAudioEngineImpl: NSObject, AudioEngine {
 
     func seekTo(positionMs: Int64) { onMain { self.seekOnMain(positionMs: positionMs) } }
 
+    /// Listen Together's live playhead (main thread): -1 with nothing loaded or while a seek is landing.
+    func currentPositionMs() -> Int64 {
+        guard player.currentItem != nil, seekingToMs == nil else { return -1 }
+        let seconds = player.currentTime().seconds
+        return seconds.isFinite ? Int64(seconds * 1000) : -1
+    }
+
     private func seekOnMain(positionMs: Int64) {
         cancelSwap()
         cancelFade()

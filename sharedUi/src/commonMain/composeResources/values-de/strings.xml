@@ -1117,4 +1117,6 @@
     <string name="model_ready">Heruntergeladen · %1$d MB auf diesem Gerät</string>
     <string name="model_failed">Download fehlgeschlagen. Prüfe deine Verbindung und versuche es erneut.</string>
     <string name="karaoke_model_first_use">Das Karaoke-Modell (%1$d MB) wird für die erste Nutzung heruntergeladen. Karaoke startet, sobald es bereit ist.</string>
+    <string name="open_supported_links">Unterstützte Links öffnen</string>
+    <string name="open_supported_links_subtitle">YouTube Music- und Spotify-Links in Laya öffnen</string>
 </resources>

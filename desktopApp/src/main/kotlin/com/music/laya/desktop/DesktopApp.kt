@@ -2043,7 +2043,11 @@ fun LayaDesktopApp() {
         onDispose { DesktopWindowsMedia.stop() }
     }
 
-    LaunchedEffect(playbackSpeed) { playbackEngine.setPlaybackSpeed(playbackSpeed) }
+    // In a party every device runs on the party's clock: no speed change, no skipped silences
+    // (the listener's settings stay saved and come back on leaving).
+    LaunchedEffect(playbackSpeed, partyState.inParty) {
+        playbackEngine.setPlaybackSpeed(if (partyState.inParty) 1f else playbackSpeed)
+    }
     LaunchedEffect(volume) { playbackEngine.setVolume(volume) }
     LaunchedEffect(audioQuality) { playbackEngine.setAudioQuality(audioQuality.name) }
     LaunchedEffect(automixPerformance) {
@@ -2070,9 +2074,9 @@ fun LayaDesktopApp() {
     val karaokeEnabled by com.music.laya.playback.Karaoke.enabled.collectAsState()
     val karaokeWarm by com.music.laya.playback.Karaoke.warm.collectAsState()
     LaunchedEffect(karaokeEnabled, karaokeWarm) { playbackEngine.setKaraoke(karaokeEnabled) }
-    LaunchedEffect(spatialAudio, skipSilence, outputPrecision, exclusiveOutput) {
+    LaunchedEffect(spatialAudio, skipSilence, outputPrecision, exclusiveOutput, partyState.inParty) {
         playbackEngine.setSpatialAudio(spatialAudio)
-        playbackEngine.setSkipSilence(skipSilence)
+        playbackEngine.setSkipSilence(skipSilence && !partyState.inParty)
         playbackEngine.setOutputPrecision(outputPrecision)
         playbackEngine.setExclusiveOutput(exclusiveOutput && (DesktopPlatform.isWindows || DesktopPlatform.isMac))
     }
@@ -8070,10 +8074,14 @@ private fun DesktopSettingsFooter(onLicenses: () -> Unit) {
                 append("Developer")
             }
             append("  ")
+            withLink(LinkAnnotation.Url("https://www.reddit.com/r/LayaMusic", linkStyles)) {
+                append("Reddit")
+            }
+            append("  ")
             withLink(LinkAnnotation.Clickable("licenses", linkStyles) { onLicenses() }) {
                 append("Licenses")
             }
-            append("\n~YouTube Music Backend")
+            append("\n~YouTube Music, Spotify & Listen Together Backend")
         },
         style = MaterialTheme.typography.labelSmall,
         color = DesktopSecondary,

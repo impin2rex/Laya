@@ -85,6 +85,9 @@ var (
 	MaxMembers           = getInt("JAM_MAX_MEMBERS", 5)
 	StateHeartbeatMs     = getInt("JAM_STATE_HEARTBEAT_MS", 5000)
 	PlayLeadMs           = getInt("JAM_PLAY_LEAD_MS", 350)
+	// ChangeLeadMs is the lead for a seek or a new track: every device has audio to fetch first, where a
+	// resume has it buffered already, and one that cannot be ready in time starts late and is chased by seeks.
+	ChangeLeadMs         = getInt("JAM_CHANGE_LEAD_MS", 1000)
 	DisconnectGraceMs    = int64(getInt("JAM_DISCONNECT_GRACE_MS", 45000))
 	EmptyPartyTTLMs      = int64(getInt("JAM_EMPTY_PARTY_TTL_MS", 120000))
 	PartyMaxAgeMs        = int64(getInt("JAM_PARTY_MAX_AGE_MS", 12*60*60*1000))

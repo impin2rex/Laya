@@ -275,6 +275,16 @@ fun TvApp(
             )
         }
 
+        // A Listen Together invite the TV was opened with: the party dialog, at its preview-and-confirm step.
+        val incomingInvite by com.music.laya.data.listentogether.JamInviteLink.pending.collectAsState()
+        var partyInvite by remember { mutableStateOf<com.music.laya.data.listentogether.ParsedJamInvite?>(null) }
+        LaunchedEffect(incomingInvite) {
+            incomingInvite?.let { partyInvite = it; com.music.laya.data.listentogether.JamInviteLink.handled() }
+        }
+        partyInvite?.takeIf { !isRunningSetup && !showAccountDialog }?.let { invite ->
+            com.music.laya.ui.tv.dialogs.TvListenTogetherDialog(invite = invite, onDismiss = { partyInvite = null })
+        }
+
         val pendingUpdate = update
         if (pendingUpdate != null && !updateDismissed && !isRunningSetup && !showAccountDialog) {
             TvUpdateDialog(update = pendingUpdate, onDismiss = { updateDismissed = true })

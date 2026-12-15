@@ -245,7 +245,10 @@ class IosPlayer(private val engine: AudioEngine, private val scope: CoroutineSco
         }
         party.start()
         scope.launch { AppSettings.spatialAudio.collect { IosDsp.setSpatial(it) } }
-        scope.launch { AppSettings.playbackSpeed.collect { engine.setSpeed(it) } }
+        // In a party every device runs on the party's clock: no speed change, no skipped silences (Android's
+        // effectivePlaybackSpeed). The listener's settings stay saved and apply again on leaving.
+        val inParty = ListenTogether.state.map { it.inParty }.distinctUntilChanged()
+        scope.launch { combine(AppSettings.playbackSpeed, inParty) { speed, party -> if (party) 1f else speed }.collect { engine.setSpeed(it) } }
         scope.launch {
             combine(AppSettings.crossfadeSeconds, AppSettings.smartFadeEnabled, AppSettings.repeatMode, ListenTogether.state.map { it.inParty }) { _, _, _, _ -> }
                 .collect { syncTransition() }
@@ -254,7 +257,9 @@ class IosPlayer(private val engine: AudioEngine, private val scope: CoroutineSco
         scope.launch { combine(Karaoke.enabled, Karaoke.level) { on, l -> on to l }.collect { (on, l) -> IosDsp.setKaraoke(on, l) } }
         scope.launch { combine(Karaoke.enabled, Karaoke.warm) { on, warm -> on || warm }.distinctUntilChanged().collect { bindKaraoke() } }
         scope.launch {
-            combine(AppSettings.reverbEnabled, Karaoke.enabled, AppSettings.spatialAudio, AppSettings.skipSilence) { r, k, sp, s -> (r || k || sp) to s }
+            combine(AppSettings.reverbEnabled, Karaoke.enabled, AppSettings.spatialAudio, AppSettings.skipSilence, inParty) { r, k, sp, s, party ->
+                (r || k || sp) to (s && !party)
+            }
                 .distinctUntilChanged().collect { (dsp, silence) -> engine.setEffects(dsp, silence) }
         }
         scope.launch {
@@ -632,6 +637,8 @@ class IosPlayer(private val engine: AudioEngine, private val scope: CoroutineSco
     internal fun partyPause() = pauseOut()
     internal fun partyResume() { if (pendingMs != null) start(index, pendingMs ?: 0) else resumeOut() }
     internal fun partySeek(ms: Long) = rawSeek(ms)
+    /** Listen Together's speed nudge (PartyDriftCorrector.rate); the listener's own speed is 1 in a party. */
+    internal fun partyRate(rate: Float) = engine.setSpeed(rate)
 
     /** Puts the party's running order on this device and starts the track at [at]. */
     internal fun partyLoad(tracks: List<PartyTrack>, at: Int) {
@@ -1007,6 +1014,17 @@ class IosPlayer(private val engine: AudioEngine, private val scope: CoroutineSco
             }
             onDone(ok)
         }
+    }
+
+    /**
+     * The playhead for Listen Together: read live off the engine, as Android reads ExoPlayer, falling back to the last
+     * report run on by the time since (while casting, mid-hand-over, or a seek still landing).
+     */
+    internal fun partyPositionMs(): Long {
+        if (!IosCast.active && pendingMs == null) engine.currentPositionMs().takeIf { it >= 0 }?.let { return it }
+        return com.music.laya.playback.PartySyncLogic.livePositionMs(
+            position.positionMs, position.sampledAtNanos, com.music.laya.platform.nanoTime(), isPlaying,
+        )
     }
 
     /** Where the audio is now — the last reading run on by the time since while it plays — for the music video to follow. */

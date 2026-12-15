@@ -1133,4 +1133,6 @@
     <string name="model_ready">Загружена · %1$d МБ на этом устройстве</string>
     <string name="model_failed">Не удалось загрузить. Проверьте подключение и повторите попытку.</string>
     <string name="karaoke_model_first_use">Загружается модель караоке (%1$d МБ) для первого запуска. Караоке включится, когда она будет готова.</string>
+    <string name="open_supported_links">Открывать поддерживаемые ссылки</string>
+    <string name="open_supported_links_subtitle">Открывать ссылки YouTube Music и Spotify в Laya</string>
 </resources>

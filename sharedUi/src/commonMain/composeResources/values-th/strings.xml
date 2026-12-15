@@ -1105,4 +1105,6 @@
     <string name="model_ready">ดาวน์โหลดแล้ว · ใช้พื้นที่ %1$d MB ในอุปกรณ์นี้</string>
     <string name="model_failed">ดาวน์โหลดไม่สำเร็จ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง</string>
     <string name="karaoke_model_first_use">กำลังดาวน์โหลดโมเดลคาราโอเกะ (%1$d MB) สำหรับการใช้งานครั้งแรก คาราโอเกะจะเริ่มเมื่อพร้อม</string>
+    <string name="open_supported_links">เปิดลิงก์ที่รองรับ</string>
+    <string name="open_supported_links_subtitle">เปิดลิงก์ YouTube Music และ Spotify ใน Laya</string>
 </resources>

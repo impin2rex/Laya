@@ -1117,4 +1117,6 @@
     <string name="model_ready">Téléchargé · %1$d Mo sur cet appareil</string>
     <string name="model_failed">Échec du téléchargement. Vérifiez votre connexion et réessayez.</string>
     <string name="karaoke_model_first_use">Téléchargement du modèle karaoké (%1$d Mo) pour une première utilisation. Le karaoké démarre dès qu’il est prêt.</string>
+    <string name="open_supported_links">Ouvrir les liens compatibles</string>
+    <string name="open_supported_links_subtitle">Ouvrir les liens YouTube Music et Spotify dans Laya</string>
 </resources>

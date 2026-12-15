@@ -1897,6 +1897,10 @@ fun SettingsScreen(
                 val appIconTitle = stringResource(Res.string.app_icon)
                 row(appIconTitle, "icon", "launcher", "logo") { appIconRow() }
             }
+            host.supportedLinksRow?.let { linksRow ->
+                val linksTitle = stringResource(Res.string.open_supported_links)
+                row(linksTitle, "links", "open by default", "youtube", "spotify", "share") { linksRow() }
+            }
         }
 
         // Read after every group above has had its turn at the query, which is
@@ -1924,7 +1928,11 @@ fun SettingsScreen(
                 withLink(LinkAnnotation.Url("https://github.com/impin2rex", linkStyles)) {
                     append("Developer")
                 }
-                append("\n~YouTube Music & Listen Together Backend")
+                append("  ")
+                withLink(LinkAnnotation.Url("https://www.reddit.com/r/LayaMusic", linkStyles)) {
+                    append("Reddit")
+                }
+                append("\n~YouTube Music, Spotify & Listen Together Backend")
             },
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,

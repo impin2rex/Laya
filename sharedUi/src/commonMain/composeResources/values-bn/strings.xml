@@ -1111,4 +1111,6 @@
     <string name="model_ready">ডাউনলোড হয়েছে · এই ডিভাইসে %1$d MB</string>
     <string name="model_failed">ডাউনলোড ব্যর্থ হয়েছে। সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।</string>
     <string name="karaoke_model_first_use">প্রথমবার ব্যবহারের জন্য কারাওকে মডেল (%1$d MB) ডাউনলোড হচ্ছে। প্রস্তুত হলেই কারাওকে শুরু হবে।</string>
+    <string name="open_supported_links">সমর্থিত লিঙ্ক খুলুন</string>
+    <string name="open_supported_links_subtitle">YouTube Music ও Spotify লিঙ্ক Laya-তে খুলুন</string>
 </resources>

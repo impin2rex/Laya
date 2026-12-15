@@ -247,7 +247,6 @@
     <string name="tv_turn_off_app_lock">关闭应用锁</string>
     <string name="tv_turn_off_timer">关闭定时器</string>
     <string name="tv_turn_on">开启</string>
-    <string name="tv_tv_app">电视应用</string>
     <string name="tv_unlove">取消喜爱</string>
     <string name="tv_up_next">接下来播放</string>
     <string name="tv_update_available_title">Laya %1$s 现已推出</string>

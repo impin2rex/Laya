@@ -2351,7 +2351,7 @@ class PlaybackService : MediaLibraryService() {
             // The listener's speed, not the active player's: straight after an
             // Advanced Automix blend the active player is still easing off its
             // beatmatch stretch, and copying that would keep it for good.
-            standbyPlayer.setPlaybackSpeed(AppSettings.playbackSpeed.value)
+            standbyPlayer.setPlaybackSpeed(effectivePlaybackSpeed())
             standbyPlayer.volume = 0f
             standbyPlayer.setMediaItems(newItems, currentIndex, alignedStartPos)
             spareLoudness().track(mediaId, nextMediaIdOf(standbyPlayer))
@@ -6953,8 +6953,8 @@ class PlaybackService : MediaLibraryService() {
      * cannot be left on stale settings.
      */
     private fun applySettings(player: ExoPlayer) {
-        player.skipSilenceEnabled = AppSettings.skipSilence.value
-        player.setPlaybackSpeed(AppSettings.playbackSpeed.value)
+        player.skipSilenceEnabled = effectiveSkipSilence()
+        player.setPlaybackSpeed(effectivePlaybackSpeed())
         // Restore persisted shuffle and repeat states on startup. Assign both
         // values: Android can destroy and recreate the service while retaining
         // this process, so QueueShuffle's process-wide object may still hold
@@ -7283,7 +7283,10 @@ class PlaybackService : MediaLibraryService() {
             combine(AiSongs.hide, AiSongs.flagged) { _, flagged -> flagged }.collect(::dropAiAutoplay)
         }
         scope.launch {
-            AppSettings.skipSilence.collect { on -> eachPlayer { it.skipSilenceEnabled = on } }
+            // Re-applied on joining or leaving a party too: see [effectiveSkipSilence].
+            combine(AppSettings.skipSilence, ListenTogether.state.map { it.inParty }) { _, _ -> effectiveSkipSilence() }
+                .distinctUntilChanged()
+                .collect { on -> eachPlayer { it.skipSilenceEnabled = on } }
         }
         scope.launch {
             // Re-evaluate the already queued next track immediately when this
@@ -7355,7 +7358,10 @@ class PlaybackService : MediaLibraryService() {
             // raw value over it would drop the incoming track back to its own
             // tempo halfway through a blend. The controller re-reads the setting
             // when it restores the rate, so the change still lands.
-            AppSettings.playbackSpeed.collect { speed ->
+            // Re-applied on joining or leaving a party too: see [effectivePlaybackSpeed].
+            combine(AppSettings.playbackSpeed, ListenTogether.state.map { it.inParty }) { _, _ -> effectivePlaybackSpeed() }
+                .distinctUntilChanged()
+                .collect { speed ->
                 if (crossfade?.isTransitioning() == true) return@collect
                 crossfade?.applyPlaybackSpeed(speed) ?: eachPlayer { it.setPlaybackSpeed(speed) }
             }
@@ -7845,7 +7851,7 @@ class PlaybackService : MediaLibraryService() {
         // track that had already been put back on the listener's own tempo.
         // The setting is what the track plays at for all but the handoff, so
         // it is both the honest tag and the right divisor for the countdown.
-        val speed = AppSettings.playbackSpeed.value
+        val speed = effectivePlaybackSpeed()
         val audioQuality = discordAudioQualityLine(NerdStats.current.value)
             .takeIf { AppSettings.discordShowAudioQuality.value }
 

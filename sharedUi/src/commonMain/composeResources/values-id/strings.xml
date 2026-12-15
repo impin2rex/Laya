@@ -1105,4 +1105,6 @@
     <string name="model_ready">Sudah diunduh · %1$d MB di perangkat ini</string>
     <string name="model_failed">Gagal mengunduh. Periksa koneksi Anda dan coba lagi.</string>
     <string name="karaoke_model_first_use">Mengunduh model karaoke (%1$d MB) untuk penggunaan pertama. Karaoke dimulai saat sudah siap.</string>
+    <string name="open_supported_links">Buka link yang didukung</string>
+    <string name="open_supported_links_subtitle">Buka link YouTube Music dan Spotify di Laya</string>
 </resources>

@@ -1117,4 +1117,6 @@
     <string name="model_ready">Descargado · %1$d MB en este dispositivo</string>
     <string name="model_failed">No se pudo descargar. Revisa tu conexión e inténtalo de nuevo.</string>
     <string name="karaoke_model_first_use">Descargando el modelo de karaoke (%1$d MB) para el primer uso. El karaoke empezará cuando esté listo.</string>
+    <string name="open_supported_links">Abrir enlaces compatibles</string>
+    <string name="open_supported_links_subtitle">Abre enlaces de YouTube Music y Spotify en Laya</string>
 </resources>

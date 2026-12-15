@@ -1117,4 +1117,6 @@
     <string name="model_ready">डाउनलोड हो गया · इस डिवाइस पर %1$d MB</string>
     <string name="model_failed">डाउनलोड नहीं हो सका। अपना कनेक्शन जाँचें और फिर से कोशिश करें।</string>
     <string name="karaoke_model_first_use">पहली बार इस्तेमाल के लिए कराओके मॉडल (%1$d MB) डाउनलोड हो रहा है। तैयार होते ही कराओके शुरू हो जाएगा।</string>
+    <string name="open_supported_links">समर्थित लिंक खोलें</string>
+    <string name="open_supported_links_subtitle">YouTube Music और Spotify लिंक Laya में खोलें</string>
 </resources>

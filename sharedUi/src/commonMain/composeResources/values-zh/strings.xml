@@ -1105,4 +1105,6 @@
     <string name="model_ready">已下载 · 在此设备上占用 %1$d MB</string>
     <string name="model_failed">下载失败。请检查网络连接后重试。</string>
     <string name="karaoke_model_first_use">首次使用，正在下载卡拉 OK 模型（%1$d MB）。准备好后卡拉 OK 会自动开始。</string>
+    <string name="open_supported_links">打开支持的链接</string>
+    <string name="open_supported_links_subtitle">在 Laya 中打开 YouTube Music 和 Spotify 链接</string>
 </resources>

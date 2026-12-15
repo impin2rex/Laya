@@ -1792,6 +1792,11 @@ object AppSettings {
         prefs.edit().putString(KEY_LASTFM_ENDPOINT, value).apply()
     }
 
+    /** The last Spotify profile seen (JSON), so the account button fills in at launch before the fresh one lands. */
+    var spotifyProfileCache: String
+        get() = prefs.getString(KEY_SPOTIFY_PROFILE_CACHE, "").orEmpty()
+        set(value) { prefs.edit().putString(KEY_SPOTIFY_PROFILE_CACHE, value).apply() }
+
     fun setSpotifySpdcToken(value: String) {
         spotifySpdcToken.value = value
         prefs.edit().putString(KEY_SPOTIFY_SPDC_TOKEN, value).apply()
@@ -2257,6 +2262,7 @@ object AppSettings {
         KEY_LASTFM_SECRET,
         KEY_LISTENBRAINZ_TOKEN,
         KEY_SPOTIFY_SPDC_TOKEN,
+        KEY_SPOTIFY_PROFILE_CACHE,
         KEY_PAXSENIX_API_KEY,
     )
 
@@ -2445,6 +2451,7 @@ object AppSettings {
     private const val KEY_LISTENBRAINZ_TOKEN = "listenbrainz_token"
     private const val KEY_LISTENBRAINZ_PRIMARY_ARTIST_ONLY = "listenbrainz_primary_artist_only"
     private const val KEY_SPOTIFY_SPDC_TOKEN = "spotify_spdc_token"
+    private const val KEY_SPOTIFY_PROFILE_CACHE = "spotify_profile_cache"
     private const val KEY_SPOTIFY_LIKE_SYNC = "spotify_like_sync"
 
     private const val KEY_DISCORD_USERNAME = "discord_username"

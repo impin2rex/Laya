@@ -33,6 +33,7 @@ import com.music.laya.platform.currentTimeMillis
 
 /** The signed-in Spotify user, for the account button and for telling which playlists are theirs. */
 /** [country] is the account's region (ISO code, e.g. "IN"), when Spotify says. */
+@kotlinx.serialization.Serializable
 data class SpotifyProfile(val id: String, val displayName: String, val imageUrl: String?, val country: String? = null)
 
 /**
@@ -136,11 +137,21 @@ object SpotifyAccount {
     private const val UPDATE_LIST_ATTRIBUTES = 6
     private val json = Json { ignoreUnknownKeys = true; isLenient = true }
 
-    /** Reloads profile and playlists; called by each app when its Spotify sign-in changes. Signed out clears. */
+    /**
+     * Reloads profile and playlists; called by each app when its Spotify sign-in changes. Signed out clears.
+     * The last profile seen shows at once from settings; the fresh one replaces it (and the saved copy) when it
+     * lands, so a renamed account or new photo still comes through.
+     */
     suspend fun refresh(connected: Boolean) {
         if (!connected) return clear()
         _connected.value = true
-        runCatching { me() }.onSuccess { _profile.value = it }
+        if (_profile.value == null) _profile.value = cachedProfile()
+        runCatching { me() }.onSuccess { fresh ->
+            if (fresh != _profile.value) {
+                _profile.value = fresh
+                com.music.laya.data.settings.AppSettings.spotifyProfileCache = json.encodeToString(SpotifyProfile.serializer(), fresh)
+            }
+        }
         runCatching { SpotifyLibrary.playlists() }.onSuccess { _playlists.value = it }
     }
 
@@ -153,9 +164,14 @@ object SpotifyAccount {
             settings.setHomeSections(settings.homeSectionOrder.value, hidden + com.music.laya.data.SPOTIFY_SECTIONS)
         }
         _profile.value = null
+        settings.spotifyProfileCache = ""
         _playlists.value = emptyList()
         _likedOnSpotify.value = emptySet()
     }
+
+    private fun cachedProfile(): SpotifyProfile? =
+        com.music.laya.data.settings.AppSettings.spotifyProfileCache.takeIf { it.isNotBlank() }
+            ?.let { runCatching { json.decodeFromString(SpotifyProfile.serializer(), it) }.getOrNull() }
 
     /** Whether the account may edit [playlist]: its own playlists and Liked Songs. */
     fun owns(playlist: SpotifyPlaylist): Boolean {

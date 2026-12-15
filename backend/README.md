@@ -368,6 +368,7 @@ Every one of these is optional — `config/config.go` carries the same defaults.
 | `JAM_MAX_MEMBERS` | `5` | Devices per party. |
 | `JAM_STATE_HEARTBEAT_MS` | `5000` | How often the truth is re-stated. |
 | `JAM_PLAY_LEAD_MS` | `350` | How far ahead a resume is scheduled. |
+| `JAM_CHANGE_LEAD_MS` | `1000` | How far ahead a seek or a new track is scheduled (audio has to load first). |
 | `JAM_MAX_UPCOMING_QUEUE` | `25` | Maximum upcoming tracks in shared queue. |
 | `JAM_MAX_QUEUE_LENGTH` | `26` | Hard limit on total queue length (`1 + MaxUpcomingQueue`). |
 | `JAM_DISCONNECT_GRACE_MS` | `45000` | How long a lost socket keeps its slot. |

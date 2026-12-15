@@ -24,6 +24,7 @@ class PartyDriftCorrector {
     private var attempts = 0
     private var verifying = false
     private var holdUntilMs = 0L
+    private var nudging = false
 
     /** How far behind its target a seek on this device lands. Learned, and kept across tracks. */
     var seekLagMs = 0L
@@ -36,6 +37,35 @@ class PartyDriftCorrector {
         attempts = 0
         verifying = false
         holdUntilMs = 0L
+        nudging = false
+    }
+
+    /**
+     * The playback rate that closes a small drift without a seek, for a playing player at [positionMs] that
+     * [correct] has just left alone. A seek is audible and lands only within [PartySyncLogic.ALIGN_TOLERANCE_MS];
+     * a couple of percent faster or slower for a few seconds is neither, so this is what holds devices together
+     * between seeks, down to about what the clock can measure. Ahead plays slower, behind faster, sized to close
+     * the gap over [PartySyncLogic.NUDGE_HORIZON_MS] and never past [PartySyncLogic.MAX_NUDGE]; it starts past
+     * [PartySyncLogic.NUDGE_START_MS] and stops inside [PartySyncLogic.NUDGE_STOP_MS], so it doesn't flicker on
+     * and off at one edge. 1 while a seek settles, so the landing [correct] learns from is the seek's alone.
+     * Rounded to half-percent steps, so a player isn't handed a new rate on every reading.
+     */
+    fun rate(positionMs: Long, wantMs: Long): Float {
+        if (verifying) {
+            nudging = false
+            return 1f
+        }
+        val drift = positionMs - wantMs
+        val gate = if (nudging) PartySyncLogic.NUDGE_STOP_MS else PartySyncLogic.NUDGE_START_MS
+        if (abs(drift) <= gate) {
+            nudging = false
+            return 1f
+        }
+        nudging = true
+        val raw = (1.0 - drift.toDouble() / PartySyncLogic.NUDGE_HORIZON_MS)
+            .coerceIn(1.0 - PartySyncLogic.MAX_NUDGE, 1.0 + PartySyncLogic.MAX_NUDGE)
+        return (kotlin.math.round(raw * 200) / 200).toFloat().takeIf { it != 1f }
+            ?: (if (drift > 0) 0.995f else 1.005f)
     }
 
     /** The player is being started at the party's [wantMs]; where to put it. Checked once it settles. */
@@ -97,8 +127,12 @@ object PartySyncLogic {
      * How far apart is a desync worth a seek between controls. Low, because a seek here lands where
      * it is aimed ([PartyDriftCorrector]); before it did, this had to sit at 1.2s to stop seeks
      * chasing their own rebuffer, and two devices a second apart are an echo, not a party.
+     * 100, not 250: each device may sit this far either side of the party, so two can be twice it
+     * apart, and 500ms between two speakers in one room is an echo that only a pause/play fixed. A seek
+     * is an accepted price for tighter sync.
+     * Twice [ALIGN_TOLERANCE_MS], so a landing seek never reads as fresh drift.
      */
-    const val DRIFT_LIMIT_MS = 250L
+    const val DRIFT_LIMIT_MS = 100L
 
     /** Readings in a row before a correction fires, so one stall does not cause a seek. */
     const val DRIFT_STRIKES = 2
@@ -113,7 +147,19 @@ object PartySyncLogic {
     /** The most lead a seek is ever given: past this the device is stalling, not seeking. */
     const val MAX_SEEK_LAG_MS = 1_500L
     const val PAUSED_TOLERANCE_MS = 400L
-    const val ALIGN_TOLERANCE_MS = 80L
+    /**
+     * How close a seek must land, or it is tried again with the lag it showed. 50, not 80: tight sync is
+     * worth an extra seek, and a device on bit-perfect output (no nudging) keeps whatever a seek leaves.
+     */
+    const val ALIGN_TOLERANCE_MS = 50L
+    /** Speed nudging ([PartyDriftCorrector.rate]): starts past this much drift... */
+    const val NUDGE_START_MS = 40L
+    /** ...stops once back inside this. */
+    const val NUDGE_STOP_MS = 15L
+    /** The time a nudge is sized to close the gap over. */
+    const val NUDGE_HORIZON_MS = 3_000.0
+    /** The most a nudge moves the speed: 3%, which nobody hears with pitch kept. */
+    const val MAX_NUDGE = 0.03
     const val SEEK_REPORT_FLOOR_MS = 1_000L
     const val INTENT_QUIET_MS = 4_500L
     const val PUBLISH_DEBOUNCE_MS = 120L

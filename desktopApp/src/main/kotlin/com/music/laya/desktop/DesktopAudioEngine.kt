@@ -2103,6 +2103,9 @@ class DesktopPlaybackEngine(
 
     private fun precisionBytes(): Int = if (preferFloat) 4 else 2
 
+    /** Whether exclusive (bit-perfect) output was asked for: Listen Together then holds it by seeks, not speed. */
+    val exclusiveOutputRequested: Boolean get() = exclusiveOutput
+
     fun setExclusiveOutput(enabled: Boolean) {
         if (enabled == exclusiveOutput) return
         exclusiveOutput = enabled

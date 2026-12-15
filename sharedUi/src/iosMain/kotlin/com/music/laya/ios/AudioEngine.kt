@@ -30,6 +30,12 @@ interface AudioEngine {
     fun pause()
     fun resume()
     fun seekTo(positionMs: Long)
+    /**
+     * The playhead right now, read off the player (main thread), or -1 with nothing loaded or a seek still landing.
+     * Listen Together reads it at each check, as Android reads ExoPlayer, rather than running on from [AudioEngineListener.onProgress]'s
+     * last report, which is up to a quarter second old.
+     */
+    fun currentPositionMs(): Long
     fun stop()
 
     /** Playback rate with pitch preserved. */

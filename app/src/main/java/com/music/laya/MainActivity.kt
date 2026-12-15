@@ -195,6 +195,7 @@ import com.music.laya.data.spotify.SPOTIFY_PAGE_PREFIX
 import com.music.laya.data.spotify.libraryPlaylists
 import com.music.laya.data.spotify.SpotifyAccount
 import com.music.laya.data.spotify.SpotifyLibrary
+import com.music.laya.data.spotify.SpotifyImporter
 import com.music.laya.playback.AudioCache
 import com.music.laya.playback.LinkRequest
 import com.music.laya.playback.MusicLink
@@ -2109,6 +2110,17 @@ private fun LayaApp(
                         song,
                         QueueSource(sharedLinkLabel, PlaybackSourceType.SHARED_LINK, song.videoId),
                     )
+                }
+            }
+            is LinkRequest.SpotifyTrack -> {
+                // Spotify's id names the song; its public page gives the title and artist to find it by.
+                val song = runCatching {
+                    SpotifyImporter.matchTrack(SpotifyImporter.fetchTrack(request.trackId))
+                }.getOrNull()
+                if (song == null) {
+                    Toast.makeText(context, context.getString(R.string.couldnt_open_link), Toast.LENGTH_SHORT).show()
+                } else {
+                    playRadio(song, QueueSource(sharedLinkLabel, PlaybackSourceType.SHARED_LINK, song.videoId))
                 }
             }
             is LinkRequest.Page -> {

@@ -1105,4 +1105,6 @@
     <string name="model_ready">Đã tải xuống · %1$d MB trên thiết bị này</string>
     <string name="model_failed">Tải xuống không thành công. Hãy kiểm tra kết nối và thử lại.</string>
     <string name="karaoke_model_first_use">Đang tải mô hình karaoke (%1$d MB) cho lần dùng đầu tiên. Karaoke sẽ bắt đầu khi sẵn sàng.</string>
+    <string name="open_supported_links">Mở liên kết được hỗ trợ</string>
+    <string name="open_supported_links_subtitle">Mở liên kết YouTube Music và Spotify trong Laya</string>
 </resources>

@@ -1200,7 +1200,7 @@ class CrossfadeController(
         // Stacks on top of the listener's speed control rather than replacing
         // it, so a beatmatched transition and "play everything at 1.25x" don't
         // fight each other. Undone in [finish].
-        into.setPlaybackSpeed((AppSettings.playbackSpeed.value * incomingPlaybackRate).toFloat())
+        into.setPlaybackSpeed((effectivePlaybackSpeed() * incomingPlaybackRate).toFloat())
         into.volume = 0f
         val setNanos0 = SystemClock.elapsedRealtimeNanos()
         into.setMediaItems(items, nextIndex, incomingCueTimeMs)
@@ -1390,7 +1390,7 @@ class CrossfadeController(
         // on the incoming tempo.
         if (ramp.pending) {
             ramp.finish()
-            out.setPlaybackSpeed((AppSettings.playbackSpeed.value * outgoingPlaybackRate).toFloat())
+            out.setPlaybackSpeed((effectivePlaybackSpeed() * outgoingPlaybackRate).toFloat())
         }
         outgoingAnalysis = out.currentMediaItem?.let(analysisFor) ?: TrackAnalysis()
         incomingAnalysis = into.currentMediaItem?.let(analysisFor) ?: TrackAnalysis()
@@ -1811,7 +1811,7 @@ class CrossfadeController(
                 // is the tempo lurch a DJ never lets anyone hear.
                 // Repeated beat-by-beat ease steps caused a notch on every beat.
                 // One short protected reset is less audible and cannot pump.
-                setPlaybackSpeedClickless(it, AppSettings.playbackSpeed.value)
+                setPlaybackSpeedClickless(it, effectivePlaybackSpeed())
             }
             outgoing?.let(::retire)
         } else {
@@ -1864,7 +1864,7 @@ class CrossfadeController(
         // the session: a hold left on it would pause every track at its end.
         player.pauseAtEndOfMediaItems = false
         player.volume = 1f
-        player.setPlaybackSpeed(AppSettings.playbackSpeed.value)
+        player.setPlaybackSpeed(effectivePlaybackSpeed())
     }
 
     // ---- Numbers ------------------------------------------------------------
@@ -1940,7 +1940,7 @@ class CrossfadeController(
         if (!speed.isNaN()) into.setPlaybackSpeed(speed)
     }
 
-    private fun incomingBaseSpeed(): Float = (AppSettings.playbackSpeed.value * incomingPlaybackRate).toFloat()
+    private fun incomingBaseSpeed(): Float = (effectivePlaybackSpeed() * incomingPlaybackRate).toFloat()
 
     /**
      * How far the incoming beat sits ahead (positive) or behind the outgoing
@@ -1970,13 +1970,13 @@ class CrossfadeController(
      */
     private fun beginEase(player: ExoPlayer, rate: Double, analysis: TrackAnalysis) {
         if (!ease.begin(rate, analysis, player.currentPosition)) {
-            player.setPlaybackSpeed(AppSettings.playbackSpeed.value)
+            player.setPlaybackSpeed(effectivePlaybackSpeed())
             return
         }
         easeItemIndex = player.currentMediaItemIndex
         easing = player
         // Drops any phase-lock nudge still in flight back onto the plain stretch.
-        setPlaybackSpeedClickless(player, (AppSettings.playbackSpeed.value * rate).toFloat())
+        setPlaybackSpeedClickless(player, (effectivePlaybackSpeed() * rate).toFloat())
     }
 
     /**
@@ -2003,7 +2003,7 @@ class CrossfadeController(
             endEase()
             return
         }
-        setPlaybackSpeedClickless(player, (AppSettings.playbackSpeed.value * next).toFloat())
+        setPlaybackSpeedClickless(player, (effectivePlaybackSpeed() * next).toFloat())
     }
 
     /**
@@ -2016,7 +2016,7 @@ class CrossfadeController(
     private fun rampOutgoing(out: ExoPlayer) {
         val rate = ramp.due(out.currentPosition, outgoingPlaybackRate)
         if (rate.isNaN()) return
-        out.setPlaybackSpeed((AppSettings.playbackSpeed.value * rate).toFloat())
+        out.setPlaybackSpeed((effectivePlaybackSpeed() * rate).toFloat())
     }
 
     /** Puts the easing player on the listener's own speed and forgets it. Idempotent. */
@@ -2024,12 +2024,12 @@ class CrossfadeController(
         val player = easing ?: return
         easing = null
         if (clickless) {
-            setPlaybackSpeedClickless(player, AppSettings.playbackSpeed.value)
+            setPlaybackSpeedClickless(player, effectivePlaybackSpeed())
         } else {
             softSpeedJob?.cancel()
             softSpeedJob = null
             player.volume = 1f
-            player.setPlaybackSpeed(AppSettings.playbackSpeed.value)
+            player.setPlaybackSpeed(effectivePlaybackSpeed())
         }
     }
 

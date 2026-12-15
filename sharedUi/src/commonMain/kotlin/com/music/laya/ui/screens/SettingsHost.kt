@@ -82,6 +82,8 @@ interface SettingsHost {
     val appIconRow: (@Composable () -> Unit)? get() = null
     /** Android only: the lock-screen player's switch and the permissions it needs. */
     val lockScreenRow: (@Composable () -> Unit)? get() = null
+    /** Android only: opens the system's "Open by default" page, where Laya's link types are switched on. */
+    val supportedLinksRow: (@Composable () -> Unit)? get() = null
 
     @Composable fun versionName(): String = ""
     @Composable fun appLanguageName(): String = ""

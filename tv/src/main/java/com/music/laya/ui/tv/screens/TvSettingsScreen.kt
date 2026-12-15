@@ -86,7 +86,7 @@ private val TV_SETTINGS_SECTIONS = listOf(
     R.string.tv_settings_section_app to listOf(TvSettingsPage.ACCOUNT, TvSettingsPage.CONNECTIONS, TvSettingsPage.GENERAL),
 )
 
-private enum class SettingsSheet { Spotify, Theme, RefreshRate, Equalizer, Reverb, Scrobbling, LyricsSources, Sources, SignatureApi, Update, About }
+private enum class SettingsSheet { Spotify, Theme, RefreshRate, Equalizer, Reverb, Scrobbling, LyricsSources, Sources, SignatureApi, Update, About, ListenTogether }
 
 
 /**
@@ -616,6 +616,14 @@ fun TvSettingsScreen(
                     onClick = { sheet = SettingsSheet.Scrobbling },
                 )
             }
+            item {
+                TvListRow(
+                    title = stringResource(R.string.listen_together),
+                    value = party.code?.let { stringResource(R.string.listen_together_in_party, it) },
+                    onFocused = { blurb = context.getString(R.string.listen_together_subtitle) },
+                    onClick = { sheet = SettingsSheet.ListenTogether },
+                )
+            }
 
             }
             if (page == TvSettingsPage.GENERAL) {
@@ -661,6 +669,7 @@ fun TvSettingsScreen(
         SettingsSheet.SignatureApi -> TvSignatureApiDialog(onDismiss = { sheet = null })
         SettingsSheet.Update -> update?.let { TvUpdateDialog(update = it, onDismiss = { sheet = null }) }
         SettingsSheet.About -> TvAboutDialog(onDismiss = { sheet = null })
+        SettingsSheet.ListenTogether -> com.music.laya.ui.tv.dialogs.TvListenTogetherDialog(onDismiss = { sheet = null })
         null -> Unit
     }
 }

@@ -436,6 +436,14 @@ internal fun TvTransport(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
+                com.music.laya.data.listentogether.ListenTogether.state.collectAsState().value.code?.let { partyCode ->
+                    Text(
+                        text = stringResource(R.string.listen_together_in_party, partyCode),
+                        style = TvType.Caption,
+                        color = TvGlass.TextSecondary,
+                        modifier = Modifier.padding(top = 6.dp),
+                    )
+                }
                 TvQualityLine(showStats = showStats, modifier = Modifier.padding(top = 6.dp))
                 if (showStats) TvUpgradeMissLine(song.videoId)
             }
