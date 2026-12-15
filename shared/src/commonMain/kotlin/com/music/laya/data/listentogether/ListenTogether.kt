@@ -775,6 +775,23 @@ object ListenTogether {
         connect()
     }
 
+    /** Wakes the socket loop out of its backoff. */
+    private val retryNow = kotlinx.coroutines.channels.Channel<Unit>(kotlinx.coroutines.channels.Channel.CONFLATED)
+
+    /**
+     * The app is back on screen. A socket that died while it was away (an iPhone suspended while paused) is
+     * retried now rather than at the end of a backoff of up to 30s, so a membership the server swept in the
+     * meantime is found out, and the stale member list cleared, as soon as the user looks.
+     */
+    fun onForeground() {
+        if (_state.value.code == null || token == null) return
+        if (socketJob?.isActive == true) {
+            if (_state.value.connection != Connection.LIVE) retryNow.trySend(Unit)
+        } else {
+            connect()
+        }
+    }
+
     // ------------------------------------------------------------ joining --
 
     suspend fun createParty(nickname: String = nickname(), maxMembers: Int = 5): Result<String> = switchMutex.withLock {
@@ -1229,6 +1246,15 @@ object ListenTogether {
                 session = null
             }
             if (!currentScopeActive()) return
+            // A device away past the server's disconnect grace (an iPhone suspended while paused, say) has had
+            // its slot swept. The server then refuses the socket with a plain HTTP 401/404 before any frame,
+            // so "bye" never arrives: without this the loop dials forever and the member list stays frozen
+            // on whoever was there when the socket died.
+            if (membershipGone(code, held)) {
+                Log.i(TAG, "party membership was swept while away; leaving")
+                scope.launch { leaveParty() }
+                return
+            }
             _state.update { it.copy(connection = Connection.CONNECTING) }
             // The clock is not carried across a gap. Whatever the offset was
             // before the socket died, the only honest thing to say afterwards is
@@ -1238,10 +1264,17 @@ object ListenTogether {
             // Jittered, or every client that lost the socket in the same outage
             // retries at the same instants and a recovering server is hit by the
             // whole crowd at once.
-            delay(backoffMs / 2 + Random.nextLong(backoffMs + 1))
+            kotlinx.coroutines.withTimeoutOrNull(backoffMs / 2 + Random.nextLong(backoffMs + 1)) { retryNow.receive() }
             backoffMs = (backoffMs * 2).coerceAtMost(30_000L)
         }
     }
+
+    /** Whether the server says this device's slot (or the whole party) is gone; false if it can't be asked. */
+    private suspend fun membershipGone(code: String, held: String): Boolean = runCatching {
+        val base = resolveHttpBase(activePartyServerBase ?: effectiveIdleServerBase())
+        val status = http.get("$base/api/parties/$code") { header("Authorization", "Bearer $held") }.status.value
+        status == 401 || status == 404
+    }.getOrDefault(false)
 
     private suspend fun currentScopeActive(): Boolean =
         kotlinx.coroutines.currentCoroutineContext().isActive

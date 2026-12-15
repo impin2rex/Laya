@@ -141,6 +141,12 @@ fun MainViewController(engine: AudioEngine, cast: CastNative, onStatusBarLight: 
         androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize()) {
             LayaIosApp(engine, onStatusBarLight)
             com.music.laya.ui.components.ColdStartSplash()
+            // iOS suspends the app while it isn't playing, and the party socket with it: back on screen, retry
+            // it now so a membership swept meanwhile clears the member list at once (ListenTogether.onForeground).
+            val foreground = com.music.laya.ui.rememberIsForeground()
+            androidx.compose.runtime.LaunchedEffect(foreground) {
+                if (foreground) com.music.laya.data.listentogether.ListenTogether.onForeground()
+            }
         }
     }
 }
