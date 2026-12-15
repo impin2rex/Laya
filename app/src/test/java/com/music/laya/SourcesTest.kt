@@ -671,6 +671,15 @@ class SourcesTest {
         assertNull(selected.kbps)
     }
 
+    /** #100: an accent one catalogue drops must not split one title or artist into two. */
+    @Test
+    fun `accents do not keep a catalogue copy from matching`() {
+        assertTrue(matches(song("Sabor a Mi", "Luis Miguel", "2:52"), "Sabor a Mí", "Luis Miguel", 172))
+        assertTrue(matches(song("Halo", "Beyonce", "4:21"), "Halo", "Beyoncé", 261))
+        // Kana keeps its dakuten: が is not か.
+        assertFalse(matches(song("かき", "x"), "がき", "x"))
+    }
+
     @Test
     fun `explicit YouTube track cannot match the censored JioSaavn edition`() {
         val target = TrackMatcher.Target(

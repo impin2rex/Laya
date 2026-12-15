@@ -237,7 +237,9 @@ fun Song.toSongBundle(): Bundle = bundleOf(
     "playbackSource" to playbackSource,
     "playbackSourceType" to playbackSourceType?.name,
     "playbackSourceId" to playbackSourceId,
-    "isExplicit" to (isExplicit ?: false),
+    // Null stays null: "no badge" is unknown, not clean, and a false here makes
+    // the matcher refuse every explicit catalogue copy of the track (#100).
+    "isExplicit" to isExplicit,
     "queueTier" to queueTier.name,
     "queueEntryId" to queueEntryId,
     // `bundleOf` has no overload for a list of strings, so the two halves of
@@ -272,7 +274,7 @@ fun songFromBundle(b: Bundle): Song {
         playbackSource = b.getString("playbackSource"),
         playbackSourceType = b.getString("playbackSourceType")?.let { runCatching { com.music.laya.data.model.PlaybackSourceType.valueOf(it) }.getOrNull() },
         playbackSourceId = b.getString("playbackSourceId"),
-        isExplicit = if (b.containsKey("isExplicit")) b.getBoolean("isExplicit") else null,
+        isExplicit = @Suppress("DEPRECATION") (b.get("isExplicit") as? Boolean),
         queueTier = queueTier,
         queueEntryId = b.getString("queueEntryId"),
     )
@@ -458,8 +460,8 @@ fun MediaItem.toSong() = Song(
     artists = mediaMetadata.extras?.artistsFromBundle() ?: emptyList(),
     albumId = mediaMetadata.extras?.getString(EXTRA_ALBUM_ID),
     albumName = mediaMetadata.albumTitle?.toString(),
-    isExplicit = mediaMetadata.extras?.takeIf { it.containsKey(EXTRA_EXPLICIT) }
-        ?.getBoolean(EXTRA_EXPLICIT),
+    // `bundleOf` stores a null as a null entry, which `getBoolean` reads as false.
+    isExplicit = @Suppress("DEPRECATION") (mediaMetadata.extras?.get(EXTRA_EXPLICIT) as? Boolean),
     isVideo = mediaMetadata.extras?.getBoolean(EXTRA_IS_VIDEO) == true,
     isVideoOrigin = mediaMetadata.extras?.getBoolean(EXTRA_VIDEO_ORIGIN) == true ||
         mediaMetadata.extras?.getBoolean(EXTRA_IS_VIDEO) == true,

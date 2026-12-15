@@ -857,7 +857,19 @@ object Downloads {
             // being written. Corrected here rather than left to disagree with
             // the notification and with the Downloads page afterwards.
             DownloadSession.retitle(id, plan.track)
-            transfer(context, song, plan)
+            try {
+                transfer(context, song, plan)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // A source that found the track and then refused the bytes
+                // (a 503 from an overloaded backend) is not the track being
+                // gone: YouTube still has it. Saved lossy beats not saved (#100).
+                if (plan.route?.fromSource != true) throw e
+                Log.w(TAG, "source download failed for $id (${e.message}); falling back to YouTube")
+                val youtube = youtubeRoute(plan.track, AppSettings.downloadQuality.value)
+                transfer(context, song, Prepared(plan.videoId, plan.track, youtube, alreadyAt = null))
+            }
         } catch (e: CancellationException) {
             clear(id)
             throw e
@@ -1112,6 +1124,8 @@ object Downloads {
         val downloadFormat: String? = null,
         val taggable: Boolean = true,
         val offlineHls: Manifest? = null,
+        /** Served by a configured source, so YouTube is still there to fall back to. */
+        val fromSource: Boolean = false,
         val write: suspend (OutputStream, (written: Long, total: Long) -> Unit) -> Unit,
     )
 
@@ -1162,6 +1176,7 @@ object Downloads {
                     mimeType = storable.mimeType,
                     describe = "${stream.format.summary} (assembled from ${if (dash) "DASH" else "HLS"})",
                     downloadFormat = stream.format.downloadBadge(),
+                    fromSource = true,
                     write = { sink, onProgress ->
                         ManifestFile.write(
                             context.cacheDir, stream.url, stream.headers, dash,
@@ -1184,11 +1199,17 @@ object Downloads {
                 downloadFormat = stream.format.downloadBadge(),
                 taggable = true,
                 offlineHls = Manifest(stream.url, stream.headers, dash = dash).takeIf { packaged },
+                fromSource = true,
                 write = { sink, onProgress ->
                     Downloader.fetchDirect(stream.url, stream.headers, sink, onProgress)
                 },
             )
         }
+        return youtubeRoute(track, quality)
+    }
+
+    /** YouTube's own copy of [track] — the route when no source serves it. */
+    private suspend fun youtubeRoute(track: Song, quality: DownloadQuality): Route {
         // MediaStore.Audio refuses audio/webm on affected Android versions.
         // Keep Opus for app-private downloads, but pin exported downloads to
         // AAC-in-MP4 for both the initial resolve and any mid-transfer retry.
