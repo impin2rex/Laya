@@ -319,6 +319,7 @@ internal object IosAuth {
 
     /** Forgets one login; the next one takes over, or nobody is signed in. */
     suspend fun remove(accountId: String) {
+        com.music.laya.data.preview.PreviewReset.signedOut()
         val store = load()
         val remaining = store.accounts.filterNot { it.id == accountId }
         if (remaining.isEmpty()) return signOut()
@@ -333,6 +334,7 @@ internal object IosAuth {
 
     /** Forgets every login. */
     suspend fun signOut() {
+        com.music.laya.data.preview.PreviewReset.signedOut()
         save(IosAccountStore())
         install(null, null)
         identityChanged(null)

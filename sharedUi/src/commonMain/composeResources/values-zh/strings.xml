@@ -926,7 +926,7 @@
     <string name="settings_section_app">应用</string>
     <string name="settings_section_about">关于</string>
     <string name="settings_category_general">常规</string>
-    <string name="settings_category_appearance_subtitle">主题、播放器、封面和歌词</string>
+    <string name="settings_category_appearance_subtitle">主题、导航栏、播放器、封面和歌词</string>
     <string name="settings_category_home_subtitle">快速拨号、合辑和艺人</string>
     <string name="settings_category_playback_subtitle">音质、音源、淡入淡出和均衡器</string>
     <string name="settings_category_storage_subtitle">下载、本地音乐和缓存</string>
@@ -1094,6 +1094,8 @@
     <string name="search_for_songs">搜索歌曲</string>
     <string name="preview">预览</string>
     <string name="preview_subtitle">根据你的收听挑选的预览</string>
+    <string name="settings_nav_bar">导航栏</string>
+    <string name="settings_nav_preview_subtitle">关闭后，预览完全不工作：不获取也不保存任何内容</string>
     <string name="preview_play_full">播放完整歌曲</string>
     <string name="preview_empty">暂无可预览内容。先播放几首歌再回来吧。</string>
     <string name="mute">静音</string>

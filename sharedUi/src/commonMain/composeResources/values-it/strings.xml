@@ -934,7 +934,7 @@
     <string name="settings_section_app">App</string>
     <string name="settings_section_about">Informazioni</string>
     <string name="settings_category_general">Generali</string>
-    <string name="settings_category_appearance_subtitle">Tema, player, copertine e testi</string>
+    <string name="settings_category_appearance_subtitle">Tema, barra di navigazione, player, copertine e testi</string>
     <string name="settings_category_home_subtitle">Speed Dial, mix e artisti</string>
     <string name="settings_category_playback_subtitle">Qualità audio, fonti, dissolvenza ed equalizzatore</string>
     <string name="settings_category_storage_subtitle">Download, musica locale e cache</string>
@@ -1106,6 +1106,8 @@
     <string name="search_for_songs">Cerca brani</string>
     <string name="preview">Anteprima</string>
     <string name="preview_subtitle">Anteprime scelte in base ai tuoi ascolti</string>
+    <string name="settings_nav_bar">Barra di navigazione</string>
+    <string name="settings_nav_preview_subtitle">Disattivata, Anteprima non fa nulla: niente viene scaricato o conservato</string>
     <string name="preview_play_full">Riproduci il brano completo</string>
     <string name="preview_empty">Ancora niente da ascoltare in anteprima. Ascolta qualche brano e torna qui.</string>
     <string name="mute">Disattiva audio</string>

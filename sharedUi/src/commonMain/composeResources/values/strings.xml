@@ -940,7 +940,7 @@
     <string name="settings_section_app">App</string>
     <string name="settings_section_about">About</string>
     <string name="settings_category_general">General</string>
-    <string name="settings_category_appearance_subtitle">Theme, player, artwork and lyrics</string>
+    <string name="settings_category_appearance_subtitle">Theme, navigation bar, player, artwork and lyrics</string>
     <string name="settings_category_home_subtitle">Speed Dial, Mixes and Artists pages</string>
     <string name="settings_category_playback_subtitle">Sound quality, sources, crossfade and equalizer</string>
     <string name="settings_category_storage_subtitle">Downloads, local music and cache</string>
@@ -1108,6 +1108,8 @@
     <string name="search_for_songs">Search for songs</string>
     <string name="preview">Preview</string>
     <string name="preview_subtitle">Previews picked from your listening</string>
+    <string name="settings_nav_bar">Navigation bar</string>
+    <string name="settings_nav_preview_subtitle">Off, Preview does no work at all: nothing fetched or kept</string>
     <string name="preview_play_full">Play full song</string>
     <string name="preview_empty">Nothing to preview yet. Play a few songs and come back.</string>
     <string name="mute">Mute</string>

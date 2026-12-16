@@ -928,7 +928,7 @@
     <string name="settings_section_app">অ্যাপ</string>
     <string name="settings_section_about">সম্পর্কে</string>
     <string name="settings_category_general">সাধারণ</string>
-    <string name="settings_category_appearance_subtitle">থিম, প্লেয়ার, আর্টওয়ার্ক ও লিরিক্স</string>
+    <string name="settings_category_appearance_subtitle">থিম, নেভিগেশন বার, প্লেয়ার, আর্টওয়ার্ক ও লিরিক্স</string>
     <string name="settings_category_home_subtitle">স্পিড ডায়াল, মিক্স ও শিল্পী পেজ</string>
     <string name="settings_category_playback_subtitle">সাউন্ড কোয়ালিটি, সোর্স, ক্রসফেড ও ইকুয়ালাইজার</string>
     <string name="settings_category_storage_subtitle">ডাউনলোড, লোকাল মিউজিক ও ক্যাশে</string>
@@ -1100,6 +1100,8 @@
     <string name="search_for_songs">গান খুঁজুন</string>
     <string name="preview">প্রিভিউ</string>
     <string name="preview_subtitle">আপনার শোনা গান থেকে বাছাই করা প্রিভিউ</string>
+    <string name="settings_nav_bar">নেভিগেশন বার</string>
+    <string name="settings_nav_preview_subtitle">বন্ধ থাকলে প্রিভিউ কোনো কাজ করে না: কিছুই আনা বা রাখা হয় না</string>
     <string name="preview_play_full">পুরো গান চালান</string>
     <string name="preview_empty">প্রিভিউ করার মতো কিছু নেই। কয়েকটি গান চালিয়ে আবার আসুন।</string>
     <string name="mute">মিউট</string>

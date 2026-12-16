@@ -926,7 +926,7 @@
     <string name="settings_section_app">アプリ</string>
     <string name="settings_section_about">概要</string>
     <string name="settings_category_general">一般</string>
-    <string name="settings_category_appearance_subtitle">テーマ、プレーヤー、アートワーク、歌詞</string>
+    <string name="settings_category_appearance_subtitle">テーマ、ナビゲーションバー、プレーヤー、アートワーク、歌詞</string>
     <string name="settings_category_home_subtitle">スピードダイヤル、ミックス、アーティスト</string>
     <string name="settings_category_playback_subtitle">音質、ソース、クロスフェード、イコライザ</string>
     <string name="settings_category_storage_subtitle">ダウンロード、ローカル音楽、キャッシュ</string>
@@ -1094,6 +1094,8 @@
     <string name="search_for_songs">曲を検索</string>
     <string name="preview">プレビュー</string>
     <string name="preview_subtitle">あなたの再生履歴から選んだプレビュー</string>
+    <string name="settings_nav_bar">ナビゲーションバー</string>
+    <string name="settings_nav_preview_subtitle">オフにするとプレビューは一切動作しません（取得も保存もしません）</string>
     <string name="preview_play_full">曲をすべて再生</string>
     <string name="preview_empty">プレビューできる曲はまだありません。何曲か再生してからまた来てください。</string>
     <string name="mute">ミュート</string>

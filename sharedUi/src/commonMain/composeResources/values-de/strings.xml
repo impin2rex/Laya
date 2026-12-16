@@ -934,7 +934,7 @@
     <string name="settings_section_app">App</string>
     <string name="settings_section_about">Info</string>
     <string name="settings_category_general">Allgemein</string>
-    <string name="settings_category_appearance_subtitle">Design, Player, Cover und Songtexte</string>
+    <string name="settings_category_appearance_subtitle">Design, Navigationsleiste, Player, Cover und Songtexte</string>
     <string name="settings_category_home_subtitle">Speed Dial, Mixe und Künstler</string>
     <string name="settings_category_playback_subtitle">Klangqualität, Quellen, Überblendung und Equalizer</string>
     <string name="settings_category_storage_subtitle">Downloads, lokale Musik und Cache</string>
@@ -1106,6 +1106,8 @@
     <string name="search_for_songs">Nach Songs suchen</string>
     <string name="preview">Vorschau</string>
     <string name="preview_subtitle">Vorschauen passend zu deinem Musikgeschmack</string>
+    <string name="settings_nav_bar">Navigationsleiste</string>
+    <string name="settings_nav_preview_subtitle">Aus: Vorschau arbeitet gar nicht, nichts wird geladen oder gespeichert</string>
     <string name="preview_play_full">Ganzen Song abspielen</string>
     <string name="preview_empty">Noch keine Vorschauen. Hör ein paar Songs und schau dann wieder vorbei.</string>
     <string name="mute">Stummschalten</string>

@@ -304,6 +304,13 @@ fun LayaIosApp(engine: AudioEngine, onStatusBarLight: (Boolean) -> Unit = {}) {
     }
     // Preview's feed of previews, over the whole window as Replay's stories are.
     var previewOpen by remember { mutableStateOf(false) }
+    // An artist opened from Preview: how deep the page stack was then, so backing out of it lands
+    // in Preview again rather than on whatever was under it. -1: not opened from Preview.
+    var previewReturnDepth by remember { mutableStateOf(-1) }
+    // Left some other way (a tab tapped, the stack cleared): no return to Preview later.
+    LaunchedEffect(stack.size) {
+        if (previewReturnDepth >= 0 && stack.size <= previewReturnDepth) previewReturnDepth = -1
+    }
     // MainActivity's SystemBarIcons rule: dark glyphs only on the light theme, never over the player or the onboarding.
     val lightStatusIcons = darkTheme || nowPlayingOpen || previewOpen || !onboardingComplete
     LaunchedEffect(lightStatusIcons) { onStatusBarLight(lightStatusIcons) }
@@ -659,7 +666,8 @@ fun LayaIosApp(engine: AudioEngine, onStatusBarLight: (Boolean) -> Unit = {}) {
                     command == "shuffle" -> player.setShuffle(!AppSettings.shuffleEnabled.value)
                     command == "open" -> if (player.song != null) nowPlayingOpen = true
                     // The Control Center control: Preview's feed, over whatever was open.
-                    command == "preview" -> {
+                    // Preview taken off the bar is off everywhere: the control opens nothing.
+                    command == "preview" -> if (AppSettings.navPreview.value) {
                         nowPlayingOpen = false
                         previewOpen = true
                     }
@@ -1168,8 +1176,21 @@ fun LayaIosApp(engine: AudioEngine, onStatusBarLight: (Boolean) -> Unit = {}) {
     }
     val previewLabel = stringResource(Res.string.preview)
     val previewIcon = org.jetbrains.compose.resources.vectorResource(Res.drawable.ic_preview)
-    val previewBar = remember(previewLabel, previewIcon) {
-        com.music.laya.ui.components.PreviewInBar(tabs, BottomTab(previewLabel, previewIcon))
+    val navPreview by AppSettings.navPreview.collectAsState()
+    val navExplore by AppSettings.navExplore.collectAsState()
+    val navRadio by AppSettings.navRadio.collectAsState()
+    // Tabs by index, as on Android: 1 Explore, 2 Radio.
+    val hiddenTabs = setOfNotNull(1.takeUnless { navExplore }, 2.takeUnless { navRadio })
+    val previewBar = remember(previewLabel, previewIcon, navPreview, hiddenTabs) {
+        com.music.laya.ui.components.PreviewInBar(tabs, BottomTab(previewLabel, previewIcon), navPreview, hiddenTabs)
+    }
+    // A tab taken off the bar while open: back to Home. Preview taken off: closed, and nothing left running.
+    LaunchedEffect(hiddenTabs) { if (tab in hiddenTabs) { tab = 0; stack = emptyList() } }
+    LaunchedEffect(navPreview) {
+        if (!navPreview) {
+            previewOpen = false
+            com.music.laya.ui.screens.stopPreviewWork()
+        }
     }
     val navBarScroll = rememberFloatingTabBarScrollConnection()
     var barHeight by remember { mutableStateOf(0.dp) }
@@ -1393,7 +1414,8 @@ fun LayaIosApp(engine: AudioEngine, onStatusBarLight: (Boolean) -> Unit = {}) {
                                 state = home,
                                 customizable = true,
                                 onSpotifySignIn = { showSpotifyLogin = true },
-                                onPreview = { previewOpen = true },
+                                // Off the bar, off Home too: no card, and Home doesn't warm the reel.
+                                onPreview = if (navPreview) ({ previewOpen = true }) else null,
                                 libraryPlaylists = (library as? UiState.Success)?.data?.shelves.orEmpty().libraryPlaylists(),
                                 listState = homeList,
                                 onItemClick = { item, shelfTitle ->
@@ -1664,6 +1686,10 @@ fun LayaIosApp(engine: AudioEngine, onStatusBarLight: (Boolean) -> Unit = {}) {
                                     onClick = {
                                         val onSettings = stack.lastOrNull() === IosPage.Settings
                                         if (!(onSettings && com.music.laya.ui.screens.SettingsPages.closePage())) stack = stack.dropLast(1)
+                                        if (previewReturnDepth >= 0 && stack.size <= previewReturnDepth) {
+                                            previewReturnDepth = -1
+                                            previewOpen = true
+                                        }
                                     },
                                     modifier = Modifier.align(Alignment.TopStart).then(if (onDetail) Modifier.windowInsetsPadding(WindowInsets.statusBars) else Modifier).padding(8.dp)
                                         // Glass, matching the actions pill opposite and Android's back button.
@@ -1778,7 +1804,7 @@ fun LayaIosApp(engine: AudioEngine, onStatusBarLight: (Boolean) -> Unit = {}) {
                     }
 
                     // Under the song menu and the playlist picker below, which its buttons open.
-                    if (previewOpen) {
+                    if (previewOpen && navPreview) {
                         val previewSource = com.music.laya.playback.QueueSource(
                             stringResource(Res.string.preview),
                             com.music.laya.data.model.PlaybackSourceType.HOME,
@@ -1800,11 +1826,15 @@ fun LayaIosApp(engine: AudioEngine, onStatusBarLight: (Boolean) -> Unit = {}) {
                             onShare = { shareText("https://music.youtube.com/watch?v=${it.videoId}") },
                             onMore = { menuSong = it },
                             onOpenArtist = { id, name ->
-                                previewOpen = false
-                                if (id != null) openDetail(id, name, artistLabel, null, BrowseType.ARTIST)
+                                // Preview stays up until there is a page to show, and back from it returns here.
+                                val open = { browseId: String ->
+                                    previewReturnDepth = stack.size
+                                    previewOpen = false
+                                    openDetail(browseId, name, artistLabel, null, BrowseType.ARTIST)
+                                }
+                                if (id != null) open(id)
                                 else scope.launch {
-                                    YtMusicRepository.findArtistPageId(name).getOrNull()
-                                        ?.let { openDetail(it, name, artistLabel, null, BrowseType.ARTIST) }
+                                    YtMusicRepository.findArtistPageId(name).getOrNull()?.let(open)
                                         ?: IosPlayerHost.showMessage(Res.string.couldnt_find, name)
                                 }
                             },

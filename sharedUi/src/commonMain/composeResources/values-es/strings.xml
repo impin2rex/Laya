@@ -934,7 +934,7 @@
     <string name="settings_section_app">App</string>
     <string name="settings_section_about">Acerca de</string>
     <string name="settings_category_general">General</string>
-    <string name="settings_category_appearance_subtitle">Tema, reproductor, portadas y letras</string>
+    <string name="settings_category_appearance_subtitle">Tema, barra de navegación, reproductor, portadas y letras</string>
     <string name="settings_category_home_subtitle">Speed Dial, mixes y artistas</string>
     <string name="settings_category_playback_subtitle">Calidad de sonido, fuentes, fundido y ecualizador</string>
     <string name="settings_category_storage_subtitle">Descargas, música local y caché</string>
@@ -1106,6 +1106,8 @@
     <string name="search_for_songs">Buscar canciones</string>
     <string name="preview">Vista previa</string>
     <string name="preview_subtitle">Avances elegidos según lo que escuchas</string>
+    <string name="settings_nav_bar">Barra de navegación</string>
+    <string name="settings_nav_preview_subtitle">Desactivado, Vista previa no hace nada: no descarga ni guarda nada</string>
     <string name="preview_play_full">Reproducir canción completa</string>
     <string name="preview_empty">Aún no hay nada que previsualizar. Escucha algunas canciones y vuelve.</string>
     <string name="mute">Silenciar</string>

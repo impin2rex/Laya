@@ -926,7 +926,7 @@
     <string name="settings_section_app">แอป</string>
     <string name="settings_section_about">เกี่ยวกับ</string>
     <string name="settings_category_general">ทั่วไป</string>
-    <string name="settings_category_appearance_subtitle">ธีม เครื่องเล่น ปก และเนื้อเพลง</string>
+    <string name="settings_category_appearance_subtitle">ธีม แถบนำทาง เครื่องเล่น ปก และเนื้อเพลง</string>
     <string name="settings_category_home_subtitle">สปีดไดอัล มิกซ์ และศิลปิน</string>
     <string name="settings_category_playback_subtitle">คุณภาพเสียง แหล่งที่มา ครอสเฟด และอีควอไลเซอร์</string>
     <string name="settings_category_storage_subtitle">ดาวน์โหลด เพลงในเครื่อง และแคช</string>
@@ -1094,6 +1094,8 @@
     <string name="search_for_songs">ค้นหาเพลง</string>
     <string name="preview">ตัวอย่าง</string>
     <string name="preview_subtitle">ตัวอย่างเพลงที่เลือกจากสิ่งที่คุณฟัง</string>
+    <string name="settings_nav_bar">แถบนำทาง</string>
+    <string name="settings_nav_preview_subtitle">ปิดอยู่ ตัวอย่างจะไม่ทำงานเลย: ไม่ดึงหรือเก็บข้อมูลใดๆ</string>
     <string name="preview_play_full">เล่นเพลงเต็ม</string>
     <string name="preview_empty">ยังไม่มีตัวอย่างให้ฟัง ลองเล่นเพลงสักสองสามเพลงแล้วกลับมาใหม่</string>
     <string name="mute">ปิดเสียง</string>

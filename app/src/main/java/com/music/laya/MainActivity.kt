@@ -653,12 +653,16 @@ private fun LayaApp(
     var showReplayShare by rememberSaveable { mutableStateOf(false) }
     // Preview's feed of previews, drawn over the whole window like a story.
     var previewOpen by rememberSaveable { mutableStateOf(false) }
+    // An artist opened from Preview: how deep the page stack was then, so backing out of it lands
+    // in Preview again rather than on whatever was under it. -1: not opened from Preview.
+    var previewReturnDepth by rememberSaveable { mutableStateOf(-1) }
     // The Preview Quick Settings tile: spent by being served, as PlayerDeepLink is.
     val openPreviewRequested by com.music.laya.widget.PreviewLink.pending.collectAsStateWithLifecycle()
     LaunchedEffect(openPreviewRequested) {
         if (openPreviewRequested) {
             showNowPlaying = false
-            previewOpen = true
+            // Preview taken off the bar is off everywhere: the tile opens nothing.
+            if (AppSettings.navPreview.value) previewOpen = true
             com.music.laya.widget.PreviewLink.handled()
         }
     }
@@ -1340,8 +1344,20 @@ private fun LayaApp(
     }
     val previewLabel = org.jetbrains.compose.resources.stringResource(SharedRes.string.preview)
     val previewIcon = org.jetbrains.compose.resources.vectorResource(SharedRes.drawable.ic_preview)
-    val previewBar = remember(tabs, previewLabel, previewIcon) {
-        com.music.laya.ui.components.PreviewInBar(tabs, BottomTab(previewLabel, previewIcon))
+    val navPreview by AppSettings.navPreview.collectAsStateWithLifecycle()
+    val navExplore by AppSettings.navExplore.collectAsStateWithLifecycle()
+    val navRadio by AppSettings.navRadio.collectAsStateWithLifecycle()
+    val hiddenTabs = setOfNotNull(TAB_EXPLORE.takeUnless { navExplore }, TAB_RADIO.takeUnless { navRadio })
+    val previewBar = remember(tabs, previewLabel, previewIcon, navPreview, hiddenTabs) {
+        com.music.laya.ui.components.PreviewInBar(tabs, BottomTab(previewLabel, previewIcon), navPreview, hiddenTabs)
+    }
+    // A tab taken off the bar while open: back to Home. Preview taken off: closed, and nothing left running.
+    LaunchedEffect(hiddenTabs) { if (selectedTab in hiddenTabs) selectedTab = TAB_HOME }
+    LaunchedEffect(navPreview) {
+        if (!navPreview) {
+            previewOpen = false
+            com.music.laya.ui.screens.stopPreviewWork()
+        }
     }
 
     val scope = rememberCoroutineScope()
@@ -2891,6 +2907,14 @@ private fun LayaApp(
         if (!(onSettings && com.music.laya.ui.screens.SettingsPages.closePage())) {
             if (!navigator.pop() && !viewModel.closeMoodGenre()) selectedTab = TAB_HOME
         }
+        if (previewReturnDepth >= 0 && viewModel.detailStack.value.size <= previewReturnDepth) {
+            previewReturnDepth = -1
+            previewOpen = true
+        }
+    }
+    // Left some other way (a tab tapped, the stack cleared): no return to Preview later.
+    LaunchedEffect(detailStack.size) {
+        if (previewReturnDepth >= 0 && detailStack.size <= previewReturnDepth) previewReturnDepth = -1
     }
 
     Box(
@@ -3430,7 +3454,8 @@ private fun LayaApp(
                                     state = homeState,
                                     customizable = true,
                                     onSpotifySignIn = { showSpotifyLogin = true },
-                                    onPreview = { previewOpen = true },
+                                    // Off the bar, off Home too: no card, and Home doesn't warm the reel.
+                                    onPreview = if (navPreview) ({ previewOpen = true }) else null,
                                     libraryPlaylists = (libraryState as? UiState.Success)?.data?.shelves.orEmpty().libraryPlaylists(),
                                     listState = homeListState,
                                     currentSong = player.song,
@@ -4448,7 +4473,7 @@ private fun LayaApp(
 
         // ---- Preview ----
         // Over everything, as the stories above are: a reel is the whole window.
-        if (previewOpen) {
+        if (previewOpen && navPreview) {
             val previewSource = QueueSource(
                 org.jetbrains.compose.resources.stringResource(SharedRes.string.preview),
                 PlaybackSourceType.HOME,
@@ -4483,14 +4508,18 @@ private fun LayaApp(
                 },
                 onMore = openSongMenu,
                 onOpenArtist = { id, name ->
-                    previewOpen = false
+                    // Preview stays up until there is a page to show, and back from it returns here.
+                    val open = { browseId: String ->
+                        previewReturnDepth = viewModel.detailStack.value.size
+                        previewOpen = false
+                        viewModel.openDetail(browseId, name, context.getString(R.string.artist), null, BrowseType.ARTIST)
+                    }
                     if (id != null) {
-                        viewModel.openDetail(id, name, context.getString(R.string.artist), null, BrowseType.ARTIST)
+                        open(id)
                     } else {
                         scope.launch {
-                            YtMusicRepository.findArtistPageId(name).getOrNull()?.let { found ->
-                                viewModel.openDetail(found, name, context.getString(R.string.artist), null, BrowseType.ARTIST)
-                            } ?: Toast.makeText(context, context.getString(R.string.couldnt_find, name), Toast.LENGTH_SHORT).show()
+                            YtMusicRepository.findArtistPageId(name).getOrNull()?.let(open)
+                                ?: Toast.makeText(context, context.getString(R.string.couldnt_find, name), Toast.LENGTH_SHORT).show()
                         }
                     }
                 },

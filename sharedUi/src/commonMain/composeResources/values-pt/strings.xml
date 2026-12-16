@@ -934,7 +934,7 @@
     <string name="settings_section_app">App</string>
     <string name="settings_section_about">Sobre</string>
     <string name="settings_category_general">Geral</string>
-    <string name="settings_category_appearance_subtitle">Tema, player, capas e letras</string>
+    <string name="settings_category_appearance_subtitle">Tema, barra de navegação, player, capas e letras</string>
     <string name="settings_category_home_subtitle">Speed Dial, mixes e artistas</string>
     <string name="settings_category_playback_subtitle">Qualidade de som, fontes, crossfade e equalizador</string>
     <string name="settings_category_storage_subtitle">Downloads, música local e cache</string>
@@ -1106,6 +1106,8 @@
     <string name="search_for_songs">Buscar músicas</string>
     <string name="preview">Prévia</string>
     <string name="preview_subtitle">Prévias escolhidas a partir do que você ouve</string>
+    <string name="settings_nav_bar">Barra de navegação</string>
+    <string name="settings_nav_preview_subtitle">Desativado, a Prévia não faz nada: nada é baixado nem guardado</string>
     <string name="preview_play_full">Tocar música completa</string>
     <string name="preview_empty">Nada para prévia ainda. Ouça algumas músicas e volte.</string>
     <string name="mute">Silenciar</string>

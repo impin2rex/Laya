@@ -118,6 +118,7 @@ import com.music.laya.data.canvas.splitArtists
 import com.music.laya.data.settings.AppSettings
 import com.music.laya.platform.ConcurrentMap
 import com.music.laya.data.YtMusicRepository
+import com.music.laya.data.MonotonicClock
 import com.music.laya.data.aifilter.AiSongs
 import org.jetbrains.compose.resources.stringResource
 
@@ -253,8 +254,8 @@ private val READY = -READY_BEHIND..READY_AHEAD
 /** How many of the listener's most played songs seed the feed. */
 internal const val PREVIEW_SEEDS = 15
 
-/** How many of each seed's radio are tried; only those with a video join the feed. */
-internal const val PER_SEED = 15
+/** How many of the ranked pool are tried after each seed; only those with a video join the feed. */
+internal const val PER_SEED = 6
 
 /** Re-cuts of a song rather than a song: Muzo leaves these out of its reel too. */
 private val VARIANT = Regex("(?i)\\b(sped ?up|speed ?up|slowed|reverb|lo-?fi|nightcore|8d audio)\\b")
@@ -307,7 +308,11 @@ fun PreviewScreen(
         PreviewFeed.open(shelves)
         onDispose { PreviewFeed.close() }
     }
-    val unseenAtOpen = remember { PreviewFeed.unseen() }
+    // Back from an artist opened here: the song left on first, then the rest as before.
+    val unseenAtOpen = remember {
+        val back = PreviewFeed.resume.also { PreviewFeed.resume = null }
+        listOfNotNull(back) + PreviewFeed.unseen().filter { it.song.videoId != back?.song?.videoId }
+    }
     var feed by remember { mutableStateOf(unseenAtOpen) }
     LaunchedEffect(Unit) {
         val shownBefore = PreviewFeed.shownIds()
@@ -385,7 +390,15 @@ fun PreviewScreen(
             waited += 40
         }
         soundStarted = true
-        while (!clips.ended && clips.positionMs >= 0) delay(250)
+        // How long it held the listener is the reel's main signal (see [PreviewTaste.watched]); a clip
+        // that never started says nothing about the song.
+        val start = MonotonicClock.nowMs()
+        val played = clips.positionMs >= 0
+        try {
+            while (!clips.ended && clips.positionMs >= 0) delay(250)
+        } finally {
+            if (played) PreviewTaste.watched(item.song, MonotonicClock.nowMs() - start, clips.ended)
+        }
         if (page + 1 < feed.size) pager.animateScrollToPage(page + 1)
     }
 
@@ -416,12 +429,19 @@ fun PreviewScreen(
                     if (!userPaused) onPauseApp()
                     clips.setPaused(userPaused)
                 },
-                onPlayFull = { onPlayFull(song) },
-                onToggleLike = { onToggleLike(song) },
-                onAddToPlaylist = { onAddToPlaylist(song) },
-                onShare = { onShare(song) },
+                onPlayFull = { PreviewTaste.reacted(song, 4.0); onPlayFull(song) },
+                onToggleLike = {
+                    PreviewTaste.reacted(song, if (likeStatuses[song.videoId] == LikeStatus.LIKE) -2.0 else 3.0)
+                    onToggleLike(song)
+                },
+                onAddToPlaylist = { PreviewTaste.reacted(song, 3.0); onAddToPlaylist(song) },
+                onShare = { PreviewTaste.reacted(song, 3.0); onShare(song) },
                 onMore = { onMore(song) },
-                onOpenArtist = onOpenArtist,
+                onOpenArtist = { id, name ->
+                    PreviewTaste.reacted(song, 2.0)
+                    PreviewFeed.resume = item
+                    onOpenArtist(id, name)
+                },
             )
         }
         if (feed.isEmpty() && !exhausted) {

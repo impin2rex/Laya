@@ -926,7 +926,7 @@
     <string name="settings_section_app">Ứng dụng</string>
     <string name="settings_section_about">Giới thiệu</string>
     <string name="settings_category_general">Chung</string>
-    <string name="settings_category_appearance_subtitle">Chủ đề, trình phát, ảnh bìa và lời bài hát</string>
+    <string name="settings_category_appearance_subtitle">Chủ đề, thanh điều hướng, trình phát, ảnh bìa và lời bài hát</string>
     <string name="settings_category_home_subtitle">Speed Dial, bản phối và nghệ sĩ</string>
     <string name="settings_category_playback_subtitle">Chất lượng âm thanh, nguồn, chuyển tiếp và EQ</string>
     <string name="settings_category_storage_subtitle">Bản tải xuống, nhạc trên máy và bộ nhớ đệm</string>
@@ -1094,6 +1094,8 @@
     <string name="search_for_songs">Tìm bài hát</string>
     <string name="preview">Xem trước</string>
     <string name="preview_subtitle">Bản xem trước chọn theo những gì bạn nghe</string>
+    <string name="settings_nav_bar">Thanh điều hướng</string>
+    <string name="settings_nav_preview_subtitle">Tắt: Xem trước không làm gì cả, không tải hay lưu gì</string>
     <string name="preview_play_full">Phát cả bài</string>
     <string name="preview_empty">Chưa có gì để xem trước. Hãy nghe vài bài rồi quay lại.</string>
     <string name="mute">Tắt tiếng</string>

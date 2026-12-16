@@ -42,6 +42,9 @@ import androidx.compose.material.icons.automirrored.rounded.VolumeOff
 import androidx.compose.material.icons.rounded.Animation
 import androidx.compose.material.icons.rounded.SmartToy
 import androidx.compose.material.icons.rounded.Apps
+import androidx.compose.material.icons.rounded.Radio
+import androidx.compose.material.icons.rounded.Explore
+import androidx.compose.material.icons.rounded.Slideshow
 import androidx.compose.material.icons.rounded.PictureInPictureAlt
 import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.material.icons.rounded.MusicNote
@@ -1409,6 +1412,39 @@ fun SettingsScreen(
                             onClick = { hiddenFromDial.forEach { AppSettings.setHiddenFromDial(it, false) } },
                         )
                     }
+                }
+            }
+        }
+
+        val navPreview by AppSettings.navPreview.collectAsStateWithLifecycle()
+        val navExplore by AppSettings.navExplore.collectAsStateWithLifecycle()
+        val navRadio by AppSettings.navRadio.collectAsStateWithLifecycle()
+        SearchableSettingsGroup(search, SettingsCategory.APPEARANCE, header = stringResource(Res.string.settings_nav_bar)) {
+            // Home, Library and Search always stay; these three can come and go.
+            listOf(
+                Triple(Res.string.preview, navPreview, AppSettings::setNavPreview) to Icons.Rounded.Slideshow,
+                Triple(Res.string.explore, navExplore, AppSettings::setNavExplore) to Icons.Rounded.Explore,
+                Triple(Res.string.radio, navRadio, AppSettings::setNavRadio) to Icons.Rounded.Radio,
+            ).forEach { (entry, icon) ->
+                val (label, shown, set) = entry
+                val title = stringResource(label)
+                row(title, "navigation", "bar", "tabs", "hide", "show") {
+                    SettingsRow(
+                        icon = icon,
+                        title = title,
+                        subtitle = if (label == Res.string.preview) stringResource(Res.string.settings_nav_preview_subtitle) else null,
+                        trailing = {
+                            Switch(
+                                checked = shown,
+                                onCheckedChange = set,
+                                colors = SwitchDefaults.colors(
+                                    checkedTrackColor = MaterialTheme.colorScheme.primary,
+                                    checkedBorderColor = MaterialTheme.colorScheme.primary,
+                                ),
+                            )
+                        },
+                        onClick = { set(!shown) },
+                    )
                 }
             }
         }

@@ -926,7 +926,7 @@
     <string name="settings_section_app">Aplikasi</string>
     <string name="settings_section_about">Tentang</string>
     <string name="settings_category_general">Umum</string>
-    <string name="settings_category_appearance_subtitle">Tema, pemutar, sampul dan lirik</string>
+    <string name="settings_category_appearance_subtitle">Tema, bilah navigasi, pemutar, sampul dan lirik</string>
     <string name="settings_category_home_subtitle">Speed Dial, mix dan artis</string>
     <string name="settings_category_playback_subtitle">Kualitas suara, sumber, crossfade dan equalizer</string>
     <string name="settings_category_storage_subtitle">Unduhan, musik lokal dan cache</string>
@@ -1094,6 +1094,8 @@
     <string name="search_for_songs">Cari lagu</string>
     <string name="preview">Pratinjau</string>
     <string name="preview_subtitle">Pratinjau pilihan dari yang kamu dengarkan</string>
+    <string name="settings_nav_bar">Bilah navigasi</string>
+    <string name="settings_nav_preview_subtitle">Nonaktif, Pratinjau tidak bekerja sama sekali: tidak ada yang diambil atau disimpan</string>
     <string name="preview_play_full">Putar lagu lengkap</string>
     <string name="preview_empty">Belum ada yang bisa dipratinjau. Putar beberapa lagu lalu kembali lagi.</string>
     <string name="mute">Bisukan</string>

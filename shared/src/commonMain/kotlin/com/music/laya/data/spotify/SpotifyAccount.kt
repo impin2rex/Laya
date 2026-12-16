@@ -156,6 +156,8 @@ object SpotifyAccount {
     }
 
     fun clear() {
+        // A sign-out, not a launch that finds nobody signed in: only then does Preview forget.
+        if (_connected.value) com.music.laya.data.preview.PreviewReset.signedOut()
         _connected.value = false
         // Signed out, the Spotify rows leave Home; signing back in doesn't bring them back until added again.
         val settings = com.music.laya.data.settings.AppSettings

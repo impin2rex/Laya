@@ -758,6 +758,14 @@ object AppSettings {
     // ---- Home dials (Speed Dial, Mixes, Artists) — ported from Melo (GPL-3.0) ----
     /** Whether Home leads with the Speed Dial. */
     val homeSpeedDial = MutableStateFlow(true)
+
+    /**
+     * Which of the optional entries the navigation bar shows; Home, Library and Search always stay.
+     * Preview off is Preview gone: no bar entry, no Home card, and nothing fetched or kept for it.
+     */
+    val navPreview = MutableStateFlow(true)
+    val navExplore = MutableStateFlow(true)
+    val navRadio = MutableStateFlow(true)
     /** Melo's colour background: a soft colour from the playing song's artwork behind every page. */
     val colorBackground = MutableStateFlow(true)
 
@@ -1150,6 +1158,9 @@ object AppSettings {
         )
         pinnedPlaylists.value = readPinnedPlaylists()
         homeSpeedDial.value = prefs.getBoolean(KEY_HOME_SPEED_DIAL, true)
+        navPreview.value = prefs.getBoolean(KEY_NAV_PREVIEW, true)
+        navExplore.value = prefs.getBoolean(KEY_NAV_EXPLORE, true)
+        navRadio.value = prefs.getBoolean(KEY_NAV_RADIO, true)
         colorBackground.value = prefs.getBoolean(KEY_COLOR_BACKGROUND, true)
         directSourceStream.value = prefs.getBoolean(KEY_DIRECT_SOURCE_STREAM, false)
         splashScreen.value = prefs.getBoolean(KEY_SPLASH_SCREEN, true)
@@ -2171,6 +2182,9 @@ object AppSettings {
     fun setSplashScreen(value: Boolean) { splashScreen.value = value; prefs.edit().putBoolean(KEY_SPLASH_SCREEN, value).apply() }
     fun setColorBackground(value: Boolean) { colorBackground.value = value; prefs.edit().putBoolean(KEY_COLOR_BACKGROUND, value).apply() }
     fun setDirectSourceStream(value: Boolean) { directSourceStream.value = value; prefs.edit().putBoolean(KEY_DIRECT_SOURCE_STREAM, value).apply() }
+    fun setNavPreview(value: Boolean) { navPreview.value = value; prefs.edit().putBoolean(KEY_NAV_PREVIEW, value).apply() }
+    fun setNavExplore(value: Boolean) { navExplore.value = value; prefs.edit().putBoolean(KEY_NAV_EXPLORE, value).apply() }
+    fun setNavRadio(value: Boolean) { navRadio.value = value; prefs.edit().putBoolean(KEY_NAV_RADIO, value).apply() }
     fun setHomeSpeedDial(value: Boolean) { homeSpeedDial.value = value; prefs.edit().putBoolean(KEY_HOME_SPEED_DIAL, value).apply() }
     fun setHomeArtistDial(value: Boolean) { homeArtistDial.value = value; prefs.edit().putBoolean(KEY_HOME_ARTIST_DIAL, value).apply() }
     fun setHomeLuckyTile(value: Boolean) { homeLuckyTile.value = value; prefs.edit().putBoolean(KEY_HOME_LUCKY_TILE, value).apply() }
@@ -2195,6 +2209,9 @@ object AppSettings {
         prefs.edit().putString(KEY_HIDDEN_FROM_DIAL, next.joinToString(",")).apply()
     }
     /** The last deal of a dial ([key]), as the dial's own encoding, so the next launch starts with it. */
+    /** Preview's memory across launches, in its own encoding: songs shown and taste learnt (see PreviewTaste). */
+    fun previewMemory(): String? = prefs.getString(KEY_PREVIEW_MEMORY, null)
+    fun setPreviewMemory(encoded: String) { prefs.edit().putString(KEY_PREVIEW_MEMORY, encoded).apply() }
     fun savedHomeDial(key: String): String? = prefs.getString(KEY_SAVED_DIAL_PREFIX + key, null)
     fun saveHomeDial(key: String, encoded: String) { prefs.edit().putString(KEY_SAVED_DIAL_PREFIX + key, encoded).apply() }
 
@@ -2417,7 +2434,11 @@ object AppSettings {
     private const val KEY_SMB_BASE_PATH = "smb_base_path"
     private const val KEY_SMB_USERNAME = "smb_username"
     private const val KEY_PINNED_PLAYLISTS = "pinned_playlists"
+    private const val KEY_PREVIEW_MEMORY = "preview_memory"
     private const val KEY_HOME_SPEED_DIAL = "home_speed_dial"
+    private const val KEY_NAV_PREVIEW = "nav_preview"
+    private const val KEY_NAV_EXPLORE = "nav_explore"
+    private const val KEY_NAV_RADIO = "nav_radio"
     private const val KEY_COLOR_BACKGROUND = "color_background"
     private const val KEY_DIRECT_SOURCE_STREAM = "direct_source_stream"
     private const val KEY_SPLASH_SCREEN = "splash_screen"

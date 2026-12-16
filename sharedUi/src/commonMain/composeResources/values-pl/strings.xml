@@ -948,7 +948,7 @@
     <string name="settings_section_app">Aplikacja</string>
     <string name="settings_section_about">Informacje</string>
     <string name="settings_category_general">Ogólne</string>
-    <string name="settings_category_appearance_subtitle">Motyw, odtwarzacz, okładki i teksty</string>
+    <string name="settings_category_appearance_subtitle">Motyw, pasek nawigacji, odtwarzacz, okładki i teksty</string>
     <string name="settings_category_home_subtitle">Speed Dial, miksy i wykonawcy</string>
     <string name="settings_category_playback_subtitle">Jakość dźwięku, źródła, przenikanie i korektor</string>
     <string name="settings_category_storage_subtitle">Pobrane, muzyka lokalna i pamięć podręczna</string>
@@ -1128,6 +1128,8 @@
     <string name="search_for_songs">Szukaj utworów</string>
     <string name="preview">Podgląd</string>
     <string name="preview_subtitle">Fragmenty wybrane na podstawie tego, czego słuchasz</string>
+    <string name="settings_nav_bar">Pasek nawigacji</string>
+    <string name="settings_nav_preview_subtitle">Wyłączone: Podgląd nic nie robi, niczego nie pobiera ani nie przechowuje</string>
     <string name="preview_play_full">Odtwórz cały utwór</string>
     <string name="preview_empty">Na razie nie ma czego podglądać. Posłuchaj kilku utworów i wróć.</string>
     <string name="mute">Wycisz</string>

@@ -136,6 +136,11 @@ object PreviewClips {
         if (uri.startsWith("http://") || uri.startsWith("https://")) uri
         else base.substringBefore('?').substringBeforeLast('/') + "/" + uri
 
+    /** Every file fetched for Preview deleted: it was taken off the bar. Never throws. */
+    fun clear() {
+        dir?.let { runCatching { fs.deleteRecursively(it) } }
+    }
+
     private fun trim(root: Path) {
         val files = fs.list(root).filter { it.name.endsWith(".mp4") || it.name.endsWith(".m4a") }
             .mapNotNull { f -> fs.metadataOrNull(f)?.let { f to it } }

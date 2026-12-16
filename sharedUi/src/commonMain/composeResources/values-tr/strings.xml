@@ -934,7 +934,7 @@
     <string name="settings_section_app">Uygulama</string>
     <string name="settings_section_about">Hakkında</string>
     <string name="settings_category_general">Genel</string>
-    <string name="settings_category_appearance_subtitle">Tema, oynatıcı, kapaklar ve şarkı sözleri</string>
+    <string name="settings_category_appearance_subtitle">Tema, gezinme çubuğu, oynatıcı, kapaklar ve şarkı sözleri</string>
     <string name="settings_category_home_subtitle">Speed Dial, mixler ve sanatçılar</string>
     <string name="settings_category_playback_subtitle">Ses kalitesi, kaynaklar, geçiş ve ekolayzır</string>
     <string name="settings_category_storage_subtitle">İndirilenler, yerel müzik ve önbellek</string>
@@ -1106,6 +1106,8 @@
     <string name="search_for_songs">Şarkı ara</string>
     <string name="preview">Önizleme</string>
     <string name="preview_subtitle">Dinlediklerinden seçilen önizlemeler</string>
+    <string name="settings_nav_bar">Gezinme çubuğu</string>
+    <string name="settings_nav_preview_subtitle">Kapalıyken Önizleme hiç çalışmaz: hiçbir şey indirilmez veya saklanmaz</string>
     <string name="preview_play_full">Şarkının tamamını çal</string>
     <string name="preview_empty">Henüz önizlenecek bir şey yok. Birkaç şarkı çal ve tekrar gel.</string>
     <string name="mute">Sesi kapat</string>

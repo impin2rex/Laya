@@ -934,7 +934,7 @@
     <string name="settings_section_app">ऐप</string>
     <string name="settings_section_about">जानकारी</string>
     <string name="settings_category_general">सामान्य</string>
-    <string name="settings_category_appearance_subtitle">थीम, प्लेयर, आर्टवर्क और लिरिक्स</string>
+    <string name="settings_category_appearance_subtitle">थीम, नेविगेशन बार, प्लेयर, आर्टवर्क और लिरिक्स</string>
     <string name="settings_category_home_subtitle">स्पीड डायल, मिक्स और कलाकार</string>
     <string name="settings_category_playback_subtitle">साउंड क्वालिटी, सोर्स, क्रॉसफ़ेड और इक्वलाइज़र</string>
     <string name="settings_category_storage_subtitle">डाउनलोड, लोकल म्यूज़िक और कैश</string>
@@ -1106,6 +1106,8 @@
     <string name="search_for_songs">गाने खोजें</string>
     <string name="preview">प्रीव्यू</string>
     <string name="preview_subtitle">आपकी सुनी हुई पसंद से चुने गए प्रीव्यू</string>
+    <string name="settings_nav_bar">नेविगेशन बार</string>
+    <string name="settings_nav_preview_subtitle">बंद होने पर प्रीव्यू कोई काम नहीं करता: कुछ भी लाया या रखा नहीं जाता</string>
     <string name="preview_play_full">पूरा गाना चलाएं</string>
     <string name="preview_empty">अभी प्रीव्यू के लिए कुछ नहीं है। कुछ गाने चलाएं और फिर आएं।</string>
     <string name="mute">म्यूट करें</string>

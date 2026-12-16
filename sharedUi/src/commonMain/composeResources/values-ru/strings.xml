@@ -946,7 +946,7 @@
     <string name="settings_section_app">Приложение</string>
     <string name="settings_section_about">О приложении</string>
     <string name="settings_category_general">Общие</string>
-    <string name="settings_category_appearance_subtitle">Тема, плеер, обложки и тексты</string>
+    <string name="settings_category_appearance_subtitle">Тема, панель навигации, плеер, обложки и тексты</string>
     <string name="settings_category_home_subtitle">Speed Dial, миксы и исполнители</string>
     <string name="settings_category_playback_subtitle">Качество звука, источники, кроссфейд и эквалайзер</string>
     <string name="settings_category_storage_subtitle">Загрузки, локальная музыка и кэш</string>
@@ -1122,6 +1122,8 @@
     <string name="search_for_songs">Поиск треков</string>
     <string name="preview">Превью</string>
     <string name="preview_subtitle">Отрывки, подобранные по тому, что вы слушаете</string>
+    <string name="settings_nav_bar">Панель навигации</string>
+    <string name="settings_nav_preview_subtitle">Выключено: превью не работает совсем, ничего не загружается и не хранится</string>
     <string name="preview_play_full">Включить трек целиком</string>
     <string name="preview_empty">Пока нечего показать. Послушайте несколько треков и возвращайтесь.</string>
     <string name="mute">Без звука</string>
