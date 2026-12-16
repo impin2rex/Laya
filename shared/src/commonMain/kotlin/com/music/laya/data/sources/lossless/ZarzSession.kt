@@ -109,7 +109,8 @@ class ZarzSession(val appVersion: String, private val userAgent: () -> String) {
      * makes one, and the sources screen would go on saying "Verified" for a session that no longer works.
      */
     fun check() {
-        if (!record.usable(Clock.System.now())) lose(record)
+        val now = Clock.System.now()
+        if (!record.usable(now)) lose(record, "past its end (${record.expiresAt}, clock $now)")
     }
 
     /**
@@ -131,9 +132,10 @@ class ZarzSession(val appVersion: String, private val userAgent: () -> String) {
         return if (renewed) _expiresAt.value else null
     }
 
-    /** Drops [stale] (if still the one held) and reports it lost. */
-    private fun lose(stale: Record) {
+    /** Drops [stale] (if still the one held) and reports it lost; [why] goes to the track log. */
+    private fun lose(stale: Record, why: String) {
         if (record != stale || stale.sessionId.isBlank()) return
+        TrackLog.w(TAG, "$appVersion: verification lost: $why")
         save(stale.cleared())
         _expired.value = true
         _lost.tryEmit(Unit)
@@ -146,7 +148,7 @@ class ZarzSession(val appVersion: String, private val userAgent: () -> String) {
             ?: record
         _verified.value = record.usable(Clock.System.now())
         _expiresAt.value = record.expiry()?.takeIf { _verified.value }?.toEpochMilliseconds()
-        if (!_verified.value) lose(record)
+        if (!_verified.value) lose(record, "past its end on reload (${record.expiresAt})")
     }
 
     private fun save(next: Record) {
@@ -230,10 +232,11 @@ class ZarzSession(val appVersion: String, private val userAgent: () -> String) {
     private suspend fun call(method: String, path: String, text: String?, headers: Map<String, String>): JsonObject {
         refresh(onlyIfDue = true)
         var providerRetries = 0
+        var refusedOnce = false
         while (true) {
             val current = record
             if (!current.usable(Clock.System.now())) {
-                mutex.withLock { lose(current) }
+                mutex.withLock { lose(current, "past its end (${current.expiresAt}, clock ${Clock.System.now()})") }
                 throw VerificationRequired()
             }
             val signed = signedHeaders(
@@ -252,7 +255,20 @@ class ZarzSession(val appVersion: String, private val userAgent: () -> String) {
                     delay(PROVIDER_RETRY_MS)
                 }
                 (response.code == 401 && code == "SESSION_INVALID") || (response.code == 428 && code == "VERIFY_REQUIRED") -> {
-                    mutex.withLock { lose(current) }
+                    val why = "HTTP ${response.code} $code for ${path.substringBefore('?')}" +
+                        (error?.str("error")?.takeIf { it.isNotBlank() }?.let { ": $it" }.orEmpty())
+                    // One refusal used to end the session for good, before its stated end: a request signed with the
+                    // secret a renewal had just replaced, or one that crossed a signing window in flight, was enough.
+                    // Signed again with what is held now (renewed first if it is the same one), it is lost only if
+                    // refused a second time.
+                    if (record != current) continue
+                    if (!refusedOnce) {
+                        refusedOnce = true
+                        TrackLog.w(TAG, "$appVersion: $why; renewing and asking again")
+                        refresh(onlyIfDue = false)
+                        continue
+                    }
+                    mutex.withLock { lose(current, why) }
                     throw VerificationRequired()
                 }
                 else -> throw ZarzException(
