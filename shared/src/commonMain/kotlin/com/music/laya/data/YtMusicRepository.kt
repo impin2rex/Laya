@@ -1114,6 +1114,21 @@ object YtMusicRepository {
         InnertubeParser.parseLibraryItems(Innertube.browse(LIBRARY_PLAYLISTS))
     }
 
+    /** Albums saved to the library; Android Auto's Albums folder. */
+    suspend fun libraryAlbums(): Result<List<ShelfItem>> = call("libraryAlbums") {
+        libraryItemsPaged("FEmusic_liked_albums")
+    }
+
+    /** Artists whose tracks are in the library. */
+    suspend fun libraryArtists(): Result<List<ShelfItem>> = call("libraryArtists") {
+        libraryItemsPaged("FEmusic_library_corpus_track_artists")
+    }
+
+    /** Artists the account subscribes to. */
+    suspend fun librarySubscriptions(): Result<List<ShelfItem>> = call("librarySubscriptions") {
+        libraryItemsPaged("FEmusic_library_corpus_artists")
+    }
+
     /** Creates a playlist, optionally seeded with [videoIds]; returns its id. */
     suspend fun createPlaylist(
         title: String,

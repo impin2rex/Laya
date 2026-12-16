@@ -1,6 +1,10 @@
 package com.music.laya.playback
 
+import com.music.laya.data.spotify.SPOTIFY_PAGE_PREFIX
 import com.music.laya.data.spotify.SpotifyAccount
+import com.music.laya.data.spotify.SpotifyImporter
+import com.music.laya.data.spotify.SpotifyLibrary
+import com.music.laya.data.spotify.SpotifyTrack
 import com.music.laya.data.settings.MusicVideoChoice
 import com.music.laya.data.aifilter.AiSongs
 import android.app.KeyguardManager
@@ -22,6 +26,9 @@ import android.os.Handler
 import android.os.SystemClock
 import com.music.laya.data.TelemetryProvenance
 import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.sync.withLock
 import com.music.laya.playback.smart.TransitionFilters
 import android.util.Log
@@ -8872,7 +8879,10 @@ class PlaybackService : MediaLibraryService() {
             pageSize: Int,
             params: LibraryParams?,
         ): ListenableFuture<LibraryResult<ImmutableList<MediaItem>>> = scope.future(Dispatchers.IO) {
-            val isGridFolder = parentId == MEDIA_ROOT_ID || parentId == MEDIA_PLAYLISTS_ID
+            val isGridFolder = parentId == MEDIA_ROOT_ID || parentId == MEDIA_PLAYLISTS_ID ||
+                parentId == MEDIA_MIXES_ID || parentId == MEDIA_LIB_ALBUMS_ID ||
+                parentId == MEDIA_LIB_ARTISTS_ID || parentId == MEDIA_LIB_SUBS_ID ||
+                parentId == MEDIA_SPOTIFY_ID
             val items: List<MediaItem> = when (parentId) {
                 MEDIA_ROOT_ID -> listOf(
                     createFolderItem(MEDIA_QUICK_PICKS_ID, getString(R.string.auto_quick_picks), folderType = MediaMetadata.MEDIA_TYPE_FOLDER_PLAYLISTS),
@@ -8881,10 +8891,81 @@ class PlaybackService : MediaLibraryService() {
                     createFolderItem(MEDIA_LIKED_ID, getString(R.string.auto_liked), folderType = MediaMetadata.MEDIA_TYPE_FOLDER_PLAYLISTS),
                     createFolderItem(MEDIA_MORE_ID, getString(R.string.more), folderType = MediaMetadata.MEDIA_TYPE_FOLDER_MIXED),
                 )
-                MEDIA_MORE_ID -> listOf(
-                    createFolderItem(MEDIA_DOWNLOADS_ID, getString(R.string.downloads), folderType = MediaMetadata.MEDIA_TYPE_FOLDER_MIXED),
-                    createFolderItem(MEDIA_LOCAL_MUSIC_ID, getString(R.string.local_music), folderType = MediaMetadata.MEDIA_TYPE_FOLDER_MIXED),
-                )
+                MEDIA_MORE_ID -> buildList {
+                    val signedIn = com.music.laya.data.innertube.Innertube.cookie != null
+                    add(createFolderItem(MEDIA_HOME_ID, getString(R.string.auto_home), folderType = MediaMetadata.MEDIA_TYPE_FOLDER_MIXED))
+                    add(createFolderItem(MEDIA_MIXES_ID, getString(R.string.auto_mixes), folderType = MediaMetadata.MEDIA_TYPE_FOLDER_PLAYLISTS, isGrid = true))
+                    if (signedIn) {
+                        add(createFolderItem(MEDIA_LIB_ALBUMS_ID, getString(R.string.auto_albums), folderType = MediaMetadata.MEDIA_TYPE_FOLDER_ALBUMS, isGrid = true))
+                        add(createFolderItem(MEDIA_LIB_ARTISTS_ID, getString(R.string.auto_artists), folderType = MediaMetadata.MEDIA_TYPE_FOLDER_ARTISTS, isGrid = true))
+                        add(createFolderItem(MEDIA_LIB_SUBS_ID, getString(R.string.auto_subscriptions), folderType = MediaMetadata.MEDIA_TYPE_FOLDER_ARTISTS, isGrid = true))
+                    }
+                    if (spotifyConnectedForAuto()) {
+                        add(createFolderItem(MEDIA_SPOTIFY_ID, getString(R.string.auto_spotify), folderType = MediaMetadata.MEDIA_TYPE_FOLDER_PLAYLISTS, isGrid = true))
+                    }
+                    add(createFolderItem(MEDIA_DOWNLOADS_ID, getString(R.string.downloads), folderType = MediaMetadata.MEDIA_TYPE_FOLDER_MIXED))
+                    add(createFolderItem(MEDIA_LOCAL_MUSIC_ID, getString(R.string.local_music), folderType = MediaMetadata.MEDIA_TYPE_FOLDER_MIXED))
+                }
+                MEDIA_HOME_ID -> {
+                    val feed = cachedHomeFeed() ?: snapshotHome()
+                    val shelves = feed?.shelves.orEmpty()
+                        .filter { shelf -> shelf.items.any { it.videoId != null || it.browseId != null } }
+                        .take(MAX_AUTO_HOME_SHELVES)
+                        .map { shelf ->
+                            createFolderItem(
+                                SHELF_PREFIX + shelfKey(shelf),
+                                shelf.title,
+                                shelf.subtitle.takeIf { it.isNotBlank() },
+                                folderType = MediaMetadata.MEDIA_TYPE_FOLDER_MIXED,
+                            )
+                        }
+                    shelves.ifEmpty { listOf(autoEmptyItem("msg:empty_home")) }
+                }
+                MEDIA_MIXES_ID -> autoMixes()
+                    .mapNotNull { it.toAutoItemOrNull() }
+                    .ifEmpty { listOf(autoEmptyItem("msg:empty_mixes")) }
+                MEDIA_LIB_ALBUMS_ID, MEDIA_LIB_ARTISTS_ID, MEDIA_LIB_SUBS_ID -> {
+                    if (com.music.laya.data.innertube.Innertube.cookie == null) {
+                        listOf(createLoginPromptItem())
+                    } else {
+                        val items = when (parentId) {
+                            MEDIA_LIB_ALBUMS_ID -> autoLibraryItems(parentId) { YtMusicRepository.libraryAlbums() }
+                            MEDIA_LIB_ARTISTS_ID -> autoLibraryItems(parentId) { YtMusicRepository.libraryArtists() }
+                            else -> autoLibraryItems(parentId) { YtMusicRepository.librarySubscriptions() }
+                        }
+                        items.mapNotNull { it.toAutoItemOrNull() }
+                            .ifEmpty { listOf(autoEmptyItem("msg:empty_${parentId}")) }
+                    }
+                }
+                MEDIA_SPOTIFY_ID -> {
+                    if (!spotifyConnectedForAuto()) {
+                        listOf(
+                            createInfoItem(
+                                "msg:spotify_login",
+                                getString(R.string.auto_spotify_login_title),
+                                getString(R.string.auto_spotify_login_subtitle),
+                            ),
+                        )
+                    } else {
+                        val lists = SpotifyAccount.playlists.value.ifEmpty {
+                            try {
+                                withTimeoutOrNull(4_000L) { SpotifyLibrary.playlists() } ?: emptyList()
+                            } catch (e: CancellationException) {
+                                throw e
+                            } catch (_: Exception) {
+                                emptyList()
+                            }
+                        }
+                        lists.map {
+                            createGridPlaylistItem(
+                                mediaId = SPOTIFY_ITEM_PREFIX + it.id,
+                                title = it.name,
+                                subtitle = it.owner,
+                                artworkUrl = it.imageUrl,
+                            )
+                        }.ifEmpty { listOf(autoEmptyItem("msg:empty_spotify")) }
+                    }
+                }
                 MEDIA_RECENTS_ID -> {
                     val snapshot = snapshotRecents()
                     val songs = if (snapshot.isNotEmpty()) {
@@ -9009,10 +9090,26 @@ class PlaybackService : MediaLibraryService() {
                 }
                 else -> {
                     when {
+                        parentId.startsWith(SHELF_PREFIX) -> {
+                            val key = parentId.removePrefix(SHELF_PREFIX)
+                            val feed = cachedHomeFeed() ?: snapshotHome()
+                            val shelf = feed?.shelves?.firstOrNull { shelfKey(it) == key }
+                            shelf?.items.orEmpty()
+                                .mapNotNull { it.toAutoItemOrNull() }
+                                .ifEmpty { listOf(autoEmptyItem("msg:empty_shelf")) }
+                        }
+                        parentId.startsWith(ARTIST_PREFIX) ->
+                            autoArtistItems(parentId.removePrefix(ARTIST_PREFIX))
+                                .ifEmpty { listOf(autoEmptyItem("msg:empty_artist")) }
+                        parentId.startsWith(SPOTIFY_ITEM_PREFIX) -> {
+                            val songs = autoSpotifySongs(parentId.removePrefix(SPOTIFY_ITEM_PREFIX))
+                            songs.map { it.toMediaItem() }
+                                .ifEmpty { listOf(autoEmptyItem("msg:empty_spotify_playlist")) }
+                        }
                         parentId.startsWith("playlist:") -> {
                             val playlistId = parentId.removePrefix("playlist:")
                             val songs = try {
-                                withTimeoutOrNull(2500L) {
+                                withTimeoutOrNull(AUTO_BROWSE_TIMEOUT_MS) {
                                     YtMusicRepository.browseSongs("VL$playlistId").getOrNull()?.songs
                                         ?: YtMusicRepository.browseSongs(playlistId).getOrNull()?.songs
                                 } ?: emptyList()
@@ -9022,10 +9119,15 @@ class PlaybackService : MediaLibraryService() {
                             songs.forEach { songCache[it.videoId] = it }
                             songs.map { it.toMediaItem() }
                         }
+                        parentId.startsWith("browse:") && parentId.removePrefix("browse:").startsWith("UC") ->
+                            // An artist that reached us as a plain browse id (older cards, search): an artist page
+                            // is not a song list, so browseSongs would come back empty.
+                            autoArtistItems(parentId.removePrefix("browse:"))
+                                .ifEmpty { listOf(autoEmptyItem("msg:empty_artist")) }
                         parentId.startsWith("browse:") -> {
                             val browseId = parentId.removePrefix("browse:")
                             val songs = try {
-                                withTimeoutOrNull(2500L) {
+                                withTimeoutOrNull(AUTO_BROWSE_TIMEOUT_MS) {
                                     YtMusicRepository.browseSongs(browseId).getOrNull()?.songs
                                 } ?: emptyList()
                             } catch (_: Exception) {
@@ -9077,6 +9179,12 @@ class PlaybackService : MediaLibraryService() {
                 MEDIA_LIKED_ID -> createFolderItem(MEDIA_LIKED_ID, getString(R.string.auto_liked), folderType = MediaMetadata.MEDIA_TYPE_FOLDER_PLAYLISTS)
                 MEDIA_DOWNLOADS_ID -> createFolderItem(MEDIA_DOWNLOADS_ID, getString(R.string.downloads))
                 MEDIA_LOCAL_MUSIC_ID -> createFolderItem(MEDIA_LOCAL_MUSIC_ID, getString(R.string.local_music))
+                MEDIA_HOME_ID -> createFolderItem(MEDIA_HOME_ID, getString(R.string.auto_home))
+                MEDIA_MIXES_ID -> createFolderItem(MEDIA_MIXES_ID, getString(R.string.auto_mixes), folderType = MediaMetadata.MEDIA_TYPE_FOLDER_PLAYLISTS, isGrid = true)
+                MEDIA_LIB_ALBUMS_ID -> createFolderItem(MEDIA_LIB_ALBUMS_ID, getString(R.string.auto_albums), folderType = MediaMetadata.MEDIA_TYPE_FOLDER_ALBUMS, isGrid = true)
+                MEDIA_LIB_ARTISTS_ID -> createFolderItem(MEDIA_LIB_ARTISTS_ID, getString(R.string.auto_artists), folderType = MediaMetadata.MEDIA_TYPE_FOLDER_ARTISTS, isGrid = true)
+                MEDIA_LIB_SUBS_ID -> createFolderItem(MEDIA_LIB_SUBS_ID, getString(R.string.auto_subscriptions), folderType = MediaMetadata.MEDIA_TYPE_FOLDER_ARTISTS, isGrid = true)
+                MEDIA_SPOTIFY_ID -> createFolderItem(MEDIA_SPOTIFY_ID, getString(R.string.auto_spotify), folderType = MediaMetadata.MEDIA_TYPE_FOLDER_PLAYLISTS, isGrid = true)
                 "msg:login_required" -> createLoginPromptItem()
                 else -> {
                     if (mediaId.startsWith("msg:")) {
@@ -9089,6 +9197,12 @@ class PlaybackService : MediaLibraryService() {
                         val cached = songCache[mediaId]
                         if (cached != null) {
                             cached.toMediaItem()
+                        } else if (mediaId.startsWith(ARTIST_PREFIX)) {
+                            createGridPlaylistItem(mediaId = mediaId, title = getString(R.string.auto_artists), folderType = MediaMetadata.MEDIA_TYPE_FOLDER_ARTISTS)
+                        } else if (mediaId.startsWith(SPOTIFY_ITEM_PREFIX)) {
+                            createGridPlaylistItem(mediaId = mediaId, title = getString(R.string.auto_spotify))
+                        } else if (mediaId.startsWith(SHELF_PREFIX)) {
+                            createFolderItem(mediaId, getString(R.string.auto_home))
                         } else if (mediaId.startsWith("playlist:") || mediaId.startsWith("browse:")) {
                             createGridPlaylistItem(
                                 mediaId = mediaId,
@@ -9260,7 +9374,7 @@ class PlaybackService : MediaLibraryService() {
                     id.startsWith("playlist:") -> {
                         val playlistId = id.removePrefix("playlist:")
                         val songs = try {
-                            withTimeoutOrNull(3000L) {
+                            withTimeoutOrNull(AUTO_BROWSE_TIMEOUT_MS) {
                                 YtMusicRepository.browseSongs("VL$playlistId").getOrNull()?.songs
                                     ?: YtMusicRepository.browseSongs(playlistId).getOrNull()?.songs
                             } ?: emptyList()
@@ -9280,6 +9394,17 @@ class PlaybackService : MediaLibraryService() {
                             emptyList()
                         }
                         songs.forEach { songCache[it.videoId] = it }
+                        resolved.addAll(songs.map { it.toMediaItem() })
+                    }
+                    id.startsWith(ARTIST_PREFIX) -> {
+                        val songs = withTimeoutOrNull(AUTO_BROWSE_TIMEOUT_MS) {
+                            YtMusicRepository.artistPage(id.removePrefix(ARTIST_PREFIX)).getOrNull()?.songs
+                        }.orEmpty().take(MAX_AUTO_ARTIST_SONGS)
+                        songs.forEach { songCache[it.videoId] = it }
+                        resolved.addAll(songs.map { it.toMediaItem() })
+                    }
+                    id.startsWith(SPOTIFY_ITEM_PREFIX) -> {
+                        val songs = autoSpotifySongs(id.removePrefix(SPOTIFY_ITEM_PREFIX))
                         resolved.addAll(songs.map { it.toMediaItem() })
                     }
                     id == MEDIA_ROOT_ID || id == MEDIA_RECENTS_ID -> {
@@ -9448,13 +9573,163 @@ class PlaybackService : MediaLibraryService() {
         songs.forEach { songCache[it.videoId] = it }
     }
 
-    private fun browseItemToGridItem(item: BrowseItem): MediaItem = createGridPlaylistItem(
-        mediaId = "browse:${item.browseId}",
+    private fun browseItemToGridItem(item: BrowseItem): MediaItem = browsableAutoItem(
+        browseId = item.browseId,
         title = item.title,
         subtitle = item.subtitle,
         artworkUrl = item.thumbnailUrl,
-        folderType = if (item.browseId.startsWith("MPREb_")) MediaMetadata.MEDIA_TYPE_FOLDER_ALBUMS else MediaMetadata.MEDIA_TYPE_FOLDER_PLAYLISTS,
+        isArtist = item.type == com.music.laya.data.model.BrowseType.ARTIST,
     )
+
+    // ---- Android Auto: Home shelves, mixes, library albums/artists, Spotify ------------------------
+
+    private var cachedMixes: Pair<Long, List<ShelfItem>>? = null
+    private val autoLibraryCache = java.util.concurrent.ConcurrentHashMap<String, Pair<Long, List<ShelfItem>>>()
+    private val autoSpotifyCache = java.util.concurrent.ConcurrentHashMap<String, Pair<Long, List<Song>>>()
+
+    /** A stable-enough id for a Home shelf: its index would shift whenever the feed refreshes. */
+    private fun shelfKey(shelf: com.music.laya.data.model.HomeShelf): String =
+        Integer.toHexString(shelf.title.hashCode())
+
+    /**
+     * [SpotifyAccount.connected] is only set once the phone UI has run, so a car that cold-starts the service would
+     * never see Spotify. The saved sign-in token is what the app itself treats as connected.
+     */
+    private fun spotifyConnectedForAuto(): Boolean =
+        SpotifyAccount.connected.value || com.music.laya.data.settings.AppSettings.spotifySpdcToken.value.isNotBlank()
+
+    private fun autoEmptyItem(mediaId: String): MediaItem =
+        createInfoItem(mediaId, getString(R.string.auto_empty_generic_title), getString(R.string.auto_empty_generic_subtitle))
+
+    /**
+     * A browsable card for a YouTube Music browse id, routed by what it is. Artists get their own id because an
+     * artist page is not a song list; Spotify playlists (which Home can carry) go to the Spotify loader.
+     */
+    private fun browsableAutoItem(
+        browseId: String,
+        title: String,
+        subtitle: String?,
+        artworkUrl: String?,
+        isArtist: Boolean = false,
+    ): MediaItem = when {
+        browseId.startsWith(SPOTIFY_PAGE_PREFIX) -> createGridPlaylistItem(
+            SPOTIFY_ITEM_PREFIX + browseId.removePrefix(SPOTIFY_PAGE_PREFIX), title, subtitle, artworkUrl,
+        )
+        isArtist || browseId.startsWith("UC") -> createGridPlaylistItem(
+            ARTIST_PREFIX + browseId, title, subtitle, artworkUrl, MediaMetadata.MEDIA_TYPE_FOLDER_ARTISTS,
+        )
+        browseId.startsWith("VL") -> createGridPlaylistItem(
+            "playlist:${browseId.removePrefix("VL")}", title, subtitle, artworkUrl, MediaMetadata.MEDIA_TYPE_FOLDER_PLAYLISTS,
+        )
+        browseId.startsWith("MPREb_") -> createGridPlaylistItem(
+            "browse:$browseId", title, subtitle, artworkUrl, MediaMetadata.MEDIA_TYPE_FOLDER_ALBUMS,
+        )
+        else -> createGridPlaylistItem(
+            "browse:$browseId", title, subtitle, artworkUrl, MediaMetadata.MEDIA_TYPE_FOLDER_PLAYLISTS,
+        )
+    }
+
+    /** A Home/mix/library card as something Auto can show: a playable song, or a folder of the right kind. */
+    private fun ShelfItem.toAutoItemOrNull(): MediaItem? {
+        toSongOrNull()?.let { song ->
+            songCache[song.videoId] = song
+            return song.toMediaItem()
+        }
+        val id = browseId ?: return null
+        return browsableAutoItem(id, title, subtitle.takeIf { it.isNotBlank() }, thumbnailUrl)
+    }
+
+    private suspend fun autoMixes(): List<ShelfItem> {
+        cachedMixes?.let { (at, items) -> if (items.isNotEmpty() && isFresh(at, AUTO_EXTRA_CACHE_TTL_MS)) return items }
+        val items = try {
+            withTimeoutOrNull(AUTO_BROWSE_TIMEOUT_MS) {
+                YtMusicRepository.mixedForYouKeyed().getOrNull()?.map { it.item }
+            } ?: emptyList()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            emptyList()
+        }
+        if (items.isNotEmpty()) cachedMixes = SystemClock.elapsedRealtime() to items
+        return items
+    }
+
+    /** One of the library lists (albums, artists, subscriptions), cached per signed-in account. */
+    private suspend fun autoLibraryItems(
+        kind: String,
+        load: suspend () -> Result<List<ShelfItem>>,
+    ): List<ShelfItem> {
+        val key = kind + ":" + com.music.laya.data.innertube.Innertube.cookie.hashCode()
+        autoLibraryCache[key]?.let { (at, items) -> if (items.isNotEmpty() && isFresh(at, AUTO_EXTRA_CACHE_TTL_MS)) return items }
+        val items = try {
+            withTimeoutOrNull(AUTO_BROWSE_TIMEOUT_MS) { load().getOrNull() } ?: emptyList()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            emptyList()
+        }
+        if (items.isNotEmpty()) autoLibraryCache[key] = SystemClock.elapsedRealtime() to items
+        return items
+    }
+
+    /** An artist's top songs, then their albums and singles as folders. */
+    private suspend fun autoArtistItems(browseId: String): List<MediaItem> {
+        val page = try {
+            withTimeoutOrNull(AUTO_ARTIST_TIMEOUT_MS) { YtMusicRepository.artistPage(browseId).getOrNull() }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            null
+        } ?: return emptyList()
+        val songs = page.songs.take(MAX_AUTO_ARTIST_SONGS)
+        songs.forEach { songCache[it.videoId] = it }
+        val releases = page.sections
+            .flatMap { it.items }
+            .filter { it.browseId?.startsWith("MPREb_") == true }
+            .distinctBy { it.browseId }
+        return songs.map { it.toMediaItem() } + releases.mapNotNull { it.toAutoItemOrNull() }
+    }
+
+    /**
+     * A Spotify playlist (or Liked Songs) as songs Laya can play. Laya's audio is YouTube's, so each Spotify row is
+     * matched to its YouTube Music counterpart as in the app's own Spotify page. A car can't wait for a whole
+     * playlist, so this reads what arrives in time and matches the first [MAX_AUTO_SPOTIFY_TRACKS]; rows that find no
+     * match are left out.
+     */
+    private suspend fun autoSpotifySongs(playlistId: String): List<Song> {
+        autoSpotifyCache[playlistId]?.let { (at, songs) -> if (songs.isNotEmpty() && isFresh(at, AUTO_SPOTIFY_CACHE_TTL_MS)) return songs }
+        var soFar: List<SpotifyTrack> = emptyList()
+        try {
+            withTimeoutOrNull(AUTO_BROWSE_TIMEOUT_MS) { SpotifyLibrary.tracks(playlistId) { soFar = it } }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+        }
+        val tracks = soFar.take(MAX_AUTO_SPOTIFY_TRACKS)
+        if (tracks.isEmpty()) return emptyList()
+        val matched = arrayOfNulls<Song>(tracks.size)
+        try {
+            withTimeoutOrNull(AUTO_SPOTIFY_MATCH_TIMEOUT_MS) {
+                val gate = Semaphore(AUTO_SPOTIFY_MATCH_PARALLELISM)
+                coroutineScope {
+                    tracks.forEachIndexed { index, track ->
+                        launch {
+                            gate.withPermit {
+                                matched[index] = runCatching { SpotifyImporter.matchTrack(track) }.getOrNull()
+                            }
+                        }
+                    }
+                }
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+        }
+        val songs = matched.filterNotNull().distinctBy { it.videoId }
+        songs.forEach { songCache[it.videoId] = it }
+        if (songs.isNotEmpty()) autoSpotifyCache[playlistId] = SystemClock.elapsedRealtime() to songs
+        return songs
+    }
 
     private fun createFolderItem(
         mediaId: String,
@@ -9582,6 +9857,24 @@ class PlaybackService : MediaLibraryService() {
         const val MEDIA_QUICK_PICKS_ID = "quick_picks"
         const val MEDIA_PLAYLISTS_ID = "playlists"
         const val MEDIA_MORE_ID = "more"
+        const val MEDIA_HOME_ID = "home"
+        const val MEDIA_MIXES_ID = "mixes"
+        const val MEDIA_LIB_ALBUMS_ID = "lib_albums"
+        const val MEDIA_LIB_ARTISTS_ID = "lib_artists"
+        const val MEDIA_LIB_SUBS_ID = "lib_subs"
+        const val MEDIA_SPOTIFY_ID = "spotify"
+        const val SHELF_PREFIX = "shelf:"
+        const val ARTIST_PREFIX = "artist:"
+        const val SPOTIFY_ITEM_PREFIX = "sp:"
+        const val MAX_AUTO_HOME_SHELVES = 20
+        const val MAX_AUTO_ARTIST_SONGS = 25
+        const val MAX_AUTO_SPOTIFY_TRACKS = 40
+        const val AUTO_BROWSE_TIMEOUT_MS = 4_500L
+        const val AUTO_ARTIST_TIMEOUT_MS = 6_000L
+        const val AUTO_SPOTIFY_MATCH_TIMEOUT_MS = 7_000L
+        const val AUTO_SPOTIFY_MATCH_PARALLELISM = 6
+        const val AUTO_EXTRA_CACHE_TTL_MS = 120_000L
+        const val AUTO_SPOTIFY_CACHE_TTL_MS = 300_000L
         const val MEDIA_LIKED_ID = "liked"
         /** See [scheduleForeignCachePurge]: comfortably past the longest crossfade. */
         const val FOREIGN_CACHE_PURGE_DELAY_MS = 30_000L
