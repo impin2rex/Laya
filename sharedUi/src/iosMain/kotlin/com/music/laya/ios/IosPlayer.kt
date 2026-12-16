@@ -1448,19 +1448,31 @@ class IosPlayer(private val engine: AudioEngine, private val scope: CoroutineSco
         // Android's PlaybackFallback: a source that failed after being picked is not asked again, YouTube plays instead.
         if (!offSite.remove(failed.videoId)) return recover(failed, "$message ($httpStatus)", httpStatus)
         val via = NerdStats.exactSourceFor(failed.videoId) ?: "source"
-        TrackLog.w("Laya", "$via failed to play: $message ($httpStatus), falling back to YouTube", about = failed.videoId)
+        // The failed source is not asked again for this track, so the next-ranked one (JioSaavn, say) gets its turn,
+        // and YouTube when none is left. Without this every retry substituted the same broken copy again.
+        val failedSource = playingOpened?.takeIf { it.first == failed.videoId }?.second?.sourceConfigId
+        failedSource?.let { SourceResolver.notePlaybackFailed(TrackMatcher.targetOf(failed), it) }
+        TrackLog.w("Laya", "$via failed to play: $message ($httpStatus), trying the next source", about = failed.videoId)
         NerdStats.clearDeclared(failed.videoId)
         val at = position.positionMs
         upgradeJob?.cancel()
         startJob = scope.launch {
             runCatching {
-                val id = withContext(ioDispatcher) { youtubeSeedFor(failed) } ?: error("no YouTube match for ${failed.title}")
-                val o = withContext(ioDispatcher) { youtube(id) }
+                val o = withContext(ioDispatcher) {
+                    // A downloaded copy, or a source that can't be named, has nothing to skip: straight to YouTube.
+                    (if (failedSource != null) runCatching { open(failed, patient = false) }.getOrNull() else null)
+                        ?: youtube(youtubeSeedFor(failed) ?: error("no YouTube match for ${failed.title}"))
+                }
                 if (song?.videoId != failed.videoId) return@launch
                 hand(failed, o, next = false)
                 if (at > 0) engine.seekTo(at)
+                watchUpgrade(failed, o)
                 preResolveNext()
-            }.onFailure { isLoading = false; println("IosPlayer: YouTube fallback failed: ${it.message ?: it}") }
+            }.onFailure {
+                if (it is kotlinx.coroutines.CancellationException) return@onFailure
+                isLoading = false
+                println("IosPlayer: fallback after a failed source failed: ${it.message ?: it}")
+            }
         }
     }
 
