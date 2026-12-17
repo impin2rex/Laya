@@ -914,7 +914,7 @@ fun LayaDesktopApp() {
             DesktopPlayerHost.showMessage(
                 DesktopStrings.format(
                     "lossless_verify_expired_notice", provider.label,
-                    fallback = "${provider.label} verification expired. Turn it on again in Sources to keep lossless.",
+                    fallback = "${provider.label} needs verifying again. Turn it on again in Sources to keep lossless.",
                 ),
             )
         }

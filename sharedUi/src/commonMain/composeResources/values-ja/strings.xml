@@ -753,7 +753,7 @@
     <string name="lossless_verify_title">%1$sを確認</string>
     <string name="lossless_verify_failed">確認に失敗しました</string>
     <string name="lossless_verify_unreachable">確認サービスに接続できません</string>
-    <string name="lossless_verify_expired_notice">%1$sの確認の有効期限が切れました。ロスレスを続けるには、ソースで再度オンにしてください。</string>
+    <string name="lossless_verify_expired_notice">%1$sの再確認が必要です。ロスレスを続けるには、ソースで再度オンにしてください。</string>
     <string name="lossless_verify_expired">確認の有効期限切れ · もう一度オンにしてください</string>
     <string name="lossless_verified_until">確認済み · %1$sまで</string>
     <string name="add_to_queue">再生キューに追加</string>
