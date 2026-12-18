@@ -403,6 +403,13 @@ internal object DesktopSourceRegistry {
                 "  asking for: " + DesktopTrackMatcher.queries(song).joinToString(" | ").ifBlank { "(nothing)" },
             )
         }
+        val startedAt = System.currentTimeMillis()
+        // Lossless asked for and a source that can serve it ranked above YouTube: the race holds
+        // the first note up to [LOSSLESS_HEAD_START_MS] for the FLAC, so it plays from 0:00 instead
+        // of swapping in mid-song (how Muzo starts on lossless).
+        val headStart = ceiling(quality) == DesktopAudioQuality.LOSSLESS &&
+            higher.any { it.config.kind != DesktopSourceKind.JIOSAAVN }
+        fun headStartLeft() = if (headStart) LOSSLESS_HEAD_START_MS - (System.currentTimeMillis() - startedAt) else 0L
         val lookup = scope.async {
             withTimeoutOrNull(SUBSTITUTE_TIMEOUT_MS) { firstSubstitute(higher, song, quality) }
         }
@@ -410,8 +417,15 @@ internal object DesktopSourceRegistry {
 
         val quick: DesktopStream? = select {
             lookup.onAwait { it }
-            // A YouTube leg that finished without a URL has not won anything.
-            fallback.onAwait { stream -> if (stream != null) null else lookup.await() }
+            // A YouTube leg that finished without a URL has not won anything; one that did is held
+            // for the rest of the head start.
+            fallback.onAwait { stream ->
+                when {
+                    stream == null -> lookup.await()
+                    headStartLeft() > 0 -> withTimeoutOrNull(headStartLeft()) { lookup.await() }
+                    else -> null
+                }
+            }
         }
 
         if (quick != null) {
@@ -421,7 +435,14 @@ internal object DesktopSourceRegistry {
                     " at ${quick.format.summary.ifBlank { "an unstated format" }}",
             )
             // Winning the race is not the same as being the best copy.
-            return@runCatching DesktopLiveResolution(quick, betterThan(quick, higher, song, quality))
+            val chase = betterThan(quick, higher, song, quality)
+            val left = headStartLeft()
+            val early = if (chase != null && left > 0) withTimeoutOrNull(left) { chase.await() } else null
+            if (early != null && (early.format.isLossless || early.format.isDolbyAtmos)) {
+                DesktopTrackLog.log("'${song.title}' starts on ${sourceNameFor(early)} at ${early.format.summary} inside the lossless head start")
+                return@runCatching DesktopLiveResolution(early)
+            }
+            return@runCatching DesktopLiveResolution(quick, chase)
         }
 
         val youtubeStream = fallback.await()
@@ -814,6 +835,9 @@ internal object DesktopSourceRegistry {
 
     /** How long the live path waits on the sources before starting on whatever YouTube has. */
     private const val SUBSTITUTE_TIMEOUT_MS = 20_000L
+
+    /** How long the live race holds the first note for a lossless answer; see [resolveLive]. */
+    private const val LOSSLESS_HEAD_START_MS = 4_000L
     /** How long a Direct Source Stream start waits for the sources before falling back to YouTube. */
     private const val DIRECT_LOOKUP_TIMEOUT_MS = 15_000L
     private const val DIRECT_MISS_KEPT_MS = 30 * 60_000L

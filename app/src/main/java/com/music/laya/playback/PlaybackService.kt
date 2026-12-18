@@ -5265,11 +5265,12 @@ class PlaybackService : MediaLibraryService() {
             }
         }
         val warmedThrough: Long?
+        val pace = AuditionPace()
         try {
             warmedThrough = withTimeoutOrNull(UPGRADE_AUDITION_MS) {
                 while (true) {
                     val verdict = withContext(Dispatchers.Main) {
-                        auditionVerdict(audition, at.duration, stream, meter.bytes.get())
+                        auditionVerdict(audition, at.duration, stream, meter.bytes.get(), pace)
                     }
                     when (verdict) {
                         is Audition.Ready -> return@withTimeoutOrNull verdict.bufferedTo
@@ -5361,6 +5362,7 @@ class PlaybackService : MediaLibraryService() {
         previousDuration: Long,
         stream: SourceStream,
         bytesLoaded: Long,
+        pace: AuditionPace,
     ): Audition {
         audition.playerError?.let {
             return Audition.Rejected("stream refused (${it.errorCodeName}) opening ${stream.format.summary}")
@@ -5418,6 +5420,20 @@ class PlaybackService : MediaLibraryService() {
             // Measured: "buffered through 23466ms" with 2.7kB actually cached, and the swap then looped.
             if (bytesLoaded < MIN_PROVEN_LOAD_BYTES) return Audition.Waiting
             return Audition.Ready(buffered)
+        }
+        // The full lead not reached yet: a download proven to outrun playback
+        // needs only a cushion, and one proven to fall behind is dropped now
+        // rather than at the ceiling — see [AuditionPace].
+        when (val verdict = pace.sample(SystemClock.elapsedRealtime(), buffered, bytesLoaded)) {
+            is AuditionPace.Verdict.TooSlow -> return Audition.Rejected(
+                "server too slow for ${stream.format.summary} " +
+                    "(${"%.1f".format(verdict.ratio)}× real time)",
+            )
+            AuditionPace.Verdict.KeepsUp -> {
+                val cushioned = buffered >= (player?.currentPosition ?: 0L) + UPGRADE_CUSHION_MS
+                if (cushioned && bytesLoaded >= MIN_PROVEN_LOAD_BYTES) return Audition.Ready(buffered)
+            }
+            AuditionPace.Verdict.Measuring -> Unit
         }
         return Audition.Waiting
     }
@@ -5632,6 +5648,18 @@ class PlaybackService : MediaLibraryService() {
      * break in the audio, in exchange for the listener hearing something now
      * rather than waiting in silence for the good copy.
      */
+    /**
+     * What [lookup] finds inside the rest of the lossless head start, or null
+     * to start on YouTube now. Waits only when lossless is asked for and a
+     * source that can serve it is ranked above YouTube.
+     */
+    private suspend fun losslessHeadStart(lookup: Deferred<SourceStream?>, startedAt: Long): SourceStream? {
+        if (!SourceResolver.losslessHeadStartApplies()) return null
+        val left = SourceResolver.LOSSLESS_HEAD_START_MS - (SystemClock.elapsedRealtime() - startedAt)
+        if (left <= 0) return null
+        return withTimeoutOrNull(left) { lookup.await() }
+    }
+
     private suspend fun resolveWithModulePriority(
         videoId: String,
         target: TrackMatcher.Target,
@@ -5658,6 +5686,7 @@ class PlaybackService : MediaLibraryService() {
         // [SourceResolver.bestAcross]. Handed to [QualityUpgrade] so the FLAC
         // swaps in the moment it lands, with no wait before the first note.
         val late = CompletableDeferred<SourceStream?>()
+        val startedAt = SystemClock.elapsedRealtime()
         val lookup = scope.async(Dispatchers.IO + TrackLog.about(videoId)) {
             withTimeoutOrNull(SUBSTITUTE_TIMEOUT_MS) { SourceResolver.substituteForYouTube(target, late) }
         }
@@ -5686,7 +5715,14 @@ class PlaybackService : MediaLibraryService() {
             // with it while a module lookup that was about to succeed was still
             // running. Exactly the case in the report — an age-gated track that
             // YouTube would never serve and a catalogue that had it all along.
-            fallback.onAwait { resolved -> if (resolved.isSuccess) null else lookup.await() }
+            //
+            // A YouTube URL that won is held for the lossless head start: a
+            // cached one answers in milliseconds and would otherwise always
+            // beat the FLAC, which then has to swap in mid-song — see
+            // [SourceResolver.LOSSLESS_HEAD_START_MS].
+            fallback.onAwait { resolved ->
+                if (resolved.isSuccess) losslessHeadStart(lookup, startedAt) else lookup.await()
+            }
         }
 
         // A manifest cannot be substituted here, however good it is. This
@@ -9795,6 +9831,14 @@ class PlaybackService : MediaLibraryService() {
          * more than either.
          */
         const val UPGRADE_PREBUFFER_MS = 12_000L
+
+        /**
+         * The lead an upgrade needs instead of [UPGRADE_PREBUFFER_MS] once its
+         * download is proven to outrun playback ([AuditionPace.KEEP_UP]): the
+         * real player keeps pulling ahead from there, so this only has to
+         * cover the swap itself.
+         */
+        const val UPGRADE_CUSHION_MS = 4_000L
 
         /**
          * How much of the upgraded file's opening is fetched before the

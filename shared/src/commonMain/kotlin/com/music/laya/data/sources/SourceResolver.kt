@@ -21,6 +21,7 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.selects.select
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.time.TimeSource
 
 /**
  * Turns a queued track into an openable stream, using whichever source can
@@ -190,6 +191,7 @@ object SourceResolver {
             emptyList()
         }
 
+        val startedAt = TimeSource.Monotonic.markNow()
         if (pinned != null) {
             val own = attempt(pinned) {
                 if (picked) {
@@ -203,7 +205,19 @@ object SourceResolver {
                     if (upgrades.isEmpty() || own.format.isLossless == true || own.format.isDolbyAtmos) {
                         late.complete(null)
                     } else {
-                        searchLossless(upgrades, target, request, late)
+                        // Same head start as [bestAcross]: a FLAC from a source
+                        // ranked above the pinned one, found quickly, plays from
+                        // the first note instead of swapping in mid-song.
+                        val found = CompletableDeferred<SourceStream?>()
+                        searchLossless(upgrades, target, request, found)
+                        val left = LOSSLESS_HEAD_START_MS - startedAt.elapsedNow().inWholeMilliseconds
+                        val early = if (left > 0) withTimeoutOrNull(left) { found.await() } else null
+                        if (early != null) {
+                            late.complete(null)
+                            return early
+                        }
+                        CoroutineScope(ioDispatcher).launch { late.complete(runCatching { found.await() }.getOrNull()) }
+                        late.invokeOnCompletion { found.cancel() }
                     }
                 }
                 return own.copy(sourceConfigId = pinned.configId)
@@ -1030,6 +1044,7 @@ object SourceResolver {
             .toMutableList()
         var best: Pair<MusicSource, SourceStream>? = null
         var handedOff = false
+        val startedAt = TimeSource.Monotonic.markNow()
         try {
             while (running.isNotEmpty()) {
                 val first = select {
@@ -1052,7 +1067,25 @@ object SourceResolver {
                 // playing, and its caller explicitly requested every source's
                 // patient result. Let every source finish so a fast lower tier
                 // cannot cancel a later, better rendition.
-                if (best != null && !waitForAll) break
+                val lossy = best
+                if (lossy != null && !waitForAll) {
+                    // The live race only ([late] marks it): a lossy settle-for
+                    // in hand while a lossless source is still searching gets
+                    // held for what is left of [LOSSLESS_HEAD_START_MS]. A FLAC
+                    // landing inside that window plays from the first note;
+                    // one landing after it is the mid-song swap, which has to
+                    // buffer ahead of a moving playhead over a slow hi-res
+                    // server and too often gives up ("did not buffer within
+                    // 25s"). This is how Muzo starts on lossless at 0:00.
+                    val left = LOSSLESS_HEAD_START_MS - startedAt.elapsedNow().inWholeMilliseconds
+                    if (late != null && lossy.second.belowRequest && left > 0 && running.isNotEmpty() &&
+                        sources.any { it.kind.canServeLossless && it !== lossy.first }
+                    ) {
+                        val lossless = withTimeoutOrNull(left) { firstLossless(running, accept) }
+                        if (lossless != null) best = lossless
+                    }
+                    break
+                }
             }
             // Sound starts on the settle-for (JioSaavn's 320 while lossless was
             // asked for) without waiting, but the sources still searching are
@@ -1064,7 +1097,7 @@ object SourceResolver {
                 late.invokeOnCompletion { searches.cancel() }
                 // runCatching: [late] must complete whatever happens, or a caller
                 // awaiting it would wait forever.
-                scope.launch { late.complete(runCatching { firstLossless(running, accept) }.getOrNull()) }
+                scope.launch { late.complete(runCatching { firstLossless(running, accept)?.second }.getOrNull()) }
             }
         } finally {
             if (!handedOff) {
@@ -1083,15 +1116,15 @@ object SourceResolver {
     private suspend fun firstLossless(
         running: MutableList<Deferred<Pair<MusicSource, SourceStream?>>>,
         accept: suspend (MusicSource, SourceStream) -> Boolean,
-    ): SourceStream? {
+    ): Pair<MusicSource, SourceStream>? {
         while (running.isNotEmpty()) {
             val done = select { running.forEach { candidate -> candidate.onAwait { candidate } } }
             running -= done
             val (source, stream) = done.await()
             if (stream == null || !accept(source, stream)) continue
             if (stream.format.isLossless == true || stream.format.isDolbyAtmos) {
-                TrackLog.d(TAG, "late lossless: ${source.displayName} at ${stream.format.summary}")
-                return stream
+                TrackLog.d(TAG, "lossless: ${source.displayName} at ${stream.format.summary}")
+                return source to stream
             }
         }
         return null
@@ -1445,6 +1478,18 @@ object SourceResolver {
 
     /** A keyed addon's copy of a video may run this far from it and still be the same cut. */
     private const val KEYED_DRIFT_SEC = 5
+
+    /**
+     * How long the live race holds back the first note for a lossless answer
+     * when lossless was asked for and a lossless-capable source is still
+     * searching. Measured module searches ran 1.3–5.4s; past this the track
+     * starts on what is in hand and the FLAC swaps in later as before.
+     */
+    const val LOSSLESS_HEAD_START_MS = 4_000L
+
+    /** Whether a live resolve should give lossless sources [LOSSLESS_HEAD_START_MS] before YouTube plays. */
+    fun losslessHeadStartApplies(): Boolean =
+        requestForNow() is StreamRequest.Lossless && directSources().any { it.kind.canServeLossless }
 
     /** How long a direct lookup waits on higher-ranked sources; inside the phone's 15s wait. */
     private const val DIRECT_BUDGET_MS = 12_000L

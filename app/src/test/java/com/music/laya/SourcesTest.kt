@@ -1275,6 +1275,24 @@ class SourcesTest {
     }
 
     /**
+     * The lossless head start: an addon that can serve FLAC and answers inside
+     * [SourceResolver.LOSSLESS_HEAD_START_MS] starts the track itself, instead
+     * of JioSaavn's quicker 320 starting it and the FLAC swapping in mid-song.
+     */
+    @Test
+    fun `waits the head start for a lossless addon before settling for lossy`() = runBlocking {
+        val addon = FakeSource("HiRes", answerAfterMs = 300, format = StreamFormat("flac"), kind = SourceKind.ADDON)
+        val quick = FakeSource("JioSaavn", answerAfterMs = 5, format = StreamFormat("mp4", kbps = 320))
+        val late = kotlinx.coroutines.CompletableDeferred<SourceStream?>()
+        val (source, stream) = SourceResolver.bestAcross(
+            listOf(addon, quick), raceTarget(), StreamRequest.Lossless, late = late,
+        )!!
+        assertEquals("HiRes", source.displayName)
+        assertEquals(true, stream.format.isLossless)
+        assertNull(late.await())
+    }
+
+    /**
      * Answers that arrive together are still ranked. Racing gives up ordering
      * between a fast source and a slow one; it does not give up ordering
      * between two that answered at the same moment.
