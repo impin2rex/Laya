@@ -341,6 +341,7 @@ import com.music.laya.ui.screens.liveLibraryShelf
 import com.music.laya.sharedui.resources.Res as SharedRes
 import com.music.laya.sharedui.resources.ic_youtube_music
 import com.music.laya.sharedui.resources.spotify_logo
+import com.music.laya.data.model.withFeedAhead
 import com.music.laya.data.model.withoutRepeatsOf
 import com.music.laya.data.settings.AutomixPerformanceMode
 import com.music.laya.data.settings.LastPlayerScreen
@@ -665,6 +666,8 @@ fun LayaDesktopApp() {
     /** Opens a song's menu at the pointer; set by the pages' menu host once it is in place. */
     var pageMenu by remember { mutableStateOf<(Song) -> Unit>({}) }
     val homeSeenTitles = remember { HashSet<String>() }
+    /** The supplementary feeds' shelf titles, which Home's own feed is laid in ahead of. */
+    val homeSupplementTitles = remember { HashSet<String>() }
     var homeGeneration by remember { mutableStateOf(0) }
     var homeIdentity by remember { mutableStateOf<String?>(null) }
     var exploreState by remember { mutableStateOf<UiState<List<MoodGenreSection>>>(UiState.Loading) }
@@ -3059,7 +3062,16 @@ fun LayaDesktopApp() {
      * that repeats one's releases — the phone's `publishHomeShelves`. Recently Played is
      * [prepend]ed and replaces any stale copy the core feed carried.
      */
-    fun publishHomeShelves(shelves: List<HomeShelf>, prepend: Boolean = false) {
+    /**
+     * @param feed Home's own feed, laid in ahead of the supplementary feeds' shelves whichever came
+     *   first, so its sections (Listen again among them) are not pushed below them (#104).
+     */
+    fun publishHomeShelves(
+        shelves: List<HomeShelf>,
+        prepend: Boolean = false,
+        feed: Boolean = false,
+        supplement: Boolean = false,
+    ) {
         val existing = (homeState as? UiState.Success)?.data.orEmpty()
         if (prepend) {
             val replacing = shelves.map { it.title.lowercase() }.toSet()
@@ -3069,7 +3081,11 @@ fun LayaDesktopApp() {
         }
         val added = shelves.withoutRepeatsOf(existing)
             .filter { it.items.isNotEmpty() && homeSeenTitles.add(it.title.lowercase()) }
-        if (added.isNotEmpty()) homeState = UiState.Success(existing + added)
+        if (supplement) added.mapTo(homeSupplementTitles) { it.title.lowercase() }
+        if (added.isEmpty()) return
+        homeState = UiState.Success(
+            if (feed) existing.withFeedAhead(added, homeSupplementTitles) else existing + added,
+        )
     }
 
     /**
@@ -3088,6 +3104,7 @@ fun LayaDesktopApp() {
         homeState = UiState.Loading
         homeContinuation = null
         homeSeenTitles.clear()
+        homeSupplementTitles.clear()
         homeLoadingMore = false
         homeRecentsLoading = signedIn
         scope.launch {
@@ -3095,8 +3112,13 @@ fun LayaDesktopApp() {
                 DesktopSearchClient.home().fold(
                     onSuccess = { feed ->
                         if (generation != homeGeneration) return@fold
-                        homeContinuation = feed.continuation
-                        publishHomeShelves(feed.shelves)
+                        publishHomeShelves(feed.shelves, feed = true)
+                        // The second page at once, not on scroll: YouTube often keeps "Listen
+                        // again" (the Replay Mix) there (#104). The scroll token waits for it.
+                        val second = feed.continuation?.let { DesktopSearchClient.moreHome(it).getOrNull() }
+                        if (generation != homeGeneration) return@fold
+                        second?.let { publishHomeShelves(it.shelves, feed = true) }
+                        homeContinuation = if (second != null) second.continuation else feed.continuation
                     },
                     onFailure = {
                         if (generation == homeGeneration && homeState !is UiState.Success) {
@@ -3119,7 +3141,7 @@ fun LayaDesktopApp() {
             DesktopSearchClient.HOME_SUPPLEMENT_BROWSE_IDS.forEach { browseId ->
                 launch {
                     DesktopSearchClient.homeSupplement(browseId).onSuccess { shelves ->
-                        if (generation == homeGeneration) publishHomeShelves(shelves)
+                        if (generation == homeGeneration) publishHomeShelves(shelves, supplement = true)
                     }
                 }
             }

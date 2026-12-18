@@ -47,6 +47,7 @@ import com.music.laya.data.model.AccountChannel
 import com.music.laya.data.model.BrowseType
 import com.music.laya.data.model.DetailPage
 import com.music.laya.data.model.HomeShelf
+import com.music.laya.data.model.withFeedAhead
 import com.music.laya.data.model.withoutRepeatsOf
 import com.music.laya.data.model.LibraryPage
 import com.music.laya.data.model.LibraryState
@@ -175,6 +176,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Titles already on screen, so a later page can't repeat a shelf. */
     private val homeSeenTitles = mutableSetOf<String>()
+    /** Titles of the supplementary feeds' shelves on the page, which Home's own feed goes ahead of. */
+    private val homeSupplementTitles = mutableSetOf<String>()
 
     private val _homeLoadingMore = MutableStateFlow(false)
 
@@ -1908,6 +1911,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         _home.value = UiState.Loading
         homeContinuation = null
         homeSeenTitles.clear()
+        homeSupplementTitles.clear()
         _homeLoadingMore.value = false
         _homeRecentlyPlayedLoading.value = _signedIn.value
         // The core feed plus one browse per supplement. Recently played is left
@@ -1920,9 +1924,16 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                     YtMusicRepository.home()
                         .onSuccess { feed ->
                             if (!isCurrentHomeLoad(identity, generation)) return@onSuccess
-                            homeContinuation = feed.continuation
                             _homeChips.value = feed.chips
-                            publishHomeShelves(feed.shelves)
+                            publishHomeShelves(feed.shelves, feed = true)
+                            // The feed's second page, asked for at once rather than on scroll:
+                            // YouTube often keeps "Listen again" (the Replay Mix) and "Forgotten
+                            // favorites" there (#104). The scroll token is held back meanwhile so
+                            // the same page is not asked for twice.
+                            val second = feed.continuation?.let { YtMusicRepository.moreHome(it).getOrNull() }
+                            if (!isCurrentHomeLoad(identity, generation)) return@onSuccess
+                            second?.let { publishHomeShelves(it.shelves, feed = true) }
+                            homeContinuation = if (second != null) second.continuation else feed.continuation
                         }
                         .onFailure { failure ->
                             if (isCurrentHomeLoad(identity, generation) && _home.value !is UiState.Success) {
@@ -1951,7 +1962,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 launch {
                     try {
                         YtMusicRepository.homeSupplement(browseId).onSuccess { shelves ->
-                            if (isCurrentHomeLoad(identity, generation)) publishHomeShelves(shelves)
+                            if (isCurrentHomeLoad(identity, generation)) publishHomeShelves(shelves, supplement = true)
                         }
                     } finally {
                         homeShelfRequestSettled(identity, generation)
@@ -1973,7 +1984,17 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private fun isCurrentHomeLoad(identity: String?, generation: Long) =
         identity == listenerKey() && generation == homeLoadGeneration.get()
 
-    private fun publishHomeShelves(shelves: List<HomeShelf>, prepend: Boolean = false) {
+    /**
+     * @param feed Home's own feed: laid in ahead of the supplementary feeds' shelves, whichever
+     *   arrived first, so its sections (Listen again among them) are not pushed below them.
+     * @param supplement one of [YtMusicRepository.HOME_SUPPLEMENT_BROWSE_IDS]' shelves.
+     */
+    private fun publishHomeShelves(
+        shelves: List<HomeShelf>,
+        prepend: Boolean = false,
+        feed: Boolean = false,
+        supplement: Boolean = false,
+    ) {
         val existing = (_home.value as? UiState.Success)?.data.orEmpty()
         if (prepend) {
             // YouTube's core home can also contain a stale "Recently played"
@@ -1987,7 +2008,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         }
         val added = shelves.withoutRepeatsOf(existing)
             .filter { homeSeenTitles.add(it.title.lowercase(Locale.ROOT)) }
-        if (added.isNotEmpty()) _home.value = UiState.Success(existing + added)
+        if (supplement) added.mapTo(homeSupplementTitles) { it.title.lowercase(Locale.ROOT) }
+        if (added.isEmpty()) return
+        _home.value = UiState.Success(
+            if (feed) existing.withFeedAhead(added, homeSupplementTitles) else existing + added,
+        )
     }
 
     /** Refreshes the core feed without blanking the current Play page first. */
@@ -1995,12 +2020,18 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         val recent = if (_signedIn.value) async { YtMusicRepository.homeRecentlyPlayed() } else null
         YtMusicRepository.home().onSuccess { feed ->
             if (identity != listenerKey()) return@onSuccess
-            homeContinuation = feed.continuation
+            homeContinuation = null
             _homeChips.value = feed.chips
             homeSeenTitles.clear()
+            homeSupplementTitles.clear()
             val shelves = feed.shelves.withoutRepeatsOf(emptyList())
                 .filter { homeSeenTitles.add(it.title.lowercase(Locale.ROOT)) }
             if (shelves.isNotEmpty()) _home.value = UiState.Success(shelves)
+            // As on a first load, the second page comes with it (#104).
+            val second = feed.continuation?.let { YtMusicRepository.moreHome(it).getOrNull() }
+            if (identity != listenerKey()) return@onSuccess
+            second?.let { publishHomeShelves(it.shelves) }
+            homeContinuation = if (second != null) second.continuation else feed.continuation
         }
         recent?.await()?.onSuccess { shelf ->
             if (identity == listenerKey()) shelf?.let { publishHomeShelves(listOf(it), prepend = true) }

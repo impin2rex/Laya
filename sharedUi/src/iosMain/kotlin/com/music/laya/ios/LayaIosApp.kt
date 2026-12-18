@@ -168,6 +168,7 @@ import androidx.compose.runtime.key
 import com.music.laya.data.model.BrowseType
 import com.music.laya.data.model.DetailPage
 import com.music.laya.data.model.MoodGenre
+import com.music.laya.data.model.withFeedAhead
 import com.music.laya.data.model.withoutRepeatsOf
 import com.music.laya.data.settings.AppSettings
 import com.music.laya.data.settings.MusicVideoChoice
@@ -362,6 +363,8 @@ fun LayaIosApp(engine: AudioEngine, onStatusBarLight: (Boolean) -> Unit = {}) {
     // Mirrors MainViewModel: core feed + supplements + signed-in Recents load in parallel and publish as they land.
     val homeShelves = remember { mutableListOf<HomeShelf>() }
     val homeSeen = remember { mutableSetOf<String>() }
+    // The supplementary feeds' shelf titles: Home's own feed is laid in ahead of them (#104).
+    val homeSupplements = remember { mutableSetOf<String>() }
     var homeContinuation by remember { mutableStateOf<String?>(null) }
     var homePaging by remember { mutableStateOf(false) }
     var homePending by remember { mutableIntStateOf(0) }
@@ -371,7 +374,7 @@ fun LayaIosApp(engine: AudioEngine, onStatusBarLight: (Boolean) -> Unit = {}) {
     var homeChip by remember { mutableStateOf<MoodGenre?>(null) }
     var homeChipShelves by remember { mutableStateOf<UiState<List<HomeShelf>>>(UiState.Loading) }
     var homeChipJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
-    fun publishHome(shelves: List<HomeShelf>, prepend: Boolean = false) {
+    fun publishHome(shelves: List<HomeShelf>, prepend: Boolean = false, feed: Boolean = false, supplement: Boolean = false) {
         if (prepend) {
             val titles = shelves.map { it.title.lowercase() }.toSet()
             homeSeen += titles
@@ -379,18 +382,28 @@ fun LayaIosApp(engine: AudioEngine, onStatusBarLight: (Boolean) -> Unit = {}) {
             homeShelves.addAll(0, shelves)
         } else {
             val added = shelves.withoutRepeatsOf(homeShelves).filter { homeSeen.add(it.title.lowercase()) }
+            if (supplement) added.mapTo(homeSupplements) { it.title.lowercase() }
             if (added.isEmpty()) return
-            homeShelves += added
+            val arranged = if (feed) homeShelves.withFeedAhead(added, homeSupplements) else homeShelves + added
+            homeShelves.clear()
+            homeShelves += arranged
         }
         home = UiState.Success(homeShelves.toList())
     }
     suspend fun loadHome() = coroutineScope {
-        homeShelves.clear(); homeSeen.clear(); homeContinuation = null; homePaging = false
+        homeShelves.clear(); homeSeen.clear(); homeSupplements.clear(); homeContinuation = null; homePaging = false
         recentsLoading = signedIn
         homePending = 1 + YtMusicRepository.HOME_SUPPLEMENT_BROWSE_IDS.size
         launch {
             YtMusicRepository.home()
-                .onSuccess { homeContinuation = it.continuation; homeChips = it.chips; publishHome(it.shelves) }
+                .onSuccess { first ->
+                    homeChips = first.chips
+                    publishHome(first.shelves, feed = true)
+                    // The second page at once, not on scroll: "Listen again" often lives there (#104).
+                    val second = first.continuation?.let { YtMusicRepository.moreHome(it).getOrNull() }
+                    second?.let { publishHome(it.shelves, feed = true) }
+                    homeContinuation = if (second != null) second.continuation else first.continuation
+                }
                 .onFailure { if (home !is UiState.Success) home = UiState.Error(friendly(it)) }
             homePending--
         }
@@ -400,7 +413,7 @@ fun LayaIosApp(engine: AudioEngine, onStatusBarLight: (Boolean) -> Unit = {}) {
         }
         YtMusicRepository.HOME_SUPPLEMENT_BROWSE_IDS.forEach { id ->
             launch {
-                YtMusicRepository.homeSupplement(id).onSuccess { publishHome(it) }
+                YtMusicRepository.homeSupplement(id).onSuccess { publishHome(it, supplement = true) }
                 homePending--
             }
         }

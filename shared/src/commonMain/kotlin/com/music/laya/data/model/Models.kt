@@ -518,6 +518,16 @@ fun List<HomeShelf>.withoutRepeatsOf(existing: List<HomeShelf>): List<HomeShelf>
     }
 }
 
+/**
+ * [added] laid in ahead of the first shelf here whose lowercased title is in [supplements]: Home's
+ * own feed above the supplementary browse feeds, whichever request answered first. Appended when
+ * no supplement is on the page yet.
+ */
+fun List<HomeShelf>.withFeedAhead(added: List<HomeShelf>, supplements: Set<String>): List<HomeShelf> {
+    val at = indexOfFirst { it.title.lowercase() in supplements }.takeIf { it >= 0 } ?: size
+    return take(at) + added + drop(at)
+}
+
 /** Share of the smaller shelf's items both must hold for one to count as a repeat of the other. */
 private const val REPEAT_SHELF_SHARE = 0.6
 
