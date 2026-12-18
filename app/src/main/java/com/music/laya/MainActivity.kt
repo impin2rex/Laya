@@ -99,6 +99,7 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -679,7 +680,11 @@ private fun LayaApp(
     var confirmJioSaavn by remember { mutableStateOf(false) }
     var editingPartyServer by remember { mutableStateOf(false) }
     var editingSignatureApi by remember { mutableStateOf(false) }
-    var detailActiveShelf by remember { mutableStateOf<HomeShelf?>(null) }
+    // Each release page's open "Show all" shelf, by browse id: an album opened
+    // from an artist's shelf grid sits over the artist page, and Back has to
+    // find that grid still open (issue #106). One shared value was cleared on
+    // every page change, which closed the grid and lost its scroll with it.
+    val detailActiveShelves = remember { mutableStateMapOf<String, HomeShelf>() }
     var librarySortMenuOpen by remember { mutableStateOf(false) }
     var showAppLanguage by remember { mutableStateOf(false) }
     var showTranslationLanguage by remember { mutableStateOf(false) }
@@ -827,6 +832,9 @@ private fun LayaApp(
     val topDetail = detailStack.lastOrNull()
     /** The release page on screen, or null when a route or a tab is. */
     val detail = topDetail?.takeIf { visibleEntry == null }
+    /** The "Show all" shelf open on the release page on screen. */
+    val detailActiveShelf = detail?.browseId?.let { detailActiveShelves[it] }
+    fun closeDetailShelf() { detail?.browseId?.let(detailActiveShelves::remove) }
     // The reorder list lives on its playlist's page; leaving that page by any
     // route — Back, a tab, another page over it — puts the list away with it.
     LaunchedEffect(detail?.browseId) {
@@ -974,7 +982,6 @@ private fun LayaApp(
         playlists + spotifyPlaylists.filter(SpotifyAccount::owns).map { it.asUserPlaylist() }
     }
 
-    LaunchedEffect(topDetail?.browseId) { detailActiveShelf = null }
 
     // The Downloads page is a snapshot of the folder, taken when it was opened.
     // Saving a track or deleting one while it is on screen changes what belongs
@@ -1294,6 +1301,7 @@ private fun LayaApp(
         val open = detailStack.mapTo(HashSet()) { it.browseId }
         detailListStates.keys.retainAll(open)
         localFolderStates.keys.retainAll(open)
+        detailActiveShelves.keys.retainAll(open)
     }
     // Each pushed page's saved state (see the page switcher below), held while
     // the page is on the stack and dropped as it leaves it, so the next visit
@@ -1302,6 +1310,14 @@ private fun LayaApp(
     val pageKeysSeen = remember { mutableSetOf<String>() }
     val livePageKeys = navigator.entries.map { AppDestination.Route(it).key } +
         detailStack.map { AppDestination.Release(it.browseId).key }
+    fun tabStateKey(tab: AppDestination.Tab): String =
+        selectedMoodGenre?.takeIf { tab.index == TAB_EXPLORE }?.let { "${tab.key}:${it.browseId}" } ?: tab.key
+    // A genre page left for Explore's list is done with: the next visit starts fresh.
+    var moodPageKey by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(selectedMoodGenre?.browseId) {
+        moodPageKey?.let(pageStates::removeState)
+        moodPageKey = selectedMoodGenre?.let { tabStateKey(AppDestination.Tab(TAB_EXPLORE)) }
+    }
     LaunchedEffect(livePageKeys) {
         val gone = pageKeysSeen.filter { it !in livePageKeys }
         gone.forEach(pageStates::removeState)
@@ -2933,7 +2949,7 @@ private fun LayaApp(
         BackHandler(enabled = canGoBack, onBack = goBack)
         // An artist page's shelf opened in place: back folds it before it
         // leaves the page. Only while that page is the one on screen.
-        BackHandler(enabled = detail != null && detailActiveShelf != null) { detailActiveShelf = null }
+        BackHandler(enabled = detail != null && detailActiveShelf != null) { closeDetailShelf() }
         // Replay's stories and its share sheet are drawn over everything, and
         // unwind in the order they were opened. Only while there is a summary
         // to draw them from — otherwise back would spend a step closing
@@ -3350,8 +3366,11 @@ private fun LayaApp(
                                     currentSong = player.song,
                                     isPlaying = player.isPlaying,
                                     listState = pageDetailListState,
-                                    activeShelf = detailActiveShelf,
-                                    onActiveShelfChange = { detailActiveShelf = it },
+                                    activeShelf = detailActiveShelves[page.browseId],
+                                    onActiveShelfChange = { shelf ->
+                                        if (shelf == null) detailActiveShelves.remove(page.browseId)
+                                        else detailActiveShelves[page.browseId] = shelf
+                                    },
                                     // Album/playlist playback hands the page snapshot to
                                     // the service, which then owns continuation loading.
                                     onSongClick = ::playDetailSongs,
@@ -3783,9 +3802,13 @@ private fun LayaApp(
                         // A pushed page keeps its saved state — a scroll position,
                         // a search typed into Settings — for as long as it is on
                         // the stack, so coming back to it finds it as it was left.
-                        // Tabs keep theirs hoisted above, as they always have.
+                        // Tabs keep their vertical list states hoisted above; their
+                        // own provider holds the rest — chiefly each horizontal
+                        // shelf row's offset — while a release page covers the tab
+                        // (issue #106). A genre page under Explore is a page of
+                        // its own, so one genre's rows never restore into another's.
                         if (destination is AppDestination.Tab) {
-                            pageContent()
+                            pageStates.SaveableStateProvider(tabStateKey(destination), pageContent)
                         } else {
                             pageKeysSeen += key
                             pageStates.SaveableStateProvider(key, pageContent)
@@ -3883,7 +3906,7 @@ private fun LayaApp(
                     // The same step the back gesture takes — see [goBack] —
                     // offered on anything pushed over a tab.
                     onBack = when {
-                        detail != null && detailActiveShelf != null -> ({ detailActiveShelf = null })
+                        detail != null && detailActiveShelf != null -> ({ closeDetailShelf() })
                         route != null || detail != null || selectedMoodGenre != null -> goBack
                         else -> null
                     },

@@ -8,6 +8,8 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.activity.compose.BackHandler
 import androidx.compose.ui.res.stringResource
 import com.music.laya.R
@@ -160,11 +162,20 @@ fun TvSettingsScreen(
     val listState = rememberLazyListState()
     val listFocus = remember { FocusRequester() }
     var pageOpened by remember { mutableStateOf(false) }
+    // The front list's place, kept while a category is open so Back returns to it (#106).
+    var frontIndex by rememberSaveable { mutableIntStateOf(0) }
+    var frontOffset by rememberSaveable { mutableIntStateOf(0) }
     LaunchedEffect(page) {
-        if (!pageOpened) { pageOpened = true; return@LaunchedEffect }
-        listState.scrollToItem(0)
-        withFrameNanos { }
-        runCatching { listFocus.requestFocus() }
+        if (pageOpened) {
+            if (page == null) listState.scrollToItem(frontIndex, frontOffset) else listState.scrollToItem(0)
+            withFrameNanos { }
+            runCatching { listFocus.requestFocus() }
+        }
+        pageOpened = true
+        if (page == null) {
+            snapshotFlow { listState.firstVisibleItemIndex to listState.firstVisibleItemScrollOffset }
+                .collect { (index, offset) -> frontIndex = index; frontOffset = offset }
+        }
     }
     BackHandler(enabled = page != null && sheet == null) { page = null }
     val update by AppUpdateChecker.available.collectAsState()

@@ -33,6 +33,7 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import com.music.laya.ui.components.PAGE_GUTTER
 import com.music.laya.ui.components.SourceQualityBadge
 import com.music.laya.ui.components.sourceQualityBadge
@@ -655,6 +656,12 @@ fun LayaDesktopApp() {
     val navHistory = remember { mutableStateListOf<DesktopNavEntry>() }
     /** Set while [goBack] puts a place back, so that move is not itself recorded as a visit. */
     val navRestoring = remember { booleanArrayOf(false) }
+    // Saved page state per place in [navHistory] (#106), and the pages Back returns to, so a
+    // return is the page as it was rather than a reload that starts it from the top.
+    val placeStates = rememberSaveableStateHolder()
+    val seenPlaceKeys = remember { mutableSetOf<String>() }
+    val artistPages = remember { mutableMapOf<String, ArtistPage>() }
+    val moodPages = remember { mutableMapOf<String, List<HomeShelf>>() }
     /** Opens a song's menu at the pointer; set by the pages' menu host once it is in place. */
     var pageMenu by remember { mutableStateOf<(Song) -> Unit>({}) }
     val homeSeenTitles = remember { HashSet<String>() }
@@ -2687,7 +2694,10 @@ fun LayaDesktopApp() {
         val target = openedArtist ?: return@LaunchedEffect
         if (artistState !is UiState.Loading) return@LaunchedEffect
         DesktopSearchClient.artistPage(target.browseId).fold(
-            onSuccess = { artistState = UiState.Success(it) },
+            onSuccess = {
+                artistPages[target.browseId] = it
+                artistState = UiState.Success(it)
+            },
             onFailure = { artistState = UiState.Error(it.message ?: "Could not open ${target.name}") },
         )
     }
@@ -3588,6 +3598,18 @@ fun LayaDesktopApp() {
         settings = overlays.settingsPage,
     )
 
+    LaunchedEffect(navHistory.size, here().stateKey) {
+        val live = navHistory.mapTo(HashSet()) { it.stateKey } + here().stateKey
+        seenPlaceKeys.filter { it !in live }.forEach {
+            placeStates.removeState(it)
+            seenPlaceKeys -= it
+        }
+        val artists = (navHistory + here()).mapNotNullTo(HashSet()) { it.artist?.browseId }
+        artistPages.keys.retainAll(artists)
+        val moods = (navHistory + here()).mapNotNullTo(HashSet()) { it.mood?.let { m -> m.browseId + m.params } }
+        moodPages.keys.retainAll(moods)
+    }
+
     // Every move between places is a visit, however it was made — the sidebar, a card, a search
     // hit, the player's credits. The place left is what back returns to.
     LaunchedEffect(Unit) {
@@ -3621,13 +3643,15 @@ fun LayaDesktopApp() {
         libraryShowAll = entry.showAll
         if (entry.mood != selectedMoodGenre) {
             selectedMoodGenre = entry.mood
-            moodGenreShelves = UiState.Loading
+            moodGenreShelves = entry.mood?.let { moodPages[it.browseId + it.params] }
+                ?.let { UiState.Success(it) } ?: UiState.Loading
         }
         if (entry.artist != openedArtist) {
             openedArtist = entry.artist
             if (entry.artist != null) {
-                artistState = UiState.Loading
-                artistReloads++
+                val kept = artistPages[entry.artist.browseId]
+                artistState = kept?.let { UiState.Success(it) } ?: UiState.Loading
+                if (kept == null) artistReloads++
             }
         }
     }
@@ -3642,6 +3666,7 @@ fun LayaDesktopApp() {
         if (moodGenreShelves !is UiState.Loading) return@LaunchedEffect
         DesktopSearchClient.moodGenreShelves(item.browseId, item.params).fold(
             onSuccess = { shelves ->
+                if (shelves.isNotEmpty()) moodPages[item.browseId + item.params] = shelves
                 moodGenreShelves = if (shelves.isEmpty()) {
                     UiState.Error("Nothing to explore here yet")
                 } else {
@@ -4631,6 +4656,11 @@ fun LayaDesktopApp() {
                             }
                         },
                 ) {
+                    // Each place keeps its saved state — a shelf row's offset, a page's scroll —
+                    // while the window is somewhere else, so Back finds it as it was left (#106).
+                    val placeKey = here().stateKey
+                    seenPlaceKeys += placeKey
+                    placeStates.SaveableStateProvider(placeKey) {
                     when {
                         // Settings and its pages stand in for the page, held to the width the
                         // Settings card had. Its prompts are still cards, over the page.
@@ -5319,6 +5349,7 @@ fun LayaDesktopApp() {
                             contentPadding = contentPadding,
                             menu = { song -> songMenu(song) },
                         )
+                    }
                     }
                 }
                 }
@@ -6636,6 +6667,9 @@ private data class DesktopNavEntry(
     /** What makes two entries the same place: an album that paged in more tracks has not moved. */
     val key: List<Any?>
         get() = listOf(destination, artist?.browseId, collection?.browseId, mood?.browseId, mood?.params, showAll?.title, replay, settings)
+
+    /** [key] as the name this place's saved page state is held under. */
+    val stateKey: String get() = key.joinToString("|")
 }
 
 /** Deep enough for any way back anyone takes; the oldest fall off. */

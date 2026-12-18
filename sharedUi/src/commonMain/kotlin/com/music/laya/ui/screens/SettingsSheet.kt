@@ -111,6 +111,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.snapshotFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeoutOrNull
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -354,7 +358,28 @@ fun SettingsScreen(
             color = MaterialTheme.colorScheme.onBackground,
             modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 14.dp),
         )
-        LaunchedEffect(page) { scrollState.scrollTo(0) }
+        // One scroll state serves the category list and every category, so the
+        // list's own offset is kept apart and put back on Back (issue #106).
+        // Only a real page change moves it: this also runs on coming back from
+        // a page pushed over Settings, where rememberSaveable has already
+        // restored the offset and scrolling to the top threw it away.
+        var listOffset by rememberSaveable { mutableIntStateOf(0) }
+        var shownPage by rememberSaveable { mutableStateOf(pageName) }
+        LaunchedEffect(page) {
+            val changed = shownPage != page?.name
+            shownPage = page?.name
+            if (page != null) {
+                if (changed) scrollState.scrollTo(0)
+                return@LaunchedEffect
+            }
+            if (changed) {
+                // The list is taller than the category it replaces; wait for its
+                // layout to make room, or the offset is clamped to the old height.
+                withTimeoutOrNull(500) { snapshotFlow { scrollState.maxValue }.first { it >= listOffset } }
+                scrollState.scrollTo(listOffset)
+            }
+            snapshotFlow { scrollState.value }.collect { listOffset = it }
+        }
         if (page == null || search.searching) SearchField(
             query = searchQuery,
             onQueryChange = { searchQuery = it },

@@ -79,7 +79,9 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -1157,6 +1159,21 @@ fun LayaIosApp(engine: AudioEngine, onStatusBarLight: (Boolean) -> Unit = {}) {
     }
 
     val homeList = rememberLazyListState()
+    // Saved page state while a page is covered (#106): Compose's own, plus each release page's
+    // list and open "Show all" shelf, all by [iosPageKey]; dropped as the page leaves the stack.
+    val pageStates = rememberSaveableStateHolder()
+    val seenPageKeys = remember { mutableSetOf<String>() }
+    val detailLists = remember { mutableMapOf<String, LazyListState>() }
+    val activeShelves = remember { mutableStateMapOf<String, HomeShelf>() }
+    LaunchedEffect(stack) {
+        val live = stack.indices.mapTo(HashSet()) { iosPageKey(stack.take(it + 1), tab) }
+        seenPageKeys.filter { it.startsWith("page:") && it !in live }.forEach {
+            pageStates.removeState(it)
+            seenPageKeys -= it
+            detailLists -= it
+            activeShelves -= it
+        }
+    }
     val exploreList = rememberLazyListState()
     val libraryList = rememberLazyListState()
     val searchList = rememberLazyListState()
@@ -1217,14 +1234,19 @@ fun LayaIosApp(engine: AudioEngine, onStatusBarLight: (Boolean) -> Unit = {}) {
                         val onDetail = stack.lastOrNull() is IosPage.Detail || stack.lastOrNull() === IosPage.Replay
                         Box(Modifier.fillMaxSize().then(if (onDetail) Modifier else Modifier.windowInsetsPadding(WindowInsets.statusBars))) {
                             val top = stack.lastOrNull()
+                            // Each page and tab keeps its saved state — a scroll offset, a shelf row's,
+                            // Settings' — while something covers it, so Back finds it as it was left (#106).
+                            val pageKey = iosPageKey(stack, tab)
+                            seenPageKeys += pageKey
+                            pageStates.SaveableStateProvider(pageKey) {
                             when (if (top == null) tab else -1) {
                             -1 -> {
                                 when (top) {
                                     // Remembered outside key(top): a page edited in place (a row removed, a rename,
                                     // more tracks loading) is a new IosPage.Detail and would otherwise jump back to the top.
-                                    is IosPage.Detail -> { val detailList = remember(top.page.browseId, stack.size) { LazyListState() }
+                                    is IosPage.Detail -> { val detailList = detailLists.getOrPut(pageKey) { LazyListState() }
                                     key(top) {
-                                        var activeShelf by remember { mutableStateOf<HomeShelf?>(null) }
+                                        val activeShelf = activeShelves[pageKey]
                                         // The Downloads page is rebuilt as songs are saved or deleted.
                                         val downloaded by IosDownloads.savedIds.collectAsState()
                                         val loaded = if (top.page.browseId == DOWNLOADS_BROWSE_ID) remember(downloaded) { IosDownloads.page() } else top.page
@@ -1287,7 +1309,9 @@ fun LayaIosApp(engine: AudioEngine, onStatusBarLight: (Boolean) -> Unit = {}) {
                                             onAddSuggested = {}, // needs sign-in
                                             contentPadding = noPadding,
                                             activeShelf = activeShelf,
-                                            onActiveShelfChange = { activeShelf = it },
+                                            onActiveShelfChange = { shelf ->
+                                                if (shelf == null) activeShelves.remove(pageKey) else activeShelves[pageKey] = shelf
+                                            },
                                             listState = detailList,
                                             songSort = detailSongSorts[page.browseId] ?: SongSort.DEFAULT,
                                             searching = detailSearching,
@@ -1633,6 +1657,7 @@ fun LayaIosApp(engine: AudioEngine, onStatusBarLight: (Boolean) -> Unit = {}) {
                                 topPadding = 60.dp,
                             )
                         }
+                            }
                             SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).padding(bottom = barHeight))
                             if (stack.isEmpty()) {
                                 Row(
@@ -2195,3 +2220,15 @@ private fun Song.needsLinks() = localUri == null && videoId.isNotBlank() && (alb
 private fun Song.withLinks(extra: Song?): Song =
     if (extra == null || extra.videoId != videoId) this
     else copy(artistId = artistId ?: extra.artistId, albumId = albumId ?: extra.albumId, albumName = albumName ?: extra.albumName)
+
+/** What a page's saved state is held under: the tab, or the stack depth and what the page shows. */
+internal fun iosPageKey(stack: List<IosPage>, tab: Int): String {
+    val top = stack.lastOrNull() ?: return "tab:$tab"
+    val what = when (top) {
+        is IosPage.Detail -> top.page.browseId
+        is IosPage.Mood -> top.item.browseId
+        is IosPage.ShowAll -> top.shelf.title
+        else -> top::class.simpleName
+    }
+    return "page:${stack.lastIndex}:$what"
+}
