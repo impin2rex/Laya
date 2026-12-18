@@ -35,6 +35,9 @@ import com.music.laya.data.model.Song
 import com.music.laya.data.model.UserPlaylist
 import com.music.laya.data.spotify.SpotifyAccount
 import com.music.laya.sharedui.resources.ic_youtube_music
+import com.music.laya.sharedui.resources.ic_logo
+import com.music.laya.sharedui.resources.already_in_playlist
+import com.music.laya.sharedui.resources.delete_local_playlist_question
 import com.music.laya.sharedui.resources.spotify_logo
 import com.music.laya.sharedui.resources.spotify_no_match
 import com.music.laya.ui.components.SourceBadge
@@ -151,11 +154,14 @@ internal fun IosPlaylistPicker(
     onNewPlaylist: (() -> Unit)? = null,
 ) {
     val scope = rememberCoroutineScope()
+    // A Local Music file can go only in a playlist kept on this device; neither account could play it.
+    val deviceOnly = songs.any { it.isLocalFile }
     // YouTube's list only while signed in there; Spotify's own playlists (Liked Songs first) beneath it.
     val playlists by produceState<List<UserPlaylist>?>(null) {
-        value = if (IosAuth.signedIn.value) YtMusicRepository.userPlaylists().getOrDefault(emptyList()) else emptyList()
+        value = if (IosAuth.signedIn.value && !deviceOnly) YtMusicRepository.userPlaylists().getOrDefault(emptyList()) else emptyList()
     }
-    val spotify = SpotifyAccount.playlists.collectAsState().value.filter(SpotifyAccount::owns)
+    val spotify = SpotifyAccount.playlists.collectAsState().value.filter(SpotifyAccount::owns).takeUnless { deviceOnly }.orEmpty()
+    val device by IosLocalPlaylists.playlists.collectAsState()
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(Res.string.add_to_playlist)) },
@@ -171,7 +177,7 @@ internal fun IosPlaylistPicker(
                 }
                 val list = playlists
                 if (list == null) Text(stringResource(Res.string.loading))
-                else if (list.isEmpty() && spotify.isEmpty()) Text(stringResource(Res.string.no_playlists))
+                else if (list.isEmpty() && spotify.isEmpty() && device.isEmpty()) Text(stringResource(Res.string.no_playlists))
                 list?.forEach { p ->
                     PickRow(p.title, Res.drawable.ic_youtube_music) {
                         onDismiss()
@@ -179,6 +185,22 @@ internal fun IosPlaylistPicker(
                             YtMusicRepository.addToPlaylist(p.playlistId, songs.map { it.videoId }.distinct())
                                 .onSuccess { notify(getString(Res.string.added_to_named_playlist, p.title)) }
                                 .onFailure { notify(getString(Res.string.add_to_playlist_failed, p.title)) }
+                        }
+                    }
+                }
+                device.forEach { p ->
+                    PickRow(p.title, Res.drawable.ic_logo) {
+                        onDismiss()
+                        scope.launch {
+                            val added = IosLocalPlaylists.add(p.browseId, songs)
+                            notify(
+                                getString(
+                                    if (added == null) Res.string.add_to_playlist_failed
+                                    else if (added == 0) Res.string.already_in_playlist
+                                    else Res.string.added_to_named_playlist,
+                                    p.title,
+                                ),
+                            )
                         }
                     }
                 }
@@ -224,11 +246,18 @@ internal fun IosRenamePlaylistDialog(current: String, onDismiss: () -> Unit, onS
 
 /** Confirms deleting one of the account's own playlists. */
 @Composable
-internal fun IosDeletePlaylistDialog(title: String, spotify: Boolean, onDismiss: () -> Unit, onDelete: () -> Unit) {
+internal fun IosDeletePlaylistDialog(title: String, spotify: Boolean, local: Boolean = false, onDismiss: () -> Unit, onDelete: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(Res.string.delete_playlist)) },
-        text = { Text(stringResource(if (spotify) Res.string.delete_spotify_playlist_question else Res.string.delete_playlist_question, title)) },
+        text = {
+            val question = when {
+                local -> Res.string.delete_local_playlist_question
+                spotify -> Res.string.delete_spotify_playlist_question
+                else -> Res.string.delete_playlist_question
+            }
+            Text(stringResource(question, title))
+        },
         confirmButton = {
             TextButton(onClick = { onDismiss(); onDelete() }) {
                 Text(stringResource(Res.string.delete_playlist), color = MaterialTheme.colorScheme.error)

@@ -1123,4 +1123,22 @@
     <string name="open_supported_links_subtitle">Ouvrir les liens YouTube Music et Spotify dans Laya</string>
     <string name="youtube_premium_audio">Audio YouTube Premium</string>
     <string name="youtube_premium_audio_subtitle">Pour les comptes YouTube Premium : diffuse l'audio en 256 kbit/s. Laissez désactivé avec un compte gratuit, sinon les titres démarrent plus lentement.</string>
+    <string name="local_music_subtitle">Titres dans Fichiers › Sur mon iPhone › Laya</string>
+    <string name="local_music_empty">Ajoutez des titres ou placez des fichiers audio dans Fichiers › Sur mon iPhone › Laya</string>
+    <string name="import_music">Importer de la musique</string>
+    <string name="import_music_subtitle">Fichiers audio de l’app Fichiers</string>
+    <string name="couldnt_import_music">Impossible d’ajouter ces fichiers</string>
+    <plurals name="imported_songs">
+        <item quantity="one">%1$d titre ajouté à Musique locale</item>
+        <item quantity="other">%1$d titres ajoutés à Musique locale</item>
+    </plurals>
+    <string name="local_playlist_subtitle">%1$d titres · Sur cet appareil</string>
+    <string name="this_device">Cet appareil</string>
+    <string name="already_in_playlist">Déjà dans %1$s</string>
+    <string name="saved_on_this_device">Enregistrée sur cet appareil</string>
+    <string name="delete_local_playlist_question">Supprimer « %1$s » de cet appareil ?</string>
+    <string name="laya_folder_only">Uniquement Fichiers › Sur mon iPhone › Laya</string>
+    <string name="folder_unavailable">Impossible d’ouvrir ce dossier. Choisissez-le à nouveau.</string>
+    <string name="stop_using_folder">Ne plus lire ce dossier</string>
+    <string name="stop_using_folder_subtitle">Musique locale revient au seul dossier de Laya</string>
 </resources>

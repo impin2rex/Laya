@@ -1560,18 +1560,18 @@ fun SettingsScreen(
                 SettingsRow(
                     icon = Icons.Rounded.Folder,
                     title = localMusicFolderTitle,
-                    subtitle = localMusicFolder.label ?: stringResource(Res.string.all_audio_folders),
+                    subtitle = localMusicFolder.label ?: localMusicFolder.unsetLabel ?: stringResource(Res.string.all_audio_folders),
                     onClick = localMusicFolder.pick,
                 )
             }
             if (localMusicFolderUri.isNotBlank()) {
-                val useAllAudioFoldersTitle = stringResource(Res.string.use_all_audio_folders)
+                val useAllAudioFoldersTitle = localMusicFolder.clearTitle ?: stringResource(Res.string.use_all_audio_folders)
                 row(useAllAudioFoldersTitle, "folder") {
                     SettingsRow(
                         icon = Icons.Rounded.LibraryMusic,
                         title = useAllAudioFoldersTitle,
-                        subtitle = stringResource(Res.string.use_all_audio_folders_subtitle),
-                        onClick = { AppSettings.setLocalMusicFolderUri("") },
+                        subtitle = localMusicFolder.clearSubtitle ?: stringResource(Res.string.use_all_audio_folders_subtitle),
+                        onClick = localMusicFolder.clear ?: { AppSettings.setLocalMusicFolderUri("") },
                     )
                 }
             }

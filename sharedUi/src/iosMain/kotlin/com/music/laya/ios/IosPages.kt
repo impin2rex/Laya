@@ -374,7 +374,7 @@ internal fun IosSongMenu(
     val menu = held != null
     // The popup has no pages to swap, so there Song info opens as a dialog over it (Android's SongInfoDialog).
     if (menu && showingSongInfo) IosSongInfoDialog(song) { showingSongInfo = false }
-    // A device file has no YouTube identity to rate, save to a playlist or share a link for (Android's isOffline).
+    // A device file has no YouTube identity to rate or share a link for (Android's isOffline).
     val isOffline = song.localUri != null
     // Android's SongActionsSheet rows, in its groups: which recording, then the account's, then the rest.
     val rows: @Composable () -> Unit = {
@@ -387,29 +387,31 @@ internal fun IosSongMenu(
                 }
             IosMenuSeparator()
         }
-        if (!isOffline && (liked != null || disliked != null || onAddToPlaylist != null)) {
+        if ((!isOffline && (liked != null || disliked != null)) || onAddToPlaylist != null || onRemoveFromPlaylist != null) {
             // Rating keeps the menu open, as Android's: the row flips in place.
-            liked?.let {
+            liked?.takeUnless { isOffline }?.let {
                 IosMenuRow(
                     if (it) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
                     if (it) stringResource(Res.string.remove_from_liked) else stringResource(Res.string.like),
                     tint = accent.takeIf { _ -> it },
                 ) { onToggleLike() }
             }
-            disliked?.let {
+            disliked?.takeUnless { isOffline }?.let {
                 IosMenuRow(
                     if (it) Icons.Rounded.ThumbDown else Icons.Rounded.ThumbDownOffAlt,
                     if (it) stringResource(Res.string.undo_dislike) else stringResource(Res.string.dislike),
                     tint = accent.takeIf { _ -> it },
                 ) { onToggleDislike() }
             }
+            // A device file still goes in a playlist kept here (the picker offers only those for it).
             onAddToPlaylist?.let { Action(Icons.AutoMirrored.Rounded.PlaylistAdd, stringResource(Res.string.add_to_playlist), it) }
             onRemoveFromPlaylist?.let { Action(Icons.Rounded.PlaylistRemove, stringResource(Res.string.remove_from_playlist), it) }
             onRemoveFromHistory?.let { Action(Icons.Rounded.History, stringResource(Res.string.remove_from_history), it) }
             IosMenuSeparator()
         }
-        DownloadRow(song, isOffline)
-        Action(Icons.Rounded.Radio, stringResource(Res.string.start_radio), onStartRadio)
+        if (!song.isLocalFile) DownloadRow(song, isOffline)
+        // A Local Music file has no YouTube id for a radio to start from.
+        if (!song.isLocalFile) Action(Icons.Rounded.Radio, stringResource(Res.string.start_radio), onStartRadio)
         Action(Icons.AutoMirrored.Rounded.PlaylistPlay, stringResource(Res.string.play_next), onPlayNext)
         Action(Icons.AutoMirrored.Rounded.QueueMusic, stringResource(Res.string.add_to_queue), onAddToQueue)
         when (val id = song.albumId) {

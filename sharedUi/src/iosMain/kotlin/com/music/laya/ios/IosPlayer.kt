@@ -758,13 +758,15 @@ class IosPlayer(private val engine: AudioEngine, private val scope: CoroutineSco
      * time and the lossless answer is preferred over the quick one.
      */
     private suspend fun open(song: Song, patient: Boolean): Opened {
+        // A file in Local Music has nowhere else to come from; found by its path in Documents, since the app's
+        // own folder moves between installs.
+        if (song.isLocalFile) {
+            val url = IosLocalMusic.fileUrl(song.videoId) ?: error("${song.title} is no longer in Local Music")
+            return Opened(url, emptyMap(), audioMimeOf(url), -1L, "On this device")
+        }
         // A downloaded copy always wins: no lookup, no network (a bad file falls back to the stream like any failed source).
         IosDownloads.fileUrl(song.videoId)?.let { url ->
-            val mime = when (url.substringAfterLast('.')) {
-                "flac" -> "audio/flac"; "wav" -> "audio/wav"; "aiff" -> "audio/aiff"; "mp3" -> "audio/mpeg"; "aac" -> "audio/aac"
-                else -> "audio/mp4"
-            }
-            return Opened(url, emptyMap(), mime, -1L, "Downloaded")
+            return Opened(url, emptyMap(), audioMimeOf(url), -1L, "Downloaded")
         }
         // Reverted by hand: YouTube's own audio, whatever the track was queued from, until "Upgrade quality".
         if (IosOriginalVersion.isPinned(song.videoId)) youtubeSeedFor(song)?.let { return youtube(it) }

@@ -215,6 +215,9 @@ internal object IosDownloads {
 
     private fun onDisk(e: Entry) = fs.metadataOrNull(fileOf(e))?.size?.let { it > 0 } == true
 
+    /** Names of the songs exported into Documents, which [IosLocalMusic] leaves out of Local Music. */
+    fun exportedFiles(): Set<String> = saved.value.values.filter { it.exported }.mapTo(HashSet()) { it.file }
+
     /** file:// URL of the saved copy of [videoId], or null (and the stale record dropped) when it is gone. */
     fun fileUrl(videoId: String): String? {
         val e = saved.value[videoId] ?: return null
@@ -262,7 +265,7 @@ internal object IosDownloads {
      * reads YouTube's fragmented MP4 as about twice the track (GitHub #77). AVFoundation only for what
      * AudioToolbox can't open, a Dolby Atmos .m4a say, which it reads correctly.
      */
-    private fun fileDuration(path: Path): String? =
+    internal fun fileDuration(path: Path): String? =
         format(audioToolboxSeconds(path)) ?: format(avFoundationSeconds(path))
 
     private fun avFoundationSeconds(path: Path): Double =

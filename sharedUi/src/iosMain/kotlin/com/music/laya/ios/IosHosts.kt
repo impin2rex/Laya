@@ -7,6 +7,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.material.icons.rounded.Lock
 import com.music.laya.sharedui.resources.Res
 import com.music.laya.sharedui.resources.all_cache_cleared
+import com.music.laya.sharedui.resources.folder_unavailable
+import com.music.laya.sharedui.resources.laya_folder_only
+import com.music.laya.sharedui.resources.stop_using_folder
+import com.music.laya.sharedui.resources.stop_using_folder_subtitle
 import com.music.laya.sharedui.resources.image_cache_cleared
 import com.music.laya.sharedui.resources.song_cache_cleared
 import org.jetbrains.compose.resources.stringResource
@@ -54,6 +58,20 @@ internal object IosSettingsHost : SettingsHost {
     override val hasQualityOptions = true // the Wi-Fi / mobile-data ceilings decide whether addons are asked
     override val appIconRow: (@Composable () -> Unit)?
         get() = if (IosAppIcon.supported) ({ IosAppIconPicker() }) else null
+    /** Settings › Local Music: one folder outside Laya's own (Downloads, say), read alongside it. */
+    @Composable
+    override fun rememberLocalFolder(uri: String): com.music.laya.ui.screens.LocalMusicFolder {
+        val lost = stringResource(Res.string.folder_unavailable)
+        return com.music.laya.ui.screens.LocalMusicFolder(
+            label = androidx.compose.runtime.remember(uri, lost) { IosLocalMusic.folderLabel(lost) },
+            pick = IosLocalMusic::pickFolder,
+            unsetLabel = stringResource(Res.string.laya_folder_only),
+            clearTitle = stringResource(Res.string.stop_using_folder),
+            clearSubtitle = stringResource(Res.string.stop_using_folder_subtitle),
+            clear = IosLocalMusic::clearFolder,
+        )
+    }
+
     @Composable
     override fun versionName() =
         NSBundle.mainBundle.objectForInfoDictionaryKey("CFBundleShortVersionString") as? String ?: "1.0"

@@ -33,7 +33,17 @@ class DacVolumeUi(val minDb: Double, val maxDb: Double, val currentDb: Double)
 
 class RefreshRates(val supported: List<Int>, val selected: Int, val openBatterySettings: () -> Unit)
 
-class LocalMusicFolder(val label: String?, val pick: () -> Unit)
+class LocalMusicFolder(
+    val label: String?,
+    val pick: () -> Unit,
+    /** The row's subtitle with no folder chosen; null says "All audio folders", as Android scans them all. */
+    val unsetLabel: String? = null,
+    /** The row that forgets the folder, where its wording differs from Android's "Use all audio folders". */
+    val clearTitle: String? = null,
+    val clearSubtitle: String? = null,
+    /** Forgets the folder; null just clears the setting, as Android does. */
+    val clear: (() -> Unit)? = null,
+)
 
 class BackupActions(val export: () -> Unit, val import: () -> Unit)
 

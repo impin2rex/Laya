@@ -253,7 +253,7 @@ object AndroidSettingsHost : SettingsHost {
             }
             AppSettings.setLocalMusicFolderUri(folder.toString())
         }
-        return LocalMusicFolder(LocalMediaRepository.selectedFolderLabel(uri)) { picker.launch(null) }
+        return LocalMusicFolder(LocalMediaRepository.selectedFolderLabel(uri), pick = { picker.launch(null) })
     }
 
     /**

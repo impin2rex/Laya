@@ -1111,4 +1111,21 @@
     <string name="open_supported_links_subtitle">YouTube Music と Spotify のリンクを Laya で開きます</string>
     <string name="youtube_premium_audio">YouTube Premium オーディオ</string>
     <string name="youtube_premium_audio_subtitle">YouTube Premium アカウント向け：256 kbps の音声をストリーミングします。無料アカウントではオフのままにしてください。オンにすると再生開始が遅くなります。</string>
+    <string name="local_music_subtitle">ファイル › このiPhone内 › Laya の曲</string>
+    <string name="local_music_empty">曲を追加するか、オーディオファイルを ファイル › このiPhone内 › Laya に入れてください</string>
+    <string name="import_music">音楽を読み込む</string>
+    <string name="import_music_subtitle">ファイルAppのオーディオファイル</string>
+    <string name="couldnt_import_music">これらのファイルを追加できませんでした</string>
+    <plurals name="imported_songs">
+        <item quantity="other">ローカルの音楽に%1$d曲を追加しました</item>
+    </plurals>
+    <string name="local_playlist_subtitle">%1$d曲 · このデバイス</string>
+    <string name="this_device">このデバイス</string>
+    <string name="already_in_playlist">すでに%1$sにあります</string>
+    <string name="saved_on_this_device">このデバイスに保存</string>
+    <string name="delete_local_playlist_question">このデバイスから「%1$s」を削除しますか？</string>
+    <string name="laya_folder_only">ファイル › このiPhone内 › Laya のみ</string>
+    <string name="folder_unavailable">このフォルダを開けなくなりました。もう一度選択してください。</string>
+    <string name="stop_using_folder">このフォルダの読み込みをやめる</string>
+    <string name="stop_using_folder_subtitle">ローカルの音楽はLaya自身のフォルダだけに戻ります</string>
 </resources>

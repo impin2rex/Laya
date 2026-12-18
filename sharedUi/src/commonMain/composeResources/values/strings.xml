@@ -1125,4 +1125,22 @@
     <string name="karaoke_model_first_use">Downloading the karaoke model (%1$d MB) for first use. Karaoke starts when it's ready.</string>
     <string name="open_supported_links">Open supported links</string>
     <string name="open_supported_links_subtitle">Open YouTube Music and Spotify links in Laya</string>
+    <string name="local_music_subtitle">Songs in Files › On My iPhone › Laya</string>
+    <string name="local_music_empty">Add songs, or put audio files in Files › On My iPhone › Laya</string>
+    <string name="import_music">Import music</string>
+    <string name="import_music_subtitle">Audio files from the Files app</string>
+    <string name="couldnt_import_music">Couldn’t add those files</string>
+    <plurals name="imported_songs">
+        <item quantity="one">Added %1$d song to Local Music</item>
+        <item quantity="other">Added %1$d songs to Local Music</item>
+    </plurals>
+    <string name="local_playlist_subtitle">%1$d songs · On this device</string>
+    <string name="this_device">This device</string>
+    <string name="already_in_playlist">Already in %1$s</string>
+    <string name="saved_on_this_device">Saved on this device</string>
+    <string name="delete_local_playlist_question">Delete “%1$s” from this device?</string>
+    <string name="laya_folder_only">Only Files › On My iPhone › Laya</string>
+    <string name="folder_unavailable">Can’t open this folder any more. Choose it again.</string>
+    <string name="stop_using_folder">Stop reading this folder</string>
+    <string name="stop_using_folder_subtitle">Local Music goes back to Laya’s own folder</string>
 </resources>

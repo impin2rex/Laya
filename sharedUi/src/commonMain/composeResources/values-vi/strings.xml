@@ -1111,4 +1111,21 @@
     <string name="open_supported_links_subtitle">Mở liên kết YouTube Music và Spotify trong Laya</string>
     <string name="youtube_premium_audio">Âm thanh YouTube Premium</string>
     <string name="youtube_premium_audio_subtitle">Dành cho tài khoản YouTube Premium: phát âm thanh 256 kbps. Hãy tắt nếu dùng tài khoản miễn phí, nếu không bài hát sẽ bắt đầu chậm hơn.</string>
+    <string name="local_music_subtitle">Bài hát trong Tệp › Trên iPhone của tôi › Laya</string>
+    <string name="local_music_empty">Thêm bài hát hoặc đặt tệp âm thanh vào Tệp › Trên iPhone của tôi › Laya</string>
+    <string name="import_music">Nhập nhạc</string>
+    <string name="import_music_subtitle">Tệp âm thanh từ ứng dụng Tệp</string>
+    <string name="couldnt_import_music">Không thể thêm các tệp đó</string>
+    <plurals name="imported_songs">
+        <item quantity="other">Đã thêm %1$d bài hát vào Nhạc trên thiết bị</item>
+    </plurals>
+    <string name="local_playlist_subtitle">%1$d bài hát · Trên thiết bị này</string>
+    <string name="this_device">Thiết bị này</string>
+    <string name="already_in_playlist">Đã có trong %1$s</string>
+    <string name="saved_on_this_device">Đã lưu trên thiết bị này</string>
+    <string name="delete_local_playlist_question">Xóa “%1$s” khỏi thiết bị này?</string>
+    <string name="laya_folder_only">Chỉ Tệp › Trên iPhone của tôi › Laya</string>
+    <string name="folder_unavailable">Không thể mở thư mục này nữa. Hãy chọn lại.</string>
+    <string name="stop_using_folder">Ngừng đọc thư mục này</string>
+    <string name="stop_using_folder_subtitle">Nhạc trên thiết bị chỉ đọc lại thư mục của Laya</string>
 </resources>

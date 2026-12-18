@@ -23,7 +23,7 @@ import java.util.Locale
 object LocalMediaRepository {
 
     private const val TAG = "Laya"
-    private const val MIN_LOCAL_MUSIC_DURATION_MS = 30_000L
+    private const val MIN_LOCAL_MUSIC_DURATION_MS = NonMusicAudio.MIN_MUSIC_MS
 
     // `mp4` only ever reaches this list as an audio row — MediaStore files a
     // video .mp4 under Video, not Audio — so it is the audio-only MP4s Dolby
@@ -33,18 +33,6 @@ object LocalMediaRepository {
         "mp3", "m4a", "mp4", "flac", "ogg", "opus", "aac", "webm", "dsf", "dff",
     )
 
-    private val nonMusicPathSegments = listOf(
-        "/alarms/",
-        "/notifications/",
-        "/ringtones/",
-        "/podcasts/",
-        "/audiobooks/",
-        "/recordings/",
-        "/voice recorder/",
-        "/sound_recorder/",
-        "/call_rec/",
-        "/whatsapp voice notes/",
-    )
 
     /** Check if storage/audio permission is granted to query device local music. */
     fun hasStoragePermission(context: Context): Boolean {
@@ -371,18 +359,13 @@ object LocalMediaRepository {
      * of scanner metadata so the same bad rows stay out across Android vendors.
      */
     internal fun isEligibleLocalMusic(durationMs: Long, displayName: String, path: String?): Boolean {
-        if (durationMs in 1 until MIN_LOCAL_MUSIC_DURATION_MS) return false
-
         val fileName = path?.substringAfterLast('/')?.takeIf { it.isNotBlank() }
             ?: displayName
         val extension = fileName.substringAfterLast('.', "").lowercase(Locale.ROOT)
         if (extension !in localMusicExtensions) return false
 
-        val normalizedPath = path
-            ?.replace('\\', '/')
-            ?.lowercase(Locale.ROOT)
-            ?: return true
-        return nonMusicPathSegments.none(normalizedPath::contains)
+        // Folders, length and recorder names are the rules iOS judges by too.
+        return !NonMusicAudio.isNonMusic(path ?: fileName, durationMs)
     }
 
     private fun String.removeAudioExtension(): String {

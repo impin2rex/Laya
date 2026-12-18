@@ -1117,4 +1117,22 @@
     <string name="open_supported_links_subtitle">YouTube Music ও Spotify লিঙ্ক Laya-তে খুলুন</string>
     <string name="youtube_premium_audio">YouTube Premium অডিও</string>
     <string name="youtube_premium_audio_subtitle">YouTube Premium অ্যাকাউন্টের জন্য: 256 kbps অডিও স্ট্রিম করুন। ফ্রি অ্যাকাউন্টে এটি বন্ধ রাখুন, নইলে গান শুরু হতে দেরি হবে।</string>
+    <string name="local_music_subtitle">ফাইলস › On My iPhone › Laya-তে থাকা গান</string>
+    <string name="local_music_empty">গান যোগ করুন, অথবা অডিও ফাইল ফাইলস › On My iPhone › Laya-তে রাখুন</string>
+    <string name="import_music">মিউজিক ইমপোর্ট করুন</string>
+    <string name="import_music_subtitle">ফাইলস অ্যাপ থেকে অডিও ফাইল</string>
+    <string name="couldnt_import_music">এই ফাইলগুলো যোগ করা যায়নি</string>
+    <plurals name="imported_songs">
+        <item quantity="one">লোকাল মিউজিকে %1$dটি গান যোগ হয়েছে</item>
+        <item quantity="other">লোকাল মিউজিকে %1$dটি গান যোগ হয়েছে</item>
+    </plurals>
+    <string name="local_playlist_subtitle">%1$dটি গান · এই ডিভাইসে</string>
+    <string name="this_device">এই ডিভাইস</string>
+    <string name="already_in_playlist">ইতিমধ্যে %1$s-এ আছে</string>
+    <string name="saved_on_this_device">এই ডিভাইসে সেভ হয়েছে</string>
+    <string name="delete_local_playlist_question">“%1$s” এই ডিভাইস থেকে মুছবেন?</string>
+    <string name="laya_folder_only">শুধু ফাইলস › On My iPhone › Laya</string>
+    <string name="folder_unavailable">এই ফোল্ডারটি আর খোলা যাচ্ছে না। আবার বেছে নিন।</string>
+    <string name="stop_using_folder">এই ফোল্ডার পড়া বন্ধ করুন</string>
+    <string name="stop_using_folder_subtitle">লোকাল মিউজিক আবার শুধু Laya-র নিজের ফোল্ডার পড়বে</string>
 </resources>
