@@ -255,6 +255,8 @@ import com.music.laya.playback.removeQueueEntries
 import com.music.laya.playback.undoQueueRemoval
 import com.music.laya.ui.MainViewModel
 import com.music.laya.ui.asUserPlaylist
+import com.music.laya.ui.isDeviceFile
+import com.music.laya.ui.isOnDevice
 import com.music.laya.ui.isSpotify
 import com.music.laya.ui.pageId
 import com.music.laya.ui.SearchSource
@@ -977,10 +979,16 @@ private fun LayaApp(
     val spotifyLikes = spotifyConnected && spotifyProfile != null &&
         AppSettings.spotifyLikeSync.collectAsStateWithLifecycle().value
     val spotifyPlaylists by SpotifyAccount.playlists.collectAsStateWithLifecycle()
-    // YouTube's first, then the Spotify ones this account may add to (its own and Liked Songs).
-    val pickerPlaylists = remember(playlists, spotifyPlaylists, spotifyProfile) {
-        playlists + spotifyPlaylists.filter(SpotifyAccount::owns).map { it.asUserPlaylist() }
+    val localPlaylists by com.music.laya.data.spotify.LocalPlaylistStore.playlists.collectAsStateWithLifecycle()
+    // YouTube's first, then the Spotify ones this account may add to (its own and Liked Songs),
+    // then the ones kept on this device.
+    val pickerPlaylists = remember(playlists, spotifyPlaylists, spotifyProfile, localPlaylists) {
+        playlists + spotifyPlaylists.filter(SpotifyAccount::owns).map { it.asUserPlaylist() } +
+            localPlaylists.map { it.asUserPlaylist() }
     }
+    // A file off this device can only go in a playlist kept on it.
+    fun playlistsFor(songs: List<Song>) =
+        if (songs.any { it.isDeviceFile }) pickerPlaylists.filter { it.isOnDevice } else pickerPlaylists
 
 
     // The Downloads page is a snapshot of the folder, taken when it was opened.
@@ -1007,7 +1015,6 @@ private fun LayaApp(
     }
     // Playlists imported without (or instead of) a YouTube Music account live
     // in the app's own store, and sit on the same shelf as the downloaded ones.
-    val localPlaylists by com.music.laya.data.spotify.LocalPlaylistStore.playlists.collectAsStateWithLifecycle()
     val localPlaylistItems = localPlaylists.map { playlist ->
         ShelfItem(
             title = playlist.title,
@@ -1025,7 +1032,7 @@ private fun LayaApp(
     val downloadIdFor: (String?) -> String? = { id ->
         id?.let { Downloads.recordIdOf(it) ?: it }?.takeIf { it in savedCollections }
     }
-    LaunchedEffect(savedDownloads, savedCollections, topDetail?.browseId) {
+    LaunchedEffect(savedDownloads, savedCollections, localPlaylists, topDetail?.browseId) {
         val openPage = topDetail ?: return@LaunchedEffect
         val open = openPage.browseId
         // A downloaded playlist's page is a snapshot of the same folder and goes
@@ -4710,7 +4717,14 @@ private fun LayaApp(
                         songActions = null
                         viewModel.removeFromPlaylist(it.pageId, song)
                     }
-                },
+                } ?: detail?.browseId
+                    ?.takeIf { !fromPlayer && com.music.laya.data.spotify.LocalPlaylistStore.getPlaylist(it) != null }
+                    ?.let { id ->
+                        {
+                            songActions = null
+                            com.music.laya.data.spotify.LocalPlaylistStore.removeSong(id, song.videoId)
+                        }
+                    },
                 onRemoveFromHistory = if (menuFromHistory && YtMusicRepository.canRemoveFromHistory(song.videoId)) {
                     {
                         songActions = null
@@ -4908,7 +4922,7 @@ private fun LayaApp(
                 containerColor = MaterialTheme.colorScheme.background,
             ) {
                 PlaylistPickerSheet(
-                    playlists = pickerPlaylists,
+                    playlists = playlistsFor(songs),
                     loading = playlistsLoading,
                     song = songs.singleOrNull(),
                     onAdd = { picked ->
@@ -4938,7 +4952,7 @@ private fun LayaApp(
                 containerColor = MaterialTheme.colorScheme.background,
             ) {
                 PlaylistPickerSheet(
-                    playlists = pickerPlaylists,
+                    playlists = playlistsFor(listOfNotNull(target)),
                     loading = playlistsLoading,
                     song = target,
                     startCreating = target == null,

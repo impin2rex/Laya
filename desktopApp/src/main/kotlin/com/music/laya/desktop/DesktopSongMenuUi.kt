@@ -440,10 +440,10 @@ internal fun DesktopSongMenu(
                 onClick = onToggleDislike,
             )
         }
-        if (!isOffline) {
-            DesktopMenuRow(Icons.AutoMirrored.Rounded.PlaylistAdd, DesktopStrings["add_to_playlist", "Add to playlist"], onClick = onAddToPlaylist)
-        }
-        if (signedIn || !isOffline) DesktopMenuDivider()
+        // A local file has no YouTube identity, but a playlist kept on this computer holds it
+        // all the same; the dialog offers only those for it.
+        DesktopMenuRow(Icons.AutoMirrored.Rounded.PlaylistAdd, DesktopStrings["add_to_playlist", "Add to playlist"], onClick = onAddToPlaylist)
+        DesktopMenuDivider()
 
         // A saved copy is offered its own way out whatever the track is playing from — a download
         // being played *is* a local file, and hiding the row there left no way to remove it.

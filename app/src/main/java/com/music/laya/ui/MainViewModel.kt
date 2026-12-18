@@ -123,10 +123,21 @@ import java.util.concurrent.atomic.AtomicLong
  */
 fun SpotifyPlaylist.asUserPlaylist() = UserPlaylist(SPOTIFY_PAGE_PREFIX + id, name, owner ?: "Spotify", imageUrl)
 
-/** The page a playlist opens as: a Spotify one's own id, else YouTube's `VL…`. */
-val UserPlaylist.pageId: String get() = if (isSpotify) playlistId else browseId
+/** The page a playlist opens as: a Spotify or on-device one's own id, else YouTube's `VL…`. */
+val UserPlaylist.pageId: String get() = if (isSpotify || isOnDevice) playlistId else browseId
 
 val UserPlaylist.isSpotify: Boolean get() = playlistId.startsWith(SPOTIFY_PAGE_PREFIX)
+
+/** A playlist kept in [com.music.laya.data.spotify.LocalPlaylistStore], addressed by its page id. */
+val UserPlaylist.isOnDevice: Boolean get() = playlistId.startsWith("local:playlist:")
+
+fun com.music.laya.data.spotify.LocalPlaylist.asUserPlaylist() =
+    UserPlaylist(browseId, title, "${songs.size} songs", songs.firstOrNull { !it.thumbnailUrl.isNullOrBlank() }?.thumbnailUrl)
+
+private val YOUTUBE_VIDEO_ID = Regex("[A-Za-z0-9_-]{11}")
+
+/** A file from this device's own storage, which neither YouTube nor Spotify can be asked to hold. */
+val Song.isDeviceFile: Boolean get() = localUri != null && !YOUTUBE_VIDEO_ID.matches(videoId)
 
 /** What the Search tab searches: YouTube Music, or the Local Music folder on this device. */
 enum class SearchSource { YOUTUBE, LIBRARY, ADDONS }
@@ -1072,7 +1083,13 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     ) {
         if (playlists.isEmpty() || !canWrite(playlists)) return
         viewModelScope.launch {
-            val outcomes = playlists.map { if (it.isSpotify) addSpotify(it, listOf(song)) else addOne(it, song) }
+            val outcomes = playlists.map {
+                when {
+                    it.isOnDevice -> addOnDevice(it, listOf(song))
+                    it.isSpotify -> addSpotify(it, listOf(song))
+                    else -> addOne(it, song)
+                }
+            }
             onResult(
                 outcomes.count { it == AddOutcome.ADDED },
                 outcomes.count { it == AddOutcome.ALREADY_THERE },
@@ -1082,8 +1099,15 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    /** YouTube's sign-in guards only YouTube's playlists; a Spotify-only pick goes through without it. */
-    private fun canWrite(playlists: List<UserPlaylist>) = playlists.all { it.isSpotify } || requireSignIn()
+    /** YouTube's sign-in guards only YouTube's playlists; a Spotify or on-device pick goes through without it. */
+    private fun canWrite(playlists: List<UserPlaylist>) = playlists.all { it.isSpotify || it.isOnDevice } || requireSignIn()
+
+    private fun addOnDevice(playlist: UserPlaylist, songs: List<Song>): AddOutcome =
+        when (com.music.laya.data.spotify.LocalPlaylistStore.addSongs(playlist.playlistId, songs)) {
+            null -> AddOutcome.FAILED
+            0 -> AddOutcome.ALREADY_THERE
+            else -> AddOutcome.ADDED
+        }
 
     /**
      * [songs] into a Spotify playlist, each matched to its Spotify track by [SpotifyAccount.add]. No duplicate
@@ -1113,6 +1137,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             var unmatched = 0
             val unique = songs.distinctBy { it.videoId }
             playlists.forEach { playlist ->
+                if (playlist.isOnDevice) {
+                    val n = com.music.laya.data.spotify.LocalPlaylistStore.addSongs(playlist.playlistId, unique)
+                    if (n == null) failed += unique.size else { added += n; alreadyThere += unique.size - n }
+                    return@forEach
+                }
                 if (playlist.isSpotify) {
                     runCatching { SpotifyAccount.add(playlist.playlistId.removePrefix(SPOTIFY_PAGE_PREFIX), unique) }
                         .onSuccess { added += it.added; unmatched += it.unmatched.size }
@@ -1167,8 +1196,14 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
      * playlist the user has to add to again.
      */
     fun createPlaylist(title: String, privacy: PlaylistPrivacy, song: Song? = null) {
-        if (!requireSignIn()) return
         val name = title.trim().ifBlank { text(R.string.new_playlist) }
+        // YouTube can't hold a file off this device, so the playlist made for one is kept here.
+        if (song?.isDeviceFile == true) {
+            val made = com.music.laya.data.spotify.LocalPlaylistStore.savePlaylist(name, listOf(song))
+            openDetail(made.browseId, made.title, type = BrowseType.PLAYLIST)
+            return
+        }
+        if (!requireSignIn()) return
         viewModelScope.launch {
             YtMusicRepository.createPlaylist(
                 title = name,
@@ -1257,7 +1292,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         // With no caller of its own to say where to go, lands on what was just made, as every platform does.
         val done = onResult ?: { browseId, made, _ -> if (browseId != null) openDetail(browseId, made, type = BrowseType.PLAYLIST) }
         viewModelScope.launch {
-            if (authStore.isSignedIn) {
+            if (authStore.isSignedIn && songs.none { it.isDeviceFile }) {
                 val initialBatch = videoIds.take(50)
                 YtMusicRepository.createPlaylist(
                     title = name,
