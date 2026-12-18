@@ -685,8 +685,10 @@ private fun PreviewArtists(song: Song, onOpenArtist: (String?, String) -> Unit) 
 /** [name]'s round photo, over its initial until (and unless) the photo loads. */
 @Composable
 private fun ArtistAvatar(name: String, modifier: Modifier = Modifier) {
-    val photo by produceState(ArtistFacts.imageFor(name), name) {
-        if (value == null) value = runCatching { artistPhoto(name) }.getOrNull()
+    // Seeded from the cache: AnimatedVisibility drops the avatars when the stack folds, and
+    // a fresh search on each return showed the initial until it answered.
+    val photo by produceState(ArtistFacts.imageFor(name) ?: foundPhotos[name], name) {
+        if (value == null) value = runCatching { artistPhoto(name) }.getOrNull()?.also { foundPhotos[name] = it }
     }
     Box(
         modifier.size(32.dp).clip(CircleShape)
@@ -703,6 +705,9 @@ private fun ArtistAvatar(name: String, modifier: Modifier = Modifier) {
         AsyncImage(photo, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
     }
 }
+
+/** Photos [artistPhoto] found this session, by name. Main-thread only. */
+private val foundPhotos = mutableMapOf<String, String>()
 
 /** [name]'s picture off a YouTube Music artist search: only when the top hit is that name, never a stranger's. */
 private suspend fun artistPhoto(name: String): String? =
