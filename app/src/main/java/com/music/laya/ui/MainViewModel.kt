@@ -1198,11 +1198,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun createPlaylist(title: String, privacy: PlaylistPrivacy, song: Song? = null) {
         val name = title.trim().ifBlank { text(R.string.new_playlist) }
         // YouTube can't hold a file off this device, so the playlist made for one is kept here.
-        if (song?.isDeviceFile == true) {
-            val made = com.music.laya.data.spotify.LocalPlaylistStore.savePlaylist(name, listOf(song))
-            openDetail(made.browseId, made.title, type = BrowseType.PLAYLIST)
-            return
-        }
+        if (song?.isDeviceFile == true) return createDevicePlaylist(name, listOf(song))
         if (!requireSignIn()) return
         viewModelScope.launch {
             YtMusicRepository.createPlaylist(
@@ -1251,6 +1247,13 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 onFailure = {},
             )
         }
+    }
+
+    /** A playlist kept on this device, seeded with [songs]; needs no account. Lands on it. */
+    fun createDevicePlaylist(title: String, songs: List<Song> = emptyList()) {
+        val name = title.trim().ifBlank { text(R.string.new_playlist) }
+        val made = com.music.laya.data.spotify.LocalPlaylistStore.savePlaylist(name, songs)
+        openDetail(made.browseId, made.title, type = BrowseType.PLAYLIST)
     }
 
     /**

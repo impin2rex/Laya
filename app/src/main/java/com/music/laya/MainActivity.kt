@@ -4939,6 +4939,11 @@ private fun LayaApp(
                     }) else null,
                 )
             }
+                    onCreateLocal = { title ->
+                        viewModel.createDevicePlaylist(title, songs.distinctBy { it.videoId })
+                        dismiss()
+                    },
+                    youtube = signedIn,
         }
 
         if (playlistTarget != null || creatingPlaylist) {
@@ -4972,6 +4977,11 @@ private fun LayaApp(
                     }) else null,
                 )
             }
+                    onCreateLocal = { title ->
+                        viewModel.createDevicePlaylist(title, listOfNotNull(target))
+                        dismiss()
+                    },
+                    youtube = signedIn,
         }
 
         addingSongsTo?.let { browseId ->
