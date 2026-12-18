@@ -2,6 +2,7 @@ package com.music.laya.ui.screens
 
 import com.music.laya.data.model.Song
 import com.music.laya.data.settings.AppSettings
+import com.music.laya.data.spotify.SpotifyCharts
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 import kotlin.math.abs
@@ -29,8 +30,12 @@ import kotlin.random.Random
  * does, then a coin toss so the reel keeps exploring.
  *
  * Pacing ([pace]): the reel keeps to one lane (one radio thread: roughly a genre and mood) for a
- * stretch, with a detour into another lane and a surprise from outside radio in every batch, and
- * moves to the next lane when the listener tires of it or starts skipping, as a feed does.
+ * stretch, with a detour into another lane in every batch, and moves to the next lane when the
+ * listener tires of it or starts skipping, as a feed does. Every other move, and every move away from
+ * skips, goes to a lane of YouTube's genres and moods, its Discover and New Release Mixes, or Spotify's
+ * Global and country charts ([PreviewSource.explores]) rather than to another radio of the listener's
+ * own taste: radio only ever circles what they already play, so without these the reel never leaves
+ * one language or genre. Between them, every five to eight songs, a surprise ([untilSurprise]).
  */
 internal object PreviewTaste {
     private const val SEEN_KEEP = 600
@@ -41,9 +46,10 @@ internal object PreviewTaste {
     const val BLOCKED = -4.0
     private const val FADE = 0.95
     private const val HOT_KEEP = 5
-    /** Songs in one lane before the reel moves on; [LONG_RUN] while the listener holds half of them. */
-    private const val RUN = 8
-    private const val LONG_RUN = 12
+    /** Songs dealt in one lane before the reel moves on; [LONG_RUN] while the listener holds half of them. */
+    private const val RUN = 6
+    private const val LONG_RUN = 10
+    private const val RECENT_LANES = 4
 
     internal data class SourceStats(val shown: Int = 0, val held: Int = 0) {
         /** Held per shown, a third before anything is known: 0 when as good as the rest start. */
@@ -94,18 +100,37 @@ internal object PreviewTaste {
     fun lane(videoId: String): String? = laneOf.value[videoId]
     private val laneOf = MutableStateFlow(emptyMap<String, String>())
 
-    /** The stretch of the reel in one lane so far: songs of it shown, held and skipped. */
-    internal data class Run(val lane: String? = null, val shown: Int = 0, val held: Int = 0, val skipped: Int = 0) {
+    /**
+     * The stretch of the reel in one lane so far: songs of it dealt (found ahead, see [dealt]), shown, held and skipped.
+     * Counted from those dealt as well as those shown, since the reel deals a batch ahead of the screen: counted from
+     * the shown alone, a lane ran a batch past its length.
+     */
+    internal data class Run(val lane: String? = null, val shown: Int = 0, val held: Int = 0, val skipped: Int = 0, val dealt: Int = 0) {
+        val skipping: Boolean get() = skipped >= 2 && skipped * 2 > shown
+
         /** Time for another lane: one is tired of it ([RUN] songs, [LONG_RUN] while it holds half), or skipping through it. */
         val spent: Boolean
-            get() = lane == null || shown >= (if (held * 2 >= shown) LONG_RUN else RUN) || (skipped >= 2 && skipped * 2 > shown)
+            get() = lane == null || maxOf(shown, dealt) >= (if (held >= 2 && held * 2 >= shown) LONG_RUN else RUN) || skipping
     }
 
     private val _run = MutableStateFlow(Run())
     val run: Run get() = _run.value
 
     /** The reel moves into [lane]; a lane it is already in carries on. */
-    fun enter(lane: String) = _run.update { if (it.lane == lane) it else Run(lane) }
+    fun enter(lane: String) = _run.update {
+        if (it.lane == lane) it else Run(lane).also { lanes = (lanes + lane).takeLast(RECENT_LANES); moves++ }
+    }
+
+    @kotlin.concurrent.Volatile
+    private var moves = 0
+
+    /** The lanes entered last, newest last: the reel doesn't circle back to them, and alternates by their count. */
+    @kotlin.concurrent.Volatile
+    var lanes: List<String> = emptyList()
+        private set
+
+    /** The next lane change explores ([pace]'s explore): every other one. */
+    val exploreNext: Boolean get() = moves % 2 == 1
 
     private fun inRun(videoId: String, change: (Run) -> Run) =
         _run.update { if (it.lane != null && laneOf.value[videoId] == it.lane) change(it) else it }
@@ -122,13 +147,72 @@ internal object PreviewTaste {
     fun watched(song: Song, heardMs: Long, ended: Boolean) = when {
         ended || heardMs >= 20_000 -> {
             inRun(song.videoId) { it.copy(held = it.held + 1) }
+            if (song.videoId in surprises) lastSurprise = true
             reacted(song, 1.0)
         }
         heardMs < 4_000 -> {
             inRun(song.videoId) { it.copy(skipped = it.skipped + 1) }
+            if (song.videoId in surprises) lastSurprise = false
             reacted(song, -1.0)
         }
         else -> Unit
+    }
+
+    // The surprises: a song from outside the listener's lanes every five to eight, at no fixed beat (a feed's
+    // variable reward: the next one is looked forward to, never counted down to), sooner after one they held and
+    // later after one they skipped. Each from the next of [FAMILIES] in turn, and the best placed there: a chart's
+    // or a mix's top songs, a genre's playlist's first, so the novelty is a strong song rather than a random one.
+
+    /** Songs still to deal before the next surprise: the first comes fifth to seventh. */
+    @kotlin.concurrent.Volatile
+    var untilSurprise = Random.nextInt(4, 7)
+        private set
+    private var surpriseTurn = 0
+    private val surprises = HashSet<String>()
+    /** Whether the last surprise watched was held (true) or skipped (false); null before any. */
+    @kotlin.concurrent.Volatile
+    private var lastSurprise: Boolean? = null
+
+    private val GLOBAL_CHART = "chart:" + SpotifyCharts.GLOBAL
+
+    /** Where surprises come from, in turn: the world's chart, a genre, the country's chart, YouTube's mixes for the account. */
+    private val FAMILIES: List<(Candidate) -> Boolean> = listOf(
+        { it.lane == GLOBAL_CHART },
+        { it.source == PreviewSource.GENRE },
+        { it.source == PreviewSource.CHART && it.lane != GLOBAL_CHART },
+        { it.source == PreviewSource.MIX },
+    )
+
+    /** Which family the next surprise is drawn from. */
+    fun surpriseFamily(): (Candidate) -> Boolean = FAMILIES[surpriseTurn % FAMILIES.size]
+
+    /**
+     * A batch dealt in [lane], with [surprise] at its place in it when there was one: the lane's run grows by its
+     * songs, and the next surprise is set five to eight songs on (four to six after one held, seven to nine after one
+     * skipped). [wanted] says a surprise was due in this batch: none to be had, the next batch opens with one.
+     */
+    fun dealt(batch: List<Candidate>, lane: String?, surprise: Candidate?, wanted: Boolean) {
+        val inLane = batch.count { it.lane == lane }
+        _run.update { if (it.lane == lane) it.copy(dealt = it.dealt + inLane) else it }
+        untilSurprise = when {
+            surprise != null -> {
+                surpriseTurn++
+                val gap = when (lastSurprise) { true -> Random.nextInt(4, 7); false -> Random.nextInt(7, 10); null -> Random.nextInt(5, 9) }
+                gap - 1 - (batch.size - 1 - batch.indexOf(surprise))
+            }
+            wanted -> 0
+            else -> untilSurprise - batch.size
+        }.coerceAtLeast(0)
+    }
+
+    /** [videoId] was dealt as a surprise; [watched] learns from it how soon the next should come. */
+    fun surprised(videoId: String) {
+        surprises += videoId
+    }
+
+    /** The surprise dealt found nothing to show (no video, no clip): the next batch opens with another. */
+    fun surpriseMissed() {
+        untilSurprise = 0
     }
 
     /** [weight] up or down on [song]'s artist; a strong one (3+) makes the song a seed. */
@@ -169,6 +253,12 @@ internal object PreviewTaste {
         sourceOf.value = emptyMap()
         laneOf.value = emptyMap()
         _run.value = Run()
+        lanes = emptyList()
+        moves = 0
+        untilSurprise = Random.nextInt(4, 7)
+        surpriseTurn = 0
+        surprises.clear()
+        lastSurprise = null
         counted.clear()
         playlistArtists = emptyMap()
         unsaved = 0
@@ -187,6 +277,8 @@ internal object PreviewTaste {
         val song: Song,
         val source: PreviewSource = PreviewSource.RADIO,
         val lane: String = source.name,
+        /** How high it sits in its list, 1 for the top of a chart or mix down to 0; 0 for radio, which has no order. */
+        val rank: Double = 0.0,
     ) { var hits = 0 }
 
     /** [pool] best first: radio agreement, taste and mood, the source's record, then chance. */
@@ -196,15 +288,17 @@ internal object PreviewTaste {
         sourceRate: (PreviewSource) -> Double = ::sourceRate,
         random: Random = Random.Default,
     ): List<Candidate> = pool
-        .map { it to (it.hits - 1) + 0.5 * affinity(it.song) + 3 * (sourceRate(it.source) - 1.0 / 3) + 1.5 * random.nextDouble() }
+        .map { it to (it.hits - 1) + 0.5 * affinity(it.song) + 3 * (sourceRate(it.source) - 1.0 / 3) + it.rank + 1.5 * random.nextDouble() }
         .sortedByDescending { it.second }
         .map { it.first }
 
     /**
      * The next [take] songs and the lane they keep to, paced as a feed is: mostly the lane in
-     * [run], one detour into another lane after the first two, and a surprise from outside radio
-     * (a new release, Spotify's picks) last. Once [Run.spent], the best other lane takes over.
-     * One song per artist, none by an artist in [recentArtists] (the songs just found).
+     * [run], one detour into another lane after the first two, and, when [surpriseAt] says one is due,
+     * a surprise at that place: the best placed song ([Candidate.rank]) outside radio and the lane, of
+     * [family] if it has one, else of any. Once [Run.spent], another lane takes over, none
+     * of [recentLanes]: a genre's or a chart's ([PreviewSource.explores]) when [explore] or the listener was skipping,
+     * else the best. One song per artist, none by an artist in [recentArtists] (the songs just found).
      */
     fun pace(
         pool: Collection<Candidate>,
@@ -212,8 +306,17 @@ internal object PreviewTaste {
         recentArtists: Set<String>,
         take: Int,
         ranked: List<Candidate> = ranked(pool),
+        explore: Boolean = false,
+        recentLanes: List<String> = emptyList(),
+        surpriseAt: Int? = null,
+        family: (Candidate) -> Boolean = { true },
     ): Pair<String?, List<Candidate>> {
-        val lane = if (run.spent) ranked.firstOrNull { it.lane != run.lane }?.lane ?: run.lane else run.lane
+        val lane = if (!run.spent) run.lane else {
+            val others = ranked.filter { it.lane != run.lane }
+            val fresh = others.filter { it.lane !in recentLanes }.ifEmpty { others }
+            ((if (explore || run.skipping) fresh.firstOrNull { it.source.explores } else null) ?: fresh.firstOrNull())
+                ?.lane ?: run.lane
+        }
         val chosen = HashSet<Candidate>()
         val artists = HashSet(recentArtists)
         // Sequences go one song at a time through filter, take and onEach, so each pick sees the last.
@@ -222,11 +325,21 @@ internal object PreviewTaste {
             .take(maxOf(0, n))
             .onEach { chosen += it; artists += artistKey(it.song) }
             .toList()
-        val main = pick(take - 2) { it.lane == lane }
+        val surprising = surpriseAt != null
+        val main = pick(take - 1 - (if (surprising) 1 else 0)) { it.lane == lane }
         val detour = pick(1) { it.lane != lane && it.source == PreviewSource.RADIO }
-        val surprise = pick(1) { it.lane != lane && it.source != PreviewSource.RADIO }
+        val surprise = if (!surprising) emptyList() else {
+            // The best placed first; the ranking (taste, chance) settles ties, as the sort keeps its order.
+            val byRank = ranked.sortedByDescending { it.rank }
+            fun best(where: (Candidate) -> Boolean) = byRank.asSequence()
+                .filter { it !in chosen && it.lane != lane && it.source != PreviewSource.RADIO && where(it) && artistKey(it.song) !in artists }
+                .take(1).onEach { chosen += it; artists += artistKey(it.song) }.toList()
+            best(family).ifEmpty { best { true } }
+        }
         val rest = pick(take - main.size - detour.size - surprise.size) { true }
-        return lane to (main.take(2) + detour + main.drop(2) + rest + surprise)
+        val dealt = main.take(2) + detour + main.drop(2) + rest
+        val at = (surpriseAt ?: 0).coerceIn(0, dealt.size)
+        return lane to (dealt.take(at) + surprise + dealt.drop(at))
     }
 
     /** The lead artist, folded: "Dua Lipa, DaBaby" and "dua lipa feat. X" are the same person. */

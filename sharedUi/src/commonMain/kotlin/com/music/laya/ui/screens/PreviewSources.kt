@@ -2,9 +2,11 @@ package com.music.laya.ui.screens
 
 import com.music.laya.data.YtMusicRepository
 import com.music.laya.data.innertube.InnertubeParser
+import com.music.laya.data.model.MoodGenre
 import com.music.laya.data.model.SPOTIFY_PENDING_PREFIX
 import com.music.laya.data.model.Song
 import com.music.laya.data.spotify.SpotifyAccount
+import com.music.laya.data.spotify.SpotifyCharts
 import com.music.laya.data.spotify.SpotifyImporter
 import com.music.laya.data.spotify.SpotifyLibrary
 import com.music.laya.data.spotify.SpotifyTrack
@@ -21,7 +23,12 @@ import okio.FileSystem
 import kotlin.math.ln
 
 /** Where a preview song came from; [PreviewTaste] learns which of them this listener stays for. */
-internal enum class PreviewSource { RADIO, NEW, FOR_YOU }
+internal enum class PreviewSource {
+    RADIO, NEW, FOR_YOU, GENRE, CHART, MIX;
+
+    /** Lanes from outside the listener's own replays, the ones a lane change explores ([PreviewTaste.pace]). */
+    val explores get() = this == GENRE || this == CHART || this == MIX
+}
 
 /**
  * What Preview draws on besides radio, each read once per session, one page at a time.
@@ -32,6 +39,11 @@ internal enum class PreviewSource { RADIO, NEW, FOR_YOU }
  * - [newReleases]: YouTube's new releases and, signed in to Spotify, the listener's Release Radar.
  * - [forYou]: Spotify's own picks for the account: Discover Weekly and the Daily Mixes, dealt for
  *   the time of day.
+ * - [genre]: one of YouTube's genre and mood categories (Explore's: Punjabi, Tamil, K-Pop, Rock, Chill…)
+ *   at a time, a playlist of it: the lanes outside the listener's own taste that keep the reel varied.
+ * - [charts]: the Spotify charts Home shows, Top 50 Global and the listener's country's.
+ * - [youtubeMixes]: YouTube Music's Discover Mix and New Release Mix for the account: its own picks of
+ *   what the listener hasn't heard yet.
  *
  * Spotify songs come back unmatched ([SPOTIFY_PENDING_PREFIX]); [resolve] finds their YouTube
  * song, a search each, only once one is about to be shown.
@@ -159,6 +171,72 @@ internal object PreviewSources {
 
     suspend fun forYou(): List<Song> =
         spotifyMix { name -> FOR_YOU.any { name.contains(it, ignoreCase = true) } }
+
+    /** Home's Spotify charts (Top 50 Global and the country's, [SpotifyCharts.ids]), each a lane of its own. */
+    suspend fun charts(): List<Pair<String, List<Song>>> = coroutineScope {
+        if (!spotify) return@coroutineScope emptyList()
+        SpotifyCharts.ids(SpotifyAccount.profile.value?.country).map { id -> async { "chart:$id" to spotifyTracks(id) } }
+            .awaitAll().filter { it.second.isNotEmpty() }
+    }
+
+    /** YouTube Music's Discover Mix and New Release Mix, each a lane of its own; none signed out. */
+    suspend fun youtubeMixes(): List<Pair<String, List<Song>>> = coroutineScope {
+        YtMusicRepository.mixedForYouKeyed().getOrNull().orEmpty()
+            .filter { mix -> YOUTUBE_MIXES.any { mix.englishTitle.contains(it, ignoreCase = true) } && mix.item.browseId != null }
+            .map { mix -> async { "mix:${mix.englishTitle}" to YtMusicRepository.browseSongs(mix.item.browseId!!).getOrNull()?.songs.orEmpty() } }
+            .awaitAll().filter { it.second.isNotEmpty() }
+    }
+
+    private val YOUTUBE_MIXES = listOf("discover mix", "new release mix")
+
+    /** Explore's categories, shuffled once, taken in turn and put back at the end. */
+    private var categories: ArrayDeque<MoodGenre>? = null
+
+    /** The regional languages the listener's own songs are in ([languagesOf]): their genres come up every other time. */
+    @kotlin.concurrent.Volatile
+    var languages: Set<String> = emptySet()
+    private var genreTurn = 0
+
+    /**
+     * One category's title and the songs of one of its playlists, in the playlist's order; null when Explore can't
+     * be read. Every other time, a category in one of the listener's [languages] (Bengali, Punjabi…) when there is
+     * one; else the next in a shuffled turn. Three categories tried at most, so an empty one costs a little and no more.
+     */
+    suspend fun genre(): Pair<String, List<Song>>? {
+        val queue = categories ?: YtMusicRepository.moodAndGenres().getOrNull().orEmpty()
+            .flatMap { it.items }.distinctBy { it.title }.shuffled()
+            .takeIf { it.isNotEmpty() }?.let(::ArrayDeque)?.also { categories = it } ?: return null
+        repeat(3) {
+            val own = if (genreTurn++ % 2 == 0) queue.indexOfFirst { c -> languages.any { c.title.contains(it, ignoreCase = true) } } else -1
+            val category = queue.removeAt(own.coerceAtLeast(0)).also(queue::addLast)
+            val playlist = YtMusicRepository.moodGenreShelves(category.browseId, category.params).getOrNull().orEmpty()
+                .flatMap { it.items }.filter { it.browseId != null && it.videoId == null }.randomOrNull() ?: return@repeat
+            val songs = YtMusicRepository.browseSongs(playlist.browseId!!).getOrNull()?.songs.orEmpty()
+            if (songs.isNotEmpty()) return category.title to songs
+        }
+        return null
+    }
+
+    /**
+     * The regional languages [songs] are written in, by script, as Explore names their genres: a song titled in
+     * Bengali script says "bengali". Hindi's Devanagari is left out, as the listener's main lane already; a song
+     * titled in Latin letters says nothing, whatever its language.
+     */
+    fun languagesOf(songs: List<Song>): Set<String> = songs.asSequence()
+        .flatMap { (it.title + it.artist).asSequence() }
+        .mapNotNull { c -> SCRIPTS.firstOrNull { c.code in it.first }?.second }
+        .flatten().toSet()
+
+    private val SCRIPTS = listOf(
+        0x0980..0x09FF to listOf("bengali", "bangla"),
+        0x0A00..0x0A7F to listOf("punjabi"),
+        0x0A80..0x0AFF to listOf("gujarati"),
+        0x0B00..0x0B7F to listOf("odia"),
+        0x0B80..0x0BFF to listOf("tamil"),
+        0x0C00..0x0C7F to listOf("telugu"),
+        0x0C80..0x0CFF to listOf("kannada"),
+        0x0D00..0x0D7F to listOf("malayalam"),
+    )
 
     /** [song] with a YouTube id: itself, or its Spotify row's match. Null when nothing matches. */
     suspend fun resolve(song: Song): Song? {

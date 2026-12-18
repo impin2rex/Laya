@@ -48,15 +48,44 @@ class PreviewTasteTest {
     }
 
     @Test
-    fun `a batch keeps to its lane with one detour and one surprise`() {
+    fun `a batch keeps to its lane with one detour, and a surprise only where one is due`() {
         val pool = (1..6).map { candidate(song("p$it", "Pop$it"), 6, lane = "pop") } +
             candidate(song("r1", "Rock1"), 1, lane = "rock") +
             candidate(song("n", "New"), 1, lane = "NEW", source = PreviewSource.NEW)
-        val picked = pace(pool, take = 6, run = PreviewTaste.Run("pop"))
-        assertEquals(6, picked.size)
-        assertEquals("r1", picked[2])
-        assertEquals("n", picked.last())
-        assertEquals(4, picked.count { it.startsWith("p") })
+        val plain = pace(pool, take = 6, run = PreviewTaste.Run("pop"))
+        assertEquals("r1", plain[2])
+        assertEquals(5, plain.count { it.startsWith("p") })
+        val surprised = PreviewTaste.pace(pool, PreviewTaste.Run("pop"), emptySet(), 6, ranked(pool), surpriseAt = 4).second.map { it.song.videoId }
+        assertEquals("r1", surprised[2])
+        assertEquals("n", surprised[4])
+        assertEquals(4, surprised.count { it.startsWith("p") })
+    }
+
+    @Test
+    fun `a surprise is the best placed song of its family, else of any source outside radio`() {
+        val pool = listOf(candidate(song("p", "Pop"), 6, lane = "pop")) +
+            (0..9).map { PreviewTaste.Candidate(song("g$it", "Global$it"), PreviewSource.CHART, "chart:global", rank = 1 - it / 10.0).also { c -> c.hits = 1 } } +
+            PreviewTaste.Candidate(song("m", "Mix"), PreviewSource.MIX, "mix:Discover Mix", rank = 1.0).also { it.hits = 1 }
+        fun surprise(family: (PreviewTaste.Candidate) -> Boolean) =
+            PreviewTaste.pace(pool, PreviewTaste.Run("pop"), emptySet(), 2, ranked(pool), surpriseAt = 0, family = family).second.first().song.videoId
+        assertEquals("g0", surprise { it.source == PreviewSource.CHART })
+        assertEquals("m", surprise { it.source == PreviewSource.MIX })
+        // No genre in the pool: the best placed of the rest.
+        assertEquals(setOf("g0", "m").contains(surprise { it.source == PreviewSource.GENRE }), true)
+    }
+
+    @Test
+    fun `a lane counts the songs dealt ahead, not only those shown`() {
+        assertEquals(false, PreviewTaste.Run("pop", dealt = 5).spent)
+        assertEquals(true, PreviewTaste.Run("pop", dealt = 6).spent)
+        // Held through, it runs longer.
+        assertEquals(false, PreviewTaste.Run("pop", dealt = 8, shown = 4, held = 3).spent)
+    }
+
+    @Test
+    fun `regional languages are read off the script songs are written in`() {
+        val songs = listOf(song("a", "Arijit", "তুমি যে আমার"), song("b", "Diljit", "ਪਟਿਆਲਾ"), song("c", "Arijit", "Tum Hi Ho"), song("d", "x", "तुम ही हो"))
+        assertEquals(setOf("bengali", "bangla", "punjabi"), PreviewSources.languagesOf(songs))
     }
 
     @Test
@@ -68,6 +97,25 @@ class PreviewTasteTest {
         assertEquals("rock", PreviewTaste.pace(pool, PreviewTaste.Run("pop", shown = 3, skipped = 2), emptySet(), 1, ranked(pool)).first)
         // Held through, it runs longer.
         assertEquals("pop", PreviewTaste.pace(pool, PreviewTaste.Run("pop", shown = 8, held = 5), emptySet(), 1, ranked(pool)).first)
+    }
+
+    @Test
+    fun `a lane change explores a genre every other time and away from skips, never back to recent lanes`() {
+        val pool = listOf(
+            candidate(song("h1", "Hindi1"), 9, lane = "hindi1"),
+            candidate(song("h2", "Hindi2"), 5, lane = "hindi2"),
+            candidate(song("t", "Tamil"), 1, lane = "genre:Tamil", source = PreviewSource.GENRE),
+        )
+        val tired = PreviewTaste.Run("pop", shown = 8, held = 1)
+        fun lane(run: PreviewTaste.Run, explore: Boolean, recent: List<String> = emptyList()) =
+            PreviewTaste.pace(pool, run, emptySet(), 1, ranked(pool), explore, recent).first
+        assertEquals("hindi1", lane(tired, explore = false))
+        assertEquals("genre:Tamil", lane(tired, explore = true))
+        assertEquals("genre:Tamil", lane(PreviewTaste.Run("pop", shown = 3, skipped = 2), explore = false))
+        assertEquals("hindi2", lane(tired, explore = false, recent = listOf("hindi1")))
+        // A chart explores as a genre does.
+        val charts = pool.dropLast(1) + candidate(song("g", "Global"), 1, lane = "chart:Global", source = PreviewSource.CHART)
+        assertEquals("chart:Global", PreviewTaste.pace(charts, tired, emptySet(), 1, ranked(charts), explore = true).first)
     }
 
     @Test

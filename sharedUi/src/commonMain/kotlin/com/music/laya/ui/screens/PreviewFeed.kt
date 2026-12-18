@@ -36,7 +36,7 @@ import kotlin.random.Random
  * Seeded first from the songs just loved (the session's mood), then in turns from the listener's
  * picks in the reel, their YouTube and Spotify playlists, and their most played, drawn weighted
  * by plays; then the reel's own songs; Home's cards last. Each seed's radio joins one pool with
- * new releases and Spotify's picks ([PreviewSources]), ranked by [PreviewTaste.rank]; songs shown
+ * new releases, Spotify's picks and charts, YouTube's Discover and New Release Mixes and a genre or mood of YouTube's ([PreviewSources]), ranked by [PreviewTaste.rank]; songs shown
  * on an earlier launch, or already played, never join it.
  */
 internal object PreviewFeed {
@@ -186,16 +186,27 @@ internal object PreviewFeed {
         // Songs already in a playlist are the listener's own, no discovery: radio from them is.
         val playlistKeys = MutableStateFlow(emptySet<Int>())
         val incoming = MutableStateFlow(emptyList<PreviewTaste.Candidate>())
+        var opened = false
         launch {
             ahead.first { it != null }
+            opened = true
             launch {
                 val profile = PreviewSources.profile() ?: return@launch
                 PreviewTaste.playlistArtists = profile.artists
+                PreviewSources.languages = PreviewSources.languagesOf(profile.playlists.flatten() + own)
                 playlistKeys.value = profile.known
                 playlistSeeds.value = profile.seeds()
             }
             launch { incoming.update { it + runCatching { PreviewSources.newReleases() }.getOrDefault(emptyList()).map { s -> PreviewTaste.Candidate(s, PreviewSource.NEW) } } }
             launch { incoming.update { it + runCatching { PreviewSources.forYou() }.getOrDefault(emptyList()).map { s -> PreviewTaste.Candidate(s, PreviewSource.FOR_YOU) } } }
+            launch {
+                val charts = runCatching { PreviewSources.charts() }.getOrDefault(emptyList())
+                incoming.update { it + charts.flatMap { (lane, songs) -> ranked(songs, PreviewSource.CHART, lane) } }
+            }
+            launch {
+                val mixes = runCatching { PreviewSources.youtubeMixes() }.getOrDefault(emptyList())
+                incoming.update { it + mixes.flatMap { (lane, songs) -> ranked(songs, PreviewSource.MIX, lane) } }
+            }
         }
 
         val tried = HashSet<String>()
@@ -233,11 +244,28 @@ internal object PreviewFeed {
                     // Found on the seed's lane: a thread followed from song to song keeps its genre and mood.
                     .forEach { pool.getOrPut(it.videoId) { PreviewTaste.Candidate(it, lane = PreviewTaste.lane(seed.videoId) ?: seed.videoId) }.hits++ }
             }
+            // A genre lane kept waiting in the pool, one the reel isn't in nor was just in, for the
+            // next lane change to explore: one playlist read per genre, and only once Preview is opened.
+            val run = PreviewTaste.run
+            if (opened && pool.values.none { it.source == PreviewSource.GENRE && it.lane != run.lane && it.lane !in PreviewTaste.lanes }) {
+                PreviewSources.genre()?.let { (title, songs) ->
+                    ranked(songs.filter(::fresh).distinctBy { it.videoId }.take(GENRE_SONGS), PreviewSource.GENRE, "genre:$title")
+                        .forEach { pool.getOrPut(it.song.videoId) { it }.hits++ }
+                }
+            }
             val recent = found.value.takeLast(RECENT_ARTISTS).mapTo(HashSet()) { PreviewTaste.artistKey(it.song) }
-            val (lane, paced) = PreviewTaste.pace(pool.values, PreviewTaste.run, recent, PER_SEED)
+            // A surprise due in this batch, at its place in it (see [PreviewTaste.untilSurprise]).
+            val surpriseAt = PreviewTaste.untilSurprise.takeIf { it < PER_SEED }
+            fun pace(artists: Set<String>) = PreviewTaste.pace(
+                pool.values, run, artists, PER_SEED, explore = PreviewTaste.exploreNext, recentLanes = PreviewTaste.lanes,
+                surpriseAt = surpriseAt, family = PreviewTaste.surpriseFamily(),
+            )
+            val (lane, paced) = pace(recent)
             // Pacing passes over an artist just shown; with nothing else left, take them anyway.
-            val batch = paced.ifEmpty { PreviewTaste.pace(pool.values, PreviewTaste.run, emptySet(), PER_SEED).second }
+            val batch = paced.ifEmpty { pace(emptySet()).second }
             lane?.let(PreviewTaste::enter)
+            val surprise = surpriseAt?.let { batch.getOrNull(it) }?.takeIf { it.source != PreviewSource.RADIO && it.lane != lane }
+            PreviewTaste.dealt(batch, lane, surprise, wanted = surpriseAt != null)
             batch.forEach { pool.remove(it.song.videoId); taken += PreviewTaste.songKey(it.song) }
             val before = found.value.size
             // Looked up together, joined in the batch's order, so the pace holds on screen.
@@ -248,10 +276,12 @@ internal object PreviewFeed {
                         ?.takeIf { it.videoId !in heard && it.videoId !in seenBefore }
                         ?.let { withoutAi(listOf(it)).firstOrNull() } ?: return@async null
                     previewItem(song)?.let { offered to it }
+                        .also { if (it == null && offered === surprise) PreviewTaste.surpriseMissed() }
                 }
             }.forEach { pending ->
                 val (offered, item) = pending.await() ?: return@forEach
                 PreviewTaste.cameFrom(item.song.videoId, offered.source, offered.lane)
+                if (offered === surprise) PreviewTaste.surprised(item.song.videoId)
                 _found.update { all -> if (all.any { it.song.videoId == item.song.videoId }) all else all + item }
                 _exhausted.value = false
             }
@@ -263,8 +293,15 @@ internal object PreviewFeed {
     /** A seed known by its id alone: radio needs nothing more. */
     private fun idOnly(videoId: String) = Song(videoId, "", "", null)
 
+    /** [songs] as candidates of [source] in [lane], ranked by their place in the list: the first 1, the last near 0. */
+    private fun ranked(songs: List<Song>, source: PreviewSource, lane: String) =
+        songs.mapIndexed { i, song -> PreviewTaste.Candidate(song, source, lane, rank = 1.0 - i.toDouble() / songs.size) }
+
     /** Songs just found whose artists sit out the next batch. */
     private const val RECENT_ARTISTS = 4
+
+    /** Songs of a genre's playlist put in the pool: a lane's worth, [PreviewTaste]'s LONG_RUN. */
+    private const val GENRE_SONGS = 12
 }
 
 /** Preview taken off the navigation bar: every bit of its work stopped (see [PreviewFeed.stop]). */
