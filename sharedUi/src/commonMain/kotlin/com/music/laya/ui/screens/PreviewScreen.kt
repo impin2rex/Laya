@@ -621,7 +621,7 @@ private fun PreviewPage(
 
 /**
  * The credit line: a stack of initials and the names. One artist opens on a
- * tap; several fold out above the line first, one row each, as there is no
+ * tap; several fold out above the line first, one row each with its photo, as there is no
  * telling which name a tap on the shared line meant.
  */
 @Composable
@@ -633,13 +633,14 @@ private fun PreviewArtists(song: Song, onOpenArtist: (String?, String) -> Unit) 
         AnimatedVisibility(open) {
             Column(Modifier.padding(bottom = 8.dp)) {
                 credits.forEach { credit ->
-                    Text(
-                        credit.name,
-                        color = Color.White,
-                        fontSize = 17.sp,
-                        fontWeight = FontWeight.Medium,
-                        modifier = Modifier.clickable { onOpenArtist(credit.browseId, credit.name) }.padding(vertical = 6.dp),
-                    )
+                    Row(
+                        Modifier.clickable { onOpenArtist(credit.browseId, credit.name) }.padding(vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        ArtistAvatar(credit.name)
+                        Spacer(Modifier.width(10.dp))
+                        Text(credit.name, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Medium)
+                    }
                 }
             }
         }
@@ -650,29 +651,17 @@ private fun PreviewArtists(song: Song, onOpenArtist: (String?, String) -> Unit) 
             },
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Box {
-                credits.take(3).forEachIndexed { i, credit ->
-                    val photo by produceState(ArtistFacts.imageFor(credit.name), credit.name) {
-                        if (value == null) value = runCatching { artistPhoto(credit.name) }.getOrNull()
+            // Open, each row carries its own face, so the stack steps aside.
+            AnimatedVisibility(!open) {
+                Row {
+                    Box {
+                        credits.take(3).forEachIndexed { i, credit ->
+                            ArtistAvatar(credit.name, Modifier.offset(x = (i * 20).dp))
+                        }
                     }
-                    Box(
-                        Modifier.offset(x = (i * 20).dp).size(32.dp).clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.primaryContainer)
-                            .border(1.5.dp, Color.Black.copy(alpha = 0.6f), CircleShape),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        // The initial stays under the photo until (and unless) it loads.
-                        Text(
-                            credit.name.take(1).uppercase(),
-                            color = MaterialTheme.colorScheme.onPrimaryContainer,
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.Bold,
-                        )
-                        AsyncImage(photo, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-                    }
+                    Spacer(Modifier.width((10 + 20 * (credits.take(3).size - 1)).dp))
                 }
             }
-            Spacer(Modifier.width((10 + 20 * (credits.take(3).size - 1)).dp))
             Text(
                 credits.joinToString(", ") { it.name },
                 color = Color.White.copy(alpha = 0.8f),
@@ -690,6 +679,28 @@ private fun PreviewArtists(song: Song, onOpenArtist: (String?, String) -> Unit) 
                 )
             }
         }
+    }
+}
+
+/** [name]'s round photo, over its initial until (and unless) the photo loads. */
+@Composable
+private fun ArtistAvatar(name: String, modifier: Modifier = Modifier) {
+    val photo by produceState(ArtistFacts.imageFor(name), name) {
+        if (value == null) value = runCatching { artistPhoto(name) }.getOrNull()
+    }
+    Box(
+        modifier.size(32.dp).clip(CircleShape)
+            .background(MaterialTheme.colorScheme.primaryContainer)
+            .border(1.5.dp, Color.Black.copy(alpha = 0.6f), CircleShape),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            name.take(1).uppercase(),
+            color = MaterialTheme.colorScheme.onPrimaryContainer,
+            fontSize = 14.sp,
+            fontWeight = FontWeight.Bold,
+        )
+        AsyncImage(photo, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
     }
 }
 
