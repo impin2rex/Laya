@@ -1121,4 +1121,6 @@
     <string name="karaoke_model_first_use">Das Karaoke-Modell (%1$d MB) wird für die erste Nutzung heruntergeladen. Karaoke startet, sobald es bereit ist.</string>
     <string name="open_supported_links">Unterstützte Links öffnen</string>
     <string name="open_supported_links_subtitle">YouTube Music- und Spotify-Links in Laya öffnen</string>
+    <string name="youtube_premium_audio">YouTube Premium-Audio</string>
+    <string name="youtube_premium_audio_subtitle">Für YouTube Premium-Konten: Audio mit 256 kbit/s streamen. Bei einem kostenlosen Konto aus lassen, sonst starten Songs langsamer.</string>
 </resources>

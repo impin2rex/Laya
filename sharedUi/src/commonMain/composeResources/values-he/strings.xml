@@ -1121,4 +1121,6 @@
     <string name="karaoke_model_first_use">מוריד את מודל הקריוקי (%1$d MB) לשימוש ראשון. הקריוקי יתחיל כשהוא יהיה מוכן.</string>
     <string name="open_supported_links">פתיחת קישורים נתמכים</string>
     <string name="open_supported_links_subtitle">פתיחת קישורים של YouTube Music ו-Spotify ב-Laya</string>
+    <string name="youtube_premium_audio">אודיו של YouTube Premium</string>
+    <string name="youtube_premium_audio_subtitle">לחשבונות YouTube Premium: הזרמת אודיו ב-256 kbps. השאירו כבוי בחשבון חינמי, אחרת השירים יתחילו לאט יותר.</string>
 </resources>

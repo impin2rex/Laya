@@ -209,4 +209,6 @@
     <string name="d_model_downloading">Đang tải xuống… %1$d%%</string>
     <string name="d_model_ready">Đã tải xuống · %1$d MB trên thiết bị này</string>
     <string name="d_model_failed">Tải xuống không thành công. Hãy kiểm tra kết nối và thử lại.</string>
+    <string name="youtube_premium_audio">Âm thanh YouTube Premium</string>
+    <string name="youtube_premium_audio_subtitle">Dành cho tài khoản YouTube Premium: phát âm thanh 256 kbps. Hãy tắt nếu dùng tài khoản miễn phí, nếu không bài hát sẽ bắt đầu chậm hơn.</string>
 </resources>

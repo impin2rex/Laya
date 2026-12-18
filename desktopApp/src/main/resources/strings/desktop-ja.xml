@@ -209,4 +209,6 @@
     <string name="d_model_downloading">ダウンロード中… %1$d%%</string>
     <string name="d_model_ready">ダウンロード済み · このデバイスで %1$d MB を使用</string>
     <string name="d_model_failed">ダウンロードできませんでした。接続を確認してもう一度お試しください。</string>
+    <string name="youtube_premium_audio">YouTube Premium オーディオ</string>
+    <string name="youtube_premium_audio_subtitle">YouTube Premium アカウント向け：256 kbps の音声をストリーミングします。無料アカウントではオフのままにしてください。オンにすると再生開始が遅くなります。</string>
 </resources>

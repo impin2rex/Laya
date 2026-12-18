@@ -1109,4 +1109,6 @@
     <string name="karaoke_model_first_use">Đang tải mô hình karaoke (%1$d MB) cho lần dùng đầu tiên. Karaoke sẽ bắt đầu khi sẵn sàng.</string>
     <string name="open_supported_links">Mở liên kết được hỗ trợ</string>
     <string name="open_supported_links_subtitle">Mở liên kết YouTube Music và Spotify trong Laya</string>
+    <string name="youtube_premium_audio">Âm thanh YouTube Premium</string>
+    <string name="youtube_premium_audio_subtitle">Dành cho tài khoản YouTube Premium: phát âm thanh 256 kbps. Hãy tắt nếu dùng tài khoản miễn phí, nếu không bài hát sẽ bắt đầu chậm hơn.</string>
 </resources>

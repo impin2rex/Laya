@@ -311,4 +311,6 @@
     <string name="tv_model_failed">Échec du téléchargement. Vérifiez votre connexion et réessayez.</string>
     <string name="tv_blurb_model">Sélectionnez pour télécharger. Sélectionner un modèle téléchargé le supprime et désactive sa fonction.</string>
     <string name="tv_karaoke_model_first_use">Téléchargement du modèle karaoké (%1$d Mo) pour une première utilisation. Le karaoké démarre dès qu’il est prêt.</string>
+    <string name="tv_youtube_premium_audio">Audio YouTube Premium</string>
+    <string name="tv_blurb_youtube_premium_audio">Pour les comptes YouTube Premium : diffuse l\'audio en 256 kbit/s. Laissez désactivé avec un compte gratuit, sinon les titres démarrent plus lentement.</string>
 </resources>

@@ -1115,4 +1115,6 @@
     <string name="karaoke_model_first_use">প্রথমবার ব্যবহারের জন্য কারাওকে মডেল (%1$d MB) ডাউনলোড হচ্ছে। প্রস্তুত হলেই কারাওকে শুরু হবে।</string>
     <string name="open_supported_links">সমর্থিত লিঙ্ক খুলুন</string>
     <string name="open_supported_links_subtitle">YouTube Music ও Spotify লিঙ্ক Laya-তে খুলুন</string>
+    <string name="youtube_premium_audio">YouTube Premium অডিও</string>
+    <string name="youtube_premium_audio_subtitle">YouTube Premium অ্যাকাউন্টের জন্য: 256 kbps অডিও স্ট্রিম করুন। ফ্রি অ্যাকাউন্টে এটি বন্ধ রাখুন, নইলে গান শুরু হতে দেরি হবে।</string>
 </resources>

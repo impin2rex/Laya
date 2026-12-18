@@ -215,4 +215,6 @@
     <string name="d_model_downloading">Загрузка… %1$d%%</string>
     <string name="d_model_ready">Загружена · %1$d МБ на этом устройстве</string>
     <string name="d_model_failed">Не удалось загрузить. Проверьте подключение и повторите попытку.</string>
+    <string name="youtube_premium_audio">Аудио YouTube Premium</string>
+    <string name="youtube_premium_audio_subtitle">Для аккаунтов YouTube Premium: потоковое аудио 256 кбит/с. На бесплатном аккаунте оставьте выключенным, иначе треки будут запускаться медленнее.</string>
 </resources>

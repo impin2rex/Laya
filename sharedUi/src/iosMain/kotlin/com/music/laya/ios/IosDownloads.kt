@@ -7,6 +7,8 @@ import com.music.laya.data.model.artworkAt
 import com.music.laya.data.YtMusicRepository
 import com.music.laya.data.innertube.PlayerClient
 import com.music.laya.data.innertube.StreamResolver
+import com.music.laya.data.innertube.WebmOpus
+import com.music.laya.data.innertube.YouTubePremium
 import com.music.laya.data.model.DetailPage
 import com.music.laya.data.model.Song
 import com.music.laya.data.model.UiState
@@ -400,7 +402,17 @@ internal object IosDownloads {
             }
         }
         val ytId = youtubeSeedFor(song) ?: error(getString(Res.string.download_no_youtube_match))
-        // m4a only: AVPlayer can't play the WebM/Opus rungs.
+        // A Premium account keeps Premium's audio: its Opus rewrapped whole as MP4 (WebmOpus), or its AAC 256 as it is.
+        if (quality.maxKbps > 64 && YouTubePremium.on) StreamResolver.premiumStream(ytId)?.let { premium ->
+            val opus = premium.mimeType.startsWith("audio/webm")
+            return Route("m4a", "${if (opus) "Opus" else "AAC"} · ${premium.kbps} kbps") { sink, progress ->
+                if (!opus) return@Route fetchRanged(premium.url, sink, progress)
+                val webm = okio.Buffer()
+                fetchRanged(premium.url, webm, progress)
+                sink.write(WebmOpus.toMp4(webm.readByteArray()))
+            }
+        }
+        // Otherwise m4a only: AVPlayer can't play the WebM/Opus rungs.
         val stream = StreamResolver.resolveForDownload(ytId, quality.maxKbps, requireM4a = true)
         val stated = Regex("[?&]dur=([0-9.]+)").find(stream.url)?.groupValues?.get(1)?.toDoubleOrNull()
         return Route("m4a", if (stream.kbps > 0) "AAC · ${stream.kbps} kbps" else null, stated) { sink, progress -> fetchRanged(stream.url, sink, progress) }

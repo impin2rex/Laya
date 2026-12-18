@@ -39,6 +39,7 @@ final class AVAudioEngineImpl: NSObject, AudioEngine {
 
     /// Loader per queued item; an item's loader must live as long as the item.
     private var loaders: [ObjectIdentifier: ChunkedResourceLoader] = [:]
+    private var premiumLoaders: [ObjectIdentifier: PremiumResourceLoader] = [:]
     /// The same, for the items playing a Tidal playlist (PlaylistResourceLoader, or SegmentedResourceLoader under the DSP).
     private var playlists: [ObjectIdentifier: PlaylistBacked] = [:]
     private var speed: Float = 1
@@ -317,6 +318,7 @@ final class AVAudioEngineImpl: NSObject, AudioEngine {
 
     private func dropItem(_ item: AVPlayerItem) {
         loaders.removeValue(forKey: ObjectIdentifier(item))?.cancelAll()
+        premiumLoaders.removeValue(forKey: ObjectIdentifier(item))?.cancelAll()
         playlists.removeValue(forKey: ObjectIdentifier(item))
     }
 
@@ -405,6 +407,8 @@ final class AVAudioEngineImpl: NSObject, AudioEngine {
         nextItem = nil
         loaders.values.forEach { $0.cancelAll() }
         loaders.removeAll()
+        premiumLoaders.values.forEach { $0.cancelAll() }
+        premiumLoaders.removeAll()
         playlists.removeAll()
         pendingSeekMs = nil
         seekingToMs = nil
@@ -710,6 +714,24 @@ final class AVAudioEngineImpl: NSObject, AudioEngine {
             let item = AVPlayerItem(asset: AVURLAsset(url: source, options: flac ? Self.precise : nil))
             item.preferredForwardBufferDuration = 30
             return BuiltItem(item: item) { self.prepare(item) }
+        }
+        // YouTube Premium's Opus: WebM, streamed as the MP4 it maps to (PremiumResourceLoader).
+        if mimeType.hasPrefix("audio/webm"), contentLength > 0 {
+            let premium = PremiumResourceLoader(source: source, headers: headers, webmLength: contentLength, rangeBytes: chunkBytes)
+            let asset = AVURLAsset(url: premium.proxyURL)
+            asset.resourceLoader.setDelegate(premium, queue: premium.queue)
+            let item = AVPlayerItem(asset: asset)
+            item.preferredForwardBufferDuration = 30
+            return BuiltItem(item: item) {
+                self.prepare(item)
+                premium.onFailure = { [weak self, weak item] why in
+                    DispatchQueue.main.async {
+                        guard let self, let item else { return }
+                        self.fail(item, message: why, httpStatus: 0)
+                    }
+                }
+                self.premiumLoaders[ObjectIdentifier(item)] = premium
+            }
         }
         let loader = ChunkedResourceLoader(
             source: source,

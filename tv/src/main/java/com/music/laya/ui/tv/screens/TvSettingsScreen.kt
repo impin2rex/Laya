@@ -117,6 +117,7 @@ fun TvSettingsScreen(
     val preferMusicOnly by AppSettings.preferMusicOnly.collectAsState()
     val hideAiSongs by AppSettings.hideAiSongs.collectAsState()
     val skipSilence by AppSettings.skipSilence.collectAsState()
+    val youtubePremiumAudio by AppSettings.youtubePremiumAudio.collectAsState()
     val eqEnabled by AppSettings.equalizerEnabled.collectAsState()
     val reverbEnabled by AppSettings.reverbEnabled.collectAsState()
     val spatial by TvSettings.spatialAudioEnabled.collectAsState()
@@ -345,6 +346,14 @@ fun TvSettingsScreen(
                     value = onOff(skipSilence),
                     onFocused = { blurb = context.getString(R.string.tv_blurb_skip_silence) },
                     onClick = { AppSettings.setSkipSilence(!skipSilence) },
+                )
+            }
+            item {
+                TvListRow(
+                    title = stringResource(R.string.tv_youtube_premium_audio),
+                    value = onOff(youtubePremiumAudio),
+                    onFocused = { blurb = context.getString(R.string.tv_blurb_youtube_premium_audio) },
+                    onClick = { AppSettings.setYoutubePremiumAudio(!youtubePremiumAudio) },
                 )
             }
 

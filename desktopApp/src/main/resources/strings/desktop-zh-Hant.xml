@@ -209,4 +209,6 @@
     <string name="d_model_downloading">正在下載… %1$d%%</string>
     <string name="d_model_ready">已下載 · 在此裝置上佔用 %1$d MB</string>
     <string name="d_model_failed">下載失敗。請檢查網路連線後重試。</string>
+    <string name="youtube_premium_audio">YouTube Premium 音訊</string>
+    <string name="youtube_premium_audio_subtitle">適用於 YouTube Premium 帳戶：串流 256 kbps 音訊。免費帳戶請保持關閉，否則歌曲開始播放會變慢。</string>
 </resources>

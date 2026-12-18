@@ -18,6 +18,7 @@ import com.music.laya.data.YtMusicRepository
 import com.music.laya.data.innertube.PlaybackTracker
 import com.music.laya.data.innertube.PlayerClient
 import com.music.laya.data.innertube.StreamResolver
+import com.music.laya.data.innertube.YouTubePremium
 import com.music.laya.data.model.QueueEntryIdentity
 import com.music.laya.data.model.QueueTier
 import com.music.laya.data.model.Song
@@ -132,6 +133,8 @@ private class Opened(
     val sourceConfigId: String? = null,
     /** Direct Source Stream's answer: plays to the end, no second look. */
     val direct: Boolean = false,
+    /** YouTube Premium's audio (its Opus streamed by the engine's PremiumResourceLoader), not the AAC every account gets. */
+    val premium: Boolean = false,
 )
 
 private class KaraokeSource(val url: String, val headers: Map<String, String>, val mime: String, val length: Long)
@@ -693,13 +696,29 @@ class IosPlayer(private val engine: AudioEngine, private val scope: CoroutineSco
 
     fun seekFraction(f: Float) { if (durationMs > 0) seekTo((f * durationMs).toLong()) }
 
-    /** YouTube's own stream for [videoId], the only path before addons existed. */
+    /**
+     * YouTube's own stream for [videoId], the only path before addons existed. As on Android, with Premium
+     * audio switched on ([YouTubePremium.on]) a Premium account gets Premium's audio from the first note
+     * (Opus 256, which the engine streams as MP4); anything else plays the AAC.
+     */
     private suspend fun youtube(videoId: String): Opened {
+        if (YouTubePremium.on && videoId !in premiumFailed) {
+            val premium = runCatching { StreamResolver.premiumStream(videoId) }.getOrNull()
+            val length = premium?.url?.let { Regex("[?&]clen=(\\d+)").find(it)?.groupValues?.get(1)?.toLongOrNull() }
+            if (premium != null && length != null) {
+                NerdStats.onStreamPicked(videoId, premium.kbps)
+                // audio/webm (Opus) takes the engine's Premium loader; audio/mp4 (AAC 256) streams as any AAC does.
+                return Opened(premium.url, StreamResolver.mediaHeadersFor(premium.url), premium.mimeType.substringBefore(';').trim(), length, "YouTube", premium = true)
+            }
+        }
         val url = StreamResolver.resolve(videoId)
         // googlevideo URLs carry the format as ?mime=audio%2Fmp4
         val mime = url.substringAfter("mime=", "audio%2Fmp4").substringBefore('&').replace("%2F", "/")
         return Opened(url, StreamResolver.mediaHeadersFor(url), mime, StreamResolver.contentLength(videoId) ?: -1L, "YouTube")
     }
+
+    /** Tracks whose Premium stream failed to play; they stay on the AAC for the session. */
+    private val premiumFailed = mutableSetOf<String>()
 
     /** A source's answer as the engine wants it. A YouTube answer goes back through [youtube] for its headers and length. */
     private suspend fun fromSource(stream: SourceStream, pending: Deferred<SourceStream?>? = null): Opened {
@@ -1454,6 +1473,7 @@ class IosPlayer(private val engine: AudioEngine, private val scope: CoroutineSco
     override fun onError(message: String, httpStatus: Int) {
         println("IosPlayer: $message ($httpStatus)")
         val failed = song ?: run { isLoading = false; return }
+        if (playingOpened?.let { it.first == failed.videoId && it.second.premium } == true) premiumFailed += failed.videoId
         // Android's PlaybackFallback: a source that failed after being picked is not asked again, YouTube plays instead.
         if (!offSite.remove(failed.videoId)) return recover(failed, "$message ($httpStatus)", httpStatus)
         val via = NerdStats.exactSourceFor(failed.videoId) ?: "source"

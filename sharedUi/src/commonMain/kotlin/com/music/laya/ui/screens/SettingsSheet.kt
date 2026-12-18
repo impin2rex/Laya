@@ -5,6 +5,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.material.icons.rounded.Usb
+import androidx.compose.material.icons.rounded.WorkspacePremium
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.changedToUpIgnoreConsumed
@@ -214,6 +215,7 @@ fun SettingsScreen(
     val automixPerformance by AppSettings.automixPerformanceMode.collectAsStateWithLifecycle()
     val skipSilence by AppSettings.skipSilence.collectAsStateWithLifecycle()
     val dolbyAtmos by AppSettings.dolbyAtmos.collectAsStateWithLifecycle()
+    val youtubePremiumAudio by AppSettings.youtubePremiumAudio.collectAsStateWithLifecycle()
     // A property of the hardware (null where the platform has no such row) —
     // see DeviceCodecs.playsDolbyAtmos, which caches the codec-list walk.
     val dolbyAtmosSupported = host.playsDolbyAtmos
@@ -536,6 +538,25 @@ fun SettingsScreen(
                         )
                     }
                 }
+            }
+            val premiumAudioTitle = stringResource(Res.string.youtube_premium_audio)
+            row(premiumAudioTitle, "youtube premium", "opus", "256", available = qualityOptions) {
+                SettingsRow(
+                    icon = Icons.Rounded.WorkspacePremium,
+                    title = premiumAudioTitle,
+                    subtitle = stringResource(Res.string.youtube_premium_audio_subtitle),
+                    trailing = {
+                        Switch(
+                            checked = youtubePremiumAudio,
+                            onCheckedChange = AppSettings::setYoutubePremiumAudio,
+                            colors = SwitchDefaults.colors(
+                                checkedTrackColor = MaterialTheme.colorScheme.primary,
+                                checkedBorderColor = MaterialTheme.colorScheme.primary,
+                            ),
+                        )
+                    },
+                    onClick = { AppSettings.setYoutubePremiumAudio(!youtubePremiumAudio) },
+                )
             }
         }
 

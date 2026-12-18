@@ -311,4 +311,6 @@
     <string name="tv_model_failed">No se pudo descargar. Revisa tu conexión e inténtalo de nuevo.</string>
     <string name="tv_blurb_model">Selecciona para descargar. Al seleccionar un modelo descargado, se elimina y se desactiva su función.</string>
     <string name="tv_karaoke_model_first_use">Descargando el modelo de karaoke (%1$d MB) para el primer uso. El karaoke empezará cuando esté listo.</string>
+    <string name="tv_youtube_premium_audio">Audio de YouTube Premium</string>
+    <string name="tv_blurb_youtube_premium_audio">Para cuentas de YouTube Premium: reproduce audio a 256 kbps. Déjalo desactivado en una cuenta gratuita o las canciones tardarán más en empezar.</string>
 </resources>

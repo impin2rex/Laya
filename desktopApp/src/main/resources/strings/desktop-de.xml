@@ -211,4 +211,6 @@
     <string name="d_model_downloading">Wird heruntergeladen… %1$d %%</string>
     <string name="d_model_ready">Heruntergeladen · %1$d MB auf diesem Gerät</string>
     <string name="d_model_failed">Download fehlgeschlagen. Prüfe deine Verbindung und versuche es erneut.</string>
+    <string name="youtube_premium_audio">YouTube Premium-Audio</string>
+    <string name="youtube_premium_audio_subtitle">Für YouTube Premium-Konten: Audio mit 256 kbit/s streamen. Bei einem kostenlosen Konto aus lassen, sonst starten Songs langsamer.</string>
 </resources>

@@ -1121,4 +1121,6 @@
     <string name="karaoke_model_first_use">Téléchargement du modèle karaoké (%1$d Mo) pour une première utilisation. Le karaoké démarre dès qu’il est prêt.</string>
     <string name="open_supported_links">Ouvrir les liens compatibles</string>
     <string name="open_supported_links_subtitle">Ouvrir les liens YouTube Music et Spotify dans Laya</string>
+    <string name="youtube_premium_audio">Audio YouTube Premium</string>
+    <string name="youtube_premium_audio_subtitle">Pour les comptes YouTube Premium : diffuse l'audio en 256 kbit/s. Laissez désactivé avec un compte gratuit, sinon les titres démarrent plus lentement.</string>
 </resources>

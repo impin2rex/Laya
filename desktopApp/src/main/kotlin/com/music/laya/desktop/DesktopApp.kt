@@ -7405,6 +7405,13 @@ private fun DesktopSettingsScreen(
                         dolbyAtmos && DesktopCodecs.supportsDolbyAtmos,
                         { if (DesktopCodecs.supportsDolbyAtmos) onDolbyAtmosChange(it) },
                     )
+                    val youtubePremiumAudio by AppSettings.youtubePremiumAudio.collectAsState()
+                    SettingsToggle(
+                        DesktopStrings["youtube_premium_audio", "YouTube Premium audio"],
+                        DesktopStrings["youtube_premium_audio_subtitle", "For YouTube Premium accounts: stream 256 kbps audio. Keep it off on a free account, or songs start slower."],
+                        youtubePremiumAudio,
+                        AppSettings::setYoutubePremiumAudio,
+                    )
                     SettingsNavigationRow(
                         title = DesktopStrings["equalizer", "Equalizer"],
                         subtitle = if (eqOn) {

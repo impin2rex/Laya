@@ -211,4 +211,6 @@
     <string name="d_model_downloading">Descargando… %1$d %%</string>
     <string name="d_model_ready">Descargado · %1$d MB en este dispositivo</string>
     <string name="d_model_failed">No se pudo descargar. Revisa tu conexión e inténtalo de nuevo.</string>
+    <string name="youtube_premium_audio">Audio de YouTube Premium</string>
+    <string name="youtube_premium_audio_subtitle">Para cuentas de YouTube Premium: reproduce audio a 256 kbps. Déjalo desactivado en una cuenta gratuita o las canciones tardarán más en empezar.</string>
 </resources>

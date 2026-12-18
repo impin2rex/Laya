@@ -1121,4 +1121,6 @@
     <string name="karaoke_model_first_use">पहली बार इस्तेमाल के लिए कराओके मॉडल (%1$d MB) डाउनलोड हो रहा है। तैयार होते ही कराओके शुरू हो जाएगा।</string>
     <string name="open_supported_links">समर्थित लिंक खोलें</string>
     <string name="open_supported_links_subtitle">YouTube Music और Spotify लिंक Laya में खोलें</string>
+    <string name="youtube_premium_audio">YouTube Premium ऑडियो</string>
+    <string name="youtube_premium_audio_subtitle">YouTube Premium खातों के लिए: 256 kbps ऑडियो स्ट्रीम करें। मुफ़्त खाते पर इसे बंद रखें, वरना गाने धीमे शुरू होंगे।</string>
 </resources>

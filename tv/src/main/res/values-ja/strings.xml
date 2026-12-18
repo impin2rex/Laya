@@ -309,4 +309,6 @@
     <string name="tv_model_failed">ダウンロードできませんでした。接続を確認してもう一度お試しください。</string>
     <string name="tv_blurb_model">選択するとダウンロードします。ダウンロード済みのモデルを選択すると削除され、その機能はオフになります。</string>
     <string name="tv_karaoke_model_first_use">初回利用のため、カラオケのモデル（%1$d MB）をダウンロードしています。準備ができるとカラオケが始まります。</string>
+    <string name="tv_youtube_premium_audio">YouTube Premium オーディオ</string>
+    <string name="tv_blurb_youtube_premium_audio">YouTube Premium アカウント向け：256 kbps の音声をストリーミングします。無料アカウントではオフのままにしてください。オンにすると再生開始が遅くなります。</string>
 </resources>

@@ -312,4 +312,6 @@
     <string name="tv_model_failed">Не удалось загрузить. Проверьте подключение и повторите попытку.</string>
     <string name="tv_blurb_model">Выберите, чтобы загрузить. Выбор загруженной модели удаляет её и выключает функцию.</string>
     <string name="tv_karaoke_model_first_use">Загружается модель караоке (%1$d МБ) для первого запуска. Караоке включится, когда она будет готова.</string>
+    <string name="tv_youtube_premium_audio">Аудио YouTube Premium</string>
+    <string name="tv_blurb_youtube_premium_audio">Для аккаунтов YouTube Premium: потоковое аудио 256 кбит/с. На бесплатном аккаунте оставьте выключенным, иначе треки будут запускаться медленнее.</string>
 </resources>

@@ -1121,4 +1121,6 @@
     <string name="karaoke_model_first_use">Baixando o modelo de karaokê (%1$d MB) para o primeiro uso. O karaokê começa quando estiver pronto.</string>
     <string name="open_supported_links">Abrir links compatíveis</string>
     <string name="open_supported_links_subtitle">Abrir links do YouTube Music e do Spotify no Laya</string>
+    <string name="youtube_premium_audio">Áudio do YouTube Premium</string>
+    <string name="youtube_premium_audio_subtitle">Para contas YouTube Premium: transmite áudio a 256 kbps. Deixe desativado em uma conta gratuita, ou as músicas vão demorar mais para começar.</string>
 </resources>

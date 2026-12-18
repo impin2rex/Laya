@@ -56,6 +56,8 @@ object InnerTubeXResolver {
         /** InnerTubeX's catalog id for the exact client variant; what exclusions key on. */
         val profileId: String,
         val headers: Map<String, String>,
+        /** YouTube's format number: 774 and 141 are Premium's ([YouTubePremium]). */
+        val itag: Int = 0,
     )
 
     /**
@@ -215,6 +217,10 @@ object InnerTubeXResolver {
      * [maxKbps] only chooses between its smallest and best rungs, and
      * [requireM4a] asks for its best AAC-in-MP4.
      *
+     * With Premium audio switched on ([YouTubePremium.on]), or [premium] asked
+     * for, and unless [requireM4a], the ask claims Premium and takes the highest
+     * bitrate: Opus 256 (or AAC 256).
+     *
      * [uploaded] says [videoId] is one of the signed-in user's own uploads. That
      * changes which clients InnerTubeX will use — authenticated ones only, login
      * cookies first, no embedded fallback — see [UploadedTracks].
@@ -230,21 +236,22 @@ object InnerTubeXResolver {
         skipClients: Set<String> = emptySet(),
         requireM4a: Boolean = false,
         uploaded: Boolean = false,
+        premium: Boolean = false,
     ): Extracted? {
         innerTube.cookie = Innertube.cookie
         innerTube.visitorData = Innertube.ensureVisitorData()
         innerTube.locale = YouTubeLocale(gl = Innertube.currentRegion, hl = Innertube.currentLanguage)
-        val stream = extractor.extract(
-            videoId = videoId,
-            hints = ContentHints(isUploaded = true.takeIf { uploaded })
-                .withStreamCapabilities(allowHls = false, allowSabr = false, allowBoundedRange = true),
-            excludedClients = excludedFor(videoId) + skipClients,
-            audioQuality = when {
+        val canPremium = !requireM4a && maxKbps > LOW_KBPS
+        val askPremium = canPremium && (premium || YouTubePremium.on)
+        val stream = ask(
+            videoId, uploaded, excludedFor(videoId) + skipClients,
+            when {
                 requireM4a -> AudioQuality.MP4
                 maxKbps <= LOW_KBPS -> AudioQuality.LOW
+                askPremium -> AudioQuality.HIGH
                 else -> AudioQuality.AUTO
             },
-            clientPlaybackNonce = generateClientPlaybackNonce(),
+            askPremium,
         ) ?: return null
         check(stream.sabrBootstrap == null) { "SABR is not supported by this playback engine" }
         val mime = stream.mimeType.orEmpty()
@@ -257,11 +264,23 @@ object InnerTubeXResolver {
             clientName = stream.clientName,
             profileId = stream.profileId,
             headers = stream.headers,
+            itag = stream.itag,
         )
         if (minted.size >= MAX_REMEMBERED) minted.clear()
         minted[extracted.url] = extracted
         return extracted
     }
+
+    private suspend fun ask(videoId: String, uploaded: Boolean, excluded: Set<String>, quality: AudioQuality, premium: Boolean) =
+        extractor.extract(
+            videoId = videoId,
+            hints = ContentHints(isUploaded = true.takeIf { uploaded })
+                .withStreamCapabilities(allowHls = false, allowSabr = false, allowBoundedRange = true)
+                .withPremium(premium),
+            excludedClients = excluded,
+            audioQuality = quality,
+            clientPlaybackNonce = generateClientPlaybackNonce(),
+        )
 
     /** A music video's picture: a video-only stream, and the identity its fetch has to wear. */
     class VideoStream(

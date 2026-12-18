@@ -1109,4 +1109,6 @@
     <string name="karaoke_model_first_use">Mengunduh model karaoke (%1$d MB) untuk penggunaan pertama. Karaoke dimulai saat sudah siap.</string>
     <string name="open_supported_links">Buka link yang didukung</string>
     <string name="open_supported_links_subtitle">Buka link YouTube Music dan Spotify di Laya</string>
+    <string name="youtube_premium_audio">Audio YouTube Premium</string>
+    <string name="youtube_premium_audio_subtitle">Untuk akun YouTube Premium: streaming audio 256 kbps. Biarkan mati untuk akun gratis, atau lagu akan mulai lebih lambat.</string>
 </resources>

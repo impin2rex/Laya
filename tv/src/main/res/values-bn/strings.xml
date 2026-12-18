@@ -310,4 +310,6 @@
     <string name="tv_model_failed">ডাউনলোড ব্যর্থ হয়েছে। সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।</string>
     <string name="tv_blurb_model">ডাউনলোড করতে বেছে নিন। ডাউনলোড করা মডেল বেছে নিলে সেটি মুছে যাবে এবং তার ফিচার বন্ধ হবে।</string>
     <string name="tv_karaoke_model_first_use">প্রথমবার ব্যবহারের জন্য কারাওকে মডেল (%1$d MB) ডাউনলোড হচ্ছে। প্রস্তুত হলেই কারাওকে শুরু হবে।</string>
+    <string name="tv_youtube_premium_audio">YouTube Premium অডিও</string>
+    <string name="tv_blurb_youtube_premium_audio">YouTube Premium অ্যাকাউন্টের জন্য: 256 kbps অডিও স্ট্রিম করুন। ফ্রি অ্যাকাউন্টে এটি বন্ধ রাখুন, নইলে গান শুরু হতে দেরি হবে।</string>
 </resources>

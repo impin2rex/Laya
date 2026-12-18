@@ -211,4 +211,6 @@
     <string name="d_model_downloading">Téléchargement… %1$d %%</string>
     <string name="d_model_ready">Téléchargé · %1$d Mo sur cet appareil</string>
     <string name="d_model_failed">Échec du téléchargement. Vérifiez votre connexion et réessayez.</string>
+    <string name="youtube_premium_audio">Audio YouTube Premium</string>
+    <string name="youtube_premium_audio_subtitle">Pour les comptes YouTube Premium : diffuse l\'audio en 256 kbit/s. Laissez désactivé avec un compte gratuit, sinon les titres démarrent plus lentement.</string>
 </resources>

@@ -215,4 +215,6 @@
     <string name="d_model_downloading">Pobieranie… %1$d%%</string>
     <string name="d_model_ready">Pobrano · %1$d MB na tym urządzeniu</string>
     <string name="d_model_failed">Nie udało się pobrać. Sprawdź połączenie i spróbuj ponownie.</string>
+    <string name="youtube_premium_audio">Dźwięk YouTube Premium</string>
+    <string name="youtube_premium_audio_subtitle">Dla kont YouTube Premium: strumieniuje dźwięk 256 kb/s. Na darmowym koncie zostaw wyłączone, inaczej utwory będą wolniej startować.</string>
 </resources>

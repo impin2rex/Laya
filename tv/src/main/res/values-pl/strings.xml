@@ -312,4 +312,6 @@
     <string name="tv_model_failed">Nie udało się pobrać. Sprawdź połączenie i spróbuj ponownie.</string>
     <string name="tv_blurb_model">Wybierz, aby pobrać. Wybranie pobranego modelu usuwa go i wyłącza jego funkcję.</string>
     <string name="tv_karaoke_model_first_use">Pobieranie modelu karaoke (%1$d MB) przy pierwszym użyciu. Karaoke włączy się, gdy model będzie gotowy.</string>
+    <string name="tv_youtube_premium_audio">Dźwięk YouTube Premium</string>
+    <string name="tv_blurb_youtube_premium_audio">Dla kont YouTube Premium: strumieniuje dźwięk 256 kb/s. Na darmowym koncie zostaw wyłączone, inaczej utwory będą wolniej startować.</string>
 </resources>

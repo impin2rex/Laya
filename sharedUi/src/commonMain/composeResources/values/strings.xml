@@ -326,6 +326,8 @@
     <string name="dark">Dark</string>
     <string name="dolby_atmos">Dolby Atmos</string>
     <string name="dolby_atmos_subtitle">Play the more immersive, surround version of a song when there is one.</string>
+    <string name="youtube_premium_audio">YouTube Premium audio</string>
+    <string name="youtube_premium_audio_subtitle">For YouTube Premium accounts: stream 256 kbps audio. Keep it off on a free account, or songs start slower.</string>
     <string name="dolby_atmos_unavailable">This device can't play Atmos, so these songs play in their usual version</string>
     <string name="dont_repeat_songs">Don’t repeat songs in current session</string>
     <string name="dont_repeat_songs_subtitle">AutoPlay won’t suggest a song already played or suggested this session</string>

@@ -1109,4 +1109,6 @@
     <string name="karaoke_model_first_use">初回利用のため、カラオケのモデル（%1$d MB）をダウンロードしています。準備ができるとカラオケが始まります。</string>
     <string name="open_supported_links">対応リンクを開く</string>
     <string name="open_supported_links_subtitle">YouTube Music と Spotify のリンクを Laya で開きます</string>
+    <string name="youtube_premium_audio">YouTube Premium オーディオ</string>
+    <string name="youtube_premium_audio_subtitle">YouTube Premium アカウント向け：256 kbps の音声をストリーミングします。無料アカウントではオフのままにしてください。オンにすると再生開始が遅くなります。</string>
 </resources>

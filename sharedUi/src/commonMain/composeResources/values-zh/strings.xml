@@ -1109,4 +1109,6 @@
     <string name="karaoke_model_first_use">首次使用，正在下载卡拉 OK 模型（%1$d MB）。准备好后卡拉 OK 会自动开始。</string>
     <string name="open_supported_links">打开支持的链接</string>
     <string name="open_supported_links_subtitle">在 Laya 中打开 YouTube Music 和 Spotify 链接</string>
+    <string name="youtube_premium_audio">YouTube Premium 音频</string>
+    <string name="youtube_premium_audio_subtitle">适用于 YouTube Premium 账号：串流 256 kbps 音频。免费账号请保持关闭，否则歌曲开始播放会变慢。</string>
 </resources>

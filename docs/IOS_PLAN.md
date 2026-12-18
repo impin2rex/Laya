@@ -176,7 +176,8 @@ Leaf-first, small batches, `./gradlew :shared:jvmTest` after each:
 7. Stats for nerds from `AVPlayerItem` access log / track format descriptions.
 
 Known ceiling: AVPlayer can't decode WebM/Opus, so YouTube tops out at AAC ~130 kbps (itag 140;
-256 kbps itag 141 with Premium cookies). See Phase 8 for the Opus upgrade.
+256 kbps itag 141 with Premium cookies). With Settings → YouTube Premium audio on, a Premium account's Opus 256 (itag 774) streams as a fragmented
+MP4 made from the WebM as AVPlayer reads it (`WebmOpus.layout`, `PremiumResourceLoader`); see Phase 8 for Opus for everyone.
 
 **Done when:** 30+ minutes of locked-screen playback with gapless, crossfade, EQ and reverb.
 

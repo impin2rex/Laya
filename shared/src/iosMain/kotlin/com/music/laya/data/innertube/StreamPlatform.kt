@@ -10,7 +10,7 @@ internal actual object StreamPlatform {
 
     actual val newPipeAvailable = false
 
-    // ponytail: AAC only until Phase 8 adds an Opus/WebM decoder.
+    // The ordinary stream stays AAC: AVPlayer can't open WebM. Premium's Opus streams as MP4 (PremiumResourceLoader).
     actual val playbackRequiresM4a = true
 
     actual fun isLinkageError(e: Throwable) = false

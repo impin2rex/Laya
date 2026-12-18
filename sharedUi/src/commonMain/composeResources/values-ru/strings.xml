@@ -1137,4 +1137,6 @@
     <string name="karaoke_model_first_use">Загружается модель караоке (%1$d МБ) для первого запуска. Караоке включится, когда она будет готова.</string>
     <string name="open_supported_links">Открывать поддерживаемые ссылки</string>
     <string name="open_supported_links_subtitle">Открывать ссылки YouTube Music и Spotify в Laya</string>
+    <string name="youtube_premium_audio">Аудио YouTube Premium</string>
+    <string name="youtube_premium_audio_subtitle">Для аккаунтов YouTube Premium: потоковое аудио 256 кбит/с. На бесплатном аккаунте оставьте выключенным, иначе треки будут запускаться медленнее.</string>
 </resources>

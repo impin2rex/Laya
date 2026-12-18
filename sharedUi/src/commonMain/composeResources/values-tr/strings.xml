@@ -1121,4 +1121,6 @@
     <string name="karaoke_model_first_use">Karaoke modeli (%1$d MB) ilk kullanım için indiriliyor. Hazır olduğunda karaoke başlar.</string>
     <string name="open_supported_links">Desteklenen bağlantıları aç</string>
     <string name="open_supported_links_subtitle">YouTube Music ve Spotify bağlantılarını Laya’da aç</string>
+    <string name="youtube_premium_audio">YouTube Premium sesi</string>
+    <string name="youtube_premium_audio_subtitle">YouTube Premium hesapları için: 256 kbps ses akışı. Ücretsiz hesapta kapalı bırakın, yoksa şarkılar daha yavaş başlar.</string>
 </resources>

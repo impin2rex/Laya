@@ -213,4 +213,6 @@
     <string name="d_model_downloading">다운로드 중… %1$d%%</string>
     <string name="d_model_ready">다운로드됨 · 이 기기에서 %1$d MB 사용</string>
     <string name="d_model_failed">다운로드하지 못했습니다. 연결을 확인하고 다시 시도하세요.</string>
+    <string name="youtube_premium_audio">YouTube Premium 오디오</string>
+    <string name="youtube_premium_audio_subtitle">YouTube Premium 계정용: 256kbps 오디오를 스트리밍합니다. 무료 계정에서는 꺼 두세요. 켜 두면 곡 시작이 느려집니다.</string>
 </resources>
