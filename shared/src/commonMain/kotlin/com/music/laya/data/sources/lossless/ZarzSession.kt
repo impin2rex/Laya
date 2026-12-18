@@ -62,7 +62,8 @@ class ZarzException(message: String) : Exception(message)
  */
 class ZarzSession(
     val appVersion: String,
-    private val base: String = BASE,
+    /** The broker; tests point it at a local stand-in so an expired session's bootstrap never leaves the machine. */
+    var base: String = BASE,
     private val userAgent: () -> String,
 ) {
 
@@ -74,7 +75,8 @@ class ZarzSession(
         @SerialName("expires_at") val expiresAt: String = "",
     ) {
         fun expiry(): Instant? = expiresAt.takeIf { it.isNotBlank() }?.let { runCatching { Instant.parse(it) }.getOrNull() }
-        fun usable(now: Instant) = sessionId.isNotBlank() && sessionSecret.isNotBlank() && (expiry()?.let { now < it } ?: true)
+        fun usable(now: Instant) = held() && (expiry()?.let { now < it } ?: true)
+        fun held() = sessionId.isNotBlank() && sessionSecret.isNotBlank()
         fun cleared() = copy(sessionId = "", sessionSecret = "", expiresAt = "")
     }
 
@@ -83,12 +85,14 @@ class ZarzSession(
     private var record: Record = LosslessStore.read(key)
         ?.let { runCatching { json.decodeFromString(Record.serializer(), it) }.getOrNull() }
         ?: Record()
-    private val _verified = MutableStateFlow(record.usable(Clock.System.now()))
+    // Held, not usable: a session that ran out while the app was closed is asked to be granted again (as Mornye
+    // does) by the first [renewOrCheck] or request, and only reported lost when the broker wants its captcha.
+    private val _verified = MutableStateFlow(record.held())
 
     /** Whether a usable session is held, for the sources screens. */
     val verified: StateFlow<Boolean> get() = _verified
 
-    private val _expiresAt = MutableStateFlow(record.expiry()?.takeIf { _verified.value }?.toEpochMilliseconds())
+    private val _expiresAt = MutableStateFlow(record.expiry()?.takeIf { record.usable(Clock.System.now()) }?.toEpochMilliseconds())
     /**
      * When the session held ends, as the broker stated it (epoch ms), or null when none is held or it states no end.
      * Moves later when the session is renewed, which happens by itself during its last hour of use.
@@ -123,7 +127,20 @@ class ZarzSession(
      */
     suspend fun renewOrCheck() {
         refresh(onlyIfDue = true)
+        regrantIfPastEnd()
         check()
+    }
+
+    /**
+     * A session past its end gets one bootstrap before it counts as lost, as in Mornye: the broker often grants this
+     * install a new session outright, with no captcha. A failed or challenged bootstrap leaves it for [check].
+     */
+    private suspend fun regrantIfPastEnd(): Boolean {
+        val held = record
+        if (!held.held() || held.usable(Clock.System.now())) return false
+        val again = runCatching { regranted(held) }.getOrDefault(false) && record.usable(Clock.System.now())
+        if (again) TrackLog.d(TAG, "$appVersion: session ran out; granted again without a captcha until ${record.expiresAt}")
+        return again
     }
 
     /**
@@ -150,9 +167,9 @@ class ZarzSession(
         record = LosslessStore.read(key)
             ?.let { runCatching { json.decodeFromString(Record.serializer(), it) }.getOrNull() }
             ?: record
-        _verified.value = record.usable(Clock.System.now())
-        _expiresAt.value = record.expiry()?.takeIf { _verified.value }?.toEpochMilliseconds()
-        if (!_verified.value) lose(record, "past its end on reload (${record.expiresAt})")
+        // Past its end is not lost yet: see [_verified]. The expiry watcher's first pass asks again or reports it.
+        _verified.value = record.held()
+        _expiresAt.value = record.expiry()?.takeIf { record.usable(Clock.System.now()) }?.toEpochMilliseconds()
     }
 
     private fun save(next: Record) {
@@ -256,10 +273,15 @@ class ZarzSession(
     private suspend fun call(method: String, path: String, text: String?, headers: suspend () -> Map<String, String>): JsonObject {
         refresh(onlyIfDue = true)
         var providerRetries = 0
-        var refusedOnce = false
+        var renewed = false
+        var bootstrapped = false
         while (true) {
             val current = record
             if (!current.usable(Clock.System.now())) {
+                if (!bootstrapped) {
+                    bootstrapped = true
+                    if (regrantIfPastEnd()) continue
+                }
                 mutex.withLock { lose(current, "past its end (${current.expiresAt}, clock ${Clock.System.now()})") }
                 throw VerificationRequired()
             }
@@ -287,14 +309,17 @@ class ZarzSession(
                     // secret, so renew first. A 428 is the broker wanting its check again while the session itself
                     // still renews (seen 2026-12-17, Tidal and Qobuz in the same second): renewing doesn't answer
                     // that, a fresh bootstrap may, and only when it hands back a captcha is the session lost.
+                    // Then, as Mornye does for both refusals, a bootstrap: the broker often grants this install a
+                    // new session outright.
                     if (record != current) continue
-                    if (!refusedOnce) {
-                        refusedOnce = true
-                        if (response.code == 401) {
-                            TrackLog.w(TAG, "$appVersion: $why; renewing and asking again")
-                            refresh(onlyIfDue = false)
-                            continue
-                        }
+                    if (response.code == 401 && !renewed) {
+                        renewed = true
+                        TrackLog.w(TAG, "$appVersion: $why; renewing and asking again")
+                        refresh(onlyIfDue = false)
+                        continue
+                    }
+                    if (!bootstrapped) {
+                        bootstrapped = true
                         if (regranted(current)) {
                             TrackLog.w(TAG, "$appVersion: $why; granted again without a captcha, asking again")
                             continue

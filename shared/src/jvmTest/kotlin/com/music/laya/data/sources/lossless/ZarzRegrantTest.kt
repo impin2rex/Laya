@@ -36,6 +36,11 @@ class ZarzRegrantTest {
             if (downloads.incrementAndGet() == 1) reply(ex, 428, """{"code":"VERIFY_REQUIRED","error":"VERIFY_REQUIRED"}""")
             else reply(ex, 200, """{"ok":true}""")
         }
+        val refusals = AtomicInteger()
+        server.createContext("/dl/stale") { ex ->
+            if (refusals.incrementAndGet() <= 2) reply(ex, 401, """{"code":"SESSION_INVALID","error":"SESSION_INVALID"}""")
+            else reply(ex, 200, """{"ok":true}""")
+        }
         server.createContext("/bootstrap") { ex ->
             reply(
                 ex, 200,
@@ -80,5 +85,41 @@ class ZarzRegrantTest {
         assertEquals(1, downloads.get())
         assertFalse(session.verified.value)
         assertTrue(session.expired.value)
+    }
+
+    private fun ranOut(name: String) {
+        store["zarz_session_$name"] = """{"install_id":"i","session_id":"s1","session_secret":"k1","expires_at":"2000-01-01T00:00:00Z"}"""
+    }
+
+    @Test
+    fun sessionPastItsEndIsGrantedAgainBeforeAnyLoss() = broker(grantsAgain = true) { base, _, _ ->
+        ranOut("ranout-yes")
+        val session = ZarzSession("ranout-yes@1", base) { "test" }
+        session.reload()
+        assertTrue(session.verified.value, "held until the broker has been asked")
+        runBlocking { session.renewOrCheck() }
+        assertTrue(session.verified.value)
+        assertFalse(session.expired.value)
+        assertTrue(store["zarz_session_ranout-yes"]!!.contains("\"s2\""))
+    }
+
+    @Test
+    fun sessionPastItsEndIsLostWhenTheBrokerWantsItsCaptcha() = broker(grantsAgain = false) { base, _, _ ->
+        ranOut("ranout-no")
+        val session = ZarzSession("ranout-no@1", base) { "test" }
+        val refused = runBlocking { runCatching { session.post("/dl/tid", buildJsonObject {}) }.exceptionOrNull() }
+        assertIs<VerificationRequired>(refused)
+        assertFalse(session.verified.value)
+        assertTrue(session.expired.value)
+    }
+
+    @Test
+    fun sessionInvalidTwiceIsBootstrappedNotDropped() = broker(grantsAgain = true) { base, _, _ ->
+        held("stale")
+        val session = ZarzSession("stale@1", base) { "test" }
+        val result = runBlocking { session.post("/dl/stale", buildJsonObject {}) }
+        assertEquals("true", result["ok"].toString())
+        assertTrue(session.verified.value)
+        assertFalse(session.expired.value)
     }
 }

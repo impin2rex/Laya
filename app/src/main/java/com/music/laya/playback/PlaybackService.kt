@@ -156,6 +156,7 @@ import com.music.laya.data.settings.BitPerfectMode
 import com.music.laya.data.sources.SourceResolver
 import com.music.laya.data.sources.resolve
 import com.music.laya.data.sources.targetIn
+import com.music.laya.data.sources.LosslessSource
 import com.music.laya.data.sources.SourceStream
 import com.music.laya.data.sources.StreamFormat
 import com.music.laya.data.sources.TrackMatcher
@@ -1521,6 +1522,19 @@ class PlaybackService : MediaLibraryService() {
                 // Only once per track: this runs again on every re-open, and a
                 // track already waiting on (or done with) its second look has
                 // nothing to gain from another search.
+                val linkKey = dataSpec.uri.toString()
+                if (!directYouTube) {
+                    sourceLinks[linkKey]?.let { (kept, at) ->
+                        if (SystemClock.elapsedRealtime() - at < SOURCE_LINK_REUSE_MS) {
+                            TrackLog.d("Laya", "reopening $sourceMediaId on the link it started on", about = sourceMediaId)
+                            return@Resolver dataSpec.buildUpon()
+                                .setUri(Uri.parse(kept.url))
+                                .setHttpRequestHeaders(kept.headers)
+                                .build()
+                        }
+                        sourceLinks.remove(linkKey)
+                    }
+                }
                 val late = if (!directYouTube && sourceMediaId != null &&
                     !QualityUpgrade.isPending(sourceMediaId) &&
                     !QualityUpgrade.hasAnsweredFor(sourceMediaId)
@@ -1580,6 +1594,10 @@ class PlaybackService : MediaLibraryService() {
                         "No enabled source could serve ${dataSpec.uri.getQueryParameter("n")}"
                     },
                 )
+                if (!directYouTube) {
+                    if (sourceLinks.size >= MAX_SOURCE_LINKS) sourceLinks.clear()
+                    sourceLinks[linkKey] = stream to SystemClock.elapsedRealtime()
+                }
                 val configId = dataSpec.uri.getQueryParameter("s")
                 val sourceName = if (directYouTube) {
                     "YouTube"
@@ -3985,6 +4003,23 @@ class PlaybackService : MediaLibraryService() {
     private val recoveries = mutableMapOf<String, Int>()
 
     /**
+     * The stream link each source-backed item (`laya://source`) last opened on, by its URI.
+     * ExoPlayer reopens a track mid-song (a dropped connection, a seek past what is buffered);
+     * asking the source again then spends a fresh broker ticket and needs a live session, so a
+     * Tidal/Qobuz verification that ran out under the song failed it. A reopen keeps the link
+     * the song started on; [recoverFrom] drops it so a real failure resolves afresh.
+     */
+    private val sourceLinks = ConcurrentHashMap<String, Pair<SourceStream, Long>>()
+
+    /** Whether the source behind [uri] can still serve: switched on, and for Tidal/Qobuz still verified. */
+    private fun sourceStillServes(uri: Uri): Boolean {
+        val config = uri.getQueryParameter("s")?.let(SourceRegistry::config) ?: return false
+        if (!config.enabled) return false
+        if (config.kind.isLossless) return LosslessSource.providerFor(config.kind).session.verified.value
+        return true
+    }
+
+    /**
      * The track [recoverFrom] is about to seek-and-prepare, so that the
      * transition its own retry may fire can be told from the queue moving on or
      * the listener asking again — see [onTrackBecameCurrent]. Cleared by the
@@ -4101,6 +4136,7 @@ class PlaybackService : MediaLibraryService() {
         val position = player.currentPosition.coerceAtLeast(0L)
         val attempts = recoveries.getOrDefault(mediaId, 0) + 1
         recoveries[mediaId] = attempts
+        uri?.let { sourceLinks.remove(it.toString()) }
         TrackLog.w(
             "Laya",
             "playback failed for $mediaId at ${position}ms (${error.errorCodeName}), attempt $attempts",
@@ -4295,8 +4331,11 @@ class PlaybackService : MediaLibraryService() {
         val playbackUri = uri ?: return false
         // A track the listener picked from an addon is that addon's or nothing:
         // a YouTube Opus copy under it is a different, lesser recording they
-        // did not ask for. Let the ordinary retry/skip path deal with it.
-        if (playbackUri.authority == "source") return false
+        // did not ask for. Let the ordinary retry/skip path deal with it —
+        // while the source can still serve. Once it can't (switched off, or
+        // its Tidal/Qobuz verification ran out mid-song), retrying only fails
+        // again and skips the song; its YouTube copy keeps it playing.
+        if (playbackUri.authority == "source" && sourceStillServes(playbackUri)) return false
         val videoId = playbackUri.getQueryParameter("v")
         val substituted = videoId?.let(StreamChoice::isSubstitute) == true
         if (!PlaybackFallback.isAlternative(playbackUri.toString(), substituted)) return false
@@ -9824,6 +9863,12 @@ class PlaybackService : MediaLibraryService() {
          * cover the swap itself.
          */
         const val UPGRADE_CUSHION_MS = 4_000L
+
+        /** How long a source track's stream link is reused on reopen; past it the source is asked again. */
+        const val SOURCE_LINK_REUSE_MS = 30 * 60_000L
+
+        /** Bound on [sourceLinks]: a queue's worth, then start over. */
+        const val MAX_SOURCE_LINKS = 32
 
         /**
          * How much of the upgraded file's opening is fetched before the
