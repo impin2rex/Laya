@@ -3,6 +3,9 @@ package com.music.laya.ios
 import com.music.laya.ui.keyboard.dismissKeyboardOnTouchOutside
 import com.music.laya.ui.addsongs.AddSongsDialog
 import com.music.laya.sharedui.resources.add_songs
+import com.music.laya.sharedui.resources.this_device
+import com.music.laya.sharedui.resources.youtube_music
+import com.music.laya.sharedui.resources.local_music_empty
 import com.music.laya.sharedui.resources.search_for_songs
 import com.music.laya.sharedui.resources.done
 import com.music.laya.ui.components.lightweightLiquidGlass
@@ -2016,6 +2019,16 @@ fun LayaIosApp(engine: AudioEngine, onStatusBarLight: (Boolean) -> Unit = {}) {
                             onDismiss = { addingSongsTo = null },
                             artwork = { url, modifier ->
                                 coil3.compose.AsyncImage(model = url, contentDescription = null, contentScale = androidx.compose.ui.layout.ContentScale.Crop, modifier = modifier)
+                            },
+                            // A playlist kept on this phone: Local Music first, and every song goes in the phone's store.
+                            device = IosLocalPlaylists.get(browseId)?.let {
+                                com.music.laya.ui.addsongs.DeviceSongs(
+                                    tabLabel = stringResource(Res.string.this_device),
+                                    searchTabLabel = stringResource(Res.string.youtube_music),
+                                    emptyLabel = stringResource(Res.string.local_music_empty),
+                                    load = { IosLocalMusic.songs.value ?: IosLocalMusic.refresh() },
+                                    add = { song -> IosLocalPlaylists.add(browseId, listOf(song))?.let { "" } },
+                                )
                             },
                         )
                     }

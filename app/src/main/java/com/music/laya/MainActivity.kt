@@ -287,6 +287,7 @@ import com.music.laya.ui.screens.SegmentedControl
 import com.music.laya.ui.components.SearchField
 import com.music.laya.sharedui.resources.Res as SharedRes
 import com.music.laya.sharedui.resources.search_hint
+import com.music.laya.sharedui.resources.this_device
 import com.music.laya.sharedui.resources.preview
 import com.music.laya.sharedui.resources.ic_preview
 import com.music.laya.sharedui.resources.search_addons_hint
@@ -3365,7 +3366,8 @@ private fun LayaApp(
                                 val ownedNow by viewModel.playlistOwned.collectAsStateWithLifecycle()
                                 // Its own playlist, on YouTube Music or Spotify (Liked Songs is filled by hearts instead).
                                 val canAddSongs = page.type == BrowseType.PLAYLIST &&
-                                    (signedIn && ownedNow[page.browseId] == true ||
+                                    (com.music.laya.data.spotify.LocalPlaylistStore.getPlaylist(page.browseId) != null ||
+                                        signedIn && ownedNow[page.browseId] == true ||
                                         page.browseId != SPOTIFY_PAGE_PREFIX + SpotifyLibrary.LIKED_ID &&
                                         SpotifyAccount.ownsPage(page.browseId))
                                 DetailScreen(
@@ -4937,13 +4939,13 @@ private fun LayaApp(
                         viewModel.createSpotifyPlaylist(title, public, cover, songs)
                         dismiss()
                     }) else null,
-                )
-            }
                     onCreateLocal = { title ->
                         viewModel.createDevicePlaylist(title, songs.distinctBy { it.videoId })
                         dismiss()
                     },
                     youtube = signedIn,
+                )
+            }
         }
 
         if (playlistTarget != null || creatingPlaylist) {
@@ -4975,13 +4977,13 @@ private fun LayaApp(
                         viewModel.createSpotifyPlaylist(title, public, cover, listOfNotNull(target))
                         dismiss()
                     }) else null,
-                )
-            }
                     onCreateLocal = { title ->
                         viewModel.createDevicePlaylist(title, listOfNotNull(target))
                         dismiss()
                     },
                     youtube = signedIn,
+                )
+            }
         }
 
         addingSongsTo?.let { browseId ->
@@ -4995,6 +4997,16 @@ private fun LayaApp(
                 onAdded = { song, rowId -> viewModel.songAddedToPage(browseId, song, rowId) },
                 onDismiss = { addingSongsTo = null },
                 artwork = { url, modifier -> coil3.compose.AsyncImage(model = url, contentDescription = null, contentScale = androidx.compose.ui.layout.ContentScale.Crop, modifier = modifier) },
+                // A playlist kept on this phone: its files first, and every song goes in the phone's store.
+                device = com.music.laya.data.spotify.LocalPlaylistStore.getPlaylist(browseId)?.let {
+                    com.music.laya.ui.addsongs.DeviceSongs(
+                        tabLabel = org.jetbrains.compose.resources.stringResource(SharedRes.string.this_device),
+                        searchTabLabel = stringResource(R.string.youtube_music),
+                        emptyLabel = stringResource(R.string.no_local_audio_found),
+                        load = { runCatching { LocalMediaRepository.getLocalMusic(context) }.getOrDefault(emptyList()) },
+                        add = { song -> com.music.laya.data.spotify.LocalPlaylistStore.addSongs(browseId, listOf(song))?.let { "" } },
+                    )
+                },
             )
         }
 

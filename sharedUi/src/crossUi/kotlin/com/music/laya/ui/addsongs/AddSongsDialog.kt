@@ -23,15 +23,19 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.PrimaryTabRow
+import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -56,10 +60,23 @@ import com.music.laya.ui.keyboard.dismissKeyboardOnTouchOutside
 import com.music.laya.ui.keyboard.keyboardField
 
 /**
+ * The songs on this device, as a playlist kept here offers them: a tab of its own beside the search, opened first,
+ * that the field filters. [add] puts one song in that playlist, answering as [addToPage] does.
+ */
+class DeviceSongs(
+    val tabLabel: String,
+    val searchTabLabel: String,
+    val emptyLabel: String,
+    val load: suspend () -> List<Song>,
+    val add: suspend (Song) -> String?,
+)
+
+/**
  * Searching YouTube Music for songs to put on the playlist page [browseId] (a YouTube `VL…` one or a Spotify one),
  * a + on each result. Adds as it goes; [onAdded] gets each song with its new row id (YouTube's setVideoId, or the
  * Spotify track uri), so the page behind can show it at once. [alreadyIn] are the page's video ids, shown ticked.
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AddSongsDialog(
     browseId: String,
@@ -70,17 +87,22 @@ fun AddSongsDialog(
     onAdded: (song: Song, rowId: String?) -> Unit,
     onDismiss: () -> Unit,
     artwork: @Composable (url: String?, modifier: Modifier) -> Unit,
+    /** A playlist kept on this device: its files to pick from, and where a song goes instead of an account. */
+    device: DeviceSongs? = null,
 ) {
     var query by remember { mutableStateOf("") }
+    var onDevice by remember { mutableStateOf(device != null) }
+    val deviceSongs by produceState<List<Song>?>(null) { value = device?.load?.invoke().orEmpty() }
     var results by remember { mutableStateOf<List<Song>>(emptyList()) }
     var searching by remember { mutableStateOf(false) }
     var added by remember { mutableStateOf(alreadyIn) }
     var adding by remember { mutableStateOf(emptySet<String>()) }
     val scope = rememberCoroutineScope()
     val focus = remember { FocusRequester() }
-    LaunchedEffect(Unit) { focus.requestFocus() }
-    LaunchedEffect(query) {
-        if (query.isBlank()) { results = emptyList(); return@LaunchedEffect }
+    // Up with the search; the device tab opens on its list, not under a keyboard.
+    LaunchedEffect(onDevice) { if (!onDevice) focus.requestFocus() }
+    LaunchedEffect(query, onDevice) {
+        if (onDevice || query.isBlank()) { results = emptyList(); return@LaunchedEffect }
         delay(350) // typing settles before a search goes out
         searching = true
         results = searchSongs(query)
@@ -91,7 +113,7 @@ fun AddSongsDialog(
         if (song.videoId in adding || song.videoId in added) return
         adding = adding + song.videoId
         scope.launch {
-            val rowId = runCatching { addToPage(browseId, song) }.getOrNull()
+            val rowId = runCatching { device?.add?.invoke(song) ?: addToPage(browseId, song) }.getOrNull()
             adding = adding - song.videoId
             if (rowId != null) {
                 added = added + song.videoId
@@ -111,6 +133,12 @@ fun AddSongsDialog(
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.padding(horizontal = 20.dp),
             )
+            if (device != null) {
+                PrimaryTabRow(selectedTabIndex = if (onDevice) 0 else 1, containerColor = MaterialTheme.colorScheme.surface) {
+                    Tab(onDevice, onClick = { onDevice = true }, text = { Text(device.tabLabel) })
+                    Tab(!onDevice, onClick = { onDevice = false }, text = { Text(device.searchTabLabel) })
+                }
+            }
             Spacer(Modifier.height(12.dp))
             Box(
                 Modifier.padding(horizontal = 20.dp).fillMaxWidth()
@@ -127,11 +155,21 @@ fun AddSongsDialog(
                 )
             }
             Box(Modifier.fillMaxWidth().heightIn(min = 120.dp, max = 420.dp)) {
-                if (searching && results.isEmpty()) {
+                // On the device tab the field narrows the files rather than searching.
+                val shown = if (onDevice) {
+                    deviceSongs?.filter { query.isBlank() || query.trim().let { q -> it.title.contains(q, true) || it.artist.contains(q, true) } }
+                } else results
+                if (shown == null || !onDevice && searching && results.isEmpty()) {
                     CircularProgressIndicator(Modifier.align(Alignment.Center).size(24.dp), strokeWidth = 2.dp)
+                } else if (onDevice && deviceSongs.isNullOrEmpty()) {
+                    Text(
+                        device!!.emptyLabel,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.align(Alignment.Center).padding(horizontal = 24.dp),
+                    )
                 }
                 LazyColumn(Modifier.fillMaxWidth().padding(top = 8.dp)) {
-                    items(results, key = Song::videoId) { song ->
+                    items(shown.orEmpty(), key = Song::videoId) { song ->
                         Row(
                             Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp, top = 6.dp, bottom = 6.dp),
                             verticalAlignment = Alignment.CenterVertically,
