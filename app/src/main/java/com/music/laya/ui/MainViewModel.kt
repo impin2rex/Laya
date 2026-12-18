@@ -3156,7 +3156,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             val state = localPageState(browseId) ?: return@launch
             _detailStack.value = _detailStack.value.map {
                 if (it.browseId == browseId) {
-                    it.copy(songs = state)
+                    // A device playlist renamed in place keeps its page's heading in step.
+                    it.copy(
+                        songs = state,
+                        title = com.music.laya.data.spotify.LocalPlaylistStore.getPlaylist(browseId)?.title ?: it.title,
+                    )
                 } else it
             }
         }

@@ -3455,6 +3455,14 @@ fun LayaDesktopApp() {
 
     fun renameOpenPlaylist(title: String) {
         val collection = openedCollection ?: return
+        // Kept on this computer: renamed here and nowhere else.
+        if (isLocalPlaylist(collection)) {
+            playlists = playlists.map { if (it.id == collection.browseId) it.copy(title = title) else it }
+            persistence.savePlaylists(playlists)
+            openedCollection = collection.copy(title = title)
+            closePlaylistDialogs()
+            return
+        }
         playlistBusy = true
         playlistError = null
         scope.launch {
@@ -3483,6 +3491,14 @@ fun LayaDesktopApp() {
 
     fun deleteOpenPlaylist() {
         val collection = openedCollection ?: return
+        // Kept on this computer: nothing to ask a service.
+        if (isLocalPlaylist(collection)) {
+            playlists = playlists.filterNot { it.id == collection.browseId }
+            persistence.savePlaylists(playlists)
+            closePlaylistDialogs()
+            openedCollection = null
+            return
+        }
         playlistBusy = true
         playlistError = null
         scope.launch {
@@ -4583,6 +4599,7 @@ fun LayaDesktopApp() {
                         DesktopDeletePlaylistDialog(
                             title = openedCollection?.title.orEmpty(),
                             spotify = openedCollection?.browseId?.startsWith(SPOTIFY_PAGE_PREFIX) == true,
+                            local = openedCollection?.let(::isLocalPlaylist) == true,
                             busy = playlistBusy,
                             error = playlistError,
                             onDelete = ::deleteOpenPlaylist,
@@ -5003,7 +5020,9 @@ fun LayaDesktopApp() {
                             collection = openedCollection!!,
                             loadingMore = collectionLoadingMore,
                             onLoadMore = ::loadMoreCollectionSongs,
-                            onRename = { overlays.rename = true }.takeIf { openedCollection?.owned == true || ownsSpotifyPlaylist },
+                            onRename = { overlays.rename = true }.takeIf {
+                                openedCollection?.owned == true || ownsSpotifyPlaylist || openedCollection?.let(::isLocalPlaylist) == true
+                            },
                             onAddSongs = { addingSongs = true }.takeIf {
                                 openedCollection?.type == BrowseType.PLAYLIST && (openedCollection?.owned == true || ownsSpotifyPlaylist)
                             },
@@ -5020,7 +5039,9 @@ fun LayaDesktopApp() {
                                         (libraryState as? UiState.Success)?.data?.shelves.orEmpty().any { shelf -> shelf.items.any { it.browseId == id } } ||
                                         spotifyPlaylists.any { "$SPOTIFY_PAGE_PREFIX${it.id}" == id }
                                 },
-                            onDelete = { overlays.delete = true }.takeIf { openedCollection?.owned == true || ownsSpotifyPlaylist },
+                            onDelete = { overlays.delete = true }.takeIf {
+                                openedCollection?.owned == true || ownsSpotifyPlaylist || openedCollection?.let(::isLocalPlaylist) == true
+                            },
                             onReorder = { overlays.reorder = true }.takeIf {
                                 openedCollection?.owned == true && openedCollection?.type == BrowseType.PLAYLIST
                             },

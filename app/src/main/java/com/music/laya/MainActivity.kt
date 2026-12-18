@@ -5208,7 +5208,15 @@ private fun LayaApp(
                         browseActions = null
                         viewModel.renamePlaylist(p, name)
                     }
-                },
+                } ?: target.browseId
+                    // A playlist kept on this device renames without an account.
+                    ?.takeIf { com.music.laya.data.spotify.LocalPlaylistStore.getPlaylist(it) != null }
+                    ?.let { id ->
+                        { name: String ->
+                            browseActions = null
+                            com.music.laya.data.spotify.LocalPlaylistStore.renamePlaylist(id, name)
+                        }
+                    },
                 onReorder = playlist?.takeUnless { it.isSpotify }?.let { p ->
                     {
                         browseActions = null
@@ -5241,7 +5249,16 @@ private fun LayaApp(
                         browseActions = null
                         viewModel.deletePlaylist(p)
                     }
-                },
+                } ?: target.browseId
+                    // A playlist kept on this device needs no account to delete.
+                    ?.takeIf { com.music.laya.data.spotify.LocalPlaylistStore.getPlaylist(it) != null }
+                    ?.let { id ->
+                        {
+                            browseActions = null
+                            com.music.laya.data.spotify.LocalPlaylistStore.deletePlaylist(id)
+                            if (detail?.browseId == id) viewModel.closeDetail()
+                        }
+                    },
                 onDeleteDownload = target.downloadId?.let { id ->
                     {
                         browseActions = null

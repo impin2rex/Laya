@@ -538,7 +538,11 @@ fun LayaIosApp(engine: AudioEngine, onStatusBarLight: (Boolean) -> Unit = {}) {
     }
     fun playlistEditFailed() = scope.launch { IosPlayerHost.messages.value = getString(Res.string.something_went_wrong) }
     fun renamePlaylist(page: DetailPage, name: String) = scope.launch {
-        if (page.browseId.startsWith(LOCAL_PLAYLIST_PREFIX)) return@launch IosLocalPlaylists.rename(page.browseId, name)
+        if (page.browseId.startsWith(LOCAL_PLAYLIST_PREFIX)) {
+            IosLocalPlaylists.rename(page.browseId, name)
+            editPlaylistPages(page.browseId) { it.copy(title = name) }
+            return@launch
+        }
         // A Spotify playlist: SpotifyAccount renames its Library card itself.
         if (page.browseId.startsWith(SPOTIFY_PAGE_PREFIX)) {
             runCatching { SpotifyAccount.rename(page.browseId.removePrefix(SPOTIFY_PAGE_PREFIX), name) }
