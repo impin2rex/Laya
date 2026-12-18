@@ -48,7 +48,7 @@ internal object IosSettingsHost : SettingsHost {
     override val party = IosParty.info
     override val hasDownloads = true
     override val hasSongCache = true
-    override val hasExportDownloads = false // no shared Music folder on iOS; downloads stay in the app
+    override val exportDownloadsFolder = "Files › Laya" // IosDownloads: the app's Documents, shared with Files
     override val musicVideoInMiniPlayer = true
     override val hasDirectSourceStream = true // IosPlayer.open: the sources' copy from the first note
     override val hasQualityOptions = true // the Wi-Fi / mobile-data ceilings decide whether addons are asked

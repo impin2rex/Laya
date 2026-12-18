@@ -112,6 +112,10 @@
 	<string>$(NIGHTLY_TOKEN)</string>
 	<key>NIGHTLY_UA</key>
 	<string>$(NIGHTLY_UA)</string>
+	<key>UIFileSharingEnabled</key>
+	<true/>
+	<key>LSSupportsOpeningDocumentsInPlace</key>
+	<true/>
 	<key>UISupportedInterfaceOrientations~ipad</key>
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>

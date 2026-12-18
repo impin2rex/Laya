@@ -54,8 +54,10 @@ interface SettingsHost {
     /** null hides the "system equaliser" row. */
     val openSystemEqualizer: (() -> Unit)? get() = null
     val hasDownloads: Boolean get() = false
-    /** false hides "Export compatible downloads" (the Music/Laya folder), which only Android has. */
+    /** false hides "Export compatible downloads". */
     val hasExportDownloads: Boolean get() = true
+    /** Where "Export compatible downloads" puts them, shown under the switch while it is on. */
+    val exportDownloadsFolder: String get() = "Music/Laya"
     /** Whether this platform's player implements Direct Source Stream (Android only). */
     val hasDirectSourceStream: Boolean get() = false
     /** null hides Bit-perfect output and its rows (iOS); see [BitPerfectUi]. */

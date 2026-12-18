@@ -12,6 +12,7 @@ import com.music.laya.data.innertube.YouTubePremium
 import com.music.laya.data.model.DetailPage
 import com.music.laya.data.model.Song
 import com.music.laya.data.model.UiState
+import com.music.laya.data.downloadFileName
 import com.music.laya.data.settings.AppSettings
 import com.music.laya.data.settings.DownloadQuality
 import com.music.laya.data.sources.SourceResolver
@@ -76,6 +77,7 @@ import okio.buffer
 import okio.use
 import platform.Foundation.NSApplicationSupportDirectory
 import platform.Foundation.NSDate
+import platform.Foundation.NSDocumentDirectory
 import platform.Foundation.NSSearchPathForDirectoriesInDomains
 import platform.Foundation.NSURL
 import platform.Foundation.NSURLIsExcludedFromBackupKey
@@ -110,6 +112,9 @@ internal const val DOWNLOADS_BROWSE_ID = "local:downloads"
  * Song downloads, the iOS twin of Android's `Downloads`: same quality setting, same source-first
  * route (an addon's bit-exact file when the setting keeps lossless, else YouTube's AAC), saved in
  * Application Support/Downloads (excluded from backup) with an index and the artwork beside it.
+ * Under "Export compatible downloads", as on Android, a new song is saved instead as
+ * "Artist - Title.ext" in Documents, which the Files app shows under On My iPhone > Laya
+ * (UIFileSharingEnabled); its index entry and artwork stay here. Saved songs stay where they are.
  * [IosPlayer] prefers [fileUrl] over any network stream.
  *
  * ponytail: runs in the app's own process, so a transfer survives a short backgrounding (a track is
@@ -126,6 +131,8 @@ internal object IosDownloads {
         val artwork: String? = null, val thumb: String? = null, val duration: String? = null,
         val album: String? = null, val albumId: String? = null, val artistId: String? = null,
         val explicit: Boolean? = null, val video: Boolean = false, val badge: String? = null, val added: Double = 0.0,
+        /** Saved into [docs], for the Files app, rather than [dir]. */
+        val exported: Boolean = false,
     )
 
     private class Route(
@@ -160,6 +167,27 @@ internal object IosDownloads {
     }
     private val indexFile get() = dir / "index.json"
 
+    /** Exported songs: the app's Documents, the folder the Files app shows. */
+    private val docs: Path by lazy {
+        (NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, true).first() as String).toPath()
+            .also { fs.createDirectories(it) }
+    }
+
+    /**
+     * [name] in [docs], or "Name (1).ext" and up when another song has it, as Android's media store
+     * numbers a clash. [mine] is the file this song already has there, which it may write over.
+     */
+    private fun freeExportName(name: String, mine: String?): String {
+        val stem = name.substringBeforeLast('.')
+        val ext = name.substringAfterLast('.')
+        return generateSequence(0) { it + 1 }
+            .map { n -> if (n == 0) name else "$stem ($n).$ext" }
+            .first { it == mine || !fs.exists(docs / it) }
+    }
+
+    /** A file URL the player's URL(string:) reads back: an exported name's spaces and the like percent-encoded. */
+    private fun urlOf(path: Path): String = NSURL.fileURLWithPath(path.toString()).absoluteString ?: "file://$path"
+
     private val _active = MutableStateFlow<Map<String, IosDownloadState>>(emptyMap())
     val active: StateFlow<Map<String, IosDownloadState>> = _active.asStateFlow()
 
@@ -183,7 +211,7 @@ internal object IosDownloads {
 
     // ---- Reading ------------------------------------------------------------
 
-    private fun fileOf(e: Entry) = dir / e.file
+    private fun fileOf(e: Entry) = (if (e.exported) docs else dir) / e.file
 
     private fun onDisk(e: Entry) = fs.metadataOrNull(fileOf(e))?.size?.let { it > 0 } == true
 
@@ -191,7 +219,7 @@ internal object IosDownloads {
     fun fileUrl(videoId: String): String? {
         val e = saved.value[videoId] ?: return null
         if (!onDisk(e)) { writeIndex(saved.value - videoId); return null }
-        return "file://${fileOf(e)}"
+        return urlOf(fileOf(e))
     }
 
     private fun localSong(e: Entry) = Song(
@@ -199,7 +227,7 @@ internal object IosDownloads {
         thumbnailUrl = e.artwork?.takeIf { fs.exists(dir / it) }?.let { "file://${dir / it}" } ?: e.thumb,
         durationText = e.duration, artistId = e.artistId, albumId = e.albumId, albumName = e.album,
         isExplicit = e.explicit, isVideo = e.video,
-        localUri = "file://${fileOf(e)}", localPath = fileOf(e).toString(), downloadFormat = e.badge,
+        localUri = urlOf(fileOf(e)), localPath = fileOf(e).toString(), downloadFormat = e.badge,
     )
 
     /** The Downloads page, newest first. */
@@ -347,7 +375,14 @@ internal object IosDownloads {
         val savedId = track.videoId
         val route = routeFor(track, quality)
         val name = savedId.map { if (it.isLetterOrDigit() || it == '-' || it == '_') it else '_' }.joinToString("") + "-" + savedId.hashCode().toUInt().toString(16)
-        val target = dir / "$name.${route.ext}"
+        // Pinned for this file, as the quality is. Saved again, its earlier file goes once this one is in.
+        val exported = AppSettings.exportDownloads.value
+        val earlier = saved.value[savedId]?.let(::fileOf)
+        val target = if (exported) {
+            docs / freeExportName(downloadFileName(track, route.ext), earlier?.takeIf { it.parent == docs }?.name)
+        } else {
+            dir / "$name.${route.ext}"
+        }
         val tmp = dir / "$name.part"
         try {
             var shown = -1
@@ -359,6 +394,8 @@ internal object IosDownloads {
             }
             check(fs.metadataOrNull(tmp)?.size?.let { it > 0 } == true) { "Nothing was downloaded" }
             fs.atomicMove(tmp, target)
+            if (exported) NSURL.fileURLWithPath(target.toString()).setResourceValue(true, NSURLIsExcludedFromBackupKey, null)
+            earlier?.takeIf { it != target }?.let { fs.delete(it, mustExist = false) }
         } finally {
             fs.delete(tmp, mustExist = false)
         }
@@ -369,7 +406,7 @@ internal object IosDownloads {
             saved.value + (savedId to Entry(
                 savedId, track.title, track.artist, target.name, artwork?.name, track.thumbnailUrl, duration,
                 track.albumName ?: song.albumName, track.albumId ?: song.albumId, track.artistId ?: song.artistId,
-                track.isExplicit, track.isVideo, route.badge, NSDate().timeIntervalSince1970,
+                track.isExplicit, track.isVideo, route.badge, NSDate().timeIntervalSince1970, exported,
             )),
         )
         TrackLog.d("Laya", "downloaded $id as $savedId, ${target.name} (${route.badge ?: route.ext})", about = id)

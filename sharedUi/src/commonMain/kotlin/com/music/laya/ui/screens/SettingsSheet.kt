@@ -594,7 +594,7 @@ fun SettingsScreen(
                     title = exportDownloadsTitle,
                     checked = exportDownloads,
                     onCheckedChange = AppSettings::setExportDownloads,
-                    subtitle = "Music/Laya".takeIf { exportDownloads },
+                    subtitle = host.exportDownloadsFolder.takeIf { exportDownloads },
                 )
             }
         }
