@@ -5648,18 +5648,6 @@ class PlaybackService : MediaLibraryService() {
      * break in the audio, in exchange for the listener hearing something now
      * rather than waiting in silence for the good copy.
      */
-    /**
-     * What [lookup] finds inside the rest of the lossless head start, or null
-     * to start on YouTube now. Waits only when lossless is asked for and a
-     * source that can serve it is ranked above YouTube.
-     */
-    private suspend fun losslessHeadStart(lookup: Deferred<SourceStream?>, startedAt: Long): SourceStream? {
-        if (!SourceResolver.losslessHeadStartApplies()) return null
-        val left = SourceResolver.LOSSLESS_HEAD_START_MS - (SystemClock.elapsedRealtime() - startedAt)
-        if (left <= 0) return null
-        return withTimeoutOrNull(left) { lookup.await() }
-    }
-
     private suspend fun resolveWithModulePriority(
         videoId: String,
         target: TrackMatcher.Target,
@@ -5686,7 +5674,6 @@ class PlaybackService : MediaLibraryService() {
         // [SourceResolver.bestAcross]. Handed to [QualityUpgrade] so the FLAC
         // swaps in the moment it lands, with no wait before the first note.
         val late = CompletableDeferred<SourceStream?>()
-        val startedAt = SystemClock.elapsedRealtime()
         val lookup = scope.async(Dispatchers.IO + TrackLog.about(videoId)) {
             withTimeoutOrNull(SUBSTITUTE_TIMEOUT_MS) { SourceResolver.substituteForYouTube(target, late) }
         }
@@ -5716,13 +5703,11 @@ class PlaybackService : MediaLibraryService() {
             // running. Exactly the case in the report — an age-gated track that
             // YouTube would never serve and a catalogue that had it all along.
             //
-            // A YouTube URL that won is held for the lossless head start: a
-            // cached one answers in milliseconds and would otherwise always
-            // beat the FLAC, which then has to swap in mid-song — see
-            // [SourceResolver.LOSSLESS_HEAD_START_MS].
-            fallback.onAwait { resolved ->
-                if (resolved.isSuccess) losslessHeadStart(lookup, startedAt) else lookup.await()
-            }
+            // A YouTube URL that won starts the track now; a FLAC found later
+            // swaps in mid-song ([QualityUpgrade]). Holding the first note for
+            // it was tried and cost seconds of silence for a FLAC that rarely
+            // came in time.
+            fallback.onAwait { resolved -> if (resolved.isSuccess) null else lookup.await() }
         }
 
         // A manifest cannot be substituted here, however good it is. This

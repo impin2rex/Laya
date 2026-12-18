@@ -809,21 +809,13 @@ class IosPlayer(private val engine: AudioEngine, private val scope: CoroutineSco
             return warmed?.let { fromSource(it) } ?: youtube(song.videoId)
         }
         val late = CompletableDeferred<SourceStream?>()
-        val startedAt = com.music.laya.platform.currentTimeMillis()
         val lookup = scope.async(ioDispatcher) { withTimeoutOrNull(SUBSTITUTE_TIMEOUT_MS) { SourceResolver.substituteForYouTube(target, late) } }
         val fallback = scope.async(ioDispatcher) { runCatching { youtube(song.videoId) } }
-        // First past the post. A YouTube answer that failed has not won anything; one that won is held for the
-        // lossless head start, so a FLAC found quickly plays from the first note (SourceResolver.LOSSLESS_HEAD_START_MS).
+        // First past the post. A YouTube answer that failed has not won anything; one that won starts the track,
+        // and a FLAC found later swaps in.
         val quick: SourceStream? = select {
             lookup.onAwait { it }
-            fallback.onAwait { r ->
-                if (!r.isSuccess) {
-                    lookup.await()
-                } else {
-                    val left = SourceResolver.LOSSLESS_HEAD_START_MS - (com.music.laya.platform.currentTimeMillis() - startedAt)
-                    if (left > 0 && SourceResolver.losslessHeadStartApplies()) withTimeoutOrNull(left) { lookup.await() } else null
-                }
-            }
+            fallback.onAwait { r -> if (r.isSuccess) null else lookup.await() }
         }
         if (quick != null) {
             fallback.cancel()
