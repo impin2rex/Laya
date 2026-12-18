@@ -4,6 +4,8 @@ import java.awt.Desktop
 import java.awt.EventQueue
 import java.awt.Frame
 import java.awt.Window
+import java.awt.event.ComponentAdapter
+import java.awt.event.ComponentEvent
 import java.awt.desktop.AppReopenedListener
 import java.lang.ref.WeakReference
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -24,9 +26,26 @@ internal object DesktopWindowVisibility {
     private var windowRef: WeakReference<Window>? = null
     private var isListenerInstalled = false
 
+    private val _onScreen = MutableStateFlow(true)
+
+    /**
+     * Whether the window can be seen: shown and not minimized. Compose keeps a hidden or minimized
+     * window's content composed, so what runs for the eye — a music video's decoder — checks this.
+     */
+    val onScreen: StateFlow<Boolean> = _onScreen
+
     /** Attaches the active Compose window so show() can bring it to the foreground. */
     fun attachWindow(window: Window) {
         windowRef = WeakReference(window)
+        fun update() {
+            _onScreen.value = window.isShowing && ((window as? Frame)?.extendedState?.and(Frame.ICONIFIED) ?: 0) == 0
+        }
+        window.addWindowStateListener { update() }
+        window.addComponentListener(object : ComponentAdapter() {
+            override fun componentShown(e: ComponentEvent) = update()
+            override fun componentHidden(e: ComponentEvent) = update()
+        })
+        update()
     }
 
     /** The app's window, while it is open. */
