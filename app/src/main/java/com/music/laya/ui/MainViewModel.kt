@@ -35,6 +35,7 @@ import com.music.laya.data.lyrics.LyricsPicks
 import com.music.laya.playback.ServiceLyrics
 import com.music.laya.data.lyrics.LyricsRepository
 import com.music.laya.data.lyrics.LyricsSource
+import com.music.laya.data.lyrics.SavedLyrics
 import com.music.laya.data.settings.AppSettings
 import com.music.laya.ui.navigation.AppNavigator
 import com.music.laya.data.innertube.Innertube
@@ -405,6 +406,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         val artist: String,
         val durationMs: Long,
         val album: String?,
+        /** A downloaded or local file: a provider picked for it replaces the lyrics it was saved with. */
+        val local: Boolean = false,
     )
 
     private var currentLyricsRequest: LyricsRequest? = null
@@ -455,7 +458,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         lyricsFor = key
         lyricsGeneration += 1
         val generation = lyricsGeneration
-        currentLyricsRequest = LyricsRequest(videoId, title, artist, durationMs, album)
+        currentLyricsRequest = LyricsRequest(videoId, title, artist, durationMs, album, local = localUri != null)
         // A provider picked by hand for this track earlier, kept across leaving it and coming back.
         selectedLyricsSource = LyricsPicks[videoId]?.takeIf { it in sources }
         manualLyricsJobs.values.forEach(Job::cancel)
@@ -480,7 +483,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             // nothing is being matched here — these lyrics were written into
             // this exact file, for this exact recording.
             if (localUri != null) {
-                EmbeddedLyrics.forUri(getApplication(), localUri)?.let { embedded ->
+                // A provider picked for this download earlier replaced its lyrics; else the file's own.
+                (SavedLyrics.read(videoId) ?: EmbeddedLyrics.forUri(getApplication(), localUri))?.let { embedded ->
                     _lyrics.value = embedded
                     // No source to name: what the file records is the lyrics,
                     // not which of the eight services they came from months ago.
@@ -508,6 +512,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             val found = selectedLyricsSource?.let { ask(setOf(it), listOf(it), false) }
                 ?: ask(sources, AppSettings.lyricsSourceOrder.value, AppSettings.prioritizeSyllableSync.value)
             val selected = selectedLyricsSource?.let(lyricsProviderResults::get) ?: found
+            // A download saved without lyrics keeps what was found, for next time offline.
+            if (localUri != null) selected?.let { SavedLyrics.replace(videoId, it.lines) }
             _lyrics.value = selected?.lines
             _lyricsSource.value = selected?.source
             _lyricsChecked.value = true
@@ -601,6 +607,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     private fun showLyricsResult(result: LyricsRepository.Result) {
+        // Picked by hand for a downloaded song: these replace the lyrics it was saved with.
+        currentLyricsRequest?.takeIf { it.local }?.let { request ->
+            viewModelScope.launch { SavedLyrics.replace(request.videoId, result.lines) }
+        }
         _lyrics.value = result.lines
         _lyricsSource.value = result.source
         _lyricsChecked.value = true

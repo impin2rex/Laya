@@ -200,6 +200,29 @@ object MediaTagger {
         taggingLock.withLock { embedNow(context, uri, track, extension, lyrics, artwork) }
     }
 
+    /**
+     * Swaps the lyrics in a finished download, keeping its cover (the taggers keep the one already there when
+     * given none). The container is told by its first bytes, since a MediaStore uri carries no extension; an
+     * offline HLS/DASH package gets its `lyrics.lrc` sidecar rewritten instead.
+     */
+    internal suspend fun rewriteLyrics(context: Context, uri: Uri, track: Song, lyrics: LyricsTag.Embeddable) {
+        val path = uri.path
+        if (uri.scheme == "file" && path != null && path.endsWith(".m3u8", ignoreCase = true)) {
+            runCatching { File(File(path).parentFile, "lyrics.lrc").writeText(lyrics.enhanced ?: lyrics.plain) }
+            return
+        }
+        val head = readPrefix(context, uri, 12) ?: return
+        fun at(offset: Int, magic: String) = head.size >= offset + magic.length &&
+            magic.indices.all { head[offset + it] == magic[it].code.toByte() }
+        val extension = when {
+            at(0, "fLaC") -> "flac"
+            at(4, "ftyp") -> "m4a"
+            at(0, "\u001A\u0045\u00DF\u00A3") -> "webm"
+            else -> return
+        }
+        embed(context, uri, track, extension, lyrics, artwork = null)
+    }
+
     private fun embedNow(
         context: Context,
         uri: Uri,

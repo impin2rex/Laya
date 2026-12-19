@@ -2,7 +2,7 @@ package com.music.laya.download
 
 import com.music.laya.data.lyrics.WORD_LYRICS_FIELD
 
-import java.io.ByteArrayOutputStream
+import okio.Buffer
 
 /**
  * Rewrites a downloaded FLAC's metadata blocks to carry title, artist, album,
@@ -46,11 +46,8 @@ object FlacTagger {
     ): ByteArray = runCatching {
         val done = header(bytes, title, artist, album, lyrics, cover, coverMime, wordLyrics)
             ?: return@runCatching bytes
-        val out = ByteArrayOutputStream(done.metadata.size + (bytes.size - done.audioStart))
-        out.write(done.metadata)
         // The frames, verbatim.
-        out.write(bytes, done.audioStart, bytes.size - done.audioStart)
-        out.toByteArray()
+        done.metadata + bytes.copyOfRange(done.audioStart, bytes.size)
     }.getOrDefault(bytes)
 
     /**
@@ -65,26 +62,6 @@ object FlacTagger {
      */
     class Rewrite(val metadata: ByteArray, val audioStart: Int)
 
-    /**
-     * Byte offset of the first audio frame, or null if [input] isn't a FLAC.
-     * Everything before it — tags, lyrics, the cover [tag] embeds — is not
-     * audio, and counting it into a bitrate reads a download higher than the
-     * very stream it was saved from.
-     */
-    fun audioStart(input: java.io.InputStream): Long? = runCatching {
-        val data = java.io.DataInputStream(input)
-        val magic = ByteArray(MAGIC.size).also(data::readFully)
-        if (!magic.contentEquals(MAGIC)) return null
-        var offset = MAGIC.size.toLong()
-        while (true) {
-            val header = data.readInt() // flags byte + 24-bit length
-            val length = header and 0xFFFFFF
-            data.readFully(ByteArray(length))
-            offset += BLOCK_HEADER + length
-            if (header < 0) return offset // bit 7 of the flags: last block
-        }
-        @Suppress("UNREACHABLE_CODE") null
-    }.getOrNull()
 
     /**
      * @param head the start of the file. It only has to be long enough to
@@ -138,21 +115,23 @@ object FlacTagger {
             .filter { it.second.size <= MAX_BLOCK_BYTES }
         if (additions.isEmpty()) return null
 
-        val chain = blocks.filterNot { it.type in REPLACED }
+        // A re-tag that brings no cover (a lyrics swap) keeps the picture the file already has.
+        val keepPicture = cover == null || cover.isEmpty()
+        val chain = blocks.filterNot { it.type in REPLACED && !(keepPicture && it.type == TYPE_PICTURE) }
             .map { it.type to head.copyOfRange(it.start, it.start + it.length) } + additions
 
-        val out = ByteArrayOutputStream(offset + additions.sumOf { it.second.size } + 64)
+        val out = Buffer()
         out.write(MAGIC)
         chain.forEachIndexed { index, (type, payload) ->
-            out.write(if (index == chain.lastIndex) type or 0x80 else type)
-            out.write((payload.size ushr 16) and 0xFF)
-            out.write((payload.size ushr 8) and 0xFF)
-            out.write(payload.size and 0xFF)
+            out.writeByte(if (index == chain.lastIndex) type or 0x80 else type)
+            out.writeByte((payload.size ushr 16) and 0xFF)
+            out.writeByte((payload.size ushr 8) and 0xFF)
+            out.writeByte(payload.size and 0xFF)
             out.write(payload)
         }
         // [offset] is one past the last metadata block, which is where the
         // frames start.
-        return Rewrite(out.toByteArray(), offset)
+        return Rewrite(out.readByteArray(), offset)
     }
 
     /**
@@ -190,17 +169,17 @@ object FlacTagger {
         }
         if (fields.isEmpty()) return null
 
-        val out = ByteArrayOutputStream()
-        val vendor = VENDOR.toByteArray(Charsets.UTF_8)
+        val out = Buffer()
+        val vendor = VENDOR.encodeToByteArray()
         out.writeLe(vendor.size)
         out.write(vendor)
         out.writeLe(fields.size)
         for (field in fields) {
-            val encoded = field.toByteArray(Charsets.UTF_8)
+            val encoded = field.encodeToByteArray()
             out.writeLe(encoded.size)
             out.write(encoded)
         }
-        return out.toByteArray()
+        return out.readByteArray()
     }
 
     /**
@@ -213,8 +192,8 @@ object FlacTagger {
      * image has to decode it anyway.
      */
     private fun picture(cover: ByteArray, mime: String): ByteArray {
-        val out = ByteArrayOutputStream(cover.size + 64)
-        val mimeBytes = mime.toByteArray(Charsets.US_ASCII)
+        val out = Buffer()
+        val mimeBytes = mime.encodeToByteArray()
         out.writeBe(PICTURE_FRONT_COVER)
         out.writeBe(mimeBytes.size)
         out.write(mimeBytes)
@@ -225,23 +204,17 @@ object FlacTagger {
         out.writeBe(0) // colours used — zero for anything that isn't paletted
         out.writeBe(cover.size)
         out.write(cover)
-        return out.toByteArray()
+        return out.readByteArray()
     }
 
     private class Block(val type: Int, val start: Int, val length: Int)
 
-    private fun ByteArrayOutputStream.writeLe(value: Int) {
-        write(value and 0xFF)
-        write((value ushr 8) and 0xFF)
-        write((value ushr 16) and 0xFF)
-        write((value ushr 24) and 0xFF)
+    private fun Buffer.writeLe(value: Int) {
+        writeIntLe(value)
     }
 
-    private fun ByteArrayOutputStream.writeBe(value: Int) {
-        write((value ushr 24) and 0xFF)
-        write((value ushr 16) and 0xFF)
-        write((value ushr 8) and 0xFF)
-        write(value and 0xFF)
+    private fun Buffer.writeBe(value: Int) {
+        writeInt(value)
     }
 
     private fun ByteArray.regionMatches(offset: Int, other: ByteArray): Boolean {
@@ -250,7 +223,7 @@ object FlacTagger {
         return true
     }
 
-    private val MAGIC = "fLaC".toByteArray(Charsets.US_ASCII)
+    private val MAGIC = "fLaC".encodeToByteArray()
 
     /** One byte of flags plus three of length, before every block's payload. */
     private const val BLOCK_HEADER = 4

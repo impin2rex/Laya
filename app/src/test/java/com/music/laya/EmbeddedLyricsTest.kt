@@ -167,6 +167,23 @@ class EmbeddedLyricsTest {
         }
     }
 
+    @Test
+    fun `a lyrics swap replaces the old lyrics and keeps the cover, in all three containers`() {
+        val cover = ByteArray(40) { (it * 7 + 3).toByte() }
+        fun count(bytes: ByteArray, needle: ByteArray) =
+            (0..bytes.size - needle.size).count { i -> needle.indices.all { bytes[i + it] == needle[it] } }
+        val swapped = listOf(
+            Mp4Tagger.tag(Mp4Tagger.tag(minimalMp4(), "t", "a", null, "[00:01.00]old", cover, false), "t", "a", null, "[00:02.00]new", null, false),
+            FlacTagger.tag(FlacTagger.tag(minimalFlac(), "t", "a", null, "[00:01.00]old", cover, "image/jpeg"), "t", "a", null, "[00:02.00]new", null, "image/jpeg"),
+            WebmTagger.tag(WebmTagger.tag(minimalWebm(), "t", "a", null, "[00:01.00]old", cover, "image/jpeg"), "t", "a", null, "[00:02.00]new", null, "image/jpeg"),
+        )
+        for (bytes in swapped) {
+            assertEquals("[00:02.00]new", EmbeddedLyrics.fromBytes(bytes))
+            assertEquals(0, count(bytes, "old".toByteArray()))
+            assertEquals(1, count(bytes, cover))
+        }
+    }
+
     /**
      * The standard field must stay plain whatever else is written beside it —
      * a reader without A2 shows `<00:01.00>` rather than skipping it, which is

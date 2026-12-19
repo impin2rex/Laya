@@ -118,6 +118,7 @@ import com.music.laya.data.lyrics.LyricLine
 import com.music.laya.data.lyrics.LyricsPicks
 import com.music.laya.data.lyrics.LyricsRepository
 import com.music.laya.data.lyrics.LyricsSource
+import com.music.laya.data.lyrics.SavedLyrics
 import com.music.laya.data.model.NOTIFICATION_ART_PX
 import com.music.laya.data.model.PlaybackSourceType
 import com.music.laya.data.model.SearchFilter
@@ -1068,6 +1069,8 @@ class PlaybackService : MediaLibraryService() {
         override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
             val previousMediaId = playingMediaId
             playingMediaId = mediaItem?.mediaId
+            // Lyrics picked for a download go into its file once it is no longer the one playing.
+            scope.launch(Dispatchers.IO) { SavedLyrics.flush(mediaItem?.mediaId) }
             // The player this fired on, which is by definition the one the
             // session is currently pointed at.
             val exoPlayer = player ?: return
@@ -6128,7 +6131,7 @@ class PlaybackService : MediaLibraryService() {
                 }
                 // A downloaded FLAC carries its cover and lyrics ahead of the
                 // audio, and the retriever's figure counts them as audio.
-                val flacAudioStart = contentResolver.openInputStream(uri)?.use(FlacTagger::audioStart)
+                val flacAudioStart = contentResolver.openInputStream(uri)?.use { com.music.laya.download.flacAudioStart(it) }
                 if (flacAudioStart != null && sizeBytes != null && durMs != null && durMs > 0) {
                     ((sizeBytes - flacAudioStart) * 8L / durMs).toInt().takeIf { it > 0 }
                 } else if (bps != null && bps > 0) {
@@ -8141,7 +8144,7 @@ class PlaybackService : MediaLibraryService() {
             val localUri = currentSong.localUri
             var lines: List<LyricLine>? = null
             if (localUri != null) {
-                lines = EmbeddedLyrics.forUri(this@PlaybackService, localUri)
+                lines = SavedLyrics.read(currentSong.videoId) ?: EmbeddedLyrics.forUri(this@PlaybackService, localUri)
             }
             if (lines == null) {
                 suspend fun ask(sources: Set<LyricsSource>, order: List<LyricsSource>, syllables: Boolean) =

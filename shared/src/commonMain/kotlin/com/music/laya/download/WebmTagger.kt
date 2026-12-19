@@ -56,8 +56,52 @@ object WebmTagger {
         /** The A2 form, under a name of this app's own — see [WORD_LYRICS_FIELD]. */
         wordLyrics: String? = null,
     ): ByteArray = runCatching {
-        insert(bytes, buildTail(title, artist, album, lyrics, cover, coverMime, wordLyrics))
+        // Tagged before (a lyrics swap): the old Tags come off the end first, so there is one set, not two.
+        val stripped = strip(bytes)
+        val keptCover = if (cover == null || cover.isEmpty()) stripped.attachments else null
+        val tail = buildTail(title, artist, album, lyrics, cover, coverMime, wordLyrics)
+        if (tail.isEmpty()) return@runCatching bytes
+        val out = insert(stripped.bytes, tail + (keptCover ?: ByteArray(0)))
+        if (out === stripped.bytes) bytes else out
     }.getOrDefault(bytes)
+
+    private class Stripped(val bytes: ByteArray, val attachments: ByteArray?)
+
+    /**
+     * [bytes] without the `Tags` (and `Attachments`) this tagger appended earlier, recognised as exactly that:
+     * a `Tags` element running, alone or followed by one `Attachments`, to the end of the file. [Stripped.attachments]
+     * is the old `Attachments` element whole, so a re-tag without a cover can put the same one back.
+     */
+    private fun strip(bytes: ByteArray): Stripped {
+        val none = Stripped(bytes, null)
+        if (bytes.size < 16 || !bytes.regionMatches(0, EBML_HEADER_ID)) return none
+        val headerSize = readSize(bytes, EBML_HEADER_ID.size) ?: return none
+        val segmentIdOffset = EBML_HEADER_ID.size + headerSize.width + headerSize.value.toInt()
+        if (!bytes.regionMatches(segmentIdOffset, SEGMENT_ID)) return none
+        val segmentSize = readSize(bytes, segmentIdOffset + SEGMENT_ID.size) ?: return none
+        val contentStart = segmentIdOffset + SEGMENT_ID.size + segmentSize.width
+        fun endOf(at: Int, id: ByteArray): Long? {
+            if (!bytes.regionMatches(at, id)) return null
+            val size = readSize(bytes, at + id.size)?.takeIf { !it.isUnknown } ?: return null
+            return at + id.size + size.width + size.value
+        }
+        var at = bytes.size - ID_TAGS.size
+        while (at >= contentStart) {
+            val tagsEnd = endOf(at, ID_TAGS)
+            if (tagsEnd != null) {
+                val attachmentsEnd = tagsEnd.takeIf { it < bytes.size }?.let { endOf(it.toInt(), ID_ATTACHMENTS) }
+                if (tagsEnd == bytes.size.toLong() || attachmentsEnd == bytes.size.toLong()) {
+                    val out = bytes.copyOf(at)
+                    if (!segmentSize.isUnknown) {
+                        writeVint(out, segmentIdOffset + SEGMENT_ID.size, segmentSize.value - (bytes.size - at), segmentSize.width)
+                    }
+                    return Stripped(out, if (attachmentsEnd != null) bytes.copyOfRange(tagsEnd.toInt(), bytes.size) else null)
+                }
+            }
+            at--
+        }
+        return none
+    }
 
     private fun insert(bytes: ByteArray, tail: ByteArray): ByteArray {
         if (tail.isEmpty()) return bytes
@@ -123,9 +167,9 @@ object WebmTagger {
         }
 
         if (cover != null && cover.isNotEmpty()) {
-            val fileName = elem(ID_FILENAME, "cover.jpg".toByteArray(Charsets.UTF_8))
-            val description = elem(ID_FILEDESCRIPTION, "Cover (front)".toByteArray(Charsets.UTF_8))
-            val fileMime = elem(ID_FILEMIMETYPE, coverMime.toByteArray(Charsets.US_ASCII))
+            val fileName = elem(ID_FILENAME, "cover.jpg".encodeToByteArray())
+            val description = elem(ID_FILEDESCRIPTION, "Cover (front)".encodeToByteArray())
+            val fileMime = elem(ID_FILEMIMETYPE, coverMime.encodeToByteArray())
             // A fixed id is fine: one attachment, and nothing here needs to
             // reference it back from a Tag.
             val fileUid = elem(ID_FILEUID, byteArrayOf(0, 0, 0, 0, 0, 0, 0, 1))
@@ -138,8 +182,8 @@ object WebmTagger {
     }
 
     private fun simpleTag(name: String, value: String): ByteArray {
-        val nameElem = elem(ID_TAGNAME, name.toByteArray(Charsets.US_ASCII))
-        val stringElem = elem(ID_TAGSTRING, value.toByteArray(Charsets.UTF_8))
+        val nameElem = elem(ID_TAGNAME, name.encodeToByteArray())
+        val stringElem = elem(ID_TAGSTRING, value.encodeToByteArray())
         return elem(ID_SIMPLETAG, nameElem + stringElem)
     }
 

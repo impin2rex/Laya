@@ -49,6 +49,14 @@ fun main() {
         DesktopTrackLog.log("$tag/$level: $message" + (error?.let { " (${it.message})" } ?: ""))
     }
     LyricsTranslation.cacheDir = DesktopMediaCache.directory.toOkioPath()
+    // A download's lyrics as picked in the player, written into its file once it stops playing.
+    com.music.laya.data.lyrics.SavedLyrics.install(
+        DesktopAnalysisRuntime.analysisHome().toPath().parent.resolve("saved-lyrics").toOkioPath(),
+    )
+    com.music.laya.data.lyrics.SavedLyrics.fileWriter = DesktopDownloadManager::rewriteLyrics
+    com.music.laya.data.lyrics.LyricsPicks.install(
+        DesktopAnalysisRuntime.analysisHome().toPath().parent.resolve("lyrics-picks.tsv").toOkioPath(),
+    )
     AiSongs.warmUp()
     // The Spotify library both apps share, on the tokens the web player mints in JavaFX.
     SpotifyLibrary.auth = SpotifyLibrary.Auth {

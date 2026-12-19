@@ -121,6 +121,7 @@ import kotlinx.coroutines.flow.first
 import com.music.laya.data.lyrics.LyricsPicks
 import com.music.laya.data.lyrics.LyricsRepository
 import com.music.laya.data.lyrics.LyricsSource
+import com.music.laya.data.lyrics.SavedLyrics
 import com.music.laya.data.model.HomeShelf
 import com.music.laya.data.model.LikeStatus
 import com.music.laya.data.model.MoodGenreSection
@@ -995,6 +996,8 @@ fun LayaIosApp(engine: AudioEngine, onStatusBarLight: (Boolean) -> Unit = {}) {
     }
     // Lyrics for the playing song, once its duration is known.
     val song = remember(player.song, links) { player.song?.withLinks(links) }
+    // Lyrics picked for a download go into its file once it is no longer the one playing.
+    LaunchedEffect(player.song?.videoId) { SavedLyrics.flush(player.song?.videoId) }
     var lyrics by remember(song?.videoId) { mutableStateOf<List<LyricLine>?>(null) }
     var lyricsSource by remember(song?.videoId) { mutableStateOf<LyricsSource?>(null) }
     var lyricsChecked by remember(song?.videoId) { mutableStateOf(false) }
@@ -1004,7 +1007,12 @@ fun LayaIosApp(engine: AudioEngine, onStatusBarLight: (Boolean) -> Unit = {}) {
     val providerHits = remember(song?.videoId) { mutableMapOf<LyricsSource, LyricsRepository.Result>() }
     // A provider picked by hand for this track earlier, kept across leaving it and coming back.
     var selectedProvider by remember(song?.videoId) { mutableStateOf(song?.let { LyricsPicks[it.videoId] }) }
-    fun showLyrics(r: LyricsRepository.Result) { lyrics = r.lines; lyricsSource = r.source; lyricsChecked = true }
+    // A downloaded (or Local Music) song: its saved lyrics show first, and a provider picked for it replaces them.
+    fun Song.isSaved() = localUri != null || IosDownloads.fileUrl(videoId) != null
+    fun showLyrics(r: LyricsRepository.Result) {
+        lyrics = r.lines; lyricsSource = r.source; lyricsChecked = true
+        song?.takeIf { it.isSaved() }?.let { sg -> scope.launch { SavedLyrics.replace(sg.videoId, r.lines) } }
+    }
     fun fetchProvider(s: LyricsSource?) { // null = the automatic lookup across all enabled providers
         val sg = song ?: return
         val all = s == null
@@ -1028,6 +1036,8 @@ fun LayaIosApp(engine: AudioEngine, onStatusBarLight: (Boolean) -> Unit = {}) {
             )
             if (all) {
                 val chosen = selectedProvider?.let(providerHits::get) ?: found
+                // A download saved without lyrics keeps what was found, for next time offline.
+                if (sg.isSaved()) chosen?.let { SavedLyrics.replace(sg.videoId, it.lines) }
                 lyrics = chosen?.lines
                 lyricsSource = chosen?.source
                 lyricsChecked = true
@@ -1035,7 +1045,12 @@ fun LayaIosApp(engine: AudioEngine, onStatusBarLight: (Boolean) -> Unit = {}) {
         }
     }
     LaunchedEffect(song?.videoId, durationKnown, syncedLyrics, lyricsSourceSet) {
-        if (song == null || !durationKnown) return@LaunchedEffect
+        if (song == null) return@LaunchedEffect
+        // The download's own lyrics first, and without waiting for the duration: nothing is being matched.
+        if (syncedLyrics && lyricsSourceSet.isNotEmpty() && song.isSaved()) {
+            SavedLyrics.read(song.videoId)?.let { lyrics = it; lyricsSource = null; lyricsChecked = true; return@LaunchedEffect }
+        }
+        if (!durationKnown) return@LaunchedEffect
         // The hand-picked provider alone, as MainViewModel.loadLyrics; the usual race only on a miss.
         val pick = selectedProvider?.takeIf { syncedLyrics && it in lyricsSourceSet }
         if (pick != null) {

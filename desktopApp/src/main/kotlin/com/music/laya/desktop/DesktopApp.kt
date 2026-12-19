@@ -2445,10 +2445,23 @@ fun LayaDesktopApp() {
                 }
             },
         ).fold(
-            onSuccess = { lyrics = it },
+            onSuccess = {
+                lyrics = it
+                // A provider's lyrics for a download (picked, searched for, or found where it had none) replace
+                // the ones it was saved with: shown first from now on, and written into the file once it stops.
+                if (it.source != DesktopLyricsClient.DOWNLOADED &&
+                    withContext(Dispatchers.IO) { DesktopDownloadManager.isDownloaded(current) }
+                ) {
+                    com.music.laya.data.lyrics.SavedLyrics.replace(current.videoId, it.lines)
+                }
+            },
             onFailure = { lyricsError = it.message ?: "Lyrics unavailable" },
         )
         lyricsLoading = false
+    }
+    // Lyrics picked for a download go into its file once it is no longer the one playing.
+    LaunchedEffect(playback.song?.videoId) {
+        com.music.laya.data.lyrics.SavedLyrics.flush(playback.song?.videoId)
     }
 
     // A manual ask from the song menu's lyrics drawer, for a track whose automatic

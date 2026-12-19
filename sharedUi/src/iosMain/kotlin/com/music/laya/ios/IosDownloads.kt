@@ -29,6 +29,8 @@ import io.ktor.client.statement.bodyAsChannel
 import io.ktor.http.Url
 import io.ktor.http.contentLength
 import io.ktor.utils.io.readAvailable
+import com.music.laya.data.lyrics.SavedLyrics
+import com.music.laya.download.FileTags
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -350,10 +352,18 @@ internal object IosDownloads {
 
     fun dismissFailure(videoId: String) { if (_active.value[videoId] is IosDownloadState.Failed) clear(videoId) }
 
+    /** Writes [lines] into [videoId]'s saved file in place of its lyrics, keeping its cover. Never the playing song's. */
+    suspend fun rewriteLyrics(videoId: String, lines: List<com.music.laya.data.lyrics.LyricLine>) {
+        val e = saved.value[videoId]?.takeIf(::onDisk) ?: return
+        val text = SavedLyrics.tagText(lines) ?: return
+        withContext(ioDispatcher) { FileTags.write(fileOf(e), e.title, e.artist, e.album, text.first, text.second, cover = null) }
+    }
+
     fun delete(videoId: String) {
         val e = saved.value[videoId] ?: return
         writeIndex(saved.value - videoId)
         fs.delete(fileOf(e), mustExist = false)
+        SavedLyrics.delete(videoId)
         e.artwork?.let { fs.delete(dir / it, mustExist = false) }
     }
 
@@ -387,6 +397,9 @@ internal object IosDownloads {
             dir / "$name.${route.ext}"
         }
         val tmp = dir / "$name.part"
+        // Started with the transfer, as Android's, so the lookup overlaps the bytes moving.
+        val words = scope.async { runCatching { SavedLyrics.fetchAndSave(track, askedAs = id) }.getOrNull() }
+        val artwork: Path?
         try {
             var shown = -1
             fs.sink(tmp).buffer().use { sink ->
@@ -396,13 +409,23 @@ internal object IosDownloads {
                 }
             }
             check(fs.metadataOrNull(tmp)?.size?.let { it > 0 } == true) { "Nothing was downloaded" }
+            artwork = track.thumbnailUrl?.takeIf { it.startsWith("http") }?.let { saveArtwork(it, dir / "$name.jpg") }
+            // Tagged before it is published, as Android's: title, artist, album, cover and lyrics in the file, so
+            // the Files app and other players see them too. A container with no tagger is saved as it came.
+            val lyrics = words.await()?.let(SavedLyrics::tagText)
+            FileTags.write(
+                tmp, track.title, track.artist, track.albumName ?: song.albumName, lyrics?.first, lyrics?.second,
+                artwork?.let { runCatching { fs.read(it) { readByteArray() } }.getOrNull() },
+            )
             fs.atomicMove(tmp, target)
             if (exported) NSURL.fileURLWithPath(target.toString()).setResourceValue(true, NSURLIsExcludedFromBackupKey, null)
             earlier?.takeIf { it != target }?.let { fs.delete(it, mustExist = false) }
+        } catch (e: Throwable) {
+            words.cancel()
+            throw e
         } finally {
             fs.delete(tmp, mustExist = false)
         }
-        val artwork = track.thumbnailUrl?.takeIf { it.startsWith("http") }?.let { saveArtwork(it, dir / "$name.jpg") }
         // The track's own, then the stream's stated length; reading the file is the last resort.
         val duration = track.durationText ?: route.seconds?.let(::format) ?: fileDuration(target)
         writeIndex(

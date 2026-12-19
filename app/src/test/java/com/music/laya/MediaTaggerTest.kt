@@ -1,6 +1,7 @@
 package com.music.laya
 
 import com.music.laya.download.FlacTagger
+import com.music.laya.download.flacAudioStart
 import com.music.laya.download.Mp4Tagger
 import com.music.laya.download.WebmTagger
 import org.junit.Assert.assertArrayEquals
@@ -104,6 +105,24 @@ class MediaTaggerTest {
         assertTrue(tagged.indexOfBytes("My Artist".toByteArray(Charsets.UTF_8)) >= 0)
         assertTrue(tagged.indexOfBytes("My Album".toByteArray(Charsets.UTF_8)) >= 0)
         assertTrue(tagged.indexOfBytes(cover) >= 0)
+    }
+
+    @Test
+    fun `mp4 re-tag replaces the old tags, keeps the cover and repoints stco again`() {
+        val mdatPayload = ByteArray(24) { (it + 1).toByte() }
+        val (original, mdatPayloadOffset, _) = buildFakeMp4(mdatPayload)
+        val cover = byteArrayOf(9, 8, 7, 6, 5)
+        val first = Mp4Tagger.tag(original, "T", "A", null, "[00:01.00]old words", cover, coverIsPng = false)
+        val second = Mp4Tagger.tag(first, "T", "A", null, "[00:01.00]new words", null, coverIsPng = false)
+
+        assertEquals(1, Regex("udta").findAll(String(second, Charsets.ISO_8859_1)).count())
+        assertEquals(-1, second.indexOfBytes("old words".toByteArray()))
+        assertTrue(second.indexOfBytes("new words".toByteArray()) >= 0)
+        assertTrue(second.indexOfBytes(cover) >= 0)
+        val newOffset = mdatPayloadOffset + (second.size - original.size)
+        assertArrayEquals(mdatPayload, second.copyOfRange(newOffset, newOffset + mdatPayload.size))
+        val entryOffsetPos = second.indexOfBytes("stco".toByteArray()) + 12
+        assertEquals(newOffset.toLong(), readU32(second, entryOffsetPos))
     }
 
     @Test
@@ -281,9 +300,9 @@ class MediaTaggerTest {
         val original = flacMagic + flacBlock(TYPE_STREAMINFO, ByteArray(34), last = true) + frames
         val tagged = FlacTagger.tag(original, "T", "A", null, null, ByteArray(5000), "image/jpeg")
 
-        val start = FlacTagger.audioStart(tagged.inputStream())!!
+        val start = flacAudioStart(tagged.inputStream())!!
         assertEquals(frames.size.toLong(), tagged.size - start)
-        assertEquals(null, FlacTagger.audioStart("OggS....".toByteArray().inputStream()))
+        assertEquals(null, flacAudioStart("OggS....".toByteArray().inputStream()))
     }
 
     @Test

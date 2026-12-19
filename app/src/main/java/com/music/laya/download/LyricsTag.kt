@@ -1,7 +1,9 @@
 package com.music.laya.download
 
 import com.music.laya.data.DebugLog as Log
+import com.music.laya.data.lyrics.LyricsPicks
 import com.music.laya.data.lyrics.LyricsRepository
+import com.music.laya.data.lyrics.LyricsSource
 import com.music.laya.data.lyrics.toEnhancedLrc
 import com.music.laya.data.lyrics.toLrc
 import com.music.laya.data.model.Song
@@ -55,7 +57,8 @@ internal object LyricsTag {
      */
     internal class Embeddable(val plain: String, val enhanced: String?)
 
-    suspend fun forTrack(track: Song): Embeddable? {
+    /** @param askedAs the id the download was asked for, when it differs (a music video saved as its song). */
+    suspend fun forTrack(track: Song, askedAs: String? = null): Embeddable? {
         val sources = if (AppSettings.syncedLyrics.value) {
             AppSettings.lyricsSources.value
         } else {
@@ -76,16 +79,22 @@ internal object LyricsTag {
 
         val found = try {
             withTimeoutOrNull(LOOKUP_MS) {
-                LyricsRepository.lyrics(
-                    videoId = track.videoId,
-                    title = track.title,
-                    artist = track.artist,
-                    durationMs = durationMs,
-                    album = track.albumName,
-                    sources = sources,
-                    order = AppSettings.lyricsSourceOrder.value,
-                    prioritizeSyllableSync = AppSettings.prioritizeSyllableSync.value,
-                )
+                suspend fun ask(from: Set<LyricsSource>, order: List<LyricsSource>, syllables: Boolean) =
+                    LyricsRepository.lyrics(
+                        videoId = track.videoId,
+                        title = track.title,
+                        artist = track.artist,
+                        durationMs = durationMs,
+                        album = track.albumName,
+                        sources = from,
+                        order = order,
+                        prioritizeSyllableSync = syllables,
+                    )
+                // The provider picked in the player for this song, so the file keeps the lyrics on screen; the
+                // usual race only when it has nothing for the track.
+                val pick = (LyricsPicks[track.videoId] ?: askedAs?.let { LyricsPicks[it] })?.takeIf { it in sources }
+                pick?.let { ask(setOf(it), listOf(it), false) }
+                    ?: ask(sources, AppSettings.lyricsSourceOrder.value, AppSettings.prioritizeSyllableSync.value)
             }
         } catch (e: CancellationException) {
             throw e
