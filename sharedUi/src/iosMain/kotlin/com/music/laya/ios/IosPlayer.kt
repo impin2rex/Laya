@@ -135,7 +135,13 @@ private class Opened(
     val direct: Boolean = false,
     /** YouTube Premium's audio (its Opus streamed by the engine's PremiumResourceLoader), not the AAC every account gets. */
     val premium: Boolean = false,
-)
+) {
+    /** A file already on the phone (a download or Local Music): nothing to upgrade, revert or cast. */
+    val isFile: Boolean get() = sourceName == DOWNLOADED || sourceName == ON_THIS_DEVICE
+}
+
+private const val DOWNLOADED = "Downloaded"
+private const val ON_THIS_DEVICE = "On this device"
 
 private class KaraokeSource(val url: String, val headers: Map<String, String>, val mime: String, val length: Long)
 
@@ -762,11 +768,11 @@ class IosPlayer(private val engine: AudioEngine, private val scope: CoroutineSco
         // own folder moves between installs.
         if (song.isLocalFile) {
             val url = IosLocalMusic.fileUrl(song.videoId) ?: error("${song.title} is no longer in Local Music")
-            return Opened(url, emptyMap(), audioMimeOf(url), -1L, "On this device")
+            return Opened(url, emptyMap(), audioMimeOf(url), -1L, ON_THIS_DEVICE)
         }
         // A downloaded copy always wins: no lookup, no network (a bad file falls back to the stream like any failed source).
         IosDownloads.fileUrl(song.videoId)?.let { url ->
-            return Opened(url, emptyMap(), audioMimeOf(url), -1L, "Downloaded")
+            return Opened(url, emptyMap(), audioMimeOf(url), -1L, DOWNLOADED)
         }
         // Reverted by hand: YouTube's own audio, whatever the track was queued from, until "Upgrade quality".
         if (IosOriginalVersion.isPinned(song.videoId)) youtubeSeedFor(song)?.let { return youtube(it) }
@@ -839,7 +845,7 @@ class IosPlayer(private val engine: AudioEngine, private val scope: CoroutineSco
     private fun hand(song: Song, o: Opened, next: Boolean, swap: Boolean = false) {
         streams[song.videoId] = KaraokeSource(o.url, o.headers, o.mime, o.length)
         if (o.sourceName != "YouTube") offSite += song.videoId else offSite -= song.videoId
-        if (!next) playingFromSource = o.sourceName != "YouTube" && o.sourceName != "Downloaded"
+        if (!next) playingFromSource = o.sourceName != "YouTube" && !o.isFile
         // Host only: addon URLs carry the owner's token in the path or query.
         TrackLog.d(
             "Laya",
@@ -927,7 +933,7 @@ class IosPlayer(private val engine: AudioEngine, private val scope: CoroutineSco
 
     /** Whether [playing] is still short of what the connection asks for, and the sources may be asked again. */
     private fun wantsSecondLook(song: Song, playing: Opened): Boolean {
-        if (playing.direct || playing.sourceName == "Downloaded" || IosOriginalVersion.isPinned(song.videoId)) return false
+        if (playing.direct || playing.isFile || IosOriginalVersion.isPinned(song.videoId)) return false
         if (SourceRegistry.parseTrackKey(song.videoId) != null || !SourceResolver.canSubstituteForYouTube()) return false
         if (SourceResolver.requestForNow() !is StreamRequest.Lossless) return false
         val f = playing.format
@@ -1261,7 +1267,7 @@ class IosPlayer(private val engine: AudioEngine, private val scope: CoroutineSco
     /** What the receiver can open by itself, or null (with a notice) for a local file or a source that needs headers. */
     private suspend fun castItem(s: Song, patient: Boolean): CastItem? {
         val o = withContext(ioDispatcher) { runCatching { open(s, patient) }.getOrNull() }
-        if (o == null || o.sourceName == "Downloaded" || (o.sourceName != "YouTube" && o.headers.isNotEmpty())) return null
+        if (o == null || o.isFile || (o.sourceName != "YouTube" && o.headers.isNotEmpty())) return null
         return CastItem(o.url, o.mime, s.videoId, s.title, s.artist, s.albumName, s.thumbnailUrl?.takeIf { it.startsWith("http") })
     }
 

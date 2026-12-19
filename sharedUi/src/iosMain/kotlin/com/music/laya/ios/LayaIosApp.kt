@@ -1980,9 +1980,10 @@ fun LayaIosApp(engine: AudioEngine, onStatusBarLight: (Boolean) -> Unit = {}) {
                             // Android: sleep timer and Copy log are the player menu's own rows.
                             sleepPlayer = player.takeIf { nowPlayingOpen },
                             onRevertToOriginal = if (nowPlayingOpen && m.videoId == song?.videoId && player.playingFromSource &&
-                                m.videoId !in pinnedOriginals && IosDownloads.fileUrl(m.videoId) == null
+                                m.videoId !in pinnedOriginals && IosDownloads.fileUrl(m.videoId) == null && !m.isLocalFile
                             ) ({ player.revertToOriginal() }) else null,
-                            onUpgradeQuality = if (nowPlayingOpen && m.videoId == song?.videoId && IosDownloads.fileUrl(m.videoId) == null &&
+                            // A file on the phone (downloaded or in Local Music) plays as it is: nothing to upgrade or revert.
+                            onUpgradeQuality = if (nowPlayingOpen && m.videoId == song?.videoId && IosDownloads.fileUrl(m.videoId) == null && !m.isLocalFile &&
                                 (m.videoId in pinnedOriginals || (!player.playingFromSource && SourceResolver.canSubstituteForYouTube()))
                             ) ({ player.upgradeQuality() }) else null,
                             upgradeInProgress = player.upgrading,
