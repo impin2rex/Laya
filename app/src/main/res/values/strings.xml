@@ -1218,6 +1218,8 @@
     <string name="song_info_views">Plays / views</string>
     <string name="song_info_likes">Likes</string>
     <string name="song_info_comments">Comments</string>
+    <string name="song_info_genre">Genre</string>
+    <string name="song_info_file">File</string>
     <string name="song_info_unavailable">Not available</string>
     <string name="song_info_error">Some information could not be loaded.</string>
     <string name="song_info_retry">Retry</string>
@@ -1282,7 +1284,7 @@
     <string name="lossless_verified_toast">%1$s verified</string>
     <string name="lossless_verify_failed">Verification failed</string>
     <string name="lossless_verify_unreachable">Verification service unreachable</string>
-    <string name="lossless_verify_expired_notice">%1$s verification expired. Turn it on again in Sources to keep lossless.</string>
+    <string name="lossless_verify_expired_notice">%1$s needs verifying again. Turn it on again in Sources to keep lossless.</string>
     <string name="lossless_verify_expired">Verification expired · turn on again</string>
     <string name="lossless_verified_until">Verified · until %1$s</string>
     <string name="best_part_description">Skip to the best part</string>

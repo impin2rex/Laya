@@ -1350,6 +1350,8 @@
     <string name="song_info_views">播放 / 觀看次數</string>
     <string name="song_info_likes">喜歡次數</string>
     <string name="song_info_comments">留言數</string>
+    <string name="song_info_genre">曲風</string>
+    <string name="song_info_file">檔案</string>
     <string name="song_info_unavailable">暫無資訊</string>
     <string name="song_info_error">部分資訊無法載入。</string>
     <string name="song_info_retry">重試</string>
@@ -1389,7 +1391,7 @@
     <string name="lossless_verified_toast">%1$s 已驗證</string>
     <string name="lossless_verify_failed">驗證失敗</string>
     <string name="lossless_verify_unreachable">無法連線驗證服務</string>
-    <string name="lossless_verify_expired_notice">%1$s 驗證已過期。請在「來源」中重新開啟以繼續無損播放。</string>
+    <string name="lossless_verify_expired_notice">%1$s 需要重新驗證。請在「來源」中重新開啟以繼續無損播放。</string>
     <string name="lossless_verify_expired">驗證已過期 · 請重新開啟</string>
     <string name="lossless_verified_until">已驗證 · 有效期至 %1$s</string>
     <string name="best_part_description">跳到精華片段</string>

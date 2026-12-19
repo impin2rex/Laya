@@ -1299,6 +1299,8 @@
     <string name="song_info_views">Lượt phát / lượt xem</string>
     <string name="song_info_likes">Lượt thích</string>
     <string name="song_info_comments">Bình luận</string>
+    <string name="song_info_genre">Thể loại</string>
+    <string name="song_info_file">Tệp</string>
     <string name="song_info_unavailable">Không có thông tin</string>
     <string name="song_info_error">Không thể tải một số thông tin.</string>
     <string name="song_info_retry">Thử lại</string>
@@ -1329,7 +1331,7 @@
     <string name="lossless_verified_toast">Đã xác minh %1$s</string>
     <string name="lossless_verify_failed">Xác minh thất bại</string>
     <string name="lossless_verify_unreachable">Không thể kết nối dịch vụ xác minh</string>
-    <string name="lossless_verify_expired_notice">Xác minh %1$s đã hết hạn. Bật lại trong Nguồn để tiếp tục nghe lossless.</string>
+    <string name="lossless_verify_expired_notice">%1$s cần được xác minh lại. Bật lại trong Nguồn để tiếp tục nghe lossless.</string>
     <string name="lossless_verify_expired">Xác minh đã hết hạn · bật lại</string>
     <string name="lossless_verified_until">Đã xác minh · đến %1$s</string>
     <string name="best_part_description">Chuyển đến đoạn hay nhất</string>

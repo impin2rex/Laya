@@ -38,9 +38,7 @@ object SpotifyHomeFeed {
         }
         // The account's region once its profile is in (it's read alongside sign-in), then the device's.
         val account = withTimeoutOrNull(8_000) { SpotifyAccount.profile.first { it != null } }?.country
-        val ids = listOfNotNull(SpotifyCharts.GLOBAL, account, deviceRegion(), deviceCountry())
-            .mapNotNull { if (it == SpotifyCharts.GLOBAL) it else SpotifyCharts.topFifty(it) }
-            .distinct()
+        val ids = SpotifyCharts.ids(account)
         // Today's covers: a chart's changes daily.
         _charts.value = loadCharts(ids)
         _sections.value = loadHome() ?: _sections.value
@@ -121,6 +119,13 @@ object SpotifyCharts {
     const val GLOBAL = "37i9dQZEVXbMDoHDwVN2tF"
 
     fun topFifty(country: String?): String? = country?.uppercase()?.let(TOP_50::get)
+
+    /**
+     * The charts Home shows and Preview draws on: Global, then the Top 50 of [account]'s country, the device's
+     * region and the device's country, each once. A country with no Top 50 gets Global only.
+     */
+    fun ids(account: String?): List<String> =
+        (listOf(GLOBAL) + listOfNotNull(account, deviceRegion(), deviceCountry()).mapNotNull(::topFifty)).distinct()
 
     // From public lists of Spotify's chart playlists (collected 2020–2023); a country missing here gets Global only.
     private val TOP_50 = mapOf(

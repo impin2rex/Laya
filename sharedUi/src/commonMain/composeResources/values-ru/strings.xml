@@ -765,7 +765,7 @@
     <string name="lossless_verify_title">Подтвердить %1$s</string>
     <string name="lossless_verify_failed">Не удалось подтвердить</string>
     <string name="lossless_verify_unreachable">Сервис подтверждения недоступен</string>
-    <string name="lossless_verify_expired_notice">Срок подтверждения %1$s истёк. Включите его снова в разделе «Источники», чтобы слушать без потерь.</string>
+    <string name="lossless_verify_expired_notice">%1$s нужно подтвердить заново. Включите его снова в разделе «Источники», чтобы слушать без потерь.</string>
     <string name="lossless_verify_expired">Подтверждение истекло · включите снова</string>
     <string name="lossless_verified_until">Подтверждено · до %1$s</string>
     <string name="add_to_queue">Добавить в очередь</string>
@@ -868,6 +868,8 @@
     <string name="song_info_views">Прослушивания / просмотры</string>
     <string name="song_info_likes">Отметки «Нравится»</string>
     <string name="song_info_comments">Комментарии</string>
+    <string name="song_info_genre">Жанр</string>
+    <string name="song_info_file">Файл</string>
     <string name="after_this_song">После этой песни</string>
     <string name="turn_off_timer">Выключить таймер</string>
     <string name="copy_log">Скопировать журнал</string>
@@ -946,7 +948,7 @@
     <string name="settings_section_app">Приложение</string>
     <string name="settings_section_about">О приложении</string>
     <string name="settings_category_general">Общие</string>
-    <string name="settings_category_appearance_subtitle">Тема, плеер, обложки и тексты</string>
+    <string name="settings_category_appearance_subtitle">Тема, панель навигации, плеер, обложки и тексты</string>
     <string name="settings_category_home_subtitle">Speed Dial, миксы и исполнители</string>
     <string name="settings_category_playback_subtitle">Качество звука, источники, кроссфейд и эквалайзер</string>
     <string name="settings_category_storage_subtitle">Загрузки, локальная музыка и кэш</string>
@@ -1005,6 +1007,8 @@
     <string name="usb_allow_fixed_volume_subtitle">Иначе такой ЦАП играет через обычный вывод</string>
     <string name="usb_allow_fixed_volume_confirm_title">Воспроизводить на полной шкале?</string>
     <string name="usb_allow_fixed_volume_confirm_message">Laya не может задать громкость такого ЦАП, поэтому он играет на полной шкале, а уровень регулирует только его собственная ручка, если она есть. С чувствительными наушниками это может быть опасно громко.</string>
+    <string name="usb_software_volume">Громкость приложения для ЦАП без регулировки громкости</string>
+    <string name="usb_software_volume_subtitle">Сохраняет прямой USB и масштабирует сэмплы. Побитово точно только на полной громкости</string>
     <string name="convert_for_limited_dac">Преобразование для слабых ЦАП</string>
     <string name="convert_for_limited_dac_subtitle">Преобразует треки сверх предела вашего ЦАП в его наивысший формат. Треки могут запускаться дольше и не будут bit-perfect относительно оригинала.</string>
     <string name="bit_perfect_confirm_title">Включить вывод bit-perfect?</string>
@@ -1122,6 +1126,8 @@
     <string name="search_for_songs">Поиск треков</string>
     <string name="preview">Превью</string>
     <string name="preview_subtitle">Отрывки, подобранные по тому, что вы слушаете</string>
+    <string name="settings_nav_bar">Панель навигации</string>
+    <string name="settings_nav_preview_subtitle">Выключено: превью не работает совсем, ничего не загружается и не хранится</string>
     <string name="preview_play_full">Включить трек целиком</string>
     <string name="preview_empty">Пока нечего показать. Послушайте несколько треков и возвращайтесь.</string>
     <string name="mute">Без звука</string>
@@ -1135,4 +1141,26 @@
     <string name="karaoke_model_first_use">Загружается модель караоке (%1$d МБ) для первого запуска. Караоке включится, когда она будет готова.</string>
     <string name="open_supported_links">Открывать поддерживаемые ссылки</string>
     <string name="open_supported_links_subtitle">Открывать ссылки YouTube Music и Spotify в Laya</string>
+    <string name="youtube_premium_audio">Аудио YouTube Premium</string>
+    <string name="youtube_premium_audio_subtitle">Для аккаунтов YouTube Premium: потоковое аудио 256 кбит/с. На бесплатном аккаунте оставьте выключенным, иначе треки будут запускаться медленнее.</string>
+    <string name="local_music_subtitle">Песни в «Файлы» › «На iPhone» › Laya</string>
+    <string name="local_music_empty">Добавьте песни или положите аудиофайлы в «Файлы» › «На iPhone» › Laya</string>
+    <string name="import_music">Импорт музыки</string>
+    <string name="import_music_subtitle">Аудиофайлы из приложения «Файлы»</string>
+    <string name="couldnt_import_music">Не удалось добавить эти файлы</string>
+    <plurals name="imported_songs">
+        <item quantity="one">%1$d песня добавлена в «Локальную музыку»</item>
+        <item quantity="few">%1$d песни добавлены в «Локальную музыку»</item>
+        <item quantity="many">%1$d песен добавлено в «Локальную музыку»</item>
+        <item quantity="other">%1$d песни добавлено в «Локальную музыку»</item>
+    </plurals>
+    <string name="local_playlist_subtitle">Песен: %1$d · На этом устройстве</string>
+    <string name="this_device">Это устройство</string>
+    <string name="already_in_playlist">Уже в «%1$s»</string>
+    <string name="saved_on_this_device">Сохранён на этом устройстве</string>
+    <string name="delete_local_playlist_question">Удалить «%1$s» с этого устройства?</string>
+    <string name="laya_folder_only">Только «Файлы» › «На iPhone» › Laya</string>
+    <string name="folder_unavailable">Эту папку больше нельзя открыть. Выберите её снова.</string>
+    <string name="stop_using_folder">Не читать эту папку</string>
+    <string name="stop_using_folder_subtitle">«Локальная музыка» снова читает только папку Laya</string>
 </resources>

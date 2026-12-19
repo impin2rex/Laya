@@ -213,4 +213,6 @@
     <string name="d_model_downloading">מוריד… %1$d%%</string>
     <string name="d_model_ready">הורד · %1$d MB במכשיר הזה</string>
     <string name="d_model_failed">ההורדה נכשלה. בדקו את החיבור ונסו שוב.</string>
+    <string name="youtube_premium_audio">אודיו של YouTube Premium</string>
+    <string name="youtube_premium_audio_subtitle">לחשבונות YouTube Premium: הזרמת אודיו ב-256 kbps. השאירו כבוי בחשבון חינמי, אחרת השירים יתחילו לאט יותר.</string>
 </resources>

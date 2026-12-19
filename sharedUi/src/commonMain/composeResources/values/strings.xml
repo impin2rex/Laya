@@ -326,6 +326,8 @@
     <string name="dark">Dark</string>
     <string name="dolby_atmos">Dolby Atmos</string>
     <string name="dolby_atmos_subtitle">Play the more immersive, surround version of a song when there is one.</string>
+    <string name="youtube_premium_audio">YouTube Premium audio</string>
+    <string name="youtube_premium_audio_subtitle">For YouTube Premium accounts: stream 256 kbps audio. Keep it off on a free account, or songs start slower.</string>
     <string name="dolby_atmos_unavailable">This device can't play Atmos, so these songs play in their usual version</string>
     <string name="dont_repeat_songs">Don’t repeat songs in current session</string>
     <string name="dont_repeat_songs_subtitle">AutoPlay won’t suggest a song already played or suggested this session</string>
@@ -815,7 +817,7 @@
     <string name="lossless_verify_title">Verify %1$s</string>
     <string name="lossless_verify_failed">Verification failed</string>
     <string name="lossless_verify_unreachable">Verification service unreachable</string>
-    <string name="lossless_verify_expired_notice">%1$s verification expired. Turn it on again in Sources to keep lossless.</string>
+    <string name="lossless_verify_expired_notice">%1$s needs verifying again. Turn it on again in Sources to keep lossless.</string>
     <string name="lossless_verify_expired">Verification expired · turn on again</string>
     <string name="lossless_verified_until">Verified · until %1$s</string>
     <string name="add_to_queue">Add to queue</string>
@@ -865,6 +867,8 @@
     <string name="song_info_views">Plays / views</string>
     <string name="song_info_likes">Likes</string>
     <string name="song_info_comments">Comments</string>
+    <string name="song_info_genre">Genre</string>
+    <string name="song_info_file">File</string>
     <string name="after_this_song">After this song</string>
     <string name="turn_off_timer">Turn off timer</string>
     <string name="copy_log">Copy log</string>
@@ -940,7 +944,7 @@
     <string name="settings_section_app">App</string>
     <string name="settings_section_about">About</string>
     <string name="settings_category_general">General</string>
-    <string name="settings_category_appearance_subtitle">Theme, player, artwork and lyrics</string>
+    <string name="settings_category_appearance_subtitle">Theme, navigation bar, player, artwork and lyrics</string>
     <string name="settings_category_home_subtitle">Speed Dial, Mixes and Artists pages</string>
     <string name="settings_category_playback_subtitle">Sound quality, sources, crossfade and equalizer</string>
     <string name="settings_category_storage_subtitle">Downloads, local music and cache</string>
@@ -997,6 +1001,8 @@
     <string name="usb_allow_fixed_volume_subtitle">Otherwise such a DAC plays through normal output</string>
     <string name="usb_allow_fixed_volume_confirm_title">Play at full scale?</string>
     <string name="usb_allow_fixed_volume_confirm_message">Laya can't set this kind of DAC's volume, so it plays at full scale and only the DAC's own knob, if it has one, controls loudness. This can be dangerously loud with sensitive headphones.</string>
+    <string name="usb_software_volume">App volume for DACs without volume control</string>
+    <string name="usb_software_volume_subtitle">Keeps direct USB and scales the samples. Bit-exact only at full volume</string>
     <string name="convert_for_limited_dac">Convert for lower-spec DACs</string>
     <string name="convert_for_limited_dac_subtitle">Converts tracks above your DAC's limit to its highest format. Tracks may take longer to start and won't be bit-perfect to the original.</string>
     <string name="bit_perfect_confirm_title">Turn on bit-perfect output?</string>
@@ -1108,6 +1114,8 @@
     <string name="search_for_songs">Search for songs</string>
     <string name="preview">Preview</string>
     <string name="preview_subtitle">Previews picked from your listening</string>
+    <string name="settings_nav_bar">Navigation bar</string>
+    <string name="settings_nav_preview_subtitle">Off, Preview does no work at all: nothing fetched or kept</string>
     <string name="preview_play_full">Play full song</string>
     <string name="preview_empty">Nothing to preview yet. Play a few songs and come back.</string>
     <string name="mute">Mute</string>
@@ -1121,4 +1129,22 @@
     <string name="karaoke_model_first_use">Downloading the karaoke model (%1$d MB) for first use. Karaoke starts when it's ready.</string>
     <string name="open_supported_links">Open supported links</string>
     <string name="open_supported_links_subtitle">Open YouTube Music and Spotify links in Laya</string>
+    <string name="local_music_subtitle">Songs in Files › On My iPhone › Laya</string>
+    <string name="local_music_empty">Add songs, or put audio files in Files › On My iPhone › Laya</string>
+    <string name="import_music">Import music</string>
+    <string name="import_music_subtitle">Audio files from the Files app</string>
+    <string name="couldnt_import_music">Couldn’t add those files</string>
+    <plurals name="imported_songs">
+        <item quantity="one">Added %1$d song to Local Music</item>
+        <item quantity="other">Added %1$d songs to Local Music</item>
+    </plurals>
+    <string name="local_playlist_subtitle">%1$d songs · On this device</string>
+    <string name="this_device">This device</string>
+    <string name="already_in_playlist">Already in %1$s</string>
+    <string name="saved_on_this_device">Saved on this device</string>
+    <string name="delete_local_playlist_question">Delete “%1$s” from this device?</string>
+    <string name="laya_folder_only">Only Files › On My iPhone › Laya</string>
+    <string name="folder_unavailable">Can’t open this folder any more. Choose it again.</string>
+    <string name="stop_using_folder">Stop reading this folder</string>
+    <string name="stop_using_folder_subtitle">Local Music goes back to Laya’s own folder</string>
 </resources>

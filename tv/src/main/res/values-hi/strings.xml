@@ -310,4 +310,6 @@
     <string name="tv_model_failed">डाउनलोड नहीं हो सका। अपना कनेक्शन जाँचें और फिर से कोशिश करें।</string>
     <string name="tv_blurb_model">डाउनलोड करने के लिए चुनें। डाउनलोड किया गया मॉडल चुनने पर वह हट जाएगा और उसकी सुविधा बंद हो जाएगी।</string>
     <string name="tv_karaoke_model_first_use">पहली बार इस्तेमाल के लिए कराओके मॉडल (%1$d MB) डाउनलोड हो रहा है। तैयार होते ही कराओके शुरू हो जाएगा।</string>
+    <string name="tv_youtube_premium_audio">YouTube Premium ऑडियो</string>
+    <string name="tv_blurb_youtube_premium_audio">YouTube Premium खातों के लिए: 256 kbps ऑडियो स्ट्रीम करें। मुफ़्त खाते पर इसे बंद रखें, वरना गाने धीमे शुरू होंगे।</string>
 </resources>

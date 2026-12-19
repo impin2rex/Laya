@@ -309,4 +309,6 @@
     <string name="tv_model_failed">下載失敗。請檢查網路連線後重試。</string>
     <string name="tv_blurb_model">選擇即可下載。選擇已下載的模型會將其刪除並關閉對應功能。</string>
     <string name="tv_karaoke_model_first_use">首次使用，正在下載卡拉 OK 模型（%1$d MB）。準備好後卡拉 OK 會自動開始。</string>
+    <string name="tv_youtube_premium_audio">YouTube Premium 音訊</string>
+    <string name="tv_blurb_youtube_premium_audio">適用於 YouTube Premium 帳戶：串流 256 kbps 音訊。免費帳戶請保持關閉，否則歌曲開始播放會變慢。</string>
 </resources>

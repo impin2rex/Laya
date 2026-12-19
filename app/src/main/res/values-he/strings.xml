@@ -1384,6 +1384,8 @@
     <string name="song_info_views">השמעות / צפיות</string>
     <string name="song_info_likes">לייקים</string>
     <string name="song_info_comments">תגובות</string>
+    <string name="song_info_genre">ז\'אנר</string>
+    <string name="song_info_file">קובץ</string>
     <string name="song_info_unavailable">לא זמין</string>
     <string name="song_info_error">לא ניתן לטעון חלק מהמידע.</string>
     <string name="song_info_retry">ניסיון חוזר</string>
@@ -1414,7 +1416,7 @@
     <string name="lossless_verified_toast">%1$s אומת</string>
     <string name="lossless_verify_failed">האימות נכשל</string>
     <string name="lossless_verify_unreachable">שירות האימות אינו זמין</string>
-    <string name="lossless_verify_expired_notice">האימות של %1$s פג. הפעילו אותו שוב במקורות כדי להמשיך באיכות ללא אובדן.</string>
+    <string name="lossless_verify_expired_notice">יש לאמת את %1$s מחדש. הפעילו אותו שוב במקורות כדי להמשיך באיכות ללא אובדן.</string>
     <string name="lossless_verify_expired">האימות פג · הפעילו שוב</string>
     <string name="lossless_verified_until">אומת · עד %1$s</string>
     <string name="best_part_description">דלג לחלק הכי טוב</string>

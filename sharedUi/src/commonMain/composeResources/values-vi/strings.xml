@@ -753,7 +753,7 @@
     <string name="lossless_verify_title">Xác minh %1$s</string>
     <string name="lossless_verify_failed">Xác minh thất bại</string>
     <string name="lossless_verify_unreachable">Không thể kết nối dịch vụ xác minh</string>
-    <string name="lossless_verify_expired_notice">Xác minh %1$s đã hết hạn. Bật lại trong Nguồn để tiếp tục nghe lossless.</string>
+    <string name="lossless_verify_expired_notice">%1$s cần được xác minh lại. Bật lại trong Nguồn để tiếp tục nghe lossless.</string>
     <string name="lossless_verify_expired">Xác minh đã hết hạn · bật lại</string>
     <string name="lossless_verified_until">Đã xác minh · đến %1$s</string>
     <string name="add_to_queue">Thêm vào hàng đợi</string>
@@ -853,6 +853,8 @@
     <string name="song_info_views">Lượt phát / lượt xem</string>
     <string name="song_info_likes">Lượt thích</string>
     <string name="song_info_comments">Bình luận</string>
+    <string name="song_info_genre">Thể loại</string>
+    <string name="song_info_file">Tệp</string>
     <string name="after_this_song">Sau bài hát này</string>
     <string name="turn_off_timer">Tắt hẹn giờ</string>
     <string name="copy_log">Sao chép nhật ký</string>
@@ -926,7 +928,7 @@
     <string name="settings_section_app">Ứng dụng</string>
     <string name="settings_section_about">Giới thiệu</string>
     <string name="settings_category_general">Chung</string>
-    <string name="settings_category_appearance_subtitle">Chủ đề, trình phát, ảnh bìa và lời bài hát</string>
+    <string name="settings_category_appearance_subtitle">Chủ đề, thanh điều hướng, trình phát, ảnh bìa và lời bài hát</string>
     <string name="settings_category_home_subtitle">Speed Dial, bản phối và nghệ sĩ</string>
     <string name="settings_category_playback_subtitle">Chất lượng âm thanh, nguồn, chuyển tiếp và EQ</string>
     <string name="settings_category_storage_subtitle">Bản tải xuống, nhạc trên máy và bộ nhớ đệm</string>
@@ -985,6 +987,8 @@
     <string name="usb_allow_fixed_volume_subtitle">Nếu không, DAC như vậy sẽ phát qua đầu ra thông thường</string>
     <string name="usb_allow_fixed_volume_confirm_title">Phát ở mức tối đa?</string>
     <string name="usb_allow_fixed_volume_confirm_message">Laya không thể đặt âm lượng cho loại DAC này, nên nó phát ở mức tối đa và chỉ núm vặn của chính DAC, nếu có, mới điều chỉnh độ to. Âm thanh có thể to đến mức nguy hiểm với tai nghe nhạy.</string>
+    <string name="usb_software_volume">Âm lượng ứng dụng cho DAC không có điều khiển âm lượng</string>
+    <string name="usb_software_volume_subtitle">Giữ USB trực tiếp và điều chỉnh mẫu âm thanh. Chính xác từng bit chỉ ở âm lượng tối đa</string>
     <string name="convert_for_limited_dac">Chuyển đổi cho DAC cấu hình thấp</string>
     <string name="convert_for_limited_dac_subtitle">Chuyển đổi các bản nhạc vượt giới hạn của DAC sang định dạng cao nhất của nó. Bản nhạc có thể mất nhiều thời gian hơn để bắt đầu và sẽ không bit-perfect so với bản gốc.</string>
     <string name="bit_perfect_confirm_title">Bật đầu ra bit-perfect?</string>
@@ -1094,6 +1098,8 @@
     <string name="search_for_songs">Tìm bài hát</string>
     <string name="preview">Xem trước</string>
     <string name="preview_subtitle">Bản xem trước chọn theo những gì bạn nghe</string>
+    <string name="settings_nav_bar">Thanh điều hướng</string>
+    <string name="settings_nav_preview_subtitle">Tắt: Xem trước không làm gì cả, không tải hay lưu gì</string>
     <string name="preview_play_full">Phát cả bài</string>
     <string name="preview_empty">Chưa có gì để xem trước. Hãy nghe vài bài rồi quay lại.</string>
     <string name="mute">Tắt tiếng</string>
@@ -1107,4 +1113,23 @@
     <string name="karaoke_model_first_use">Đang tải mô hình karaoke (%1$d MB) cho lần dùng đầu tiên. Karaoke sẽ bắt đầu khi sẵn sàng.</string>
     <string name="open_supported_links">Mở liên kết được hỗ trợ</string>
     <string name="open_supported_links_subtitle">Mở liên kết YouTube Music và Spotify trong Laya</string>
+    <string name="youtube_premium_audio">Âm thanh YouTube Premium</string>
+    <string name="youtube_premium_audio_subtitle">Dành cho tài khoản YouTube Premium: phát âm thanh 256 kbps. Hãy tắt nếu dùng tài khoản miễn phí, nếu không bài hát sẽ bắt đầu chậm hơn.</string>
+    <string name="local_music_subtitle">Bài hát trong Tệp › Trên iPhone của tôi › Laya</string>
+    <string name="local_music_empty">Thêm bài hát hoặc đặt tệp âm thanh vào Tệp › Trên iPhone của tôi › Laya</string>
+    <string name="import_music">Nhập nhạc</string>
+    <string name="import_music_subtitle">Tệp âm thanh từ ứng dụng Tệp</string>
+    <string name="couldnt_import_music">Không thể thêm các tệp đó</string>
+    <plurals name="imported_songs">
+        <item quantity="other">Đã thêm %1$d bài hát vào Nhạc trên thiết bị</item>
+    </plurals>
+    <string name="local_playlist_subtitle">%1$d bài hát · Trên thiết bị này</string>
+    <string name="this_device">Thiết bị này</string>
+    <string name="already_in_playlist">Đã có trong %1$s</string>
+    <string name="saved_on_this_device">Đã lưu trên thiết bị này</string>
+    <string name="delete_local_playlist_question">Xóa “%1$s” khỏi thiết bị này?</string>
+    <string name="laya_folder_only">Chỉ Tệp › Trên iPhone của tôi › Laya</string>
+    <string name="folder_unavailable">Không thể mở thư mục này nữa. Hãy chọn lại.</string>
+    <string name="stop_using_folder">Ngừng đọc thư mục này</string>
+    <string name="stop_using_folder_subtitle">Nhạc trên thiết bị chỉ đọc lại thư mục của Laya</string>
 </resources>

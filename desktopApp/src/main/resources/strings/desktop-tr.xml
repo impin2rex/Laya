@@ -211,4 +211,6 @@
     <string name="d_model_downloading">İndiriliyor… %%%1$d</string>
     <string name="d_model_ready">İndirildi · bu cihazda %1$d MB</string>
     <string name="d_model_failed">İndirilemedi. Bağlantınızı kontrol edip tekrar deneyin.</string>
+    <string name="youtube_premium_audio">YouTube Premium sesi</string>
+    <string name="youtube_premium_audio_subtitle">YouTube Premium hesapları için: 256 kbps ses akışı. Ücretsiz hesapta kapalı bırakın, yoksa şarkılar daha yavaş başlar.</string>
 </resources>

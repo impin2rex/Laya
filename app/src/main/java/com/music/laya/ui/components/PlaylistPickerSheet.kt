@@ -16,7 +16,10 @@ import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.layout.ContentScale
 import com.music.laya.sharedui.resources.Res
+import com.music.laya.sharedui.resources.ic_logo
 import com.music.laya.sharedui.resources.ic_youtube_music
+import com.music.laya.sharedui.resources.saved_on_this_device
+import com.music.laya.sharedui.resources.this_device
 import com.music.laya.sharedui.resources.spotify_logo
 import org.jetbrains.compose.resources.painterResource
 import androidx.compose.foundation.background
@@ -24,6 +27,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -117,6 +121,10 @@ fun PlaylistPickerSheet(
     startCreating: Boolean = false,
     /** Makes the playlist on Spotify instead: name, public, and the picked cover. Null (signed out) hides the choice. */
     onCreateSpotify: ((String, Boolean, ImageBitmap?) -> Unit)? = null,
+    /** Keeps the playlist on this device instead, by name; it needs no account. */
+    onCreateLocal: (String) -> Unit = {},
+    /** Signed in to YouTube Music; when not, the form offers only Spotify and this device. */
+    youtube: Boolean = true,
 ) {
     var creating by remember { mutableStateOf(startCreating) }
     // By id rather than by value: the list is re-fetched under an open sheet,
@@ -130,6 +138,8 @@ fun PlaylistPickerSheet(
             onBack = if (startCreating) null else ({ creating = false }),
             onCreate = onCreate,
             onCreateSpotify = onCreateSpotify,
+            onCreateLocal = onCreateLocal,
+            youtube = youtube,
             modifier = modifier,
         )
         return
@@ -277,9 +287,13 @@ private fun NewPlaylistForm(
     onBack: (() -> Unit)?,
     onCreate: (String, PlaylistPrivacy) -> Unit,
     onCreateSpotify: ((String, Boolean, ImageBitmap?) -> Unit)?,
+    onCreateLocal: (String) -> Unit,
+    youtube: Boolean,
     modifier: Modifier = Modifier,
 ) {
     var name by remember { mutableStateOf("") }
+    // Signed out of YouTube, the device is where a playlist can always go.
+    var toDevice by remember { mutableStateOf(!youtube) }
     var privacy by remember { mutableStateOf(PlaylistPrivacy.PRIVATE) }
     // Only offered while a Spotify account is signed in; Spotify has no Unlisted, and takes a cover photo.
     var toSpotify by remember { mutableStateOf(false) }
@@ -301,7 +315,9 @@ private fun NewPlaylistForm(
     val submit: () -> Unit = {
         if (name.isNotBlank()) {
             focusManager.clearFocus()
-            if (toSpotify && onCreateSpotify != null) {
+            if (toDevice) {
+                onCreateLocal(name)
+            } else if (toSpotify && onCreateSpotify != null) {
                 onCreateSpotify(name, privacy == PlaylistPrivacy.PUBLIC, cover)
             } else {
                 onCreate(name, privacy)
@@ -338,9 +354,13 @@ private fun NewPlaylistForm(
                     color = MaterialTheme.colorScheme.onBackground,
                 )
                 Text(
-                    text = stringResource(
-                        if (toSpotify) R.string.saved_to_spotify_account else R.string.saved_to_youtube_music_account,
-                    ),
+                    text = if (toDevice) {
+                        org.jetbrains.compose.resources.stringResource(Res.string.saved_on_this_device)
+                    } else {
+                        stringResource(
+                            if (toSpotify) R.string.saved_to_spotify_account else R.string.saved_to_youtube_music_account,
+                        )
+                    },
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -397,34 +417,46 @@ private fun NewPlaylistForm(
             }
         }
 
-        if (onCreateSpotify != null) {
-            SheetHeading(stringResource(R.string.save_to).uppercase(Locale.getDefault()))
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 22.dp, vertical = 4.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
+        SheetHeading(stringResource(R.string.save_to).uppercase(Locale.getDefault()))
+        // Wraps This device onto the next line when all three pills don't fit.
+        FlowRow(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 22.dp, vertical = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            if (youtube) {
                 PrivacyPill(
                     icon = painterResource(Res.drawable.ic_youtube_music),
                     label = stringResource(R.string.youtube_music),
-                    selected = !toSpotify,
-                    onClick = { toSpotify = false },
+                    selected = !toSpotify && !toDevice,
+                    onClick = { toSpotify = false; toDevice = false },
                 )
+            }
+            if (onCreateSpotify != null) {
                 PrivacyPill(
                     icon = painterResource(Res.drawable.spotify_logo),
                     label = stringResource(R.string.spotify),
-                    selected = toSpotify,
+                    selected = toSpotify && !toDevice,
                     onClick = {
                         toSpotify = true
+                        toDevice = false
                         if (privacy == PlaylistPrivacy.UNLISTED) privacy = PlaylistPrivacy.PRIVATE
                     },
                 )
             }
+            PrivacyPill(
+                icon = painterResource(Res.drawable.ic_logo),
+                label = org.jetbrains.compose.resources.stringResource(Res.string.this_device),
+                selected = toDevice,
+                onClick = { toDevice = true },
+            )
         }
 
-        SheetHeading(stringResource(R.string.who_can_see_it).uppercase(Locale.getDefault()))
-        Row(
+        // A playlist kept on this device is seen by no one else.
+        if (!toDevice) SheetHeading(stringResource(R.string.who_can_see_it).uppercase(Locale.getDefault()))
+        if (!toDevice) Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 22.dp, vertical = 4.dp),
@@ -453,7 +485,7 @@ private fun NewPlaylistForm(
             )
         }
 
-        if (toSpotify) {
+        if (toSpotify && !toDevice) {
             SheetHeading(stringResource(R.string.cover_photo).uppercase(Locale.getDefault()))
             Row(
                 modifier = Modifier

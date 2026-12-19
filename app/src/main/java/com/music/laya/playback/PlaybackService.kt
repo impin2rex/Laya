@@ -1,5 +1,6 @@
 package com.music.laya.playback
 
+import com.music.laya.data.SongInfoRepository
 import com.music.laya.data.spotify.SpotifyAccount
 import com.music.laya.data.settings.MusicVideoChoice
 import com.music.laya.data.aifilter.AiSongs
@@ -117,6 +118,7 @@ import com.music.laya.data.lyrics.LyricLine
 import com.music.laya.data.lyrics.LyricsPicks
 import com.music.laya.data.lyrics.LyricsRepository
 import com.music.laya.data.lyrics.LyricsSource
+import com.music.laya.data.lyrics.SavedLyrics
 import com.music.laya.data.model.NOTIFICATION_ART_PX
 import com.music.laya.data.model.PlaybackSourceType
 import com.music.laya.data.model.SearchFilter
@@ -156,6 +158,7 @@ import com.music.laya.data.settings.BitPerfectMode
 import com.music.laya.data.sources.SourceResolver
 import com.music.laya.data.sources.resolve
 import com.music.laya.data.sources.targetIn
+import com.music.laya.data.sources.LosslessSource
 import com.music.laya.data.sources.SourceStream
 import com.music.laya.data.sources.StreamFormat
 import com.music.laya.data.sources.TrackMatcher
@@ -179,6 +182,7 @@ import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.isActive
@@ -969,6 +973,7 @@ class PlaybackService : MediaLibraryService() {
             // Nothing to read ahead for while paused, and a pause is often
             // the last thing that happens before the process goes idle.
             if (isPlaying) prefetchAround(exoPlayer) else cancelPrefetch()
+            warmSongInfo(exoPlayer)
             if (isPlaying) lookForBetterCopy(exoPlayer)
             savePlaybackState(exoPlayer)
             // Not strictly needed for the glyph — onPlayWhenReadyChanged has
@@ -1064,6 +1069,8 @@ class PlaybackService : MediaLibraryService() {
         override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
             val previousMediaId = playingMediaId
             playingMediaId = mediaItem?.mediaId
+            // Lyrics picked for a download go into its file once it is no longer the one playing.
+            scope.launch(Dispatchers.IO) { SavedLyrics.flush(mediaItem?.mediaId) }
             // The player this fired on, which is by definition the one the
             // session is currently pointed at.
             val exoPlayer = player ?: return
@@ -1521,6 +1528,19 @@ class PlaybackService : MediaLibraryService() {
                 // Only once per track: this runs again on every re-open, and a
                 // track already waiting on (or done with) its second look has
                 // nothing to gain from another search.
+                val linkKey = dataSpec.uri.toString()
+                if (!directYouTube) {
+                    sourceLinks[linkKey]?.let { (kept, at) ->
+                        if (SystemClock.elapsedRealtime() - at < SOURCE_LINK_REUSE_MS) {
+                            TrackLog.d("Laya", "reopening $sourceMediaId on the link it started on", about = sourceMediaId)
+                            return@Resolver dataSpec.buildUpon()
+                                .setUri(Uri.parse(kept.url))
+                                .setHttpRequestHeaders(kept.headers)
+                                .build()
+                        }
+                        sourceLinks.remove(linkKey)
+                    }
+                }
                 val late = if (!directYouTube && sourceMediaId != null &&
                     !QualityUpgrade.isPending(sourceMediaId) &&
                     !QualityUpgrade.hasAnsweredFor(sourceMediaId)
@@ -1580,6 +1600,10 @@ class PlaybackService : MediaLibraryService() {
                         "No enabled source could serve ${dataSpec.uri.getQueryParameter("n")}"
                     },
                 )
+                if (!directYouTube) {
+                    if (sourceLinks.size >= MAX_SOURCE_LINKS) sourceLinks.clear()
+                    sourceLinks[linkKey] = stream to SystemClock.elapsedRealtime()
+                }
                 val configId = dataSpec.uri.getQueryParameter("s")
                 val sourceName = if (directYouTube) {
                     "YouTube"
@@ -3930,6 +3954,7 @@ class PlaybackService : MediaLibraryService() {
         if (exoPlayer.isPlaying) registerCurrentPlay()
         savePlaybackState(exoPlayer)
         prefetchAround(exoPlayer)
+        warmSongInfo(exoPlayer)
         // The second look belongs to the track it was started for; the
         // queue moving on ends it — unless it is already proving what it
         // found, see [cancelStaleUpgradeJob] — and starts the new
@@ -3983,6 +4008,23 @@ class PlaybackService : MediaLibraryService() {
      * the queue genuinely moves on, not when a track merely re-prepares.
      */
     private val recoveries = mutableMapOf<String, Int>()
+
+    /**
+     * The stream link each source-backed item (`laya://source`) last opened on, by its URI.
+     * ExoPlayer reopens a track mid-song (a dropped connection, a seek past what is buffered);
+     * asking the source again then spends a fresh broker ticket and needs a live session, so a
+     * Tidal/Qobuz verification that ran out under the song failed it. A reopen keeps the link
+     * the song started on; [recoverFrom] drops it so a real failure resolves afresh.
+     */
+    private val sourceLinks = ConcurrentHashMap<String, Pair<SourceStream, Long>>()
+
+    /** Whether the source behind [uri] can still serve: switched on, and for Tidal/Qobuz still verified. */
+    private fun sourceStillServes(uri: Uri): Boolean {
+        val config = uri.getQueryParameter("s")?.let(SourceRegistry::config) ?: return false
+        if (!config.enabled) return false
+        if (config.kind.isLossless) return LosslessSource.providerFor(config.kind).session.verified.value
+        return true
+    }
 
     /**
      * The track [recoverFrom] is about to seek-and-prepare, so that the
@@ -4101,6 +4143,7 @@ class PlaybackService : MediaLibraryService() {
         val position = player.currentPosition.coerceAtLeast(0L)
         val attempts = recoveries.getOrDefault(mediaId, 0) + 1
         recoveries[mediaId] = attempts
+        uri?.let { sourceLinks.remove(it.toString()) }
         TrackLog.w(
             "Laya",
             "playback failed for $mediaId at ${position}ms (${error.errorCodeName}), attempt $attempts",
@@ -4295,8 +4338,11 @@ class PlaybackService : MediaLibraryService() {
         val playbackUri = uri ?: return false
         // A track the listener picked from an addon is that addon's or nothing:
         // a YouTube Opus copy under it is a different, lesser recording they
-        // did not ask for. Let the ordinary retry/skip path deal with it.
-        if (playbackUri.authority == "source") return false
+        // did not ask for. Let the ordinary retry/skip path deal with it —
+        // while the source can still serve. Once it can't (switched off, or
+        // its Tidal/Qobuz verification ran out mid-song), retrying only fails
+        // again and skips the song; its YouTube copy keeps it playing.
+        if (playbackUri.authority == "source" && sourceStillServes(playbackUri)) return false
         val videoId = playbackUri.getQueryParameter("v")
         val substituted = videoId?.let(StreamChoice::isSubstitute) == true
         if (!PlaybackFallback.isAlternative(playbackUri.toString(), substituted)) return false
@@ -5265,11 +5311,12 @@ class PlaybackService : MediaLibraryService() {
             }
         }
         val warmedThrough: Long?
+        val pace = AuditionPace()
         try {
             warmedThrough = withTimeoutOrNull(UPGRADE_AUDITION_MS) {
                 while (true) {
                     val verdict = withContext(Dispatchers.Main) {
-                        auditionVerdict(audition, at.duration, stream, meter.bytes.get())
+                        auditionVerdict(audition, at.duration, stream, meter.bytes.get(), pace)
                     }
                     when (verdict) {
                         is Audition.Ready -> return@withTimeoutOrNull verdict.bufferedTo
@@ -5361,6 +5408,7 @@ class PlaybackService : MediaLibraryService() {
         previousDuration: Long,
         stream: SourceStream,
         bytesLoaded: Long,
+        pace: AuditionPace,
     ): Audition {
         audition.playerError?.let {
             return Audition.Rejected("stream refused (${it.errorCodeName}) opening ${stream.format.summary}")
@@ -5418,6 +5466,20 @@ class PlaybackService : MediaLibraryService() {
             // Measured: "buffered through 23466ms" with 2.7kB actually cached, and the swap then looped.
             if (bytesLoaded < MIN_PROVEN_LOAD_BYTES) return Audition.Waiting
             return Audition.Ready(buffered)
+        }
+        // The full lead not reached yet: a download proven to outrun playback
+        // needs only a cushion, and one proven to fall behind is dropped now
+        // rather than at the ceiling — see [AuditionPace].
+        when (val verdict = pace.sample(SystemClock.elapsedRealtime(), buffered, bytesLoaded)) {
+            is AuditionPace.Verdict.TooSlow -> return Audition.Rejected(
+                "server too slow for ${stream.format.summary} " +
+                    "(${"%.1f".format(verdict.ratio)}× real time)",
+            )
+            AuditionPace.Verdict.KeepsUp -> {
+                val cushioned = buffered >= (player?.currentPosition ?: 0L) + UPGRADE_CUSHION_MS
+                if (cushioned && bytesLoaded >= MIN_PROVEN_LOAD_BYTES) return Audition.Ready(buffered)
+            }
+            AuditionPace.Verdict.Measuring -> Unit
         }
         return Audition.Waiting
     }
@@ -5686,6 +5748,11 @@ class PlaybackService : MediaLibraryService() {
             // with it while a module lookup that was about to succeed was still
             // running. Exactly the case in the report — an age-gated track that
             // YouTube would never serve and a catalogue that had it all along.
+            //
+            // A YouTube URL that won starts the track now; a FLAC found later
+            // swaps in mid-song ([QualityUpgrade]). Holding the first note for
+            // it was tried and cost seconds of silence for a FLAC that rarely
+            // came in time.
             fallback.onAwait { resolved -> if (resolved.isSuccess) null else lookup.await() }
         }
 
@@ -6064,7 +6131,7 @@ class PlaybackService : MediaLibraryService() {
                 }
                 // A downloaded FLAC carries its cover and lyrics ahead of the
                 // audio, and the retriever's figure counts them as audio.
-                val flacAudioStart = contentResolver.openInputStream(uri)?.use(FlacTagger::audioStart)
+                val flacAudioStart = contentResolver.openInputStream(uri)?.use { com.music.laya.download.flacAudioStart(it) }
                 if (flacAudioStart != null && sizeBytes != null && durMs != null && durMs > 0) {
                     ((sizeBytes - flacAudioStart) * 8L / durMs).toInt().takeIf { it > 0 }
                 } else if (bps != null && bps > 0) {
@@ -6521,6 +6588,11 @@ class PlaybackService : MediaLibraryService() {
         val song = next.toSong()
         AudioCache.noteSongs(listOf(song))
         AudioCache.prefetchQueue(listOf(AudioCache.Upcoming(song.videoId, TrackMatcher.targetOf(song))))
+    }
+
+    /** Song info for the track being listened to, fetched ahead of anyone opening it. */
+    private fun warmSongInfo(player: ExoPlayer) {
+        SongInfoRepository.playing(player.currentMediaItem?.takeIf { player.isPlaying }?.toSong())
     }
 
     /**
@@ -7339,7 +7411,7 @@ class PlaybackService : MediaLibraryService() {
             AppSettings.bitPerfectMode.drop(1).collect { requestOutputReconfiguration(rebuild = true) }
         }
         scope.launch {
-            AppSettings.usbAllowFixedVolume.drop(1).collect {
+            merge(AppSettings.usbAllowFixedVolume.drop(1), AppSettings.usbSoftwareVolume.drop(1)).collect {
                 if (AppSettings.bitPerfectMode.value == BitPerfectMode.USB_DIRECT) {
                     requestOutputReconfiguration(rebuild = true)
                 }
@@ -8072,7 +8144,7 @@ class PlaybackService : MediaLibraryService() {
             val localUri = currentSong.localUri
             var lines: List<LyricLine>? = null
             if (localUri != null) {
-                lines = EmbeddedLyrics.forUri(this@PlaybackService, localUri)
+                lines = SavedLyrics.read(currentSong.videoId) ?: EmbeddedLyrics.forUri(this@PlaybackService, localUri)
             }
             if (lines == null) {
                 suspend fun ask(sources: Set<LyricsSource>, order: List<LyricsSource>, syllables: Boolean) =
@@ -9795,6 +9867,20 @@ class PlaybackService : MediaLibraryService() {
          * more than either.
          */
         const val UPGRADE_PREBUFFER_MS = 12_000L
+
+        /**
+         * The lead an upgrade needs instead of [UPGRADE_PREBUFFER_MS] once its
+         * download is proven to outrun playback ([AuditionPace.KEEP_UP]): the
+         * real player keeps pulling ahead from there, so this only has to
+         * cover the swap itself.
+         */
+        const val UPGRADE_CUSHION_MS = 4_000L
+
+        /** How long a source track's stream link is reused on reopen; past it the source is asked again. */
+        const val SOURCE_LINK_REUSE_MS = 30 * 60_000L
+
+        /** Bound on [sourceLinks]: a queue's worth, then start over. */
+        const val MAX_SOURCE_LINKS = 32
 
         /**
          * How much of the upgraded file's opening is fetched before the

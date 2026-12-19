@@ -549,3 +549,180 @@ final class SegmentedResourceLoader: NSObject, AVAssetResourceLoaderDelegate, Pl
         task.resume()
     }
 }
+
+/// YouTube Premium's Opus, which arrives as WebM (which AVPlayer won't open), streamed to AVPlayer as the
+/// fragmented MP4 Kotlin maps it to (PremiumMp4, WebmOpus): the same packets, padded to one size, so every
+/// fragment's place and header are known from the WebM's first bytes. Headers and padding are made here; a
+/// fragment's audio is fetched from the WebM only when AVPlayer reads it, so it streams and seeks as the WebM
+/// does on Android. A read that runs into audio not fetched yet ends there, and AVPlayer asks again where it
+/// needs to: that is how its scan of every fragment's header, before it plays, costs no audio.
+final class PremiumResourceLoader: NSObject, AVAssetResourceLoaderDelegate {
+    static let scheme = "laya-premium"
+    /// The WebM's first bytes: its header and index, a few KB on YouTube; the larger try is for a long index.
+    private static let headTries: [Int64] = [64 * 1024, 512 * 1024]
+    /// Fragments' audio kept for re-reads and seeks back: about 40s of it.
+    private static let keptFragments = 8
+
+    let queue = DispatchQueue(label: "laya.premium-loader")
+    let proxyURL: URL
+    /// The stream can't be played: Kotlin plays YouTube's AAC instead.
+    var onFailure: ((String) -> Void)?
+
+    private let source: URL
+    private let headers: [String: String]
+    private let webmLength: Int64
+    private let rangeBytes: Int64
+    private let session: URLSession
+    private var mp4: PremiumMp4?
+    private var failed = false
+    private var waiting: [AVAssetResourceLoadingRequest] = []
+    private var audio: [Int: Data] = [:]
+    private var recent: [Int] = []
+    private var fetching: [Int: [() -> Void]] = [:]
+    private var zeros = Data()
+
+    init(source: URL, headers: [String: String], webmLength: Int64, rangeBytes: Int64) {
+        self.source = source
+        self.headers = headers
+        self.webmLength = webmLength
+        self.rangeBytes = max(64 * 1024, min(rangeBytes, 1024 * 1024))
+        proxyURL = URL(string: "\(Self.scheme)://track/\(UUID().uuidString).mp4")!
+        let config = URLSessionConfiguration.default
+        config.timeoutIntervalForRequest = 20
+        config.httpMaximumConnectionsPerHost = 2
+        session = URLSession(configuration: config)
+        super.init()
+        queue.async { self.readHead(0) }
+    }
+
+    func cancelAll() { queue.async { self.session.invalidateAndCancel() } }
+
+    func resourceLoader(_ resourceLoader: AVAssetResourceLoader,
+                        shouldWaitForLoadingOfRequestedResource loadingRequest: AVAssetResourceLoadingRequest) -> Bool {
+        if failed { return false }
+        if mp4 == nil { waiting.append(loadingRequest) } else { serve(loadingRequest) }
+        return true
+    }
+
+    func resourceLoader(_ resourceLoader: AVAssetResourceLoader, didCancel loadingRequest: AVAssetResourceLoadingRequest) {
+        waiting.removeAll { $0 === loadingRequest }
+    }
+
+    private func readHead(_ attempt: Int) {
+        let want = min(Self.headTries[attempt], webmLength)
+        fetch(0, want) { data in
+            guard let data else { return self.fail("Premium stream's header wouldn't load") }
+            if let mp4 = PremiumMp4.companion.from(head: data, length: self.webmLength) {
+                self.mp4 = mp4
+                self.zeros = Data(count: Int(mp4.fragmentEnd(k: 0) - mp4.fragmentStart(k: 0) - mp4.headerSize - mp4.audioSize(k: 0)))
+                let ready = self.waiting
+                self.waiting = []
+                ready.forEach(self.serve)
+            } else if attempt + 1 < Self.headTries.count, want < self.webmLength {
+                self.readHead(attempt + 1)
+            } else {
+                self.fail("Premium stream isn't the WebM expected")
+            }
+        }
+    }
+
+    private func fail(_ why: String) {
+        guard !failed else { return }
+        failed = true
+        print("PremiumResourceLoader: \(why)")
+        let error = NSError(domain: "Laya", code: -1, userInfo: [NSLocalizedDescriptionKey: why])
+        waiting.forEach { $0.finishLoading(with: error) }
+        waiting = []
+        onFailure?(why)
+    }
+
+    private func serve(_ request: AVAssetResourceLoadingRequest) {
+        guard let mp4 else { return }
+        if let info = request.contentInformationRequest {
+            info.contentType = "public.mpeg-4"
+            info.contentLength = mp4.size
+            info.isByteRangeAccessSupported = true
+        }
+        guard let data = request.dataRequest else { return request.finishLoading() }
+        let from = data.currentOffset != 0 ? data.currentOffset : data.requestedOffset
+        let want = data.requestsAllDataToEndOfResource ? mp4.size : min(mp4.size, data.requestedOffset + Int64(data.requestedLength))
+        feed(request, mp4, from, want, sent: false)
+    }
+
+    /// Answers [from, want) in order, made bytes at once and audio once fetched.
+    private func feed(_ request: AVAssetResourceLoadingRequest, _ mp4: PremiumMp4, _ from: Int64, _ want: Int64, sent: Bool) {
+        if request.isCancelled || failed { return }
+        guard from < want, let data = request.dataRequest else { return request.finishLoading() }
+        let initSize = Int64(mp4.initData.count)
+        if from < initSize {
+            let end = min(want, initSize)
+            data.respond(with: mp4.initData.subdata(in: Int(from)..<Int(end)))
+            return feed(request, mp4, end, want, sent: true)
+        }
+        let k = Int(mp4.fragmentAt(offset: from))
+        let start = mp4.fragmentStart(k: Int32(k))
+        let audioStart = start + mp4.headerSize
+        let audioEnd = audioStart + mp4.audioSize(k: Int32(k))
+        if from < audioStart {
+            let end = min(want, audioStart)
+            data.respond(with: mp4.header(k: Int32(k)).subdata(in: Int(from - start)..<Int(end - start)))
+            return feed(request, mp4, end, want, sent: true)
+        }
+        if from >= audioEnd {
+            let end = min(want, mp4.fragmentEnd(k: Int32(k)))
+            data.respond(with: zeros.subdata(in: Int(from - audioEnd)..<Int(end - audioEnd)))
+            return feed(request, mp4, end, want, sent: true)
+        }
+        if let bytes = audio[k] {
+            let end = min(want, audioEnd)
+            data.respond(with: bytes.subdata(in: Int(from - audioStart)..<Int(end - audioStart)))
+            return feed(request, mp4, end, want, sent: true)
+        }
+        // Audio not here yet. A read that got here from elsewhere is a scan for the next header (or reading on
+        // past what it needs): end it, and AVPlayer asks for this audio itself if it wants it.
+        if sent { return request.finishLoading() }
+        loadAudio(k, mp4) { self.feed(request, mp4, from, want, sent: false) }
+    }
+
+    private func loadAudio(_ k: Int, _ mp4: PremiumMp4, ahead: Bool = true, then done: @escaping () -> Void) {
+        if fetching[k] != nil { fetching[k]!.append(done); return }
+        fetching[k] = [done]
+        // AVPlayer reads on in order, so the next fragment is fetched alongside: two at once, not one after another.
+        let next = k + 1
+        if ahead, mp4.fragmentEnd(k: Int32(k)) < mp4.size, audio[next] == nil, fetching[next] == nil {
+            loadAudio(next, mp4, ahead: false) {}
+        }
+        let from = mp4.webmStart(k: Int32(k))
+        fetch(from, mp4.webmEnd(k: Int32(k)) - from) { webm in
+            let waiters = self.fetching.removeValue(forKey: k) ?? []
+            guard let webm, let bytes = mp4.audio(k: Int32(k), webm: webm) else {
+                return self.fail("Premium stream's audio at fragment \(k) wouldn't load")
+            }
+            self.audio[k] = bytes
+            self.recent.removeAll { $0 == k }
+            self.recent.append(k)
+            if self.recent.count > Self.keptFragments { self.audio.removeValue(forKey: self.recent.removeFirst()) }
+            waiters.forEach { $0() }
+        }
+    }
+
+    /// [length] bytes of the WebM from [from], in ranges googlevideo serves; nil on any failure. On [queue].
+    private func fetch(_ from: Int64, _ length: Int64, collected: Data = Data(), then done: @escaping (Data?) -> Void) {
+        if Int64(collected.count) >= length { return done(collected) }
+        let at = from + Int64(collected.count)
+        let end = min(from + length, at + rangeBytes) - 1
+        var request = URLRequest(url: source)
+        headers.forEach { request.setValue($1, forHTTPHeaderField: $0) }
+        request.setValue("bytes=\(at)-\(end)", forHTTPHeaderField: "Range")
+        session.dataTask(with: request) { body, response, _ in
+            self.queue.async {
+                let status = (response as? HTTPURLResponse)?.statusCode ?? 0
+                guard (200...299).contains(status), let body, !body.isEmpty else {
+                    print("PremiumResourceLoader: HTTP \(status) for bytes \(at)-\(end)")
+                    return done(nil)
+                }
+                self.fetch(from, length, collected: collected + body, then: done)
+            }
+        }.resume()
+    }
+}

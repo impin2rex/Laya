@@ -10,6 +10,7 @@ import android.provider.MediaStore
 import com.music.laya.data.DebugLog as Log
 import com.music.laya.data.settings.AppSettings
 import androidx.annotation.RequiresApi
+import com.music.laya.data.downloadFileName
 import com.music.laya.data.model.Song
 import java.io.File
 import java.io.OutputStream
@@ -77,39 +78,8 @@ object DownloadStore {
 
     // ---- Naming -------------------------------------------------------------
 
-    /**
-     * What the file is called: `Artist - Title.ext`.
-     *
-     * Artist first because a Music folder is sorted by name and nothing
-     * else — no tags to group by — so leading with the artist is the only thing
-     * that puts an album back together in the listing.
-     */
-    fun fileNameFor(song: Song, extension: String): String {
-        val artist = sanitise(song.artist)
-        val title = sanitise(song.title)
-        val stem = when {
-            artist.isEmpty() -> title
-            title.isEmpty() -> artist
-            else -> "$artist - $title"
-        }.ifEmpty { song.videoId }
-        return "${stem.take(MAX_STEM_CHARS).trimEnd()}.$extension"
-    }
-
-    /**
-     * Everything a FAT32 volume, the media store or a shell would each object
-     * to for its own reasons, plus the whitespace that survives them.
-     */
-    private fun sanitise(raw: String): String = raw
-        .replace(ILLEGAL, " ")
-        .replace(WHITESPACE, " ")
-        .trim()
-        .trim('.')
-
-    private val ILLEGAL = Regex("""[\\/:*?"<>|\x00-\x1F]""")
-    private val WHITESPACE = Regex("""\s+""")
-
-    /** Long enough for anything real, short of the 255-byte filename ceiling. */
-    private const val MAX_STEM_CHARS = 120
+    /** What the file is called: `Artist - Title.ext`, the same on iOS — see [downloadFileName]. */
+    fun fileNameFor(song: Song, extension: String): String = downloadFileName(song, extension)
 
     /** What a file of some codec is called and what the store is told it is. */
     class Storable(val extension: String, val mimeType: String)

@@ -291,6 +291,13 @@ object AppSettings {
     val usbAllowFixedVolume = MutableStateFlow(false)
 
     /**
+     * Keeps direct USB on a DAC with no volume control Laya can set, with the
+     * app scaling the samples instead. Bit-exact only at full volume. Takes
+     * precedence over [usbAllowFixedVolume].
+     */
+    val usbSoftwareVolume = MutableStateFlow(false)
+
+    /**
      * Lets the exclusive output convert a track its DAC can't take as it is, to
      * the DAC's highest format. Off, such a track goes to normal output and no
      * sample on the exclusive path is ever changed.
@@ -345,6 +352,13 @@ object AppSettings {
      * quietly rewriting itself.
      */
     val dolbyAtmos = MutableStateFlow(true)
+
+    /**
+     * The listener says their YouTube account has Premium: every YouTube play asks
+     * for Premium's audio (Opus ~256kbps, itag 774, or AAC 256, itag 141). Off by
+     * default; a free account with it on still plays, at the usual formats.
+     */
+    val youtubePremiumAudio = MutableStateFlow(false)
 
     /**
      * Widens stereo output via [com.music.laya.playback.SpatialAudioProcessor],
@@ -758,6 +772,14 @@ object AppSettings {
     // ---- Home dials (Speed Dial, Mixes, Artists) — ported from Melo (GPL-3.0) ----
     /** Whether Home leads with the Speed Dial. */
     val homeSpeedDial = MutableStateFlow(true)
+
+    /**
+     * Which of the optional entries the navigation bar shows; Home, Library and Search always stay.
+     * Preview off is Preview gone: no bar entry, no Home card, and nothing fetched or kept for it.
+     */
+    val navPreview = MutableStateFlow(true)
+    val navExplore = MutableStateFlow(true)
+    val navRadio = MutableStateFlow(true)
     /** Melo's colour background: a soft colour from the playing song's artwork behind every page. */
     val colorBackground = MutableStateFlow(true)
 
@@ -1010,10 +1032,12 @@ object AppSettings {
             BitPerfectMode.valueOf(prefs.getString(KEY_BIT_PERFECT_MODE, null) ?: BitPerfectMode.OFF.name)
         }.getOrDefault(BitPerfectMode.OFF)
         usbAllowFixedVolume.value = prefs.getBoolean(KEY_USB_ALLOW_FIXED_VOLUME, false)
+        usbSoftwareVolume.value = prefs.getBoolean(KEY_USB_SOFTWARE_VOLUME, false)
         convertForLimitedDac.value = prefs.getBoolean(KEY_CONVERT_FOR_LIMITED_DAC, false)
         loudnessNormalization.value = prefs.getBoolean(KEY_LOUDNESS_NORMALIZATION, true)
         loudnessOffOnSpeaker.value = prefs.getBoolean(KEY_LOUDNESS_OFF_ON_SPEAKER, true)
         dolbyAtmos.value = prefs.getBoolean(KEY_DOLBY_ATMOS, true)
+        youtubePremiumAudio.value = prefs.getBoolean(KEY_YOUTUBE_PREMIUM_AUDIO, false)
         spatialAudio.value = prefs.getBoolean(KEY_SPATIAL_AUDIO, false)
         equalizerEnabled.value = prefs.getBoolean(KEY_EQ_ENABLED, false)
         equalizerMode.value = runCatching {
@@ -1150,6 +1174,9 @@ object AppSettings {
         )
         pinnedPlaylists.value = readPinnedPlaylists()
         homeSpeedDial.value = prefs.getBoolean(KEY_HOME_SPEED_DIAL, true)
+        navPreview.value = prefs.getBoolean(KEY_NAV_PREVIEW, true)
+        navExplore.value = prefs.getBoolean(KEY_NAV_EXPLORE, true)
+        navRadio.value = prefs.getBoolean(KEY_NAV_RADIO, true)
         colorBackground.value = prefs.getBoolean(KEY_COLOR_BACKGROUND, true)
         directSourceStream.value = prefs.getBoolean(KEY_DIRECT_SOURCE_STREAM, false)
         splashScreen.value = prefs.getBoolean(KEY_SPLASH_SCREEN, true)
@@ -1318,6 +1345,11 @@ object AppSettings {
     fun setDolbyAtmos(value: Boolean) {
         dolbyAtmos.value = value
         prefs.edit().putBoolean(KEY_DOLBY_ATMOS, value).apply()
+    }
+
+    fun setYoutubePremiumAudio(value: Boolean) {
+        youtubePremiumAudio.value = value
+        prefs.edit().putBoolean(KEY_YOUTUBE_PREMIUM_AUDIO, value).apply()
     }
 
     fun setSpatialAudio(value: Boolean) {
@@ -1838,6 +1870,11 @@ object AppSettings {
         prefs.edit().putBoolean(KEY_USB_ALLOW_FIXED_VOLUME, value).apply()
     }
 
+    fun setUsbSoftwareVolume(value: Boolean) {
+        usbSoftwareVolume.value = value
+        prefs.edit().putBoolean(KEY_USB_SOFTWARE_VOLUME, value).apply()
+    }
+
     fun setConvertForLimitedDac(value: Boolean) {
         convertForLimitedDac.value = value
         prefs.edit().putBoolean(KEY_CONVERT_FOR_LIMITED_DAC, value).apply()
@@ -2171,6 +2208,9 @@ object AppSettings {
     fun setSplashScreen(value: Boolean) { splashScreen.value = value; prefs.edit().putBoolean(KEY_SPLASH_SCREEN, value).apply() }
     fun setColorBackground(value: Boolean) { colorBackground.value = value; prefs.edit().putBoolean(KEY_COLOR_BACKGROUND, value).apply() }
     fun setDirectSourceStream(value: Boolean) { directSourceStream.value = value; prefs.edit().putBoolean(KEY_DIRECT_SOURCE_STREAM, value).apply() }
+    fun setNavPreview(value: Boolean) { navPreview.value = value; prefs.edit().putBoolean(KEY_NAV_PREVIEW, value).apply() }
+    fun setNavExplore(value: Boolean) { navExplore.value = value; prefs.edit().putBoolean(KEY_NAV_EXPLORE, value).apply() }
+    fun setNavRadio(value: Boolean) { navRadio.value = value; prefs.edit().putBoolean(KEY_NAV_RADIO, value).apply() }
     fun setHomeSpeedDial(value: Boolean) { homeSpeedDial.value = value; prefs.edit().putBoolean(KEY_HOME_SPEED_DIAL, value).apply() }
     fun setHomeArtistDial(value: Boolean) { homeArtistDial.value = value; prefs.edit().putBoolean(KEY_HOME_ARTIST_DIAL, value).apply() }
     fun setHomeLuckyTile(value: Boolean) { homeLuckyTile.value = value; prefs.edit().putBoolean(KEY_HOME_LUCKY_TILE, value).apply() }
@@ -2195,6 +2235,9 @@ object AppSettings {
         prefs.edit().putString(KEY_HIDDEN_FROM_DIAL, next.joinToString(",")).apply()
     }
     /** The last deal of a dial ([key]), as the dial's own encoding, so the next launch starts with it. */
+    /** Preview's memory across launches, in its own encoding: songs shown and taste learnt (see PreviewTaste). */
+    fun previewMemory(): String? = prefs.getString(KEY_PREVIEW_MEMORY, null)
+    fun setPreviewMemory(encoded: String) { prefs.edit().putString(KEY_PREVIEW_MEMORY, encoded).apply() }
     fun savedHomeDial(key: String): String? = prefs.getString(KEY_SAVED_DIAL_PREFIX + key, null)
     fun saveHomeDial(key: String, encoded: String) { prefs.edit().putString(KEY_SAVED_DIAL_PREFIX + key, encoded).apply() }
 
@@ -2332,10 +2375,12 @@ object AppSettings {
     private const val KEY_PREFER_USB_DAC = "prefer_usb_dac"
     private const val KEY_BIT_PERFECT_MODE = "bit_perfect_mode"
     private const val KEY_USB_ALLOW_FIXED_VOLUME = "usb_allow_fixed_volume"
+    private const val KEY_USB_SOFTWARE_VOLUME = "usb_software_volume"
     private const val KEY_CONVERT_FOR_LIMITED_DAC = "convert_for_limited_dac"
     private const val KEY_LOUDNESS_NORMALIZATION = "loudness_normalization"
     private const val KEY_LOUDNESS_OFF_ON_SPEAKER = "loudness_off_on_speaker"
     private const val KEY_DOLBY_ATMOS = "dolby_atmos"
+    private const val KEY_YOUTUBE_PREMIUM_AUDIO = "youtube_premium_audio"
     private const val KEY_SPATIAL_AUDIO = "spatial_audio"
     private const val KEY_EQ_ENABLED = "equalizer_enabled"
     private const val KEY_EQ_MODE = "equalizer_mode"
@@ -2417,7 +2462,11 @@ object AppSettings {
     private const val KEY_SMB_BASE_PATH = "smb_base_path"
     private const val KEY_SMB_USERNAME = "smb_username"
     private const val KEY_PINNED_PLAYLISTS = "pinned_playlists"
+    private const val KEY_PREVIEW_MEMORY = "preview_memory"
     private const val KEY_HOME_SPEED_DIAL = "home_speed_dial"
+    private const val KEY_NAV_PREVIEW = "nav_preview"
+    private const val KEY_NAV_EXPLORE = "nav_explore"
+    private const val KEY_NAV_RADIO = "nav_radio"
     private const val KEY_COLOR_BACKGROUND = "color_background"
     private const val KEY_DIRECT_SOURCE_STREAM = "direct_source_stream"
     private const val KEY_SPLASH_SCREEN = "splash_screen"

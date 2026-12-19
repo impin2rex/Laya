@@ -12,8 +12,16 @@ import com.fleeksoft.ksoup.Ksoup
 import com.music.laya.platform.decimalSeparator
 import com.music.laya.platform.ioDispatcher
 import com.music.laya.platform.ktorClient
+import kotlinx.atomicfu.locks.SynchronizedObject
+import kotlinx.atomicfu.locks.synchronized
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.*
 
@@ -25,7 +33,72 @@ data class SongInfo(
     val likes: String? = null,
     val comments: String? = null,
     val failed: Boolean = false,
+    /** From a file's own tags. */
+    val genre: String? = null,
+    /** A file's format, as one line: "FLAC · 24-bit · 96 kHz · 2,304 kbps · 38.2 MB". */
+    val file: String? = null,
+    /** Whether a YouTube upload stands behind this: a file of the listener's own has no counts to show. */
+    val online: Boolean = true,
 )
+
+/** The rows Song info shows, in order; every platform words the labels itself. */
+enum class SongInfoField { ALBUM, RELEASE_DATE, GENRE, FILE, VIEWS, LIKES, COMMENTS }
+
+/**
+ * What Song info lists for [song] once [this] has loaded. Genre and File only appear when a file
+ * has them; the counts only when there is an upload to count, so a local file isn't a column of
+ * "Not available".
+ */
+fun SongInfo?.rows(song: Song): List<Pair<SongInfoField, String?>> = buildList {
+    val info = this@rows
+    add(SongInfoField.ALBUM to (info?.album ?: song.albumName))
+    add(SongInfoField.RELEASE_DATE to (info?.releaseDate ?: info?.releaseYear))
+    info?.genre?.let { add(SongInfoField.GENRE to it) }
+    info?.file?.let { add(SongInfoField.FILE to it) }
+    if (info?.online != false) {
+        add(SongInfoField.VIEWS to info?.views?.let(::compactCount))
+        add(SongInfoField.LIKES to info?.likes)
+        add(SongInfoField.COMMENTS to info?.comments)
+    }
+}
+
+/**
+ * A local file as its platform reads it, for Song info. [texts] is every free-text tag value (and,
+ * where tags can't be listed, the raw tag bytes decoded), searched for the YouTube link a downloader
+ * left behind.
+ */
+class LocalFileInfo(
+    val album: String? = null,
+    /** "2019" or "2019-05-03", as tagged. */
+    val date: String? = null,
+    val genre: String? = null,
+    val codec: String? = null,
+    val bitsPerSample: Int? = null,
+    val sampleRateHz: Int? = null,
+    val bitrateKbps: Int? = null,
+    val sizeBytes: Long? = null,
+    val texts: List<String> = emptyList(),
+)
+
+/**
+ * The upload a downloader saved a file from, named in its tags (yt-dlp's purl and comment, a
+ * description, a source URL). Not a search: with no link, nothing is claimed.
+ */
+fun youtubeIdIn(texts: List<String>): String? = texts.firstNotNullOfOrNull { text ->
+    YOUTUBE_LINK.find(text)?.groupValues?.get(1)
+}
+
+private val YOUTUBE_LINK =
+    Regex("""(?:youtube\.com/(?:watch\?(?:[^\s"]*&)?v=|shorts/|embed/)|youtu\.be/)([A-Za-z0-9_-]{11})(?![A-Za-z0-9_-])""")
+
+/** [LocalFileInfo]'s format line; null when nothing about the file is known. */
+internal fun LocalFileInfo.fileLine(): String? = listOfNotNull(
+    codec,
+    bitsPerSample?.takeIf { it > 0 }?.let { "$it-bit" },
+    sampleRateHz?.takeIf { it > 0 }?.let { hz -> if (hz % 1000 == 0) "${hz / 1000} kHz" else "${hz / 100 / 10.0} kHz".replace(".", decimalSeparator().toString()) },
+    bitrateKbps?.takeIf { it > 0 }?.let { "$it kbps" },
+    sizeBytes?.takeIf { it > 0 }?.let { b -> "${b * 10 / 1_048_576 / 10.0} MB".replace(".", decimalSeparator().toString()) },
+).takeIf { it.isNotEmpty() }?.joinToString(" · ")
 
 /**
  * YouTube-style short form of a raw count: 950 → "950", 1234 → "1.2K",
@@ -48,16 +121,118 @@ fun compactCount(raw: String): String {
     return if (tenth == 0L) "$whole$suffix" else "$whole$separator$tenth$suffix"
 }
 
-/** Loaded only when requested. Counts belong to this exact upload, never a search match. */
+/**
+ * Counts belong to this exact upload, never a search match. Fetched when Song info opens, or ahead
+ * of it for the song that has been playing a while ([playing]); kept for the session, so opening it
+ * again is instant. A result with a part missing isn't kept, so Retry asks again.
+ */
 object SongInfoRepository {
     private val client = ktorClient {
         install(HttpTimeout) { requestTimeoutMillis = 15_000 }
     }
 
-    suspend fun load(song: Song): SongInfo = withContext(ioDispatcher) {
-        if (song.localUri != null || !Regex("[A-Za-z0-9_-]{11}").matches(song.videoId)) {
-            return@withContext SongInfo(album = song.albumName)
+    /**
+     * Not prefetched for whole lists: each lookup reads the song's full YouTube watch page (about a
+     * megabyte), so only songs someone opened, or actually listened to, are worth it.
+     */
+    private const val WARM_AFTER_MS = 30_000L
+    private const val KEPT = 100
+
+    private val scope = CoroutineScope(SupervisorJob() + ioDispatcher)
+    private val guard = SynchronizedObject()
+    /** Least recently used first. */
+    private val cache = LinkedHashMap<String, SongInfo>()
+    private val inFlight = HashMap<String, Deferred<SongInfo>>()
+    private var warming: String? = null
+    private var warmJob: Job? = null
+
+    /**
+     * A YouTube upload, by its id: a download keeps the id of the upload it was saved from, so it
+     * is looked up like a streamed song, file path or not. A file of the listener's own has no
+     * upload behind it, and shows only what its tags say.
+     */
+    private fun fetchable(song: Song) = Regex("[A-Za-z0-9_-]{11}").matches(song.videoId)
+
+    /**
+     * The song now playing, or null when playback pauses or stops. Once one has played for
+     * [WARM_AFTER_MS] its info is fetched, so Song info opens on it at once; a song skipped
+     * sooner costs nothing.
+     */
+    fun playing(song: Song?) {
+        val id = song?.takeIf(::fetchable)?.videoId
+        synchronized(guard) {
+            if (id == warming) return
+            warmJob?.cancel()
+            warming = id
+            warmJob = if (song == null || id == null || id in cache) null else scope.launch {
+                delay(WARM_AFTER_MS)
+                load(song)
+            }
         }
+    }
+
+    /** What is known about [song], from the session's cache, a lookup already running, or a new one. */
+    /**
+     * Reads a local file's tags and format, set by each platform at startup. Null where none is
+     * set: such a file shows only what [Song] already carries.
+     */
+    var localFiles: (suspend (Song) -> LocalFileInfo?)? = null
+
+    suspend fun load(song: Song): SongInfo {
+        if (!fetchable(song)) return local(song)
+        val id = song.videoId
+        val pending = synchronized(guard) {
+            cache.remove(id)?.let { info ->
+                cache[id] = info // most recently used
+                return info
+            }
+            // Started outside the caller: a sheet closed mid-lookup still keeps what it finds.
+            inFlight.getOrPut(id) {
+                scope.async {
+                    val info = fetch(song)
+                    synchronized(guard) {
+                        inFlight.remove(id)
+                        if (!info.failed) {
+                            cache[id] = info
+                            if (cache.size > KEPT) cache.remove(cache.keys.first())
+                        }
+                    }
+                    info
+                }
+            }
+        }
+        return pending.await()
+    }
+
+    /** A file of the listener's own: its tags, and the upload's counts when its tags link one. */
+    private suspend fun local(song: Song): SongInfo {
+        val file = localFiles?.let { read ->
+            try {
+                withContext(ioDispatcher) { read(song) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                null
+            }
+        }
+        val upload = file?.let { youtubeIdIn(it.texts) }
+            ?.let { id -> load(song.copy(videoId = id, localUri = null, localPath = null)) }
+        val date = file?.date?.trim()
+        return SongInfo(
+            album = file?.album ?: song.albumName ?: upload?.album,
+            releaseDate = upload?.releaseDate ?: date?.takeIf { Regex("\\d{4}-\\d{2}-\\d{2}").matches(it) },
+            releaseYear = upload?.releaseYear ?: date?.let { Regex("(?:19|20)\\d{2}").find(it)?.value },
+            views = upload?.views,
+            likes = upload?.likes,
+            comments = upload?.comments,
+            failed = upload?.failed == true,
+            genre = file?.genre,
+            file = file?.fileLine(),
+            online = upload != null,
+        )
+    }
+
+    private suspend fun fetch(song: Song): SongInfo = withContext(ioDispatcher) {
         val statistics = async {
             attempt {
                 val response = client.get("https://www.youtube.com/watch") {

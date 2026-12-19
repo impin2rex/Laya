@@ -1613,7 +1613,10 @@ fun NowPlayingScreen(
     // screen, the landscape one on the sleeve alone — the right column there is
     // full of horizontal sliders and a lyric list that should not be one stray
     // sideways drag away from changing the song.
-    val skipSwipeGesture = Modifier.pointerInput(showAudioPipeline, showCast, panelScrolling, controlsLocked) {
+    // Next is whichever way the reading runs: a swipe towards the start edge, left in LTR and
+    // right in RTL (Hebrew, Arabic), as a pager turns.
+    val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
+    val skipSwipeGesture = Modifier.pointerInput(showAudioPipeline, showCast, panelScrolling, controlsLocked, rtl) {
         if (showAudioPipeline || showCast || panelScrolling) return@pointerInput
         var total = 0f
         detectHorizontalDragGestures(
@@ -1623,17 +1626,18 @@ fun NowPlayingScreen(
                 // The same two buzzes the transport glyphs give, so swiping the
                 // sleeve and tapping skip feel like one gesture with two
                 // spellings.
-                val crossed = total <= -swipeThreshold || total >= swipeThreshold
+                val towardsNext = if (rtl) total else -total
+                val crossed = towardsNext >= swipeThreshold || towardsNext <= -swipeThreshold
                 when {
                     // Still tracks the finger and still springs back, so the
                     // sleeve does not feel dead — it just says why it did not
                     // move on.
                     controlsLocked -> if (crossed) onBlockedControl()
-                    total <= -swipeThreshold -> {
+                    towardsNext >= swipeThreshold -> {
                         haptics.play(Haptic.SkipNext)
                         onNext()
                     }
-                    total >= swipeThreshold -> {
+                    towardsNext <= -swipeThreshold -> {
                         haptics.play(Haptic.SkipPrevious)
                         onPrevious()
                     }
@@ -3181,10 +3185,10 @@ fun NowPlayingScreen(
                             modifier = Modifier
                                 // Measured and placed at layout time rather than in
                                 // composition, so the collapse costs a layout pass and
-                                // not a recomposition per frame. Reports no size of its
+                                // not a recomposition per frame. Reports no height of its
                                 // own: the banner is wider than this box, and a child
                                 // measured past its constraints gets re-centred on them.
-                                .layout { measurable, _ ->
+                                .layout { measurable, constraints ->
                                     // Stashed for the tile inside, which is measured
                                     // within this, and for the player's own draw.
                                     val mini = miniInBox()
@@ -3196,7 +3200,9 @@ fun NowPlayingScreen(
                                     val placeable = measurable.measure(
                                         Constraints.fixed(rect.width.roundToInt(), rect.height.roundToInt()),
                                     )
-                                    layout(0, 0) {
+                                    // As wide as the parent, not zero: a Box places a zero-wide child at its
+                                    // right edge in RTL (Hebrew, Arabic), and place() below does not mirror.
+                                    layout(constraints.maxWidth, 0) {
                                         val x = rect.left.roundToInt()
                                         val y = rect.top.roundToInt()
                                         dockFrame.portalLeft = (boxLeftPx + x).toFloat()
@@ -3312,13 +3318,15 @@ fun NowPlayingScreen(
                             // cover, which hides it the moment there is one.
                             Box(
                                 modifier = Modifier
-                                    .layout { measurable, _ ->
+                                    .layout { measurable, constraints ->
                                         val card = towardsDock(cardRect(), dockFrame.miniInBox)
                                         val sleeve = dockFrame.sleeve
                                         val placeable = measurable.measure(
                                             Constraints.fixed(card.width.roundToInt(), card.height.roundToInt()),
                                         )
-                                        layout(0, 0) {
+                                        // As wide as the parent, not zero: a Box places a zero-wide child at its
+                                        // right edge in RTL (Hebrew, Arabic), and place() below does not mirror.
+                                        layout(constraints.maxWidth, 0) {
                                             placeable.place(
                                                 (card.left - sleeve.left).roundToInt(),
                                                 (card.top - sleeve.top).roundToInt(),

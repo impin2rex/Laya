@@ -73,6 +73,9 @@ fun MainViewController(engine: AudioEngine, cast: CastNative, onStatusBarLight: 
         poTokenProvider = null,
     )
     KaraokeStems.install(LyricsTranslation.cacheDir!!.div("karaoke"))
+    com.music.laya.data.lyrics.SavedLyrics.install(dir.toPath() / "SavedLyrics")
+    com.music.laya.data.lyrics.LyricsPicks.install(dir.toPath() / "lyrics-picks.tsv")
+    com.music.laya.data.lyrics.SavedLyrics.fileWriter = { id, lines -> IosDownloads.rewriteLyrics(id, lines) }
     KaraokeStems.exactClock = true // IosDsp counts the tap's frames, so the offset holds across seeks
     AppSettings.init(
         NSUserDefaultsSettings(NSUserDefaults.standardUserDefaults),

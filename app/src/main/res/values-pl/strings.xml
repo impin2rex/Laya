@@ -1419,6 +1419,8 @@
     <string name="song_info_views">Odtworzenia / wyświetlenia</string>
     <string name="song_info_likes">Polubienia</string>
     <string name="song_info_comments">Komentarze</string>
+    <string name="song_info_genre">Gatunek</string>
+    <string name="song_info_file">Plik</string>
     <string name="song_info_unavailable">Niedostępne</string>
     <string name="song_info_error">Nie udało się wczytać części informacji.</string>
     <string name="song_info_retry">Spróbuj ponownie</string>
@@ -1449,7 +1451,7 @@
     <string name="lossless_verified_toast">Zweryfikowano %1$s</string>
     <string name="lossless_verify_failed">Weryfikacja nie powiodła się</string>
     <string name="lossless_verify_unreachable">Usługa weryfikacji jest niedostępna</string>
-    <string name="lossless_verify_expired_notice">Weryfikacja %1$s wygasła. Włącz ponownie w Źródłach, aby słuchać bezstratnie.</string>
+    <string name="lossless_verify_expired_notice">%1$s wymaga ponownej weryfikacji. Włącz ponownie w Źródłach, aby słuchać bezstratnie.</string>
     <string name="lossless_verify_expired">Weryfikacja wygasła · włącz ponownie</string>
     <string name="lossless_verified_until">Zweryfikowano · do %1$s</string>
     <string name="best_part_description">Przejdź do najlepszego fragmentu</string>

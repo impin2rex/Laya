@@ -209,4 +209,6 @@
     <string name="d_model_downloading">กำลังดาวน์โหลด… %1$d%%</string>
     <string name="d_model_ready">ดาวน์โหลดแล้ว · ใช้พื้นที่ %1$d MB ในอุปกรณ์นี้</string>
     <string name="d_model_failed">ดาวน์โหลดไม่สำเร็จ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง</string>
+    <string name="youtube_premium_audio">เสียง YouTube Premium</string>
+    <string name="youtube_premium_audio_subtitle">สำหรับบัญชี YouTube Premium: สตรีมเสียง 256 kbps ปิดไว้หากใช้บัญชีฟรี ไม่เช่นนั้นเพลงจะเริ่มเล่นช้าลง</string>
 </resources>

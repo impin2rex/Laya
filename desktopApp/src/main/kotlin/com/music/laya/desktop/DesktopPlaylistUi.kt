@@ -16,6 +16,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -311,9 +312,11 @@ private fun NewPlaylistForm(
 
     if (onCreateSpotify != null) {
         DialogSectionHeading(DesktopStrings["save_to", "Save to"])
-        Row(
+        // Wraps onto a second line when the pills don't fit.
+        FlowRow(
             Modifier.fillMaxWidth().padding(horizontal = 22.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             PrivacyPill(
                 painterResource(SharedRes.drawable.ic_youtube_music),
@@ -448,6 +451,8 @@ internal fun DesktopDeletePlaylistDialog(
     title: String,
     /** A Spotify playlist, which leaves the Spotify account instead. */
     spotify: Boolean,
+    /** A playlist kept on this computer, which only leaves here. */
+    local: Boolean = false,
     busy: Boolean,
     error: String?,
     onDelete: () -> Unit,
@@ -456,7 +461,8 @@ internal fun DesktopDeletePlaylistDialog(
     DesktopDialogFrame(onDismiss = onDismiss) {
         DialogHeading(
             "Delete playlist",
-            "“$title” will be removed from your ${if (spotify) "Spotify" else "YouTube Music"} account, on every " +
+            if (local) "“$title” will be removed from this computer. The songs in it are not deleted."
+            else "“$title” will be removed from your ${if (spotify) "Spotify" else "YouTube Music"} account, on every " +
                 "device. The songs in it are not deleted.",
         )
         error?.let { DialogError(it) }

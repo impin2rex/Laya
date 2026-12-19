@@ -214,6 +214,8 @@
     <string name="tv_signed_in">Signed In</string>
     <string name="tv_sing_along">Sing along</string>
     <string name="tv_skip_silence">Skip Silence</string>
+    <string name="tv_youtube_premium_audio">YouTube Premium Audio</string>
+    <string name="tv_blurb_youtube_premium_audio">For YouTube Premium accounts: stream 256 kbps audio. Keep it off on a free account, or songs start slower.</string>
     <string name="tv_skip_to_best_part">Skip to the best part</string>
     <string name="tv_sleep_timer">Sleep Timer</string>
     <string name="tv_sleep_timer_message">Stop playing music after</string>

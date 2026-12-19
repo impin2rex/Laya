@@ -753,7 +753,7 @@
     <string name="lossless_verify_title">验证 %1$s</string>
     <string name="lossless_verify_failed">验证失败</string>
     <string name="lossless_verify_unreachable">无法连接验证服务</string>
-    <string name="lossless_verify_expired_notice">%1$s 验证已过期。请在“来源”中重新开启以继续无损播放。</string>
+    <string name="lossless_verify_expired_notice">%1$s 需要重新验证。请在“来源”中重新开启以继续无损播放。</string>
     <string name="lossless_verify_expired">验证已过期 · 请重新开启</string>
     <string name="lossless_verified_until">已验证 · 有效期至 %1$s</string>
     <string name="add_to_queue">添加到播放队列</string>
@@ -853,6 +853,8 @@
     <string name="song_info_views">播放 / 观看次数</string>
     <string name="song_info_likes">点赞数</string>
     <string name="song_info_comments">评论数</string>
+    <string name="song_info_genre">流派</string>
+    <string name="song_info_file">文件</string>
     <string name="after_this_song">在这首歌之后</string>
     <string name="turn_off_timer">关闭定时器</string>
     <string name="copy_log">复制日志</string>
@@ -926,7 +928,7 @@
     <string name="settings_section_app">应用</string>
     <string name="settings_section_about">关于</string>
     <string name="settings_category_general">常规</string>
-    <string name="settings_category_appearance_subtitle">主题、播放器、封面和歌词</string>
+    <string name="settings_category_appearance_subtitle">主题、导航栏、播放器、封面和歌词</string>
     <string name="settings_category_home_subtitle">快速拨号、合辑和艺人</string>
     <string name="settings_category_playback_subtitle">音质、音源、淡入淡出和均衡器</string>
     <string name="settings_category_storage_subtitle">下载、本地音乐和缓存</string>
@@ -985,6 +987,8 @@
     <string name="usb_allow_fixed_volume_subtitle">否则此类 DAC 将通过普通输出播放</string>
     <string name="usb_allow_fixed_volume_confirm_title">以满刻度播放？</string>
     <string name="usb_allow_fixed_volume_confirm_message">Laya 无法设置此类 DAC 的音量，因此它会以满刻度播放，只有 DAC 自身的旋钮（如果有）才能控制响度。使用灵敏的耳机时，声音可能大到危险。</string>
+    <string name="usb_software_volume">为无音量控制的 DAC 使用应用音量</string>
+    <string name="usb_software_volume_subtitle">保持 USB 直通并缩放采样。仅在最大音量时逐位精确</string>
     <string name="convert_for_limited_dac">为低规格 DAC 转换</string>
     <string name="convert_for_limited_dac_subtitle">将超出 DAC 上限的曲目转换为其支持的最高格式。曲目可能需要更长时间才能开始播放，且相对原始音频不再是比特完美。</string>
     <string name="bit_perfect_confirm_title">开启比特完美输出？</string>
@@ -1094,6 +1098,8 @@
     <string name="search_for_songs">搜索歌曲</string>
     <string name="preview">预览</string>
     <string name="preview_subtitle">根据你的收听挑选的预览</string>
+    <string name="settings_nav_bar">导航栏</string>
+    <string name="settings_nav_preview_subtitle">关闭后，预览完全不工作：不获取也不保存任何内容</string>
     <string name="preview_play_full">播放完整歌曲</string>
     <string name="preview_empty">暂无可预览内容。先播放几首歌再回来吧。</string>
     <string name="mute">静音</string>
@@ -1107,4 +1113,23 @@
     <string name="karaoke_model_first_use">首次使用，正在下载卡拉 OK 模型（%1$d MB）。准备好后卡拉 OK 会自动开始。</string>
     <string name="open_supported_links">打开支持的链接</string>
     <string name="open_supported_links_subtitle">在 Laya 中打开 YouTube Music 和 Spotify 链接</string>
+    <string name="youtube_premium_audio">YouTube Premium 音频</string>
+    <string name="youtube_premium_audio_subtitle">适用于 YouTube Premium 账号：串流 256 kbps 音频。免费账号请保持关闭，否则歌曲开始播放会变慢。</string>
+    <string name="local_music_subtitle">“文件” › 我的 iPhone › Laya 中的歌曲</string>
+    <string name="local_music_empty">添加歌曲，或将音频文件放到“文件” › 我的 iPhone › Laya</string>
+    <string name="import_music">导入音乐</string>
+    <string name="import_music_subtitle">来自“文件”App 的音频文件</string>
+    <string name="couldnt_import_music">无法添加这些文件</string>
+    <plurals name="imported_songs">
+        <item quantity="other">已将 %1$d 首歌曲添加到本地音乐</item>
+    </plurals>
+    <string name="local_playlist_subtitle">%1$d 首歌曲 · 在此设备上</string>
+    <string name="this_device">此设备</string>
+    <string name="already_in_playlist">已在 %1$s 中</string>
+    <string name="saved_on_this_device">已保存在此设备上</string>
+    <string name="delete_local_playlist_question">要从此设备删除“%1$s”吗？</string>
+    <string name="laya_folder_only">仅“文件” › 我的 iPhone › Laya</string>
+    <string name="folder_unavailable">无法再打开此文件夹。请重新选择。</string>
+    <string name="stop_using_folder">停止读取此文件夹</string>
+    <string name="stop_using_folder_subtitle">本地音乐将只读取 Laya 自己的文件夹</string>
 </resources>

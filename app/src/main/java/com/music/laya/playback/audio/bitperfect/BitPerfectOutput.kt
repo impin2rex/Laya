@@ -55,7 +55,7 @@ internal interface BitPerfectOutputs {
  * no and stays on the ordinary path.
  *
  * A route that refused to open is remembered until the attached device, the
- * selected mode or [AppSettings.convertForLimitedDac] changes, so a track that
+ * selected mode, [AppSettings.convertForLimitedDac] or a USB volume setting changes, so a track that
  * keeps failing is not retried on every buffer.
  */
 internal object BitPerfectOutput {
@@ -81,6 +81,8 @@ internal object BitPerfectOutput {
          * the best format the DAC has. Never [exact]: check this one first.
          */
         val dacLimited: Boolean = false,
+        /** The DAC has no volume control, so the app scales the samples; exact only at 0 dB. */
+        val softwareVolume: Boolean = false,
         /** Why the last attempt fell back to normal output, if it did. */
         val fallbackReason: String? = null,
     )
@@ -320,7 +322,9 @@ internal object BitPerfectOutput {
                     sourceBits = sourceBits,
                     convert = convert,
                     allowFixedVolume = AppSettings.usbAllowFixedVolume.value,
+                    softwareVolume = AppSettings.usbSoftwareVolume.value,
                     rememberedDb = UsbDirectDevices.rememberedVolume(device),
+                    rememberedThisSession = UsbDirectDevices.volumeSetThisSession(device.deviceId),
                 )
             }
         }
@@ -421,7 +425,8 @@ internal object BitPerfectOutput {
     }
 
     private fun failureScope(mode: BitPerfectMode, deviceId: Int): String =
-        "$mode/$deviceId/${AppSettings.convertForLimitedDac.value}"
+        "$mode/$deviceId/${AppSettings.convertForLimitedDac.value}/" +
+            "${AppSettings.usbAllowFixedVolume.value}/${AppSettings.usbSoftwareVolume.value}"
 
     private fun key(mode: BitPerfectMode, deviceId: Int, rate: Int, channels: Int, bits: Int) =
         "$mode/$deviceId/$rate/$channels/$bits"

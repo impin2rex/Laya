@@ -33,7 +33,17 @@ class DacVolumeUi(val minDb: Double, val maxDb: Double, val currentDb: Double)
 
 class RefreshRates(val supported: List<Int>, val selected: Int, val openBatterySettings: () -> Unit)
 
-class LocalMusicFolder(val label: String?, val pick: () -> Unit)
+class LocalMusicFolder(
+    val label: String?,
+    val pick: () -> Unit,
+    /** The row's subtitle with no folder chosen; null says "All audio folders", as Android scans them all. */
+    val unsetLabel: String? = null,
+    /** The row that forgets the folder, where its wording differs from Android's "Use all audio folders". */
+    val clearTitle: String? = null,
+    val clearSubtitle: String? = null,
+    /** Forgets the folder; null just clears the setting, as Android does. */
+    val clear: (() -> Unit)? = null,
+)
 
 class BackupActions(val export: () -> Unit, val import: () -> Unit)
 
@@ -54,8 +64,10 @@ interface SettingsHost {
     /** null hides the "system equaliser" row. */
     val openSystemEqualizer: (() -> Unit)? get() = null
     val hasDownloads: Boolean get() = false
-    /** false hides "Export compatible downloads" (the Music/Laya folder), which only Android has. */
+    /** false hides "Export compatible downloads". */
     val hasExportDownloads: Boolean get() = true
+    /** Where "Export compatible downloads" puts them, shown under the switch while it is on. */
+    val exportDownloadsFolder: String get() = "Music/Laya"
     /** Whether this platform's player implements Direct Source Stream (Android only). */
     val hasDirectSourceStream: Boolean get() = false
     /** null hides Bit-perfect output and its rows (iOS); see [BitPerfectUi]. */

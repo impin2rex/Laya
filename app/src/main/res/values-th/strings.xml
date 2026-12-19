@@ -1365,6 +1365,8 @@
     <string name="song_info_views">จำนวนการเล่น / การดู</string>
     <string name="song_info_likes">การกดชอบ</string>
     <string name="song_info_comments">ความคิดเห็น</string>
+    <string name="song_info_genre">แนวเพลง</string>
+    <string name="song_info_file">ไฟล์</string>
     <string name="song_info_unavailable">ไม่มีข้อมูล</string>
     <string name="song_info_error">ไม่สามารถโหลดข้อมูลบางส่วนได้</string>
     <string name="song_info_retry">ลองอีกครั้ง</string>
@@ -1395,7 +1397,7 @@
     <string name="lossless_verified_toast">ยืนยัน %1$s แล้ว</string>
     <string name="lossless_verify_failed">การยืนยันล้มเหลว</string>
     <string name="lossless_verify_unreachable">ไม่สามารถเชื่อมต่อบริการยืนยันได้</string>
-    <string name="lossless_verify_expired_notice">การยืนยัน %1$s หมดอายุแล้ว เปิดอีกครั้งในแหล่งเพลงเพื่อฟังแบบไม่สูญเสียคุณภาพต่อ</string>
+    <string name="lossless_verify_expired_notice">ต้องยืนยัน %1$s อีกครั้ง เปิดอีกครั้งในแหล่งเพลงเพื่อฟังแบบไม่สูญเสียคุณภาพต่อ</string>
     <string name="lossless_verify_expired">การยืนยันหมดอายุ · เปิดอีกครั้ง</string>
     <string name="lossless_verified_until">ยืนยันแล้ว · ถึง %1$s</string>
     <string name="best_part_description">ข้ามไปท่อนเด็ด</string>

@@ -5,6 +5,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.material.icons.rounded.Usb
+import androidx.compose.material.icons.rounded.WorkspacePremium
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.changedToUpIgnoreConsumed
@@ -42,6 +43,9 @@ import androidx.compose.material.icons.automirrored.rounded.VolumeOff
 import androidx.compose.material.icons.rounded.Animation
 import androidx.compose.material.icons.rounded.SmartToy
 import androidx.compose.material.icons.rounded.Apps
+import androidx.compose.material.icons.rounded.Radio
+import androidx.compose.material.icons.rounded.Explore
+import androidx.compose.material.icons.rounded.Slideshow
 import androidx.compose.material.icons.rounded.PictureInPictureAlt
 import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.material.icons.rounded.MusicNote
@@ -108,6 +112,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.snapshotFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeoutOrNull
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -207,6 +215,7 @@ fun SettingsScreen(
     val automixPerformance by AppSettings.automixPerformanceMode.collectAsStateWithLifecycle()
     val skipSilence by AppSettings.skipSilence.collectAsStateWithLifecycle()
     val dolbyAtmos by AppSettings.dolbyAtmos.collectAsStateWithLifecycle()
+    val youtubePremiumAudio by AppSettings.youtubePremiumAudio.collectAsStateWithLifecycle()
     // A property of the hardware (null where the platform has no such row) —
     // see DeviceCodecs.playsDolbyAtmos, which caches the codec-list walk.
     val dolbyAtmosSupported = host.playsDolbyAtmos
@@ -238,6 +247,7 @@ fun SettingsScreen(
     val preferUsbDac by AppSettings.preferUsbDac.collectAsStateWithLifecycle()
     val bitPerfectMode by AppSettings.bitPerfectMode.collectAsStateWithLifecycle()
     val usbAllowFixedVolume by AppSettings.usbAllowFixedVolume.collectAsStateWithLifecycle()
+    val usbSoftwareVolume by AppSettings.usbSoftwareVolume.collectAsStateWithLifecycle()
     val convertForLimitedDac by AppSettings.convertForLimitedDac.collectAsStateWithLifecycle()
     // Android only; null hides the section. Ready means lossless tracks will go
     // to the exclusive output, so the rows it bypasses fade.
@@ -351,7 +361,28 @@ fun SettingsScreen(
             color = MaterialTheme.colorScheme.onBackground,
             modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 14.dp),
         )
-        LaunchedEffect(page) { scrollState.scrollTo(0) }
+        // One scroll state serves the category list and every category, so the
+        // list's own offset is kept apart and put back on Back (issue #106).
+        // Only a real page change moves it: this also runs on coming back from
+        // a page pushed over Settings, where rememberSaveable has already
+        // restored the offset and scrolling to the top threw it away.
+        var listOffset by rememberSaveable { mutableIntStateOf(0) }
+        var shownPage by rememberSaveable { mutableStateOf(pageName) }
+        LaunchedEffect(page) {
+            val changed = shownPage != page?.name
+            shownPage = page?.name
+            if (page != null) {
+                if (changed) scrollState.scrollTo(0)
+                return@LaunchedEffect
+            }
+            if (changed) {
+                // The list is taller than the category it replaces; wait for its
+                // layout to make room, or the offset is clamped to the old height.
+                withTimeoutOrNull(500) { snapshotFlow { scrollState.maxValue }.first { it >= listOffset } }
+                scrollState.scrollTo(listOffset)
+            }
+            snapshotFlow { scrollState.value }.collect { listOffset = it }
+        }
         if (page == null || search.searching) SearchField(
             query = searchQuery,
             onQueryChange = { searchQuery = it },
@@ -509,6 +540,25 @@ fun SettingsScreen(
                     }
                 }
             }
+            val premiumAudioTitle = stringResource(Res.string.youtube_premium_audio)
+            row(premiumAudioTitle, "youtube premium", "opus", "256", available = qualityOptions) {
+                SettingsRow(
+                    icon = Icons.Rounded.WorkspacePremium,
+                    title = premiumAudioTitle,
+                    subtitle = stringResource(Res.string.youtube_premium_audio_subtitle),
+                    trailing = {
+                        Switch(
+                            checked = youtubePremiumAudio,
+                            onCheckedChange = AppSettings::setYoutubePremiumAudio,
+                            colors = SwitchDefaults.colors(
+                                checkedTrackColor = MaterialTheme.colorScheme.primary,
+                                checkedBorderColor = MaterialTheme.colorScheme.primary,
+                            ),
+                        )
+                    },
+                    onClick = { AppSettings.setYoutubePremiumAudio(!youtubePremiumAudio) },
+                )
+            }
         }
 
         // Its own group rather than rows bolted onto the two above, because a
@@ -545,7 +595,7 @@ fun SettingsScreen(
                     title = exportDownloadsTitle,
                     checked = exportDownloads,
                     onCheckedChange = AppSettings::setExportDownloads,
-                    subtitle = "Music/Laya".takeIf { exportDownloads },
+                    subtitle = host.exportDownloadsFolder.takeIf { exportDownloads },
                 )
             }
         }
@@ -683,6 +733,18 @@ fun SettingsScreen(
                         }
                     }
                     if (bitPerfectMode == BitPerfectMode.USB_DIRECT) {
+                        val softwareVolumeTitle = stringResource(Res.string.usb_software_volume)
+                        row(softwareVolumeTitle, "volume", "usb", "dac", "software", divided = false) {
+                            SettingsSubRow(
+                                title = softwareVolumeTitle,
+                                subtitle = stringResource(Res.string.usb_software_volume_subtitle),
+                                checked = usbSoftwareVolume,
+                                onCheckedChange = AppSettings::setUsbSoftwareVolume,
+                            )
+                        }
+                    }
+                    // App volume already keeps such a DAC on direct USB; full scale is only the fallback without it.
+                    if (bitPerfectMode == BitPerfectMode.USB_DIRECT && !usbSoftwareVolume) {
                         val fixedVolumeTitle = stringResource(Res.string.usb_allow_fixed_volume)
                         row(fixedVolumeTitle, "volume", "usb", "dac", divided = false) {
                             SettingsSubRow(
@@ -1413,6 +1475,39 @@ fun SettingsScreen(
             }
         }
 
+        val navPreview by AppSettings.navPreview.collectAsStateWithLifecycle()
+        val navExplore by AppSettings.navExplore.collectAsStateWithLifecycle()
+        val navRadio by AppSettings.navRadio.collectAsStateWithLifecycle()
+        SearchableSettingsGroup(search, SettingsCategory.APPEARANCE, header = stringResource(Res.string.settings_nav_bar)) {
+            // Home, Library and Search always stay; these three can come and go.
+            listOf(
+                Triple(Res.string.preview, navPreview, AppSettings::setNavPreview) to Icons.Rounded.Slideshow,
+                Triple(Res.string.explore, navExplore, AppSettings::setNavExplore) to Icons.Rounded.Explore,
+                Triple(Res.string.radio, navRadio, AppSettings::setNavRadio) to Icons.Rounded.Radio,
+            ).forEach { (entry, icon) ->
+                val (label, shown, set) = entry
+                val title = stringResource(label)
+                row(title, "navigation", "bar", "tabs", "hide", "show") {
+                    SettingsRow(
+                        icon = icon,
+                        title = title,
+                        subtitle = if (label == Res.string.preview) stringResource(Res.string.settings_nav_preview_subtitle) else null,
+                        trailing = {
+                            Switch(
+                                checked = shown,
+                                onCheckedChange = set,
+                                colors = SwitchDefaults.colors(
+                                    checkedTrackColor = MaterialTheme.colorScheme.primary,
+                                    checkedBorderColor = MaterialTheme.colorScheme.primary,
+                                ),
+                            )
+                        },
+                        onClick = { set(!shown) },
+                    )
+                }
+            }
+        }
+
         if (refreshRates != null) SearchableSettingsGroup(search, SettingsCategory.GENERAL, header = stringResource(Res.string.performance)) {
             val highPerformanceModeTitle = stringResource(Res.string.high_performance_mode)
             row(highPerformanceModeTitle, "frame rate", "refresh rate", "hz", "battery", "smooth") {
@@ -1478,18 +1573,18 @@ fun SettingsScreen(
                 SettingsRow(
                     icon = Icons.Rounded.Folder,
                     title = localMusicFolderTitle,
-                    subtitle = localMusicFolder.label ?: stringResource(Res.string.all_audio_folders),
+                    subtitle = localMusicFolder.label ?: localMusicFolder.unsetLabel ?: stringResource(Res.string.all_audio_folders),
                     onClick = localMusicFolder.pick,
                 )
             }
             if (localMusicFolderUri.isNotBlank()) {
-                val useAllAudioFoldersTitle = stringResource(Res.string.use_all_audio_folders)
+                val useAllAudioFoldersTitle = localMusicFolder.clearTitle ?: stringResource(Res.string.use_all_audio_folders)
                 row(useAllAudioFoldersTitle, "folder") {
                     SettingsRow(
                         icon = Icons.Rounded.LibraryMusic,
                         title = useAllAudioFoldersTitle,
-                        subtitle = stringResource(Res.string.use_all_audio_folders_subtitle),
-                        onClick = { AppSettings.setLocalMusicFolderUri("") },
+                        subtitle = localMusicFolder.clearSubtitle ?: stringResource(Res.string.use_all_audio_folders_subtitle),
+                        onClick = localMusicFolder.clear ?: { AppSettings.setLocalMusicFolderUri("") },
                     )
                 }
             }
@@ -3068,13 +3163,16 @@ fun SettingsSubRow(
             .padding(start = ROW_INSET, end = ROW_INSET, top = 0.dp, bottom = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Column(modifier = Modifier.weight(1f)) {
+        Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
+                // Wraps rather than cuts off: a long title, or a translation of one, is read in full.
+                // Not filling keeps a badge beside a short title, and on screen beside a long one.
                 Text(
                     text = title,
+                    modifier = Modifier.weight(1f, fill = false),
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onBackground,
-                    maxLines = 1,
+                    maxLines = 3,
                     overflow = TextOverflow.Ellipsis,
                 )
                 if (badge != null) {

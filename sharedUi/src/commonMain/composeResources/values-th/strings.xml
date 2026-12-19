@@ -753,7 +753,7 @@
     <string name="lossless_verify_title">ยืนยัน %1$s</string>
     <string name="lossless_verify_failed">การยืนยันล้มเหลว</string>
     <string name="lossless_verify_unreachable">ไม่สามารถเชื่อมต่อบริการยืนยันได้</string>
-    <string name="lossless_verify_expired_notice">การยืนยัน %1$s หมดอายุแล้ว เปิดอีกครั้งในแหล่งเพลงเพื่อฟังแบบไม่สูญเสียคุณภาพต่อ</string>
+    <string name="lossless_verify_expired_notice">ต้องยืนยัน %1$s อีกครั้ง เปิดอีกครั้งในแหล่งเพลงเพื่อฟังแบบไม่สูญเสียคุณภาพต่อ</string>
     <string name="lossless_verify_expired">การยืนยันหมดอายุ · เปิดอีกครั้ง</string>
     <string name="lossless_verified_until">ยืนยันแล้ว · ถึง %1$s</string>
     <string name="add_to_queue">เพิ่มลงคิว</string>
@@ -853,6 +853,8 @@
     <string name="song_info_views">จำนวนการเล่น / การดู</string>
     <string name="song_info_likes">การกดชอบ</string>
     <string name="song_info_comments">ความคิดเห็น</string>
+    <string name="song_info_genre">แนวเพลง</string>
+    <string name="song_info_file">ไฟล์</string>
     <string name="after_this_song">หลังเพลงนี้</string>
     <string name="turn_off_timer">ปิดตัวจับเวลา</string>
     <string name="copy_log">คัดลอกล็อก</string>
@@ -926,7 +928,7 @@
     <string name="settings_section_app">แอป</string>
     <string name="settings_section_about">เกี่ยวกับ</string>
     <string name="settings_category_general">ทั่วไป</string>
-    <string name="settings_category_appearance_subtitle">ธีม เครื่องเล่น ปก และเนื้อเพลง</string>
+    <string name="settings_category_appearance_subtitle">ธีม แถบนำทาง เครื่องเล่น ปก และเนื้อเพลง</string>
     <string name="settings_category_home_subtitle">สปีดไดอัล มิกซ์ และศิลปิน</string>
     <string name="settings_category_playback_subtitle">คุณภาพเสียง แหล่งที่มา ครอสเฟด และอีควอไลเซอร์</string>
     <string name="settings_category_storage_subtitle">ดาวน์โหลด เพลงในเครื่อง และแคช</string>
@@ -985,6 +987,8 @@
     <string name="usb_allow_fixed_volume_subtitle">มิฉะนั้น DAC ดังกล่าวจะเล่นผ่านเอาต์พุตปกติ</string>
     <string name="usb_allow_fixed_volume_confirm_title">เล่นที่ระดับเต็มสเกลไหม</string>
     <string name="usb_allow_fixed_volume_confirm_message">Laya ตั้งระดับเสียงของ DAC ประเภทนี้ไม่ได้ จึงเล่นที่ระดับเต็มสเกล และมีเพียงปุ่มหมุนของ DAC เอง (หากมี) ที่ควบคุมความดังได้ เสียงอาจดังจนเป็นอันตรายกับหูฟังที่มีความไวสูง</string>
+    <string name="usb_software_volume">ระดับเสียงของแอปสำหรับ DAC ที่ไม่มีการควบคุมระดับเสียง</string>
+    <string name="usb_software_volume_subtitle">คง USB โดยตรงไว้และปรับสเกลตัวอย่างเสียง ตรงทุกบิตเฉพาะที่ระดับเสียงเต็ม</string>
     <string name="convert_for_limited_dac">แปลงสำหรับ DAC สเปกต่ำ</string>
     <string name="convert_for_limited_dac_subtitle">แปลงแทร็กที่เกินขีดจำกัดของ DAC เป็นฟอร์แมตสูงสุดของ DAC แทร็กอาจเริ่มเล่นช้าลงและจะไม่เป็น Bit-perfect เมื่อเทียบกับต้นฉบับ</string>
     <string name="bit_perfect_confirm_title">เปิดเอาต์พุต Bit-perfect ไหม</string>
@@ -1094,6 +1098,8 @@
     <string name="search_for_songs">ค้นหาเพลง</string>
     <string name="preview">ตัวอย่าง</string>
     <string name="preview_subtitle">ตัวอย่างเพลงที่เลือกจากสิ่งที่คุณฟัง</string>
+    <string name="settings_nav_bar">แถบนำทาง</string>
+    <string name="settings_nav_preview_subtitle">ปิดอยู่ ตัวอย่างจะไม่ทำงานเลย: ไม่ดึงหรือเก็บข้อมูลใดๆ</string>
     <string name="preview_play_full">เล่นเพลงเต็ม</string>
     <string name="preview_empty">ยังไม่มีตัวอย่างให้ฟัง ลองเล่นเพลงสักสองสามเพลงแล้วกลับมาใหม่</string>
     <string name="mute">ปิดเสียง</string>
@@ -1107,4 +1113,23 @@
     <string name="karaoke_model_first_use">กำลังดาวน์โหลดโมเดลคาราโอเกะ (%1$d MB) สำหรับการใช้งานครั้งแรก คาราโอเกะจะเริ่มเมื่อพร้อม</string>
     <string name="open_supported_links">เปิดลิงก์ที่รองรับ</string>
     <string name="open_supported_links_subtitle">เปิดลิงก์ YouTube Music และ Spotify ใน Laya</string>
+    <string name="youtube_premium_audio">เสียง YouTube Premium</string>
+    <string name="youtube_premium_audio_subtitle">สำหรับบัญชี YouTube Premium: สตรีมเสียง 256 kbps ปิดไว้หากใช้บัญชีฟรี ไม่เช่นนั้นเพลงจะเริ่มเล่นช้าลง</string>
+    <string name="local_music_subtitle">เพลงในไฟล์ › บน iPhone ของฉัน › Laya</string>
+    <string name="local_music_empty">เพิ่มเพลง หรือใส่ไฟล์เสียงไว้ในไฟล์ › บน iPhone ของฉัน › Laya</string>
+    <string name="import_music">นำเข้าเพลง</string>
+    <string name="import_music_subtitle">ไฟล์เสียงจากแอปไฟล์</string>
+    <string name="couldnt_import_music">ไม่สามารถเพิ่มไฟล์เหล่านั้นได้</string>
+    <plurals name="imported_songs">
+        <item quantity="other">เพิ่ม %1$d เพลงลงในเพลงในเครื่องแล้ว</item>
+    </plurals>
+    <string name="local_playlist_subtitle">%1$d เพลง · บนอุปกรณ์นี้</string>
+    <string name="this_device">อุปกรณ์นี้</string>
+    <string name="already_in_playlist">อยู่ใน %1$s แล้ว</string>
+    <string name="saved_on_this_device">บันทึกไว้บนอุปกรณ์นี้</string>
+    <string name="delete_local_playlist_question">ลบ “%1$s” ออกจากอุปกรณ์นี้ไหม</string>
+    <string name="laya_folder_only">เฉพาะไฟล์ › บน iPhone ของฉัน › Laya</string>
+    <string name="folder_unavailable">เปิดโฟลเดอร์นี้ไม่ได้แล้ว โปรดเลือกใหม่</string>
+    <string name="stop_using_folder">หยุดอ่านโฟลเดอร์นี้</string>
+    <string name="stop_using_folder_subtitle">เพลงในเครื่องกลับไปใช้เฉพาะโฟลเดอร์ของ Laya</string>
 </resources>

@@ -768,7 +768,7 @@
     <string name="lossless_verify_title">Zweryfikuj %1$s</string>
     <string name="lossless_verify_failed">Weryfikacja nie powiodła się</string>
     <string name="lossless_verify_unreachable">Usługa weryfikacji jest niedostępna</string>
-    <string name="lossless_verify_expired_notice">Weryfikacja %1$s wygasła. Włącz ponownie w Źródłach, aby słuchać bezstratnie.</string>
+    <string name="lossless_verify_expired_notice">%1$s wymaga ponownej weryfikacji. Włącz ponownie w Źródłach, aby słuchać bezstratnie.</string>
     <string name="lossless_verify_expired">Weryfikacja wygasła · włącz ponownie</string>
     <string name="lossless_verified_until">Zweryfikowano · do %1$s</string>
     <string name="add_to_queue">Dodaj do kolejki</string>
@@ -871,6 +871,8 @@
     <string name="song_info_views">Odtworzenia / wyświetlenia</string>
     <string name="song_info_likes">Polubienia</string>
     <string name="song_info_comments">Komentarze</string>
+    <string name="song_info_genre">Gatunek</string>
+    <string name="song_info_file">Plik</string>
     <string name="after_this_song">Po tej piosence</string>
     <string name="turn_off_timer">Wyłącz minutnik</string>
     <string name="copy_log">Kopiuj log</string>
@@ -948,7 +950,7 @@
     <string name="settings_section_app">Aplikacja</string>
     <string name="settings_section_about">Informacje</string>
     <string name="settings_category_general">Ogólne</string>
-    <string name="settings_category_appearance_subtitle">Motyw, odtwarzacz, okładki i teksty</string>
+    <string name="settings_category_appearance_subtitle">Motyw, pasek nawigacji, odtwarzacz, okładki i teksty</string>
     <string name="settings_category_home_subtitle">Speed Dial, miksy i wykonawcy</string>
     <string name="settings_category_playback_subtitle">Jakość dźwięku, źródła, przenikanie i korektor</string>
     <string name="settings_category_storage_subtitle">Pobrane, muzyka lokalna i pamięć podręczna</string>
@@ -1007,6 +1009,8 @@
     <string name="usb_allow_fixed_volume_subtitle">W przeciwnym razie taki DAC gra przez zwykłe wyjście</string>
     <string name="usb_allow_fixed_volume_confirm_title">Odtwarzać w pełnej skali?</string>
     <string name="usb_allow_fixed_volume_confirm_message">Laya nie może ustawić głośności tego typu DAC, więc gra on w pełnej skali, a głośność reguluje tylko jego własne pokrętło, jeśli je ma. Na czułych słuchawkach może to być niebezpiecznie głośne.</string>
+    <string name="usb_software_volume">Głośność aplikacji dla DAC bez regulacji głośności</string>
+    <string name="usb_software_volume_subtitle">Zachowuje bezpośredni USB i skaluje próbki. Bit-perfect tylko przy pełnej głośności</string>
     <string name="convert_for_limited_dac">Konwertuj dla słabszych DAC</string>
     <string name="convert_for_limited_dac_subtitle">Konwertuje utwory powyżej limitu Twojego DAC do jego najwyższego formatu. Utwory mogą uruchamiać się dłużej i nie będą bit-perfect względem oryginału.</string>
     <string name="bit_perfect_confirm_title">Włączyć wyjście bit-perfect?</string>
@@ -1128,6 +1132,8 @@
     <string name="search_for_songs">Szukaj utworów</string>
     <string name="preview">Podgląd</string>
     <string name="preview_subtitle">Fragmenty wybrane na podstawie tego, czego słuchasz</string>
+    <string name="settings_nav_bar">Pasek nawigacji</string>
+    <string name="settings_nav_preview_subtitle">Wyłączone: Podgląd nic nie robi, niczego nie pobiera ani nie przechowuje</string>
     <string name="preview_play_full">Odtwórz cały utwór</string>
     <string name="preview_empty">Na razie nie ma czego podglądać. Posłuchaj kilku utworów i wróć.</string>
     <string name="mute">Wycisz</string>
@@ -1141,4 +1147,26 @@
     <string name="karaoke_model_first_use">Pobieranie modelu karaoke (%1$d MB) przy pierwszym użyciu. Karaoke włączy się, gdy model będzie gotowy.</string>
     <string name="open_supported_links">Otwieraj obsługiwane linki</string>
     <string name="open_supported_links_subtitle">Otwieraj linki YouTube Music i Spotify w Laya</string>
+    <string name="youtube_premium_audio">Dźwięk YouTube Premium</string>
+    <string name="youtube_premium_audio_subtitle">Dla kont YouTube Premium: strumieniuje dźwięk 256 kb/s. Na darmowym koncie zostaw wyłączone, inaczej utwory będą wolniej startować.</string>
+    <string name="local_music_subtitle">Utwory w Pliki › Na moim iPhonie › Laya</string>
+    <string name="local_music_empty">Dodaj utwory lub umieść pliki audio w Pliki › Na moim iPhonie › Laya</string>
+    <string name="import_music">Importuj muzykę</string>
+    <string name="import_music_subtitle">Pliki audio z aplikacji Pliki</string>
+    <string name="couldnt_import_music">Nie udało się dodać tych plików</string>
+    <plurals name="imported_songs">
+        <item quantity="one">Dodano %1$d utwór do Muzyki lokalnej</item>
+        <item quantity="few">Dodano %1$d utwory do Muzyki lokalnej</item>
+        <item quantity="many">Dodano %1$d utworów do Muzyki lokalnej</item>
+        <item quantity="other">Dodano %1$d utworu do Muzyki lokalnej</item>
+    </plurals>
+    <string name="local_playlist_subtitle">Utwory: %1$d · Na tym urządzeniu</string>
+    <string name="this_device">To urządzenie</string>
+    <string name="already_in_playlist">Już w %1$s</string>
+    <string name="saved_on_this_device">Zapisano na tym urządzeniu</string>
+    <string name="delete_local_playlist_question">Usunąć „%1$s” z tego urządzenia?</string>
+    <string name="laya_folder_only">Tylko Pliki › Na moim iPhonie › Laya</string>
+    <string name="folder_unavailable">Nie można już otworzyć tego folderu. Wybierz go ponownie.</string>
+    <string name="stop_using_folder">Przestań czytać ten folder</string>
+    <string name="stop_using_folder_subtitle">Muzyka lokalna wraca do samego folderu Laya</string>
 </resources>

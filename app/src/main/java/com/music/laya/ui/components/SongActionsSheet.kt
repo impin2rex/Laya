@@ -235,7 +235,8 @@ fun SongActionsSheet(
     val liked = likeStatus == LikeStatus.LIKE
     val disliked = likeStatus == LikeStatus.DISLIKE
     // A local file or a finished download has no YouTube identity behind it to
-    // rate, save, queue into a playlist, fetch again, or share a link for.
+    // rate, save, fetch again, or share a link for; a playlist kept on the
+    // device is the one place it can still go.
     val isOffline = song.localUri != null
 
     val rows: @Composable ColumnScope.() -> Unit = {
@@ -321,6 +322,24 @@ fun SongActionsSheet(
                 ActionRow(
                     icon = Icons.Rounded.History,
                     label = stringResource(R.string.remove_from_history),
+                    accent = palette.accent,
+                    onClick = it,
+                )
+            }
+            GroupSeparator(palette)
+        } else if (isOffline || onRemoveFromPlaylist != null) {
+            // Nothing above applies to a file on the device, but a playlist kept
+            // here holds it all the same; the picker offers only those for it.
+            ActionRow(
+                icon = Icons.AutoMirrored.Rounded.PlaylistAdd,
+                label = stringResource(R.string.add_to_playlist),
+                accent = palette.accent,
+                onClick = onAddToPlaylist,
+            )
+            onRemoveFromPlaylist?.let {
+                ActionRow(
+                    icon = Icons.Rounded.PlaylistRemove,
+                    label = stringResource(R.string.remove_from_playlist),
                     accent = palette.accent,
                     onClick = it,
                 )

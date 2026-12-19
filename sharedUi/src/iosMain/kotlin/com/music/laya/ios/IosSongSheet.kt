@@ -1,5 +1,10 @@
 package com.music.laya.ios
 
+import com.music.laya.sharedui.resources.song_info_file
+import com.music.laya.sharedui.resources.song_info_genre
+import org.jetbrains.compose.resources.StringResource
+import com.music.laya.data.rows
+import com.music.laya.data.SongInfoField
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -255,13 +260,7 @@ internal fun IosSongInfoPage(song: Song, palette: ArtworkPalette, onBack: () -> 
     Column(Modifier.fillMaxWidth()) {
         PageHeader(stringResource(Res.string.song_info), listOf(song.title, song.artist).filter { it.isNotBlank() }.joinToString(" · "), palette, onBack)
         val unavailable = stringResource(Res.string.song_info_unavailable)
-        listOf(
-            Res.string.song_info_album to (info?.album ?: song.albumName),
-            Res.string.song_info_release_date to (info?.releaseDate ?: info?.releaseYear),
-            Res.string.song_info_views to info?.views?.let(::compactCount),
-            Res.string.song_info_likes to info?.likes,
-            Res.string.song_info_comments to info?.comments,
-        ).forEach { (label, value) -> InfoRow(stringResource(label), value ?: unavailable.takeIf { info != null }, palette) }
+        info.rows(song).forEach { (field, value) -> InfoRow(stringResource(field.label), value ?: unavailable.takeIf { info != null }, palette) }
         if (info?.failed == true) {
             IosMenuRow(Icons.Rounded.Refresh, stringResource(Res.string.song_info_retry)) { retry++ }
             Text(stringResource(Res.string.song_info_error), Modifier.padding(horizontal = 22.dp),
@@ -306,3 +305,15 @@ internal fun IosLoadingMenuRow(icon: androidx.compose.ui.graphics.vector.ImageVe
         )
     }
 }
+
+/** Each Song info row's label. */
+internal val SongInfoField.label: StringResource
+    get() = when (this) {
+        SongInfoField.ALBUM -> Res.string.song_info_album
+        SongInfoField.RELEASE_DATE -> Res.string.song_info_release_date
+        SongInfoField.GENRE -> Res.string.song_info_genre
+        SongInfoField.FILE -> Res.string.song_info_file
+        SongInfoField.VIEWS -> Res.string.song_info_views
+        SongInfoField.LIKES -> Res.string.song_info_likes
+        SongInfoField.COMMENTS -> Res.string.song_info_comments
+    }

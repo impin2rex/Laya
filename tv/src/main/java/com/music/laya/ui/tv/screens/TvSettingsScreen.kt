@@ -8,6 +8,8 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.activity.compose.BackHandler
 import androidx.compose.ui.res.stringResource
 import com.music.laya.R
@@ -115,6 +117,7 @@ fun TvSettingsScreen(
     val preferMusicOnly by AppSettings.preferMusicOnly.collectAsState()
     val hideAiSongs by AppSettings.hideAiSongs.collectAsState()
     val skipSilence by AppSettings.skipSilence.collectAsState()
+    val youtubePremiumAudio by AppSettings.youtubePremiumAudio.collectAsState()
     val eqEnabled by AppSettings.equalizerEnabled.collectAsState()
     val reverbEnabled by AppSettings.reverbEnabled.collectAsState()
     val spatial by TvSettings.spatialAudioEnabled.collectAsState()
@@ -160,11 +163,20 @@ fun TvSettingsScreen(
     val listState = rememberLazyListState()
     val listFocus = remember { FocusRequester() }
     var pageOpened by remember { mutableStateOf(false) }
+    // The front list's place, kept while a category is open so Back returns to it (#106).
+    var frontIndex by rememberSaveable { mutableIntStateOf(0) }
+    var frontOffset by rememberSaveable { mutableIntStateOf(0) }
     LaunchedEffect(page) {
-        if (!pageOpened) { pageOpened = true; return@LaunchedEffect }
-        listState.scrollToItem(0)
-        withFrameNanos { }
-        runCatching { listFocus.requestFocus() }
+        if (pageOpened) {
+            if (page == null) listState.scrollToItem(frontIndex, frontOffset) else listState.scrollToItem(0)
+            withFrameNanos { }
+            runCatching { listFocus.requestFocus() }
+        }
+        pageOpened = true
+        if (page == null) {
+            snapshotFlow { listState.firstVisibleItemIndex to listState.firstVisibleItemScrollOffset }
+                .collect { (index, offset) -> frontIndex = index; frontOffset = offset }
+        }
     }
     BackHandler(enabled = page != null && sheet == null) { page = null }
     val update by AppUpdateChecker.available.collectAsState()
@@ -334,6 +346,14 @@ fun TvSettingsScreen(
                     value = onOff(skipSilence),
                     onFocused = { blurb = context.getString(R.string.tv_blurb_skip_silence) },
                     onClick = { AppSettings.setSkipSilence(!skipSilence) },
+                )
+            }
+            item {
+                TvListRow(
+                    title = stringResource(R.string.tv_youtube_premium_audio),
+                    value = onOff(youtubePremiumAudio),
+                    onFocused = { blurb = context.getString(R.string.tv_blurb_youtube_premium_audio) },
+                    onClick = { AppSettings.setYoutubePremiumAudio(!youtubePremiumAudio) },
                 )
             }
 

@@ -60,7 +60,12 @@ class ZarzException(message: String) : Exception(message)
  * for a session id and secret. Every call after that is HMAC-signed with a key that rolls every
  * [WINDOW_SECONDS]. The broker scopes a session to [appVersion], so each provider holds its own.
  */
-class ZarzSession(val appVersion: String, private val userAgent: () -> String) {
+class ZarzSession(
+    val appVersion: String,
+    /** The broker; tests point it at a local stand-in so an expired session's bootstrap never leaves the machine. */
+    var base: String = BASE,
+    private val userAgent: () -> String,
+) {
 
     @Serializable
     private data class Record(
@@ -70,7 +75,8 @@ class ZarzSession(val appVersion: String, private val userAgent: () -> String) {
         @SerialName("expires_at") val expiresAt: String = "",
     ) {
         fun expiry(): Instant? = expiresAt.takeIf { it.isNotBlank() }?.let { runCatching { Instant.parse(it) }.getOrNull() }
-        fun usable(now: Instant) = sessionId.isNotBlank() && sessionSecret.isNotBlank() && (expiry()?.let { now < it } ?: true)
+        fun usable(now: Instant) = held() && (expiry()?.let { now < it } ?: true)
+        fun held() = sessionId.isNotBlank() && sessionSecret.isNotBlank()
         fun cleared() = copy(sessionId = "", sessionSecret = "", expiresAt = "")
     }
 
@@ -79,12 +85,14 @@ class ZarzSession(val appVersion: String, private val userAgent: () -> String) {
     private var record: Record = LosslessStore.read(key)
         ?.let { runCatching { json.decodeFromString(Record.serializer(), it) }.getOrNull() }
         ?: Record()
-    private val _verified = MutableStateFlow(record.usable(Clock.System.now()))
+    // Held, not usable: a session that ran out while the app was closed is asked to be granted again (as Mornye
+    // does) by the first [renewOrCheck] or request, and only reported lost when the broker wants its captcha.
+    private val _verified = MutableStateFlow(record.held())
 
     /** Whether a usable session is held, for the sources screens. */
     val verified: StateFlow<Boolean> get() = _verified
 
-    private val _expiresAt = MutableStateFlow(record.expiry()?.takeIf { _verified.value }?.toEpochMilliseconds())
+    private val _expiresAt = MutableStateFlow(record.expiry()?.takeIf { record.usable(Clock.System.now()) }?.toEpochMilliseconds())
     /**
      * When the session held ends, as the broker stated it (epoch ms), or null when none is held or it states no end.
      * Moves later when the session is renewed, which happens by itself during its last hour of use.
@@ -109,7 +117,8 @@ class ZarzSession(val appVersion: String, private val userAgent: () -> String) {
      * makes one, and the sources screen would go on saying "Verified" for a session that no longer works.
      */
     fun check() {
-        if (!record.usable(Clock.System.now())) lose(record)
+        val now = Clock.System.now()
+        if (!record.usable(now)) lose(record, "past its end (${record.expiresAt}, clock $now)")
     }
 
     /**
@@ -118,7 +127,20 @@ class ZarzSession(val appVersion: String, private val userAgent: () -> String) {
      */
     suspend fun renewOrCheck() {
         refresh(onlyIfDue = true)
+        regrantIfPastEnd()
         check()
+    }
+
+    /**
+     * A session past its end gets one bootstrap before it counts as lost, as in Mornye: the broker often grants this
+     * install a new session outright, with no captcha. A failed or challenged bootstrap leaves it for [check].
+     */
+    private suspend fun regrantIfPastEnd(): Boolean {
+        val held = record
+        if (!held.held() || held.usable(Clock.System.now())) return false
+        val again = runCatching { regranted(held) }.getOrDefault(false) && record.usable(Clock.System.now())
+        if (again) TrackLog.d(TAG, "$appVersion: session ran out; granted again without a captcha until ${record.expiresAt}")
+        return again
     }
 
     /**
@@ -131,9 +153,10 @@ class ZarzSession(val appVersion: String, private val userAgent: () -> String) {
         return if (renewed) _expiresAt.value else null
     }
 
-    /** Drops [stale] (if still the one held) and reports it lost. */
-    private fun lose(stale: Record) {
+    /** Drops [stale] (if still the one held) and reports it lost; [why] goes to the track log. */
+    private fun lose(stale: Record, why: String) {
         if (record != stale || stale.sessionId.isBlank()) return
+        TrackLog.w(TAG, "$appVersion: verification lost: $why")
         save(stale.cleared())
         _expired.value = true
         _lost.tryEmit(Unit)
@@ -144,9 +167,9 @@ class ZarzSession(val appVersion: String, private val userAgent: () -> String) {
         record = LosslessStore.read(key)
             ?.let { runCatching { json.decodeFromString(Record.serializer(), it) }.getOrNull() }
             ?: record
-        _verified.value = record.usable(Clock.System.now())
-        _expiresAt.value = record.expiry()?.takeIf { _verified.value }?.toEpochMilliseconds()
-        if (!_verified.value) lose(record)
+        // Past its end is not lost yet: see [_verified]. The expiry watcher's first pass asks again or reports it.
+        _verified.value = record.held()
+        _expiresAt.value = record.expiry()?.takeIf { record.usable(Clock.System.now()) }?.toEpochMilliseconds()
     }
 
     private fun save(next: Record) {
@@ -174,19 +197,8 @@ class ZarzSession(val appVersion: String, private val userAgent: () -> String) {
      * accepts where an embedded old WebKit does not.
      */
     suspend fun verificationUrl(callback: String = CALLBACK): String = mutex.withLock {
-        val response = send(
-            "GET",
-            "$BASE/bootstrap?app_version=${appVersion.encodeURLParameter()}&install_id=${record.installId}",
-            null,
-            emptyMap(),
-        )
-        if (response.code !in 200..299) throw ZarzException("Verification service returned HTTP ${response.code}")
-        val body = parse(response)
-        val session = body.str("session_id")
-        if (session.isNotBlank() && body.str("session_secret").isNotBlank()) {
-            save(record.copy(sessionId = session, sessionSecret = body.str("session_secret"), expiresAt = body.str("expires_at")))
-            return ""
-        }
+        val body = bootstrap()
+        if (granted(body)) return ""
         val url = body.str("auth_url").ifBlank { body.str("challenge_url") }.ifBlank {
             body.str("challenge_id").takeIf { it.isNotBlank() }?.let {
                 "$BASE/challenge?id=${it.encodeURLParameter()}&cb=${"$CALLBACK?cb_version=v2grant".encodeURLParameter()}"
@@ -199,6 +211,36 @@ class ZarzSession(val appVersion: String, private val userAgent: () -> String) {
         builder.buildString()
     }
 
+    /** Asks [base] for a session for this install: one outright, or a challenge (see [verificationUrl]). */
+    private suspend fun bootstrap(): JsonObject {
+        val response = send(
+            "GET",
+            "$base/bootstrap?app_version=${appVersion.encodeURLParameter()}&install_id=${record.installId}",
+            null,
+            emptyMap(),
+        )
+        if (response.code !in 200..299) throw ZarzException("Verification service returned HTTP ${response.code}")
+        return parse(response)
+    }
+
+    /** Keeps the session a bootstrap [body] granted outright; false when it holds a challenge instead. */
+    private fun granted(body: JsonObject): Boolean {
+        val session = body.str("session_id")
+        if (session.isBlank() || body.str("session_secret").isBlank()) return false
+        save(record.copy(sessionId = session, sessionSecret = body.str("session_secret"), expiresAt = body.str("expires_at")))
+        return true
+    }
+
+    /**
+     * After a VERIFY_REQUIRED: whether the broker hands this install a session again without its captcha. The
+     * session refused is still alive (renewals and tickets go through), so it is not dropped while the broker will
+     * grant another. A failed bootstrap throws, which fails this request and keeps the session.
+     */
+    private suspend fun regranted(stale: Record): Boolean = mutex.withLock {
+        if (record != stale) return@withLock true
+        granted(bootstrap())
+    }
+
     /** Trades the grant from the captcha callback for a session. */
     suspend fun completeGrant(grant: String) = mutex.withLock {
         val body = buildJsonObject {
@@ -207,7 +249,7 @@ class ZarzSession(val appVersion: String, private val userAgent: () -> String) {
             put("app_version", appVersion)
             put("platform", PLATFORM)
         }.toString()
-        val response = send("POST", "$BASE/session/exchange", body, mapOf("Content-Type" to "application/json"))
+        val response = send("POST", "$base/session/exchange", body, mapOf("Content-Type" to "application/json"))
         if (response.code !in 200..299) throw ZarzException("Verification was not accepted (HTTP ${response.code})")
         val fields = parse(response)
         if (fields.str("session_id").isBlank() || fields.str("session_secret").isBlank()) {
@@ -220,20 +262,27 @@ class ZarzSession(val appVersion: String, private val userAgent: () -> String) {
     /**
      * A signed POST to [path] under [BASE]. Throws [VerificationRequired] when the broker wants
      * the captcha again — the session is dropped then, so the sources screen shows "Verify".
+     * [headers] are asked for again on each attempt: a ticket is spent by the first one.
      */
-    suspend fun post(path: String, body: JsonObject, headers: Map<String, String> = emptyMap()): JsonObject =
+    suspend fun post(path: String, body: JsonObject, headers: suspend () -> Map<String, String> = { emptyMap() }): JsonObject =
         call("POST", path, body.toString(), headers)
 
     /** A signed GET; [path] may carry a query, which (as in Mornye) is not part of the signature. */
-    suspend fun get(path: String): JsonObject = call("GET", path, null, emptyMap())
+    suspend fun get(path: String): JsonObject = call("GET", path, null) { emptyMap() }
 
-    private suspend fun call(method: String, path: String, text: String?, headers: Map<String, String>): JsonObject {
+    private suspend fun call(method: String, path: String, text: String?, headers: suspend () -> Map<String, String>): JsonObject {
         refresh(onlyIfDue = true)
         var providerRetries = 0
+        var renewed = false
+        var bootstrapped = false
         while (true) {
             val current = record
             if (!current.usable(Clock.System.now())) {
-                mutex.withLock { lose(current) }
+                if (!bootstrapped) {
+                    bootstrapped = true
+                    if (regrantIfPastEnd()) continue
+                }
+                mutex.withLock { lose(current, "past its end (${current.expiresAt}, clock ${Clock.System.now()})") }
                 throw VerificationRequired()
             }
             val signed = signedHeaders(
@@ -241,7 +290,7 @@ class ZarzSession(val appVersion: String, private val userAgent: () -> String) {
                 Clock.System.now().toEpochMilliseconds(), randomHex(12),
             )
             val json = if (text != null) mapOf("Content-Type" to "application/json") else emptyMap()
-            val response = send(method, BASE + path, text, signed + json + headers)
+            val response = send(method, base + path, text, signed + json + headers())
             val error = runCatching { parse(response) }.getOrNull()
             val code = error?.str("code")?.uppercase().orEmpty()
             val origin = error?.str("origin")?.lowercase().orEmpty()
@@ -252,7 +301,31 @@ class ZarzSession(val appVersion: String, private val userAgent: () -> String) {
                     delay(PROVIDER_RETRY_MS)
                 }
                 (response.code == 401 && code == "SESSION_INVALID") || (response.code == 428 && code == "VERIFY_REQUIRED") -> {
-                    mutex.withLock { lose(current) }
+                    val why = "HTTP ${response.code} $code for ${path.substringBefore('?')}" +
+                        (error?.str("error")?.takeIf { it.isNotBlank() }?.let { ": $it" }.orEmpty())
+                    // One refusal used to end the session for good, before its stated end: a request signed with the
+                    // secret a renewal had just replaced, or one that crossed a signing window in flight, was enough.
+                    // Signed again with what is held now, it is lost only if refused a second time. A 401 is a stale
+                    // secret, so renew first. A 428 is the broker wanting its check again while the session itself
+                    // still renews (seen 2026-12-17, Tidal and Qobuz in the same second): renewing doesn't answer
+                    // that, a fresh bootstrap may, and only when it hands back a captcha is the session lost.
+                    // Then, as Mornye does for both refusals, a bootstrap: the broker often grants this install a
+                    // new session outright.
+                    if (record != current) continue
+                    if (response.code == 401 && !renewed) {
+                        renewed = true
+                        TrackLog.w(TAG, "$appVersion: $why; renewing and asking again")
+                        refresh(onlyIfDue = false)
+                        continue
+                    }
+                    if (!bootstrapped) {
+                        bootstrapped = true
+                        if (regranted(current)) {
+                            TrackLog.w(TAG, "$appVersion: $why; granted again without a captcha, asking again")
+                            continue
+                        }
+                    }
+                    mutex.withLock { lose(current, why) }
                     throw VerificationRequired()
                 }
                 else -> throw ZarzException(
@@ -270,7 +343,7 @@ class ZarzSession(val appVersion: String, private val userAgent: () -> String) {
         val text = buildJsonObject { put("install_id", record.installId) }.toString()
         runCatching {
             val signed = signedHeaders(record, "POST", "/v2/session/refresh", text, now.toEpochMilliseconds(), randomHex(12))
-            val response = send("POST", "$BASE/session/refresh", text, signed + ("Content-Type" to "application/json"))
+            val response = send("POST", "$base/session/refresh", text, signed + ("Content-Type" to "application/json"))
             if (response.code in 200..299) {
                 val fields = parse(response)
                 save(

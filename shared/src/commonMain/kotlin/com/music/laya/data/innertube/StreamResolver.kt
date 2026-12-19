@@ -293,11 +293,12 @@ object StreamResolver {
         uploaded: Boolean = false,
         escalateToUpload: Boolean = true,
         playRefusedUpload: Boolean = false,
+        premium: Boolean = false,
     ): Stream? {
         val skip = mutableSetOf<String>()
         repeat(INNERTUBEX_ATTEMPTS) { attempt ->
             val found = try {
-                InnerTubeXResolver.extract(videoId, maxKbps, skip, requireM4a, uploaded)
+                InnerTubeXResolver.extract(videoId, maxKbps, skip, requireM4a, uploaded, premium)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -306,14 +307,14 @@ object StreamResolver {
             } ?: return null
             val verdict = timed("$videoId InnerTubeX ${found.profileId} probe") { probe(found.url) }
             if (verdict == Probe.OK) {
-                TrackLog.d(TAG, "resolved $videoId via InnerTubeX ${found.profileId} @ ${found.kbps}kbps")
-                return Stream(found.url, found.kbps, found.mimeType, found.loudnessDb)
+                TrackLog.d(TAG, "resolved $videoId via InnerTubeX ${found.profileId} @ ${found.kbps}kbps itag ${found.itag}")
+                return Stream(found.url, found.kbps, found.mimeType, found.loudnessDb, found.itag)
             }
             TrackLog.w(TAG, "InnerTubeX ${found.profileId} minted an unusable URL for $videoId: $verdict")
 
             if (playRefusedUpload && uploaded && verdict == Probe.REFUSED) {
                 TrackLog.w(TAG, "playing $videoId's upload stream despite the probe: it is the only copy")
-                return Stream(found.url, found.kbps, found.mimeType, found.loudnessDb)
+                return Stream(found.url, found.kbps, found.mimeType, found.loudnessDb, found.itag)
             }
             skip += found.profileId
 
@@ -348,7 +349,7 @@ object StreamResolver {
         }
         TrackLog.d(TAG, "resolved $videoId as an upload via InnerTubeX ${found.profileId} @ ${found.kbps}kbps")
         UploadedTracks.mark(videoId)
-        return Stream(found.url, found.kbps, found.mimeType, found.loudnessDb)
+        return Stream(found.url, found.kbps, found.mimeType, found.loudnessDb, found.itag)
     }
 
     /**
@@ -373,6 +374,20 @@ object StreamResolver {
         return innerTubeXStream(videoId, maxKbps, requireM4a)
     }
 
+    /**
+     * [videoId]'s YouTube Premium audio, for a player whose ordinary stream has
+     * to be AAC: iOS, whose AVPlayer can't open the WebM Premium's Opus comes in
+     * (see [WebmOpus]). Null unless Premium audio is on and the account gets a
+     * Premium format for it.
+     * Not kept in [recent]; the caller keeps what it makes of it.
+     */
+    suspend fun premiumStream(videoId: String): Stream? {
+        if (!YouTubePremium.on) return null
+        StreamPlatform.init()
+        return withContext(TrackLog.about(videoId)) { innerTubeXStream(videoId, escalateToUpload = false, premium = true) }
+            ?.takeIf { YouTubePremium.isPremiumFormat(it.itag) }
+    }
+
     /** The headers a media fetch for [url] must carry to match whoever minted it. */
     fun mediaHeadersFor(url: String): Map<String, String> =
         InnerTubeXResolver.headersFor(url) ?: PlayerClient.forStreamUrl(url).mediaHeaders()
@@ -390,7 +405,7 @@ object StreamResolver {
      * be. Playback only ever needs the URL; a download needs the rest of it to
      * name the file and declare its type.
      */
-    class Stream(val url: String, val kbps: Int, val mimeType: String, val loudnessDb: Double? = null) {
+    class Stream(val url: String, val kbps: Int, val mimeType: String, val loudnessDb: Double? = null, val itag: Int = 0) {
 
         /**
          * The container these bytes are actually in, which is not always what

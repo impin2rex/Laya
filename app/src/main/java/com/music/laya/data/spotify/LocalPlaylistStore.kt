@@ -19,6 +19,7 @@ data class LocalPlaylist(
 object LocalPlaylistStore {
     private const val PREF_NAME = "laya_local_playlists"
     private const val KEY_PLAYLISTS = "playlists_json"
+    private val YOUTUBE_ID = Regex("[A-Za-z0-9_-]{11}")
 
     private lateinit var prefs: SharedPreferences
 
@@ -54,6 +55,11 @@ object LocalPlaylistStore {
                         albumId = sObj.optString("albumId").takeIf { it.isNotBlank() && it != "null" },
                         albumName = sObj.optString("albumName").takeIf { it.isNotBlank() && it != "null" },
                         isVideo = sObj.optBoolean("isVideo", false),
+                        // A track off this device's own storage plays from here and nowhere else.
+                        localUri = sObj.optString("localUri").takeIf { it.isNotBlank() && it != "null" },
+                        localPath = sObj.optString("localPath").takeIf { it.isNotBlank() && it != "null" },
+                        downloadFormat = sObj.optString("downloadFormat").takeIf { it.isNotBlank() && it != "null" },
+                        trackNumber = sObj.optInt("trackNumber", 0).takeIf { it > 0 },
                     )
                     songs.add(song)
                 }
@@ -70,6 +76,27 @@ object LocalPlaylistStore {
         _playlists.value = updated
         persist(updated)
         return playlist
+    }
+
+    /** Appends [songs] not already in playlist [id]; returns how many went in, or null for no such playlist. */
+    fun addSongs(id: String, songs: List<Song>): Int? {
+        val playlist = getPlaylist(id) ?: return null
+        val known = playlist.songs.mapTo(HashSet()) { it.videoId }
+        val missing = songs.distinctBy { it.videoId }.filterNot { it.videoId in known }
+        if (missing.isEmpty()) return 0
+        val updated = _playlists.value.map { if (it.id == playlist.id) it.copy(songs = it.songs + missing) else it }
+        _playlists.value = updated
+        persist(updated)
+        return missing.size
+    }
+
+    fun removeSong(id: String, videoId: String) {
+        val playlist = getPlaylist(id) ?: return
+        val updated = _playlists.value.map { p ->
+            if (p.id == playlist.id) p.copy(songs = p.songs.filterNot { it.videoId == videoId }) else p
+        }
+        _playlists.value = updated
+        persist(updated)
     }
 
     fun deletePlaylist(id: String) {
@@ -114,6 +141,14 @@ object LocalPlaylistStore {
                     sObj.put("albumId", song.albumId)
                     sObj.put("albumName", song.albumName)
                     sObj.put("isVideo", song.isVideo)
+                    // Only a device file's own location: a YouTube track (downloaded or not) is found by
+                    // its id at play time, so a deleted download leaves no dead path behind here.
+                    if (!YOUTUBE_ID.matches(song.videoId)) {
+                        sObj.put("localUri", song.localUri)
+                        sObj.put("localPath", song.localPath)
+                        sObj.put("downloadFormat", song.downloadFormat)
+                        song.trackNumber?.let { sObj.put("trackNumber", it) }
+                    }
                     songsArray.put(sObj)
                 }
                 pObj.put("songs", songsArray)

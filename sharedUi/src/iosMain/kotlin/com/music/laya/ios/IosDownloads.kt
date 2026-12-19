@@ -7,9 +7,12 @@ import com.music.laya.data.model.artworkAt
 import com.music.laya.data.YtMusicRepository
 import com.music.laya.data.innertube.PlayerClient
 import com.music.laya.data.innertube.StreamResolver
+import com.music.laya.data.innertube.WebmOpus
+import com.music.laya.data.innertube.YouTubePremium
 import com.music.laya.data.model.DetailPage
 import com.music.laya.data.model.Song
 import com.music.laya.data.model.UiState
+import com.music.laya.data.downloadFileName
 import com.music.laya.data.settings.AppSettings
 import com.music.laya.data.settings.DownloadQuality
 import com.music.laya.data.sources.SourceResolver
@@ -26,6 +29,8 @@ import io.ktor.client.statement.bodyAsChannel
 import io.ktor.http.Url
 import io.ktor.http.contentLength
 import io.ktor.utils.io.readAvailable
+import com.music.laya.data.lyrics.SavedLyrics
+import com.music.laya.download.FileTags
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -74,6 +79,7 @@ import okio.buffer
 import okio.use
 import platform.Foundation.NSApplicationSupportDirectory
 import platform.Foundation.NSDate
+import platform.Foundation.NSDocumentDirectory
 import platform.Foundation.NSSearchPathForDirectoriesInDomains
 import platform.Foundation.NSURL
 import platform.Foundation.NSURLIsExcludedFromBackupKey
@@ -108,6 +114,9 @@ internal const val DOWNLOADS_BROWSE_ID = "local:downloads"
  * Song downloads, the iOS twin of Android's `Downloads`: same quality setting, same source-first
  * route (an addon's bit-exact file when the setting keeps lossless, else YouTube's AAC), saved in
  * Application Support/Downloads (excluded from backup) with an index and the artwork beside it.
+ * Under "Export compatible downloads", as on Android, a new song is saved instead as
+ * "Artist - Title.ext" in Documents, which the Files app shows under On My iPhone > Laya
+ * (UIFileSharingEnabled); its index entry and artwork stay here. Saved songs stay where they are.
  * [IosPlayer] prefers [fileUrl] over any network stream.
  *
  * ponytail: runs in the app's own process, so a transfer survives a short backgrounding (a track is
@@ -124,6 +133,8 @@ internal object IosDownloads {
         val artwork: String? = null, val thumb: String? = null, val duration: String? = null,
         val album: String? = null, val albumId: String? = null, val artistId: String? = null,
         val explicit: Boolean? = null, val video: Boolean = false, val badge: String? = null, val added: Double = 0.0,
+        /** Saved into [docs], for the Files app, rather than [dir]. */
+        val exported: Boolean = false,
     )
 
     private class Route(
@@ -158,6 +169,27 @@ internal object IosDownloads {
     }
     private val indexFile get() = dir / "index.json"
 
+    /** Exported songs: the app's Documents, the folder the Files app shows. */
+    private val docs: Path by lazy {
+        (NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, true).first() as String).toPath()
+            .also { fs.createDirectories(it) }
+    }
+
+    /**
+     * [name] in [docs], or "Name (1).ext" and up when another song has it, as Android's media store
+     * numbers a clash. [mine] is the file this song already has there, which it may write over.
+     */
+    private fun freeExportName(name: String, mine: String?): String {
+        val stem = name.substringBeforeLast('.')
+        val ext = name.substringAfterLast('.')
+        return generateSequence(0) { it + 1 }
+            .map { n -> if (n == 0) name else "$stem ($n).$ext" }
+            .first { it == mine || !fs.exists(docs / it) }
+    }
+
+    /** A file URL the player's URL(string:) reads back: an exported name's spaces and the like percent-encoded. */
+    private fun urlOf(path: Path): String = NSURL.fileURLWithPath(path.toString()).absoluteString ?: "file://$path"
+
     private val _active = MutableStateFlow<Map<String, IosDownloadState>>(emptyMap())
     val active: StateFlow<Map<String, IosDownloadState>> = _active.asStateFlow()
 
@@ -181,15 +213,18 @@ internal object IosDownloads {
 
     // ---- Reading ------------------------------------------------------------
 
-    private fun fileOf(e: Entry) = dir / e.file
+    private fun fileOf(e: Entry) = (if (e.exported) docs else dir) / e.file
 
     private fun onDisk(e: Entry) = fs.metadataOrNull(fileOf(e))?.size?.let { it > 0 } == true
+
+    /** Names of the songs exported into Documents, which [IosLocalMusic] leaves out of Local Music. */
+    fun exportedFiles(): Set<String> = saved.value.values.filter { it.exported }.mapTo(HashSet()) { it.file }
 
     /** file:// URL of the saved copy of [videoId], or null (and the stale record dropped) when it is gone. */
     fun fileUrl(videoId: String): String? {
         val e = saved.value[videoId] ?: return null
         if (!onDisk(e)) { writeIndex(saved.value - videoId); return null }
-        return "file://${fileOf(e)}"
+        return urlOf(fileOf(e))
     }
 
     private fun localSong(e: Entry) = Song(
@@ -197,7 +232,7 @@ internal object IosDownloads {
         thumbnailUrl = e.artwork?.takeIf { fs.exists(dir / it) }?.let { "file://${dir / it}" } ?: e.thumb,
         durationText = e.duration, artistId = e.artistId, albumId = e.albumId, albumName = e.album,
         isExplicit = e.explicit, isVideo = e.video,
-        localUri = "file://${fileOf(e)}", localPath = fileOf(e).toString(), downloadFormat = e.badge,
+        localUri = urlOf(fileOf(e)), localPath = fileOf(e).toString(), downloadFormat = e.badge,
     )
 
     /** The Downloads page, newest first. */
@@ -232,7 +267,7 @@ internal object IosDownloads {
      * reads YouTube's fragmented MP4 as about twice the track (GitHub #77). AVFoundation only for what
      * AudioToolbox can't open, a Dolby Atmos .m4a say, which it reads correctly.
      */
-    private fun fileDuration(path: Path): String? =
+    internal fun fileDuration(path: Path): String? =
         format(audioToolboxSeconds(path)) ?: format(avFoundationSeconds(path))
 
     private fun avFoundationSeconds(path: Path): Double =
@@ -317,10 +352,18 @@ internal object IosDownloads {
 
     fun dismissFailure(videoId: String) { if (_active.value[videoId] is IosDownloadState.Failed) clear(videoId) }
 
+    /** Writes [lines] into [videoId]'s saved file in place of its lyrics, keeping its cover. Never the playing song's. */
+    suspend fun rewriteLyrics(videoId: String, lines: List<com.music.laya.data.lyrics.LyricLine>) {
+        val e = saved.value[videoId]?.takeIf(::onDisk) ?: return
+        val text = SavedLyrics.tagText(lines) ?: return
+        withContext(ioDispatcher) { FileTags.write(fileOf(e), e.title, e.artist, e.album, text.first, text.second, cover = null) }
+    }
+
     fun delete(videoId: String) {
         val e = saved.value[videoId] ?: return
         writeIndex(saved.value - videoId)
         fs.delete(fileOf(e), mustExist = false)
+        SavedLyrics.delete(videoId)
         e.artwork?.let { fs.delete(dir / it, mustExist = false) }
     }
 
@@ -345,8 +388,18 @@ internal object IosDownloads {
         val savedId = track.videoId
         val route = routeFor(track, quality)
         val name = savedId.map { if (it.isLetterOrDigit() || it == '-' || it == '_') it else '_' }.joinToString("") + "-" + savedId.hashCode().toUInt().toString(16)
-        val target = dir / "$name.${route.ext}"
+        // Pinned for this file, as the quality is. Saved again, its earlier file goes once this one is in.
+        val exported = AppSettings.exportDownloads.value
+        val earlier = saved.value[savedId]?.let(::fileOf)
+        val target = if (exported) {
+            docs / freeExportName(downloadFileName(track, route.ext), earlier?.takeIf { it.parent == docs }?.name)
+        } else {
+            dir / "$name.${route.ext}"
+        }
         val tmp = dir / "$name.part"
+        // Started with the transfer, as Android's, so the lookup overlaps the bytes moving.
+        val words = scope.async { runCatching { SavedLyrics.fetchAndSave(track, askedAs = id) }.getOrNull() }
+        val artwork: Path?
         try {
             var shown = -1
             fs.sink(tmp).buffer().use { sink ->
@@ -356,18 +409,30 @@ internal object IosDownloads {
                 }
             }
             check(fs.metadataOrNull(tmp)?.size?.let { it > 0 } == true) { "Nothing was downloaded" }
+            artwork = track.thumbnailUrl?.takeIf { it.startsWith("http") }?.let { saveArtwork(it, dir / "$name.jpg") }
+            // Tagged before it is published, as Android's: title, artist, album, cover and lyrics in the file, so
+            // the Files app and other players see them too. A container with no tagger is saved as it came.
+            val lyrics = words.await()?.let(SavedLyrics::tagText)
+            FileTags.write(
+                tmp, track.title, track.artist, track.albumName ?: song.albumName, lyrics?.first, lyrics?.second,
+                artwork?.let { runCatching { fs.read(it) { readByteArray() } }.getOrNull() },
+            )
             fs.atomicMove(tmp, target)
+            if (exported) NSURL.fileURLWithPath(target.toString()).setResourceValue(true, NSURLIsExcludedFromBackupKey, null)
+            earlier?.takeIf { it != target }?.let { fs.delete(it, mustExist = false) }
+        } catch (e: Throwable) {
+            words.cancel()
+            throw e
         } finally {
             fs.delete(tmp, mustExist = false)
         }
-        val artwork = track.thumbnailUrl?.takeIf { it.startsWith("http") }?.let { saveArtwork(it, dir / "$name.jpg") }
         // The track's own, then the stream's stated length; reading the file is the last resort.
         val duration = track.durationText ?: route.seconds?.let(::format) ?: fileDuration(target)
         writeIndex(
             saved.value + (savedId to Entry(
                 savedId, track.title, track.artist, target.name, artwork?.name, track.thumbnailUrl, duration,
                 track.albumName ?: song.albumName, track.albumId ?: song.albumId, track.artistId ?: song.artistId,
-                track.isExplicit, track.isVideo, route.badge, NSDate().timeIntervalSince1970,
+                track.isExplicit, track.isVideo, route.badge, NSDate().timeIntervalSince1970, exported,
             )),
         )
         TrackLog.d("Laya", "downloaded $id as $savedId, ${target.name} (${route.badge ?: route.ext})", about = id)
@@ -400,7 +465,17 @@ internal object IosDownloads {
             }
         }
         val ytId = youtubeSeedFor(song) ?: error(getString(Res.string.download_no_youtube_match))
-        // m4a only: AVPlayer can't play the WebM/Opus rungs.
+        // A Premium account keeps Premium's audio: its Opus rewrapped whole as MP4 (WebmOpus), or its AAC 256 as it is.
+        if (quality.maxKbps > 64 && YouTubePremium.on) StreamResolver.premiumStream(ytId)?.let { premium ->
+            val opus = premium.mimeType.startsWith("audio/webm")
+            return Route("m4a", "${if (opus) "Opus" else "AAC"} · ${premium.kbps} kbps") { sink, progress ->
+                if (!opus) return@Route fetchRanged(premium.url, sink, progress)
+                val webm = okio.Buffer()
+                fetchRanged(premium.url, webm, progress)
+                sink.write(WebmOpus.toMp4(webm.readByteArray()))
+            }
+        }
+        // Otherwise m4a only: AVPlayer can't play the WebM/Opus rungs.
         val stream = StreamResolver.resolveForDownload(ytId, quality.maxKbps, requireM4a = true)
         val stated = Regex("[?&]dur=([0-9.]+)").find(stream.url)?.groupValues?.get(1)?.toDoubleOrNull()
         return Route("m4a", if (stream.kbps > 0) "AAC · ${stream.kbps} kbps" else null, stated) { sink, progress -> fetchRanged(stream.url, sink, progress) }

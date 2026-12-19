@@ -1350,6 +1350,8 @@
     <string name="song_info_views">播放 / 观看次数</string>
     <string name="song_info_likes">点赞数</string>
     <string name="song_info_comments">评论数</string>
+    <string name="song_info_genre">流派</string>
+    <string name="song_info_file">文件</string>
     <string name="song_info_unavailable">暂无信息</string>
     <string name="song_info_error">部分信息无法加载。</string>
     <string name="song_info_retry">重试</string>
@@ -1389,7 +1391,7 @@
     <string name="lossless_verified_toast">%1$s 已验证</string>
     <string name="lossless_verify_failed">验证失败</string>
     <string name="lossless_verify_unreachable">无法连接验证服务</string>
-    <string name="lossless_verify_expired_notice">%1$s 验证已过期。请在“来源”中重新开启以继续无损播放。</string>
+    <string name="lossless_verify_expired_notice">%1$s 需要重新验证。请在“来源”中重新开启以继续无损播放。</string>
     <string name="lossless_verify_expired">验证已过期 · 请重新开启</string>
     <string name="lossless_verified_until">已验证 · 有效期至 %1$s</string>
     <string name="best_part_description">跳到精彩片段</string>

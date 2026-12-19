@@ -643,6 +643,21 @@ object Downloads {
 
     private val recordLock = Any()
 
+    /**
+     * Writes [lines] into [videoId]'s downloaded file in place of the lyrics it was saved with: a provider picked
+     * in the player for it. Only this app's own downloads — a Local Music file's tags are the user's, not ours to
+     * rewrite. Called through [com.music.laya.data.lyrics.SavedLyrics.flush], never for the playing song.
+     */
+    internal suspend fun rewriteLyrics(context: Context, videoId: String, lines: List<com.music.laya.data.lyrics.LyricLine>) {
+        val meta = _savedMetadata.value[videoId] ?: return
+        val text = com.music.laya.data.lyrics.SavedLyrics.tagText(lines) ?: return
+        val track = Song(videoId = meta.videoId, title = meta.title, artist = meta.artist, thumbnailUrl = null, albumName = meta.albumName)
+        withContext(Dispatchers.IO) {
+            MediaTagger.rewriteLyrics(context, meta.uri.toUri(), track, LyricsTag.Embeddable(text.first, text.second))
+        }
+        Log.d(TAG, "rewrote lyrics in the download of $videoId")
+    }
+
     /** Returns all downloaded songs whose files still exist on disk. */
     suspend fun getDownloadedSongs(context: Context): List<Song> = withContext(Dispatchers.IO) {
         val metaMap = _savedMetadata.value
@@ -1020,7 +1035,7 @@ object Downloads {
                 // HLS has no tag container, but its private offline package has
                 // sidecars for exactly the same lyrics and full-resolution cover.
                 if (route.taggable && (route.offlineHls != null || MediaTagger.carriesTags(route.extension))) {
-                    lyrics = async { LyricsTag.forTrack(track) }
+                    lyrics = async { LyricsTag.forTrack(track, askedAs = song.videoId) }
                     artwork = async { MediaTagger.artworkFor(context, track) }
                 }
 

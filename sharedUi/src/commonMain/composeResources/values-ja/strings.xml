@@ -753,7 +753,7 @@
     <string name="lossless_verify_title">%1$sを確認</string>
     <string name="lossless_verify_failed">確認に失敗しました</string>
     <string name="lossless_verify_unreachable">確認サービスに接続できません</string>
-    <string name="lossless_verify_expired_notice">%1$sの確認の有効期限が切れました。ロスレスを続けるには、ソースで再度オンにしてください。</string>
+    <string name="lossless_verify_expired_notice">%1$sの再確認が必要です。ロスレスを続けるには、ソースで再度オンにしてください。</string>
     <string name="lossless_verify_expired">確認の有効期限切れ · もう一度オンにしてください</string>
     <string name="lossless_verified_until">確認済み · %1$sまで</string>
     <string name="add_to_queue">再生キューに追加</string>
@@ -853,6 +853,8 @@
     <string name="song_info_views">再生回数 / 視聴回数</string>
     <string name="song_info_likes">高評価</string>
     <string name="song_info_comments">コメント</string>
+    <string name="song_info_genre">ジャンル</string>
+    <string name="song_info_file">ファイル</string>
     <string name="after_this_song">この曲の後に</string>
     <string name="turn_off_timer">タイマーをオフにする</string>
     <string name="copy_log">ログをコピー</string>
@@ -926,7 +928,7 @@
     <string name="settings_section_app">アプリ</string>
     <string name="settings_section_about">概要</string>
     <string name="settings_category_general">一般</string>
-    <string name="settings_category_appearance_subtitle">テーマ、プレーヤー、アートワーク、歌詞</string>
+    <string name="settings_category_appearance_subtitle">テーマ、ナビゲーションバー、プレーヤー、アートワーク、歌詞</string>
     <string name="settings_category_home_subtitle">スピードダイヤル、ミックス、アーティスト</string>
     <string name="settings_category_playback_subtitle">音質、ソース、クロスフェード、イコライザ</string>
     <string name="settings_category_storage_subtitle">ダウンロード、ローカル音楽、キャッシュ</string>
@@ -985,6 +987,8 @@
     <string name="usb_allow_fixed_volume_subtitle">許可しない場合、そのような DAC は通常の出力で再生します</string>
     <string name="usb_allow_fixed_volume_confirm_title">フルスケールで再生しますか？</string>
     <string name="usb_allow_fixed_volume_confirm_message">Laya はこの種の DAC の音量を設定できないため、フルスケールで再生され、DAC 自体のつまみ（ある場合）でのみ音量を調節できます。感度の高いヘッドホンでは危険なほど大きな音になることがあります。</string>
+    <string name="usb_software_volume">音量調節のない DAC にアプリの音量を使用</string>
+    <string name="usb_software_volume_subtitle">ダイレクト USB を維持してサンプルをスケーリングします。ビットパーフェクトなのは最大音量時のみです</string>
     <string name="convert_for_limited_dac">低スペック DAC 向けに変換</string>
     <string name="convert_for_limited_dac_subtitle">DAC の上限を超えるトラックを、DAC の最高フォーマットに変換します。再生開始に時間がかかることがあり、元の音源に対してビットパーフェクトにはなりません。</string>
     <string name="bit_perfect_confirm_title">ビットパーフェクト出力をオンにしますか？</string>
@@ -1094,6 +1098,8 @@
     <string name="search_for_songs">曲を検索</string>
     <string name="preview">プレビュー</string>
     <string name="preview_subtitle">あなたの再生履歴から選んだプレビュー</string>
+    <string name="settings_nav_bar">ナビゲーションバー</string>
+    <string name="settings_nav_preview_subtitle">オフにするとプレビューは一切動作しません（取得も保存もしません）</string>
     <string name="preview_play_full">曲をすべて再生</string>
     <string name="preview_empty">プレビューできる曲はまだありません。何曲か再生してからまた来てください。</string>
     <string name="mute">ミュート</string>
@@ -1107,4 +1113,23 @@
     <string name="karaoke_model_first_use">初回利用のため、カラオケのモデル（%1$d MB）をダウンロードしています。準備ができるとカラオケが始まります。</string>
     <string name="open_supported_links">対応リンクを開く</string>
     <string name="open_supported_links_subtitle">YouTube Music と Spotify のリンクを Laya で開きます</string>
+    <string name="youtube_premium_audio">YouTube Premium オーディオ</string>
+    <string name="youtube_premium_audio_subtitle">YouTube Premium アカウント向け：256 kbps の音声をストリーミングします。無料アカウントではオフのままにしてください。オンにすると再生開始が遅くなります。</string>
+    <string name="local_music_subtitle">ファイル › このiPhone内 › Laya の曲</string>
+    <string name="local_music_empty">曲を追加するか、オーディオファイルを ファイル › このiPhone内 › Laya に入れてください</string>
+    <string name="import_music">音楽を読み込む</string>
+    <string name="import_music_subtitle">ファイルAppのオーディオファイル</string>
+    <string name="couldnt_import_music">これらのファイルを追加できませんでした</string>
+    <plurals name="imported_songs">
+        <item quantity="other">ローカルの音楽に%1$d曲を追加しました</item>
+    </plurals>
+    <string name="local_playlist_subtitle">%1$d曲 · このデバイス</string>
+    <string name="this_device">このデバイス</string>
+    <string name="already_in_playlist">すでに%1$sにあります</string>
+    <string name="saved_on_this_device">このデバイスに保存</string>
+    <string name="delete_local_playlist_question">このデバイスから「%1$s」を削除しますか？</string>
+    <string name="laya_folder_only">ファイル › このiPhone内 › Laya のみ</string>
+    <string name="folder_unavailable">このフォルダを開けなくなりました。もう一度選択してください。</string>
+    <string name="stop_using_folder">このフォルダの読み込みをやめる</string>
+    <string name="stop_using_folder_subtitle">ローカルの音楽はLaya自身のフォルダだけに戻ります</string>
 </resources>

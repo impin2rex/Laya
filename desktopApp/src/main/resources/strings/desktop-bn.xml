@@ -211,4 +211,6 @@
     <string name="d_model_downloading">ডাউনলোড হচ্ছে… %1$d%%</string>
     <string name="d_model_ready">ডাউনলোড হয়েছে · এই ডিভাইসে %1$d MB</string>
     <string name="d_model_failed">ডাউনলোড ব্যর্থ হয়েছে। সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।</string>
+    <string name="youtube_premium_audio">YouTube Premium অডিও</string>
+    <string name="youtube_premium_audio_subtitle">YouTube Premium অ্যাকাউন্টের জন্য: 256 kbps অডিও স্ট্রিম করুন। ফ্রি অ্যাকাউন্টে এটি বন্ধ রাখুন, নইলে গান শুরু হতে দেরি হবে।</string>
 </resources>

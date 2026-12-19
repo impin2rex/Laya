@@ -410,7 +410,8 @@ internal object DesktopSourceRegistry {
 
         val quick: DesktopStream? = select {
             lookup.onAwait { it }
-            // A YouTube leg that finished without a URL has not won anything.
+            // A YouTube leg that finished without a URL has not won anything; one that did starts the
+            // track, and a FLAC found later swaps in.
             fallback.onAwait { stream -> if (stream != null) null else lookup.await() }
         }
 
@@ -814,6 +815,8 @@ internal object DesktopSourceRegistry {
 
     /** How long the live path waits on the sources before starting on whatever YouTube has. */
     private const val SUBSTITUTE_TIMEOUT_MS = 20_000L
+
+    /** How long the live race holds the first note for a lossless answer; see [resolveLive]. */
     /** How long a Direct Source Stream start waits for the sources before falling back to YouTube. */
     private const val DIRECT_LOOKUP_TIMEOUT_MS = 15_000L
     private const val DIRECT_MISS_KEPT_MS = 30 * 60_000L

@@ -758,7 +758,7 @@
     <string name="lossless_verify_title">%1$s doğrula</string>
     <string name="lossless_verify_failed">Doğrulama başarısız</string>
     <string name="lossless_verify_unreachable">Doğrulama hizmetine ulaşılamıyor</string>
-    <string name="lossless_verify_expired_notice">%1$s doğrulamasının süresi doldu. Kayıpsız dinlemeye devam etmek için Kaynaklar'da yeniden açın.</string>
+    <string name="lossless_verify_expired_notice">%1$s yeniden doğrulanmalı. Kayıpsız dinlemeye devam etmek için Kaynaklar'da yeniden açın.</string>
     <string name="lossless_verify_expired">Doğrulamanın süresi doldu · yeniden açın</string>
     <string name="lossless_verified_until">Doğrulandı · %1$s tarihine kadar</string>
     <string name="add_to_queue">Sıraya ekle</string>
@@ -859,6 +859,8 @@
     <string name="song_info_views">Dinlenme / görüntülenme</string>
     <string name="song_info_likes">Beğeniler</string>
     <string name="song_info_comments">Yorumlar</string>
+    <string name="song_info_genre">Tür</string>
+    <string name="song_info_file">Dosya</string>
     <string name="after_this_song">Bu şarkıdan sonra</string>
     <string name="turn_off_timer">Zamanlayıcıyı kapat</string>
     <string name="copy_log">Günlüğü kopyala</string>
@@ -934,7 +936,7 @@
     <string name="settings_section_app">Uygulama</string>
     <string name="settings_section_about">Hakkında</string>
     <string name="settings_category_general">Genel</string>
-    <string name="settings_category_appearance_subtitle">Tema, oynatıcı, kapaklar ve şarkı sözleri</string>
+    <string name="settings_category_appearance_subtitle">Tema, gezinme çubuğu, oynatıcı, kapaklar ve şarkı sözleri</string>
     <string name="settings_category_home_subtitle">Speed Dial, mixler ve sanatçılar</string>
     <string name="settings_category_playback_subtitle">Ses kalitesi, kaynaklar, geçiş ve ekolayzır</string>
     <string name="settings_category_storage_subtitle">İndirilenler, yerel müzik ve önbellek</string>
@@ -993,6 +995,8 @@
     <string name="usb_allow_fixed_volume_subtitle">Aksi takdirde böyle bir DAC normal çıkıştan çalar</string>
     <string name="usb_allow_fixed_volume_confirm_title">Tam ölçekte çalınsın mı?</string>
     <string name="usb_allow_fixed_volume_confirm_message">Laya bu tür bir DAC'ın ses düzeyini ayarlayamaz, bu yüzden tam ölçekte çalar ve yalnızca varsa DAC'ın kendi düğmesi ses düzeyini denetler. Hassas kulaklıklarla tehlikeli derecede yüksek olabilir.</string>
+    <string name="usb_software_volume">Ses kontrolü olmayan DAC'lar için uygulama sesi</string>
+    <string name="usb_software_volume_subtitle">Doğrudan USB'yi korur ve örnekleri ölçekler. Yalnızca tam seste bit düzeyinde birebir</string>
     <string name="convert_for_limited_dac">Düşük özellikli DAC'lar için dönüştür</string>
     <string name="convert_for_limited_dac_subtitle">DAC'ınızın sınırını aşan parçaları en yüksek biçimine dönüştürür. Parçaların başlaması daha uzun sürebilir ve özgün kayda göre bit-perfect olmaz.</string>
     <string name="bit_perfect_confirm_title">Bit-perfect çıkış açılsın mı?</string>
@@ -1106,6 +1110,8 @@
     <string name="search_for_songs">Şarkı ara</string>
     <string name="preview">Önizleme</string>
     <string name="preview_subtitle">Dinlediklerinden seçilen önizlemeler</string>
+    <string name="settings_nav_bar">Gezinme çubuğu</string>
+    <string name="settings_nav_preview_subtitle">Kapalıyken Önizleme hiç çalışmaz: hiçbir şey indirilmez veya saklanmaz</string>
     <string name="preview_play_full">Şarkının tamamını çal</string>
     <string name="preview_empty">Henüz önizlenecek bir şey yok. Birkaç şarkı çal ve tekrar gel.</string>
     <string name="mute">Sesi kapat</string>
@@ -1119,4 +1125,24 @@
     <string name="karaoke_model_first_use">Karaoke modeli (%1$d MB) ilk kullanım için indiriliyor. Hazır olduğunda karaoke başlar.</string>
     <string name="open_supported_links">Desteklenen bağlantıları aç</string>
     <string name="open_supported_links_subtitle">YouTube Music ve Spotify bağlantılarını Laya’da aç</string>
+    <string name="youtube_premium_audio">YouTube Premium sesi</string>
+    <string name="youtube_premium_audio_subtitle">YouTube Premium hesapları için: 256 kbps ses akışı. Ücretsiz hesapta kapalı bırakın, yoksa şarkılar daha yavaş başlar.</string>
+    <string name="local_music_subtitle">Dosyalar › iPhone’umda › Laya içindeki şarkılar</string>
+    <string name="local_music_empty">Şarkı ekleyin veya ses dosyalarını Dosyalar › iPhone’umda › Laya klasörüne koyun</string>
+    <string name="import_music">Müzik içe aktar</string>
+    <string name="import_music_subtitle">Dosyalar uygulamasındaki ses dosyaları</string>
+    <string name="couldnt_import_music">Bu dosyalar eklenemedi</string>
+    <plurals name="imported_songs">
+        <item quantity="one">Yerel Müzik’e %1$d şarkı eklendi</item>
+        <item quantity="other">Yerel Müzik’e %1$d şarkı eklendi</item>
+    </plurals>
+    <string name="local_playlist_subtitle">%1$d şarkı · Bu cihazda</string>
+    <string name="this_device">Bu cihaz</string>
+    <string name="already_in_playlist">Zaten %1$s içinde</string>
+    <string name="saved_on_this_device">Bu cihaza kaydedildi</string>
+    <string name="delete_local_playlist_question">“%1$s” bu cihazdan silinsin mi?</string>
+    <string name="laya_folder_only">Yalnızca Dosyalar › iPhone’umda › Laya</string>
+    <string name="folder_unavailable">Bu klasör artık açılamıyor. Yeniden seçin.</string>
+    <string name="stop_using_folder">Bu klasörü okumayı bırak</string>
+    <string name="stop_using_folder_subtitle">Yerel Müzik yalnızca Laya’nın kendi klasörüne döner</string>
 </resources>

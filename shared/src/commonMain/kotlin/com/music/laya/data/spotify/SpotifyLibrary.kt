@@ -115,11 +115,14 @@ object SpotifyLibrary {
      */
     suspend fun tracks(
         playlistId: String,
+        /** Stop after this many pages: Preview reads a playlist's first page and no more. */
+        maxPages: Int = Int.MAX_VALUE,
         onPage: (List<SpotifyTrack>) -> Unit = {},
     ): List<SpotifyTrack> = withContext(ioDispatcher) {
         val headers = authHeaders()
         val collected = mutableListOf<SpotifyTrack>()
         var offset = 0
+        var pagesLeft = maxPages
         while (true) {
             val (items, total, raw) = if (playlistId == LIKED_ID) {
                 likedPage(headers, offset)
@@ -130,6 +133,7 @@ object SpotifyLibrary {
             offset += raw
             onPage(collected.toList())
             if (raw == 0 || offset >= total) break
+            if (--pagesLeft <= 0) break
         }
         collected
     }

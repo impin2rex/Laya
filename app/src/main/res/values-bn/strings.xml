@@ -1150,6 +1150,8 @@
     <string name="song_info_views">প্লে / ভিউ</string>
     <string name="song_info_likes">পছন্দ</string>
     <string name="song_info_comments">মন্তব্য</string>
+    <string name="song_info_genre">শৈলী</string>
+    <string name="song_info_file">ফাইল</string>
     <string name="song_info_unavailable">পাওয়া যাচ্ছে না</string>
     <string name="song_info_error">কিছু তথ্য লোড করা যায়নি।</string>
     <string name="song_info_retry">আবার চেষ্টা করুন</string>
@@ -1180,7 +1182,7 @@
     <string name="lossless_verified_toast">%1$s যাচাই হয়েছে</string>
     <string name="lossless_verify_failed">যাচাই ব্যর্থ হয়েছে</string>
     <string name="lossless_verify_unreachable">যাচাই পরিষেবা পাওয়া যাচ্ছে না</string>
-    <string name="lossless_verify_expired_notice">%1$s যাচাইয়ের মেয়াদ শেষ। লসলেস চালিয়ে যেতে সোর্সে আবার চালু করুন।</string>
+    <string name="lossless_verify_expired_notice">%1$s আবার যাচাই করতে হবে। লসলেস চালিয়ে যেতে সোর্সে আবার চালু করুন।</string>
     <string name="lossless_verify_expired">যাচাইয়ের মেয়াদ শেষ · আবার চালু করুন</string>
     <string name="lossless_verified_until">যাচাই করা হয়েছে · %1$s পর্যন্ত</string>
     <string name="best_part_description">সেরা অংশে যান</string>

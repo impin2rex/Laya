@@ -8,8 +8,8 @@ options:
 settings:
   base:
     # A tag build overrides this with the tag's version (.github/workflows/release.yml).
-    MARKETING_VERSION: "1.9.9"
-    CURRENT_PROJECT_VERSION: "40"
+    MARKETING_VERSION: "1.10.1"
+    CURRENT_PROJECT_VERSION: "41"
     # Your own stream backend. Set in local.properties or override in an xcconfig.
     # GET {url}/stream/{songId} → {"url":"..."}
     NIGHTLY_URL: ""

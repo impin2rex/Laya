@@ -4,6 +4,22 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class ModelsTest {
+
+    @Test
+    fun feedShelvesGoAheadOfSupplementsWhicheverArrivedFirst() {
+        fun shelf(title: String) = HomeShelf(title, emptyList())
+        val page = listOf(shelf("Recents"), shelf("Albums & singles"), shelf("Trending"))
+        val supplements = setOf("albums & singles", "trending")
+        assertEquals(
+            listOf("Recents", "Listen again", "Albums & singles", "Trending"),
+            page.withFeedAhead(listOf(shelf("Listen again")), supplements).map { it.title },
+        )
+        // No supplement on the page yet: the feed is simply appended.
+        assertEquals(
+            listOf("Recents", "Listen again"),
+            listOf(shelf("Recents")).withFeedAhead(listOf(shelf("Listen again")), supplements).map { it.title },
+        )
+    }
     @Test
     fun durationIsSharedAcrossTargets() {
         assertEquals(225_000L, "3:45".durationMillis())

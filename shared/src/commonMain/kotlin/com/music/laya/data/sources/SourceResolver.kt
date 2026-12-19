@@ -51,6 +51,21 @@ object SourceResolver {
     private const val TAG = "Laya"
 
     /**
+     * Sources whose stream the player took but could not play, per track, for this session. A lookup is
+     * deterministic, so without this every retry handed the player the same broken copy (an iPhone FLAC that
+     * AVFoundation refused, "Cannot Complete Action", substituted again on each retry). The next-ranked source plays
+     * instead, YouTube when none is left. ponytail: session-long, by title and artist; restart clears it.
+     */
+    private val unplayable = com.music.laya.platform.ConcurrentMap<String, Set<String>>()
+    private fun unplayableKey(t: TrackMatcher.Target) = "${t.title}|${t.artist}".lowercase()
+
+    fun notePlaybackFailed(target: TrackMatcher.Target, configId: String) {
+        val key = unplayableKey(target)
+        unplayable[key] = unplayable[key].orEmpty() + configId
+        TrackLog.d(TAG, "not asking ${SourceRegistry.config(configId)?.displayName ?: configId} again for '${target.title}': it failed to play")
+    }
+
+    /**
      * What to ask a source for, right now.
      *
      * The lossless switch is a preference, not an override — it loses to the
@@ -150,7 +165,9 @@ object SourceResolver {
         // reopen disabled JioSaavn/addon tracks already sitting in the queue.
         // Resolve the pin only from the enabled list so Off means off for both
         // newly matched tracks and source-backed rows queued earlier.
+        // A pin whose stream already failed to play here is skipped like a disabled one: the fallbacks below play.
         val pinned = active.firstOrNull { it.configId == configId }
+            ?.takeUnless { configId in unplayable[unplayableKey(target)].orEmpty() }
 
         // The upgrade path: with lossless asked for and the pinned source
         // unable to serve it, anything ranked above it that can is worth
@@ -995,7 +1012,9 @@ object SourceResolver {
         // Otherwise the caller's own dispatcher, as before.
         val context = currentCoroutineContext().minusKey(Job) + searches
         val scope = CoroutineScope(if (late != null) context + ioDispatcher else context)
+        val failed = unplayable[unplayableKey(target)].orEmpty()
         val running: MutableList<Deferred<Pair<MusicSource, SourceStream?>>> = sources
+            .filterNot { it.configId in failed }
             .map { source ->
                 scope.async {
                     source to matchAndStream(
@@ -1045,7 +1064,7 @@ object SourceResolver {
                 late.invokeOnCompletion { searches.cancel() }
                 // runCatching: [late] must complete whatever happens, or a caller
                 // awaiting it would wait forever.
-                scope.launch { late.complete(runCatching { firstLossless(running, accept) }.getOrNull()) }
+                scope.launch { late.complete(runCatching { firstLossless(running, accept)?.second }.getOrNull()) }
             }
         } finally {
             if (!handedOff) {
@@ -1064,15 +1083,15 @@ object SourceResolver {
     private suspend fun firstLossless(
         running: MutableList<Deferred<Pair<MusicSource, SourceStream?>>>,
         accept: suspend (MusicSource, SourceStream) -> Boolean,
-    ): SourceStream? {
+    ): Pair<MusicSource, SourceStream>? {
         while (running.isNotEmpty()) {
             val done = select { running.forEach { candidate -> candidate.onAwait { candidate } } }
             running -= done
             val (source, stream) = done.await()
             if (stream == null || !accept(source, stream)) continue
             if (stream.format.isLossless == true || stream.format.isDolbyAtmos) {
-                TrackLog.d(TAG, "late lossless: ${source.displayName} at ${stream.format.summary}")
-                return stream
+                TrackLog.d(TAG, "lossless: ${source.displayName} at ${stream.format.summary}")
+                return source to stream
             }
         }
         return null

@@ -211,4 +211,6 @@
     <string name="d_model_downloading">डाउनलोड हो रहा है… %1$d%%</string>
     <string name="d_model_ready">डाउनलोड हो गया · इस डिवाइस पर %1$d MB</string>
     <string name="d_model_failed">डाउनलोड नहीं हो सका। अपना कनेक्शन जाँचें और फिर से कोशिश करें।</string>
+    <string name="youtube_premium_audio">YouTube Premium ऑडियो</string>
+    <string name="youtube_premium_audio_subtitle">YouTube Premium खातों के लिए: 256 kbps ऑडियो स्ट्रीम करें। मुफ़्त खाते पर इसे बंद रखें, वरना गाने धीमे शुरू होंगे।</string>
 </resources>

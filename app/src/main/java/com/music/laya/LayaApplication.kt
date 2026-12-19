@@ -60,6 +60,7 @@ class LayaApplication : Application(), SingletonImageLoader.Factory {
     @OptIn(UnstableApi::class)
     override fun onCreate() {
         super.onCreate()
+        com.music.laya.data.LocalSongInfo.install(this)
         com.music.laya.ui.theme.SFProDisplay = androidx.compose.ui.text.font.FontFamily(
             androidx.compose.ui.text.font.Font(R.font.sf_pro_display_regular, androidx.compose.ui.text.font.FontWeight.W400),
             androidx.compose.ui.text.font.Font(R.font.sf_pro_display_medium, androidx.compose.ui.text.font.FontWeight.W500),
@@ -72,6 +73,12 @@ class LayaApplication : Application(), SingletonImageLoader.Factory {
         AndroidStreamHooks.installEarly()
         // Where builds that downloaded karaoke's model into its own folder kept it goes.
         java.io.File(filesDir, "models").deleteRecursively()
+        // Lyrics kept for downloads, the provider picked per song, and the writer that puts a pick into the file.
+        com.music.laya.data.lyrics.SavedLyrics.install(java.io.File(filesDir, "saved-lyrics").toOkioPath())
+        com.music.laya.data.lyrics.LyricsPicks.install(java.io.File(filesDir, "lyrics-picks.tsv").toOkioPath())
+        com.music.laya.data.lyrics.SavedLyrics.fileWriter = { id, lines ->
+            com.music.laya.download.Downloads.rewriteLyrics(this, id, lines)
+        }
         // The song being sung, separated: one at a time, in the cache, cleared at launch.
         com.music.laya.playback.karaoke.KaraokeStems.install(java.io.File(cacheDir, "karaoke").toOkioPath())
         PlayerPlatform.install(AndroidPlayerHost(this))

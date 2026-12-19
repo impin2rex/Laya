@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -76,6 +77,9 @@ import com.music.laya.sharedui.resources.clear_name
 import com.music.laya.sharedui.resources.cover_photo
 import com.music.laya.sharedui.resources.create_playlist
 import com.music.laya.sharedui.resources.ic_youtube_music
+import com.music.laya.sharedui.resources.ic_logo
+import com.music.laya.sharedui.resources.saved_on_this_device
+import com.music.laya.sharedui.resources.this_device
 import com.music.laya.sharedui.resources.new_playlist
 import com.music.laya.sharedui.resources.playlist_name
 import com.music.laya.sharedui.resources.save_to
@@ -132,8 +136,13 @@ internal fun IosNewPlaylistSheet(
 ) {
     var name by remember { mutableStateOf("") }
     var privacy by remember { mutableStateOf(PlaylistPrivacy.PRIVATE) }
-    // Spotify is the only choice with no YouTube Music account.
-    var toSpotify by remember { mutableStateOf(!signedIn && spotifyConnected) }
+    // A Local Music file can only be kept on this device; so is any playlist made with neither account.
+    val deviceOnly = songs.any { it.isLocalFile }
+    val youtube = signedIn && !deviceOnly
+    val spotify = spotifyConnected && !deviceOnly
+    var toDevice by remember { mutableStateOf(!youtube && !spotify) }
+    // Spotify is the only account choice with no YouTube Music account.
+    var toSpotify by remember { mutableStateOf(!youtube && spotify) }
     // The cropped square, as previewed; [coverSource] and [coverSquare] are what's uploaded: UIKit cuts and encodes
     // the upright original, as it did before the cropper (Skia's encoder came out without a picture on iOS).
     var cover by remember { mutableStateOf<ImageBitmap?>(null) }
@@ -153,7 +162,10 @@ internal fun IosNewPlaylistSheet(
         busy = true
         val title = name.trim()
         scope.launch {
-            if (toSpotify) {
+            if (toDevice) {
+                val made = IosLocalPlaylists.create(title, songs)
+                onCreated(made.browseId, made.title)
+            } else if (toSpotify) {
                 val made = runCatching { SpotifyAccount.create(title, privacy == PlaylistPrivacy.PUBLIC, songs.distinctBy { it.videoId }) }.getOrNull()
                 val source = coverSource
                 val square = coverSquare
@@ -196,7 +208,13 @@ internal fun IosNewPlaylistSheet(
             Column(Modifier.padding(start = 22.dp, end = 22.dp, bottom = 8.dp)) {
                 Text(stringResource(Res.string.new_playlist), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onBackground)
                 Text(
-                    stringResource(if (toSpotify) Res.string.saved_to_spotify_account else Res.string.saved_to_youtube_music_account),
+                    stringResource(
+                        when {
+                            toDevice -> Res.string.saved_on_this_device
+                            toSpotify -> Res.string.saved_to_spotify_account
+                            else -> Res.string.saved_to_youtube_music_account
+                        },
+                    ),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -231,20 +249,29 @@ internal fun IosNewPlaylistSheet(
                 }
             }
 
-            // Both only when both accounts are there to choose between.
-            if (signedIn && spotifyConnected) {
+            // Only when there is an account to choose instead of this device.
+            if (youtube || spotify) {
                 Heading(stringResource(Res.string.save_to))
-                Row(Modifier.fillMaxWidth().padding(horizontal = 22.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Pill(painterResource(Res.drawable.ic_youtube_music), stringResource(Res.string.youtube_music), !toSpotify) { toSpotify = false }
-                    Pill(painterResource(Res.drawable.spotify_logo), stringResource(Res.string.spotify), toSpotify) {
-                        toSpotify = true
-                        if (privacy == PlaylistPrivacy.UNLISTED) privacy = PlaylistPrivacy.PRIVATE
+                // Wraps This device onto the next line when all three pills don't fit.
+                FlowRow(Modifier.fillMaxWidth().padding(horizontal = 22.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (youtube) {
+                        Pill(painterResource(Res.drawable.ic_youtube_music), stringResource(Res.string.youtube_music), !toSpotify && !toDevice) {
+                            toSpotify = false; toDevice = false
+                        }
                     }
+                    if (spotify) {
+                        Pill(painterResource(Res.drawable.spotify_logo), stringResource(Res.string.spotify), toSpotify && !toDevice) {
+                            toSpotify = true; toDevice = false
+                            if (privacy == PlaylistPrivacy.UNLISTED) privacy = PlaylistPrivacy.PRIVATE
+                        }
+                    }
+                    Pill(painterResource(Res.drawable.ic_logo), stringResource(Res.string.this_device), toDevice) { toDevice = true }
                 }
             }
 
-            Heading(stringResource(Res.string.who_can_see_it))
-            Row(Modifier.fillMaxWidth().padding(horizontal = 22.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            // A playlist on this device is seen by no one else.
+            if (!toDevice) Heading(stringResource(Res.string.who_can_see_it))
+            if (!toDevice) Row(Modifier.fillMaxWidth().padding(horizontal = 22.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 // Spotify has no Unlisted.
                 PlaylistPrivacy.entries.filter { !toSpotify || it != PlaylistPrivacy.UNLISTED }.forEach { option ->
                     val icon = when (option) {
@@ -256,7 +283,7 @@ internal fun IosNewPlaylistSheet(
                 }
             }
 
-            if (toSpotify) {
+            if (toSpotify && !toDevice) {
                 Heading(stringResource(Res.string.cover_photo))
                 Row(
                     Modifier.fillMaxWidth().clickable { focusManager.clearFocus(); pickSpotifyCover { picked -> if (picked != null) cropping = picked } }

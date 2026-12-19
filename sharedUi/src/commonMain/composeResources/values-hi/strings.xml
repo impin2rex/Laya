@@ -758,7 +758,7 @@
     <string name="lossless_verify_title">%1$s सत्यापित करें</string>
     <string name="lossless_verify_failed">सत्यापन विफल</string>
     <string name="lossless_verify_unreachable">सत्यापन सेवा उपलब्ध नहीं</string>
-    <string name="lossless_verify_expired_notice">%1$s का सत्यापन समाप्त हो गया। लॉसलेस जारी रखने के लिए स्रोत में इसे फिर से चालू करें।</string>
+    <string name="lossless_verify_expired_notice">%1$s को फिर से सत्यापित करना होगा। लॉसलेस जारी रखने के लिए स्रोत में इसे फिर से चालू करें।</string>
     <string name="lossless_verify_expired">सत्यापन समाप्त · फिर से चालू करें</string>
     <string name="lossless_verified_until">सत्यापित · %1$s तक</string>
     <string name="add_to_queue">कतार में जोड़ें</string>
@@ -859,6 +859,8 @@
     <string name="song_info_views">प्ले / व्यू</string>
     <string name="song_info_likes">पसंद</string>
     <string name="song_info_comments">टिप्पणियाँ</string>
+    <string name="song_info_genre">शैली</string>
+    <string name="song_info_file">फ़ाइल</string>
     <string name="after_this_song">इस गाने के बाद</string>
     <string name="turn_off_timer">टाइमर बंद करें</string>
     <string name="copy_log">लॉग कॉपी करें</string>
@@ -934,7 +936,7 @@
     <string name="settings_section_app">ऐप</string>
     <string name="settings_section_about">जानकारी</string>
     <string name="settings_category_general">सामान्य</string>
-    <string name="settings_category_appearance_subtitle">थीम, प्लेयर, आर्टवर्क और लिरिक्स</string>
+    <string name="settings_category_appearance_subtitle">थीम, नेविगेशन बार, प्लेयर, आर्टवर्क और लिरिक्स</string>
     <string name="settings_category_home_subtitle">स्पीड डायल, मिक्स और कलाकार</string>
     <string name="settings_category_playback_subtitle">साउंड क्वालिटी, सोर्स, क्रॉसफ़ेड और इक्वलाइज़र</string>
     <string name="settings_category_storage_subtitle">डाउनलोड, लोकल म्यूज़िक और कैश</string>
@@ -993,6 +995,8 @@
     <string name="usb_allow_fixed_volume_subtitle">वरना ऐसा DAC सामान्य आउटपुट से चलेगा</string>
     <string name="usb_allow_fixed_volume_confirm_title">फ़ुल स्केल पर चलाएँ?</string>
     <string name="usb_allow_fixed_volume_confirm_message">Laya इस तरह के DAC का वॉल्यूम सेट नहीं कर सकता, इसलिए यह फ़ुल स्केल पर चलता है और सिर्फ़ DAC का अपना नॉब, अगर हो, आवाज़ नियंत्रित करता है। संवेदनशील हेडफ़ोन पर यह ख़तरनाक रूप से तेज़ हो सकता है।</string>
+    <string name="usb_software_volume">बिना वॉल्यूम कंट्रोल वाले DAC के लिए ऐप वॉल्यूम</string>
+    <string name="usb_software_volume_subtitle">डायरेक्ट USB बनाए रखता है और सैंपल स्केल करता है। सिर्फ़ फ़ुल वॉल्यूम पर बिट-एग्ज़ैक्ट</string>
     <string name="convert_for_limited_dac">कम क्षमता वाले DAC के लिए बदलें</string>
     <string name="convert_for_limited_dac_subtitle">आपके DAC की सीमा से ऊपर के ट्रैक को उसके सबसे ऊँचे फ़ॉर्मैट में बदलता है। ट्रैक शुरू होने में ज़्यादा समय लग सकता है और वे मूल के मुकाबले बिट-परफ़ेक्ट नहीं होंगे।</string>
     <string name="bit_perfect_confirm_title">बिट-परफ़ेक्ट आउटपुट चालू करें?</string>
@@ -1106,6 +1110,8 @@
     <string name="search_for_songs">गाने खोजें</string>
     <string name="preview">प्रीव्यू</string>
     <string name="preview_subtitle">आपकी सुनी हुई पसंद से चुने गए प्रीव्यू</string>
+    <string name="settings_nav_bar">नेविगेशन बार</string>
+    <string name="settings_nav_preview_subtitle">बंद होने पर प्रीव्यू कोई काम नहीं करता: कुछ भी लाया या रखा नहीं जाता</string>
     <string name="preview_play_full">पूरा गाना चलाएं</string>
     <string name="preview_empty">अभी प्रीव्यू के लिए कुछ नहीं है। कुछ गाने चलाएं और फिर आएं।</string>
     <string name="mute">म्यूट करें</string>
@@ -1119,4 +1125,24 @@
     <string name="karaoke_model_first_use">पहली बार इस्तेमाल के लिए कराओके मॉडल (%1$d MB) डाउनलोड हो रहा है। तैयार होते ही कराओके शुरू हो जाएगा।</string>
     <string name="open_supported_links">समर्थित लिंक खोलें</string>
     <string name="open_supported_links_subtitle">YouTube Music और Spotify लिंक Laya में खोलें</string>
+    <string name="youtube_premium_audio">YouTube Premium ऑडियो</string>
+    <string name="youtube_premium_audio_subtitle">YouTube Premium खातों के लिए: 256 kbps ऑडियो स्ट्रीम करें। मुफ़्त खाते पर इसे बंद रखें, वरना गाने धीमे शुरू होंगे।</string>
+    <string name="local_music_subtitle">फ़ाइलें › मेरे iPhone पर › Laya में गाने</string>
+    <string name="local_music_empty">गाने जोड़ें, या ऑडियो फ़ाइलें फ़ाइलें › मेरे iPhone पर › Laya में रखें</string>
+    <string name="import_music">संगीत इम्पोर्ट करें</string>
+    <string name="import_music_subtitle">फ़ाइलें ऐप से ऑडियो फ़ाइलें</string>
+    <string name="couldnt_import_music">ये फ़ाइलें नहीं जोड़ी जा सकीं</string>
+    <plurals name="imported_songs">
+        <item quantity="one">लोकल संगीत में %1$d गाना जोड़ा गया</item>
+        <item quantity="other">लोकल संगीत में %1$d गाने जोड़े गए</item>
+    </plurals>
+    <string name="local_playlist_subtitle">%1$d गाने · इस डिवाइस पर</string>
+    <string name="this_device">यह डिवाइस</string>
+    <string name="already_in_playlist">पहले से %1$s में है</string>
+    <string name="saved_on_this_device">इस डिवाइस पर सेव किया गया</string>
+    <string name="delete_local_playlist_question">“%1$s” को इस डिवाइस से हटाएँ?</string>
+    <string name="laya_folder_only">केवल फ़ाइलें › मेरे iPhone पर › Laya</string>
+    <string name="folder_unavailable">यह फ़ोल्डर अब नहीं खुल सकता। इसे फिर से चुनें।</string>
+    <string name="stop_using_folder">यह फ़ोल्डर पढ़ना बंद करें</string>
+    <string name="stop_using_folder_subtitle">लोकल संगीत फिर से केवल Laya का फ़ोल्डर पढ़ेगा</string>
 </resources>

@@ -1383,6 +1383,8 @@
     <string name="song_info_views">Écoutes / vues</string>
     <string name="song_info_likes">Mentions J’aime</string>
     <string name="song_info_comments">Commentaires</string>
+    <string name="song_info_genre">Genre</string>
+    <string name="song_info_file">Fichier</string>
     <string name="song_info_unavailable">Non disponible</string>
     <string name="song_info_error">Certaines informations n’ont pas pu être chargées.</string>
     <string name="song_info_retry">Réessayer</string>
@@ -1413,7 +1415,7 @@
     <string name="lossless_verified_toast">%1$s vérifié</string>
     <string name="lossless_verify_failed">Échec de la vérification</string>
     <string name="lossless_verify_unreachable">Service de vérification injoignable</string>
-    <string name="lossless_verify_expired_notice">La vérification de %1$s a expiré. Réactivez-le dans Sources pour garder le sans perte.</string>
+    <string name="lossless_verify_expired_notice">%1$s doit être vérifié à nouveau. Réactivez-le dans Sources pour garder le sans perte.</string>
     <string name="lossless_verify_expired">Vérification expirée · réactivez-le</string>
     <string name="lossless_verified_until">Vérifié · jusqu\'au %1$s</string>
     <string name="best_part_description">Aller au meilleur passage</string>

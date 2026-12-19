@@ -9,6 +9,8 @@
  */
 package com.music.laya.ui.components
 
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.draw.shadow
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -105,38 +107,49 @@ fun glassContentColor(): Color =
     if (MaterialTheme.colorScheme.surface.luminance() > 0.5f) Color.Black else Color.White
 
 /**
- * Selected-tab indicator colour for a glass surface: white in both themes.
- *
- * In light theme that is the inverse of [glassContentColor], a bright lift
- * behind a dark glyph. In dark theme it is a lighter step of the bar's own
- * white-tinted glass (see [glassBarTint]) rather than a black scrim pressed
- * into it — the selected tab is raised out of the bar, as on iOS, not sunk.
+ * Selected-tab indicator colour for a glass surface: the inverse of
+ * [glassContentColor] at half strength, as BitChord drew it. White in light
+ * theme, black in dark theme: a shaded scrim under the glyph, not more of its tint,
+ * which reads on either of the bar's dark-theme tints (see [glassBarTint]).
  */
 @Composable
 fun glassIndicatorColor(): Color =
-    if (MaterialTheme.colorScheme.surface.luminance() > 0.5f) {
-        Color.White.copy(alpha = 0.5f)
-    } else {
-        Color.White.copy(alpha = DARK_INDICATOR_OPACITY)
-    }
+    (if (MaterialTheme.colorScheme.surface.luminance() > 0.5f) Color.White else Color.Black).copy(alpha = 0.5f)
 
 /**
- * The surface tint the navigation bar's glass is drawn with.
+ * The navigation bar's glass tint, in place of the theme's default when set.
  *
- * In dark theme the default near-black tint makes the bar a darker hole in a
- * dark page, with nothing to say where its edge is. A faint white instead
- * gives it the frosted grey of iOS's bar, which reads as glass over black.
- * Light theme keeps the default.
+ * Over the colour background the default dark glass stands out as a darker pill. With that
+ * background off, a dark theme's page is near black, and dark glass over it is a hole with no
+ * edge: a faint white there frosts the bar grey instead, as iOS's bar reads over black.
  */
 @Composable
-fun glassBarTint(): Color? =
-    if (MaterialTheme.colorScheme.surface.luminance() > 0.5f) null else Color.White.copy(alpha = DARK_BAR_OPACITY)
+fun glassBarTint(): Color? {
+    val colorBackground by com.music.laya.data.settings.AppSettings.colorBackground.collectAsStateWithLifecycle()
+    val dark = MaterialTheme.colorScheme.surface.luminance() <= 0.5f
+    return if (dark && !colorBackground) Color.White.copy(alpha = 0.12f) else null
+}
 
-/** How white the nav bar's glass is in dark theme — see [glassBarTint]. */
-private const val DARK_BAR_OPACITY = 0.09f
+/**
+ * The hairline around a floating bar that isn't glass. White suits a dark page, but on a light
+ * theme's white page a white edge round a white bar vanishes, and the bar with it: a faint dark
+ * line there instead.
+ */
+@Composable
+fun barEdgeColor(): Color =
+    if (MaterialTheme.colorScheme.surface.luminance() > 0.5f) Color.Black.copy(alpha = 0.08f) else GLASS_EDGE_COLOR
 
-/** The selected tab's pill in dark theme, a step whiter than the bar. */
-private const val DARK_INDICATOR_OPACITY = 0.14f
+/**
+ * A soft shadow under a floating bar that isn't glass, on a light theme only: with the hairline
+ * it lifts a white bar off a white page. Dark themes keep their flat bar. Before the bar's clip.
+ */
+@Composable
+fun Modifier.lightBarLift(shape: Shape): Modifier =
+    if (MaterialTheme.colorScheme.surface.luminance() > 0.5f) {
+        shadow(10.dp, shape, clip = false, ambientColor = Color.Black.copy(alpha = 0.10f), spotColor = Color.Black.copy(alpha = 0.16f))
+    } else {
+        this
+    }
 
 /**
  * A lightweight visual match for liquid glass over a stable background.

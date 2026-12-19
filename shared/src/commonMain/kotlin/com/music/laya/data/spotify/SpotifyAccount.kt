@@ -62,6 +62,17 @@ fun SpotifyTrack.asPendingSong() = Song(
  * finished row (matched, or marked missing) and returns false once the page has closed; [active] says the same while
  * everything shown is done and the rest are waiting.
  */
+/** [this] as a playlist page row: its YouTube Music version to play, or a row saying there is none. */
+suspend fun SpotifyTrack.matchedRow(): Song {
+    val match = runCatching { SpotifyImporter.matchTrack(this) }.getOrNull()
+    // Both keep the uri (so the row can be removed from the playlist) and the added date (so it sorts).
+    return match?.copy(
+        thumbnailUrl = match.thumbnailUrl ?: imageUrl,
+        setVideoId = spotifyTrackUri(id),
+        localDateAddedSeconds = addedAtSeconds,
+    ) ?: asPendingSong().copy(videoId = com.music.laya.data.model.SPOTIFY_MISSING_PREFIX + id)
+}
+
 suspend fun matchSpotifyRows(
     tracks: List<SpotifyTrack>,
     parallelism: Int,
@@ -95,13 +106,7 @@ suspend fun matchSpotifyRows(
         launch {
             while (true) {
                 val track = tracks[next() ?: break]
-                val match = runCatching { SpotifyImporter.matchTrack(track) }.getOrNull()
-                // Both keep the uri (so the row can be removed from the playlist) and the added date (so it sorts).
-                val row = match?.copy(
-                    thumbnailUrl = match.thumbnailUrl ?: track.imageUrl,
-                    setVideoId = spotifyTrackUri(track.id),
-                    localDateAddedSeconds = track.addedAtSeconds,
-                ) ?: track.asPendingSong().copy(videoId = com.music.laya.data.model.SPOTIFY_MISSING_PREFIX + track.id)
+                val row = track.matchedRow()
                 if (!onMatch(track, row)) break
             }
         }
@@ -156,6 +161,8 @@ object SpotifyAccount {
     }
 
     fun clear() {
+        // A sign-out, not a launch that finds nobody signed in: only then does Preview forget.
+        if (_connected.value) com.music.laya.data.preview.PreviewReset.signedOut()
         _connected.value = false
         // Signed out, the Spotify rows leave Home; signing back in doesn't bring them back until added again.
         val settings = com.music.laya.data.settings.AppSettings
@@ -461,6 +468,15 @@ object SpotifyAccount {
         return null
     }
 
+    /** Spotify's own tracks for [query], to pick from for a Spotify playlist. */
+    suspend fun search(query: String): List<SpotifyTrack> = withContext(ioDispatcher) {
+        searchTracks(query).map {
+            val ms = it.durationText?.split(':')?.mapNotNull(String::toIntOrNull)
+                ?.takeIf { p -> p.size == 2 }?.let { (m, sec) -> (m * 60 + sec) * 1000 } ?: 0
+            SpotifyTrack(it.videoId, it.title, it.artist, it.albumName, ms, it.thumbnailUrl)
+        }
+    }
+
     /** Spotify tracks for [query], each as a Song whose videoId is the Spotify track id; empty only when Spotify answered. */
     private suspend fun searchTracks(query: String): List<Song> {
         val graph = runCatching { graphSearch(query) }
@@ -493,7 +509,8 @@ object SpotifyAccount {
             .orEmpty().mapNotNull { element ->
                 val t = element.jsonObject
                 val id = t.str("id") ?: return@mapNotNull null
-                spotifySong(id, t.str("name").orEmpty(), t["artists"]?.jsonArray?.mapNotNull { it.jsonObject.str("name") }.orEmpty(), t.int("duration_ms") ?: 0, t["album"]?.jsonObject?.str("name"))
+                spotifySong(id, t.str("name").orEmpty(), t["artists"]?.jsonArray?.mapNotNull { it.jsonObject.str("name") }.orEmpty(), t.int("duration_ms") ?: 0, t["album"]?.jsonObject?.str("name"),
+                    t["album"]?.jsonObject?.get("images")?.jsonArray?.firstOrNull()?.jsonObject?.str("url"))
             }
     }
 
@@ -565,11 +582,11 @@ private fun JsonObject.int(key: String): Int? =
 private const val DONE = -1
 private const val WAIT = -2
 
-private fun spotifySong(id: String, title: String, artists: List<String>, ms: Int, album: String?) = Song(
+private fun spotifySong(id: String, title: String, artists: List<String>, ms: Int, album: String?, image: String? = null) = Song(
     videoId = id,
     title = title,
     artist = artists.joinToString(", "),
-    thumbnailUrl = null,
+    thumbnailUrl = image,
     durationText = ms.takeIf { it > 0 }?.let { "${it / 60000}:${(it / 1000 % 60).toString().padStart(2, '0')}" },
     albumName = album,
 )
@@ -615,6 +632,8 @@ internal fun parseSearchTracks(root: JsonObject): List<Song> {
             artists,
             t.child("duration")?.int("totalMilliseconds") ?: 0,
             t.child("albumOfTrack")?.str("name"),
+            ((t.child("albumOfTrack")?.child("coverArt")?.get("sources") as? kotlinx.serialization.json.JsonArray)
+                ?.firstOrNull() as? JsonObject)?.str("url"),
         )
     }
 }

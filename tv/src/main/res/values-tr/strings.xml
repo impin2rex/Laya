@@ -310,4 +310,6 @@
     <string name="tv_model_failed">İndirilemedi. Bağlantınızı kontrol edip tekrar deneyin.</string>
     <string name="tv_blurb_model">İndirmek için seçin. İndirilmiş bir modeli seçmek onu siler ve özelliğini kapatır.</string>
     <string name="tv_karaoke_model_first_use">Karaoke modeli (%1$d MB) ilk kullanım için indiriliyor. Hazır olduğunda karaoke başlar.</string>
+    <string name="tv_youtube_premium_audio">YouTube Premium sesi</string>
+    <string name="tv_blurb_youtube_premium_audio">YouTube Premium hesapları için: 256 kbps ses akışı. Ücretsiz hesapta kapalı bırakın, yoksa şarkılar daha yavaş başlar.</string>
 </resources>

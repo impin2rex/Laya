@@ -753,7 +753,7 @@
     <string name="lossless_verify_title">Verifikasi %1$s</string>
     <string name="lossless_verify_failed">Verifikasi gagal</string>
     <string name="lossless_verify_unreachable">Layanan verifikasi tidak dapat dijangkau</string>
-    <string name="lossless_verify_expired_notice">Verifikasi %1$s kedaluwarsa. Nyalakan lagi di Sumber agar tetap lossless.</string>
+    <string name="lossless_verify_expired_notice">%1$s perlu diverifikasi ulang. Nyalakan lagi di Sumber agar tetap lossless.</string>
     <string name="lossless_verify_expired">Verifikasi kedaluwarsa · nyalakan lagi</string>
     <string name="lossless_verified_until">Terverifikasi · hingga %1$s</string>
     <string name="add_to_queue">Tambahkan ke antrean</string>
@@ -853,6 +853,8 @@
     <string name="song_info_views">Pemutaran / penayangan</string>
     <string name="song_info_likes">Suka</string>
     <string name="song_info_comments">Komentar</string>
+    <string name="song_info_genre">Genre</string>
+    <string name="song_info_file">File</string>
     <string name="after_this_song">Setelah lagu ini</string>
     <string name="turn_off_timer">Matikan timer</string>
     <string name="copy_log">Salin log</string>
@@ -926,7 +928,7 @@
     <string name="settings_section_app">Aplikasi</string>
     <string name="settings_section_about">Tentang</string>
     <string name="settings_category_general">Umum</string>
-    <string name="settings_category_appearance_subtitle">Tema, pemutar, sampul dan lirik</string>
+    <string name="settings_category_appearance_subtitle">Tema, bilah navigasi, pemutar, sampul dan lirik</string>
     <string name="settings_category_home_subtitle">Speed Dial, mix dan artis</string>
     <string name="settings_category_playback_subtitle">Kualitas suara, sumber, crossfade dan equalizer</string>
     <string name="settings_category_storage_subtitle">Unduhan, musik lokal dan cache</string>
@@ -985,6 +987,8 @@
     <string name="usb_allow_fixed_volume_subtitle">Jika tidak, DAC seperti itu memutar lewat output normal</string>
     <string name="usb_allow_fixed_volume_confirm_title">Putar pada skala penuh?</string>
     <string name="usb_allow_fixed_volume_confirm_message">Laya tidak bisa mengatur volume DAC jenis ini, jadi DAC memutar pada skala penuh dan hanya kenopnya sendiri, jika ada, yang mengatur kenyaringan. Ini bisa sangat keras dan berbahaya dengan headphone sensitif.</string>
+    <string name="usb_software_volume">Volume aplikasi untuk DAC tanpa kontrol volume</string>
+    <string name="usb_software_volume_subtitle">Tetap memakai USB langsung dan menskalakan sampel. Bit-exact hanya pada volume penuh</string>
     <string name="convert_for_limited_dac">Konversi untuk DAC spesifikasi rendah</string>
     <string name="convert_for_limited_dac_subtitle">Mengonversi trek di atas batas DAC Anda ke format tertingginya. Trek mungkin lebih lama dimulai dan tidak akan bit-perfect terhadap aslinya.</string>
     <string name="bit_perfect_confirm_title">Aktifkan output bit-perfect?</string>
@@ -1094,6 +1098,8 @@
     <string name="search_for_songs">Cari lagu</string>
     <string name="preview">Pratinjau</string>
     <string name="preview_subtitle">Pratinjau pilihan dari yang kamu dengarkan</string>
+    <string name="settings_nav_bar">Bilah navigasi</string>
+    <string name="settings_nav_preview_subtitle">Nonaktif, Pratinjau tidak bekerja sama sekali: tidak ada yang diambil atau disimpan</string>
     <string name="preview_play_full">Putar lagu lengkap</string>
     <string name="preview_empty">Belum ada yang bisa dipratinjau. Putar beberapa lagu lalu kembali lagi.</string>
     <string name="mute">Bisukan</string>
@@ -1107,4 +1113,23 @@
     <string name="karaoke_model_first_use">Mengunduh model karaoke (%1$d MB) untuk penggunaan pertama. Karaoke dimulai saat sudah siap.</string>
     <string name="open_supported_links">Buka link yang didukung</string>
     <string name="open_supported_links_subtitle">Buka link YouTube Music dan Spotify di Laya</string>
+    <string name="youtube_premium_audio">Audio YouTube Premium</string>
+    <string name="youtube_premium_audio_subtitle">Untuk akun YouTube Premium: streaming audio 256 kbps. Biarkan mati untuk akun gratis, atau lagu akan mulai lebih lambat.</string>
+    <string name="local_music_subtitle">Lagu di File › Di iPhone Saya › Laya</string>
+    <string name="local_music_empty">Tambahkan lagu, atau taruh file audio di File › Di iPhone Saya › Laya</string>
+    <string name="import_music">Impor musik</string>
+    <string name="import_music_subtitle">File audio dari app File</string>
+    <string name="couldnt_import_music">Tidak dapat menambahkan file tersebut</string>
+    <plurals name="imported_songs">
+        <item quantity="other">%1$d lagu ditambahkan ke Musik Lokal</item>
+    </plurals>
+    <string name="local_playlist_subtitle">%1$d lagu · Di perangkat ini</string>
+    <string name="this_device">Perangkat ini</string>
+    <string name="already_in_playlist">Sudah ada di %1$s</string>
+    <string name="saved_on_this_device">Disimpan di perangkat ini</string>
+    <string name="delete_local_playlist_question">Hapus “%1$s” dari perangkat ini?</string>
+    <string name="laya_folder_only">Hanya File › Di iPhone Saya › Laya</string>
+    <string name="folder_unavailable">Folder ini tidak bisa dibuka lagi. Pilih lagi.</string>
+    <string name="stop_using_folder">Berhenti membaca folder ini</string>
+    <string name="stop_using_folder_subtitle">Musik Lokal kembali hanya ke folder Laya</string>
 </resources>

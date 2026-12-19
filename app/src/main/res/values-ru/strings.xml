@@ -1414,6 +1414,8 @@
     <string name="song_info_views">Прослушивания / просмотры</string>
     <string name="song_info_likes">Отметки «Нравится»</string>
     <string name="song_info_comments">Комментарии</string>
+    <string name="song_info_genre">Жанр</string>
+    <string name="song_info_file">Файл</string>
     <string name="song_info_unavailable">Недоступно</string>
     <string name="song_info_error">Не удалось загрузить часть информации.</string>
     <string name="song_info_retry">Повторить</string>
@@ -1444,7 +1446,7 @@
     <string name="lossless_verified_toast">%1$s подтверждён</string>
     <string name="lossless_verify_failed">Не удалось подтвердить</string>
     <string name="lossless_verify_unreachable">Сервис подтверждения недоступен</string>
-    <string name="lossless_verify_expired_notice">Срок подтверждения %1$s истёк. Включите его снова в разделе «Источники», чтобы слушать без потерь.</string>
+    <string name="lossless_verify_expired_notice">%1$s нужно подтвердить заново. Включите его снова в разделе «Источники», чтобы слушать без потерь.</string>
     <string name="lossless_verify_expired">Подтверждение истекло · включите снова</string>
     <string name="lossless_verified_until">Подтверждено · до %1$s</string>
     <string name="best_part_description">Перейти к лучшему моменту</string>

@@ -37,6 +37,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -593,7 +595,23 @@ private class PictureSession(val videoId: String) {
         // Bumped when the picture steps down a height, to reopen at the lower one.
         val reopen = MutableStateFlow(0)
         var showing: Job? = null
-        combine(DesktopMusicVideo.qualityGeneration, reopen) { generation, step -> generation to step }.collect {
+        // Nothing decodes for windows no one can see. A minimized or tray-hidden window stays composed
+        // but draws no frames, so this is watched here rather than in the surface, which would only
+        // hear of it on a frame that never comes; a 4K picture kept decoding there for ~180 MB and most
+        // of a core. Picture-in-picture and the mini player are windows of their own. Gone for
+        // [RELEASE_GRACE_MS] first, so a quick minimize and restore keeps the picture going.
+        val seen = combine(DesktopWindowVisibility.onScreen, DesktopPictureInPicture.videoId, DesktopMiniWindow.open) { main, pip, mini ->
+            main || pip != null || mini
+        }.transformLatest { if (!it) delay(RELEASE_GRACE_MS); emit(it) }.distinctUntilChanged()
+        combine(DesktopMusicVideo.qualityGeneration, reopen, seen) { generation, step, visible -> Triple(generation, step, visible) }.collect { (_, _, visible) ->
+            if (!visible) {
+                if (showing != null) DesktopTrackLog.log("music video: no window shows $videoId; decoding stopped")
+                showing?.cancelAndJoin()
+                showing = null
+                frame?.close()
+                frame = null
+                return@collect
+            }
             val previous = showing
             showing = launch {
                 playPicture(

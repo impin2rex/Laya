@@ -1382,6 +1382,8 @@
     <string name="song_info_views">प्ले / व्यू</string>
     <string name="song_info_likes">पसंद</string>
     <string name="song_info_comments">टिप्पणियाँ</string>
+    <string name="song_info_genre">शैली</string>
+    <string name="song_info_file">फ़ाइल</string>
     <string name="song_info_unavailable">उपलब्ध नहीं</string>
     <string name="song_info_error">कुछ जानकारी लोड नहीं हो सकी।</string>
     <string name="song_info_retry">फिर से कोशिश करें</string>
@@ -1412,7 +1414,7 @@
     <string name="lossless_verified_toast">%1$s सत्यापित</string>
     <string name="lossless_verify_failed">सत्यापन विफल</string>
     <string name="lossless_verify_unreachable">सत्यापन सेवा उपलब्ध नहीं</string>
-    <string name="lossless_verify_expired_notice">%1$s का सत्यापन समाप्त हो गया। लॉसलेस जारी रखने के लिए स्रोत में इसे फिर से चालू करें।</string>
+    <string name="lossless_verify_expired_notice">%1$s को फिर से सत्यापित करना होगा। लॉसलेस जारी रखने के लिए स्रोत में इसे फिर से चालू करें।</string>
     <string name="lossless_verify_expired">सत्यापन समाप्त · फिर से चालू करें</string>
     <string name="lossless_verified_until">सत्यापित · %1$s तक</string>
     <string name="best_part_description">सबसे अच्छे हिस्से पर जाएँ</string>

@@ -76,13 +76,26 @@ object Mp4Tagger {
         }.getOrNull() ?: return bytes
 
         return runCatching {
-            insert(bytes, moov, udtaAtom(metaAtom(ilstAtom(items))))
+            // Tagged before (a lyrics swap): the old `udta` goes, so a reader finds one set of tags, not two.
+            val old = parseBoxes(bytes, moov.contentOffset, moov.end).filter { it.type == "udta" }
+            // No cover given: the one the file already carries is kept.
+            if (cover == null || cover.isEmpty()) existingCover(bytes, old)?.let { items += it }
+            insert(bytes, moov, udtaAtom(metaAtom(ilstAtom(items))), old)
         }.getOrDefault(bytes)
     }
 
-    private fun insert(bytes: ByteArray, moov: BoxRef, udta: ByteArray): ByteArray {
+    /** The `covr` item out of an old `udta/meta/ilst`, as raw box bytes. */
+    private fun existingCover(bytes: ByteArray, udtas: List<BoxRef>): ByteArray? = udtas.firstNotNullOfOrNull { udta ->
+        val meta = parseBoxes(bytes, udta.contentOffset, udta.end).firstOrNull { it.type == "meta" } ?: return@firstNotNullOfOrNull null
+        // `meta` is a FullBox: four bytes of version and flags before its children.
+        val ilst = parseBoxes(bytes, meta.contentOffset + 4, meta.end).firstOrNull { it.type == "ilst" } ?: return@firstNotNullOfOrNull null
+        parseBoxes(bytes, ilst.contentOffset, ilst.end).firstOrNull { it.type == "covr" }?.let { bytes.copyOfRange(it.offset, it.end) }
+    }
+
+    /** Appends [udta] as `moov`'s last child, dropping [removed] (children of `moov`) on the way. */
+    private fun insert(bytes: ByteArray, moov: BoxRef, udta: ByteArray, removed: List<BoxRef> = emptyList()): ByteArray {
         val insertAt = moov.end
-        val delta = udta.size
+        val delta = udta.size - removed.sumOf { it.size }
 
         val prefix = bytes.copyOf(insertAt)
         // rawSize32 == 0 means "this box runs to the end of its parent" — still
@@ -105,8 +118,16 @@ object Mp4Tagger {
             }
         }
 
-        val suffix = bytes.copyOfRange(insertAt, bytes.size)
-        return prefix + udta + suffix
+        val out = ByteArray(bytes.size + delta)
+        var w = 0
+        var r = 0
+        for (box in removed.sortedBy { it.offset }) {
+            prefix.copyInto(out, w, r, box.offset); w += box.offset - r; r = box.end
+        }
+        prefix.copyInto(out, w, r, insertAt); w += insertAt - r
+        udta.copyInto(out, w); w += udta.size
+        bytes.copyInto(out, w, insertAt, bytes.size)
+        return out
     }
 
     private fun collectOffsetBoxes(bytes: ByteArray, box: BoxRef, out: MutableList<BoxRef>) {
@@ -148,7 +169,7 @@ object Mp4Tagger {
         var pos = start
         while (pos + 8 <= end) {
             val size32 = readU32(bytes, pos)
-            val type = String(bytes, pos + 4, 4, Charsets.ISO_8859_1)
+            val type = latin1(bytes, pos + 4)
             var headerLen = 8
             var size = size32
             if (size32 == 1L) {
@@ -192,7 +213,7 @@ object Mp4Tagger {
         // ISO-8859-1, not ASCII: the iTunes item names below carry the 0xA9
         // "copyright" byte, which plain ASCII can't encode and would replace
         // with '?' — corrupting the very atom type a player looks up by.
-        type.toByteArray(Charsets.ISO_8859_1).copyInto(out, 4)
+        latin1(type).copyInto(out, 4)
         payload.copyInto(out, 8)
         return out
     }
@@ -207,7 +228,7 @@ object Mp4Tagger {
 
     /** Type indicator 1 = UTF-8 text. */
     private fun textItem(fourCc: String, text: String): ByteArray =
-        box(fourCc, dataAtom(1, text.toByteArray(Charsets.UTF_8)))
+        box(fourCc, dataAtom(1, text.encodeToByteArray()))
 
     /** Type indicator 13 = JPEG, 14 = PNG. */
     private fun coverItem(image: ByteArray, isPng: Boolean): ByteArray =
@@ -227,9 +248,9 @@ object Mp4Tagger {
      */
     private fun freeformItem(name: String, text: String): ByteArray {
         // Both are FullBoxes: four bytes of version/flags, then the string.
-        val mean = box("mean", ByteArray(4) + MEAN.toByteArray(Charsets.UTF_8))
-        val label = box("name", ByteArray(4) + name.toByteArray(Charsets.UTF_8))
-        return box("----", mean + label + dataAtom(1, text.toByteArray(Charsets.UTF_8)))
+        val mean = box("mean", ByteArray(4) + MEAN.encodeToByteArray())
+        val label = box("name", ByteArray(4) + name.encodeToByteArray())
+        return box("----", mean + label + dataAtom(1, text.encodeToByteArray()))
     }
 
     /** The reverse-DNS owner of [freeformItem], which is what keeps the name ours. */
@@ -240,7 +261,7 @@ object Mp4Tagger {
     private fun hdlrAtom(): ByteArray {
         // version/flags(4) + pre_defined(4) + handler_type(4) + reserved(12) + name(1, empty cstring)
         val body = ByteArray(25)
-        "mdir".toByteArray(Charsets.ISO_8859_1).copyInto(body, 8)
+        latin1("mdir").copyInto(body, 8)
         return box("hdlr", body)
     }
 
@@ -260,4 +281,8 @@ object Mp4Tagger {
     }
 
     private fun udtaAtom(meta: ByteArray): ByteArray = box("udta", meta)
+
+    private fun latin1(text: String) = ByteArray(text.length) { text[it].code.toByte() }
+
+    private fun latin1(bytes: ByteArray, at: Int) = CharArray(4) { (bytes[at + it].toInt() and 0xFF).toChar() }.concatToString()
 }

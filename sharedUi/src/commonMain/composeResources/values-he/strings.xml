@@ -758,7 +758,7 @@
     <string name="lossless_verify_title">אימות %1$s</string>
     <string name="lossless_verify_failed">האימות נכשל</string>
     <string name="lossless_verify_unreachable">שירות האימות אינו זמין</string>
-    <string name="lossless_verify_expired_notice">האימות של %1$s פג. הפעילו אותו שוב במקורות כדי להמשיך באיכות ללא אובדן.</string>
+    <string name="lossless_verify_expired_notice">יש לאמת את %1$s מחדש. הפעילו אותו שוב במקורות כדי להמשיך באיכות ללא אובדן.</string>
     <string name="lossless_verify_expired">האימות פג · הפעילו שוב</string>
     <string name="lossless_verified_until">אומת · עד %1$s</string>
     <string name="add_to_queue">הוסף לתור</string>
@@ -859,6 +859,8 @@
     <string name="song_info_views">השמעות / צפיות</string>
     <string name="song_info_likes">לייקים</string>
     <string name="song_info_comments">תגובות</string>
+    <string name="song_info_genre">ז'אנר</string>
+    <string name="song_info_file">קובץ</string>
     <string name="after_this_song">אחרי השיר הזה</string>
     <string name="turn_off_timer">כבה טיימר</string>
     <string name="copy_log">העתק יומן</string>
@@ -934,7 +936,7 @@
     <string name="settings_section_app">אפליקציה</string>
     <string name="settings_section_about">אודות</string>
     <string name="settings_category_general">כללי</string>
-    <string name="settings_category_appearance_subtitle">ערכת נושא, נגן, עטיפות ומילים</string>
+    <string name="settings_category_appearance_subtitle">ערכת נושא, סרגל ניווט, נגן, עטיפות ומילים</string>
     <string name="settings_category_home_subtitle">Speed Dial, מיקסים ואמנים</string>
     <string name="settings_category_playback_subtitle">איכות צליל, מקורות, מעבר הדרגתי ואקולייזר</string>
     <string name="settings_category_storage_subtitle">הורדות, מוזיקה מקומית ומטמון</string>
@@ -993,6 +995,8 @@
     <string name="usb_allow_fixed_volume_subtitle">אחרת, DAC כזה ינגן דרך הפלט הרגיל</string>
     <string name="usb_allow_fixed_volume_confirm_title">לנגן בעוצמה מלאה?</string>
     <string name="usb_allow_fixed_volume_confirm_message">Laya לא יכול לקבוע את עוצמת הקול של DAC מסוג זה, ולכן הוא מנגן בעוצמה מלאה ורק הכפתור שלו עצמו, אם יש כזה, שולט בעוצמה. הצליל עלול להיות חזק באופן מסוכן עם אוזניות רגישות.</string>
+    <string name="usb_software_volume">עוצמת קול של האפליקציה ל-DAC ללא בקרת עוצמה</string>
+    <string name="usb_software_volume_subtitle">שומר על USB ישיר ומשנה את קנה המידה של הדגימות. מדויק ברמת הביט רק בעוצמה מלאה</string>
     <string name="convert_for_limited_dac">המרה לרכיבי DAC מוגבלים</string>
     <string name="convert_for_limited_dac_subtitle">ממיר רצועות שמעל למגבלת ה-DAC שלך לפורמט הגבוה ביותר שלו. ייתכן שהרצועות יתחילו לאט יותר, והן לא יהיו Bit-perfect ביחס למקור.</string>
     <string name="bit_perfect_confirm_title">להפעיל פלט Bit-perfect?</string>
@@ -1106,6 +1110,8 @@
     <string name="search_for_songs">חיפוש שירים</string>
     <string name="preview">תצוגה מקדימה</string>
     <string name="preview_subtitle">קטעים שנבחרו לפי מה שאתה שומע</string>
+    <string name="settings_nav_bar">סרגל ניווט</string>
+    <string name="settings_nav_preview_subtitle">כבוי, התצוגה המקדימה לא עושה דבר: שום דבר לא נטען או נשמר</string>
     <string name="preview_play_full">השמע את השיר המלא</string>
     <string name="preview_empty">אין עדיין מה להציג. נגן כמה שירים וחזור.</string>
     <string name="mute">השתק</string>
@@ -1119,4 +1125,24 @@
     <string name="karaoke_model_first_use">מוריד את מודל הקריוקי (%1$d MB) לשימוש ראשון. הקריוקי יתחיל כשהוא יהיה מוכן.</string>
     <string name="open_supported_links">פתיחת קישורים נתמכים</string>
     <string name="open_supported_links_subtitle">פתיחת קישורים של YouTube Music ו-Spotify ב-Laya</string>
+    <string name="youtube_premium_audio">אודיו של YouTube Premium</string>
+    <string name="youtube_premium_audio_subtitle">לחשבונות YouTube Premium: הזרמת אודיו ב-256 kbps. השאירו כבוי בחשבון חינמי, אחרת השירים יתחילו לאט יותר.</string>
+    <string name="local_music_subtitle">שירים ב־קבצים › ב־iPhone שלי › Laya</string>
+    <string name="local_music_empty">הוסיפו שירים או שימו קובצי אודיו ב־קבצים › ב־iPhone שלי › Laya</string>
+    <string name="import_music">ייבוא מוזיקה</string>
+    <string name="import_music_subtitle">קובצי אודיו מהיישום ״קבצים״</string>
+    <string name="couldnt_import_music">לא ניתן היה להוסיף את הקבצים האלה</string>
+    <plurals name="imported_songs">
+        <item quantity="one">שיר אחד נוסף למוזיקה מקומית</item>
+        <item quantity="other">%1$d שירים נוספו למוזיקה מקומית</item>
+    </plurals>
+    <string name="local_playlist_subtitle">%1$d שירים · במכשיר הזה</string>
+    <string name="this_device">המכשיר הזה</string>
+    <string name="already_in_playlist">כבר נמצא ב־%1$s</string>
+    <string name="saved_on_this_device">נשמר במכשיר הזה</string>
+    <string name="delete_local_playlist_question">למחוק את ״%1$s״ מהמכשיר הזה?</string>
+    <string name="laya_folder_only">רק קבצים › ב־iPhone שלי › Laya</string>
+    <string name="folder_unavailable">לא ניתן עוד לפתוח את התיקייה הזו. בחרו אותה שוב.</string>
+    <string name="stop_using_folder">להפסיק לקרוא את התיקייה הזו</string>
+    <string name="stop_using_folder_subtitle">מוזיקה מקומית חוזרת לתיקייה של Laya בלבד</string>
 </resources>

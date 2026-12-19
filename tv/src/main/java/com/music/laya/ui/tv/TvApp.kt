@@ -385,6 +385,7 @@ private fun TvMainShell(
     val detailFocus = remember { FocusRequester() }
     var pendingReturn by remember { mutableStateOf<FocusRequester?>(null) }
     val popDetail: () -> Unit = {
+        stateHolder.removeState(tvDetailKey(detailStack))
         detailStack.removeAt(detailStack.lastIndex)
         pendingReturn = returnFocus.removeLastOrNull()
         chrome.epoch++
@@ -519,6 +520,9 @@ private fun TvMainShell(
 
             if (activeDetail != null) {
                 androidx.compose.runtime.key(activeDetail) {
+                    // A page under another one keeps its scroll and rows while covered,
+                    // so Back lands where it was left (#106); dropped as it is popped.
+                    stateHolder.SaveableStateProvider(tvDetailKey(detailStack)) {
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
@@ -538,6 +542,7 @@ private fun TvMainShell(
                         onNavigateToNowPlaying = openNowPlaying,
                         onBack = popDetail,
                     )
+                    }
                     }
                 }
             }
@@ -722,3 +727,7 @@ fun TvAppMark(modifier: Modifier = Modifier, size: androidx.compose.ui.unit.Dp =
         )
     }
 }
+
+/** What the top pushed page's saved state is held under: its depth and what it shows. */
+private fun tvDetailKey(stack: List<TvDetailRoute>): String =
+    "detail:${stack.lastIndex}:${stack.lastOrNull()?.browseId}"

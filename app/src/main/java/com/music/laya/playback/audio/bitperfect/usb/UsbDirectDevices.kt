@@ -144,10 +144,17 @@ internal object UsbDirectDevices {
         return stored.toDouble()
     }
 
+    /** DACs whose level was set since they were plugged in, rather than loaded from an earlier session. */
+    private val setThisSession = HashSet<Int>()
+
+    @Synchronized
+    fun volumeSetThisSession(deviceId: Int): Boolean = deviceId in setThisSession
+
     @Synchronized
     fun rememberVolume(deviceId: Int, key: String?, db: Double) {
         if (!db.isFinite()) return
         volumes[deviceId] = db
+        setThisSession += deviceId
         if (key == null) return
         volumePrefs?.edit()?.putFloat("db:$key", db.toFloat())?.apply()
     }

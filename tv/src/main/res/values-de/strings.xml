@@ -310,4 +310,6 @@
     <string name="tv_model_failed">Download fehlgeschlagen. Prüfe deine Verbindung und versuche es erneut.</string>
     <string name="tv_blurb_model">Zum Herunterladen auswählen. Ein heruntergeladenes Modell wird beim Auswählen gelöscht und seine Funktion ausgeschaltet.</string>
     <string name="tv_karaoke_model_first_use">Das Karaoke-Modell (%1$d MB) wird für die erste Nutzung heruntergeladen. Karaoke startet, sobald es bereit ist.</string>
+    <string name="tv_youtube_premium_audio">YouTube Premium-Audio</string>
+    <string name="tv_blurb_youtube_premium_audio">Für YouTube Premium-Konten: Audio mit 256 kbit/s streamen. Bei einem kostenlosen Konto aus lassen, sonst starten Songs langsamer.</string>
 </resources>

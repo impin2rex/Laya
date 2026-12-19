@@ -24,8 +24,9 @@ class SpotifyAccountParseTest {
     @Test fun searchReadsTracks() {
         val songs = parseSearchTracks(parse("""{"data":{"searchV2":{"tracksV2":{"items":[{"item":{"data":{
             "uri":"spotify:track:t1","name":"Song","artists":{"items":[{"profile":{"name":"A"}},{"profile":{"name":"B"}}]},
-            "albumOfTrack":{"name":"Al"},"duration":{"totalMilliseconds":185000}}}}]}}}}"""))
+            "albumOfTrack":{"name":"Al","coverArt":{"sources":[{"url":"https://i/c.jpg"}]}},"duration":{"totalMilliseconds":185000}}}}]}}}}"""))
         assertEquals("t1", songs.single().videoId); assertEquals("A, B", songs.single().artist); assertEquals("3:05", songs.single().durationText)
+        assertEquals("https://i/c.jpg", songs.single().thumbnailUrl)
     }
 
     @Test fun hashesReadQueriesAndMutations() {

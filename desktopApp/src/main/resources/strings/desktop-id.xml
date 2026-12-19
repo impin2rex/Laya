@@ -209,4 +209,6 @@
     <string name="d_model_downloading">Mengunduh… %1$d%%</string>
     <string name="d_model_ready">Sudah diunduh · %1$d MB di perangkat ini</string>
     <string name="d_model_failed">Gagal mengunduh. Periksa koneksi Anda dan coba lagi.</string>
+    <string name="youtube_premium_audio">Audio YouTube Premium</string>
+    <string name="youtube_premium_audio_subtitle">Untuk akun YouTube Premium: streaming audio 256 kbps. Biarkan mati untuk akun gratis, atau lagu akan mulai lebih lambat.</string>
 </resources>

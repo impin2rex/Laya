@@ -35,6 +35,7 @@ import com.music.laya.data.lyrics.LyricsPicks
 import com.music.laya.playback.ServiceLyrics
 import com.music.laya.data.lyrics.LyricsRepository
 import com.music.laya.data.lyrics.LyricsSource
+import com.music.laya.data.lyrics.SavedLyrics
 import com.music.laya.data.settings.AppSettings
 import com.music.laya.ui.navigation.AppNavigator
 import com.music.laya.data.innertube.Innertube
@@ -47,6 +48,7 @@ import com.music.laya.data.model.AccountChannel
 import com.music.laya.data.model.BrowseType
 import com.music.laya.data.model.DetailPage
 import com.music.laya.data.model.HomeShelf
+import com.music.laya.data.model.withFeedAhead
 import com.music.laya.data.model.withoutRepeatsOf
 import com.music.laya.data.model.LibraryPage
 import com.music.laya.data.model.LibraryState
@@ -122,10 +124,21 @@ import java.util.concurrent.atomic.AtomicLong
  */
 fun SpotifyPlaylist.asUserPlaylist() = UserPlaylist(SPOTIFY_PAGE_PREFIX + id, name, owner ?: "Spotify", imageUrl)
 
-/** The page a playlist opens as: a Spotify one's own id, else YouTube's `VL…`. */
-val UserPlaylist.pageId: String get() = if (isSpotify) playlistId else browseId
+/** The page a playlist opens as: a Spotify or on-device one's own id, else YouTube's `VL…`. */
+val UserPlaylist.pageId: String get() = if (isSpotify || isOnDevice) playlistId else browseId
 
 val UserPlaylist.isSpotify: Boolean get() = playlistId.startsWith(SPOTIFY_PAGE_PREFIX)
+
+/** A playlist kept in [com.music.laya.data.spotify.LocalPlaylistStore], addressed by its page id. */
+val UserPlaylist.isOnDevice: Boolean get() = playlistId.startsWith("local:playlist:")
+
+fun com.music.laya.data.spotify.LocalPlaylist.asUserPlaylist() =
+    UserPlaylist(browseId, title, "${songs.size} songs", songs.firstOrNull { !it.thumbnailUrl.isNullOrBlank() }?.thumbnailUrl)
+
+private val YOUTUBE_VIDEO_ID = Regex("[A-Za-z0-9_-]{11}")
+
+/** A file from this device's own storage, which neither YouTube nor Spotify can be asked to hold. */
+val Song.isDeviceFile: Boolean get() = localUri != null && !YOUTUBE_VIDEO_ID.matches(videoId)
 
 /** What the Search tab searches: YouTube Music, or the Local Music folder on this device. */
 enum class SearchSource { YOUTUBE, LIBRARY, ADDONS }
@@ -175,6 +188,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Titles already on screen, so a later page can't repeat a shelf. */
     private val homeSeenTitles = mutableSetOf<String>()
+    /** Titles of the supplementary feeds' shelves on the page, which Home's own feed goes ahead of. */
+    private val homeSupplementTitles = mutableSetOf<String>()
 
     private val _homeLoadingMore = MutableStateFlow(false)
 
@@ -391,6 +406,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         val artist: String,
         val durationMs: Long,
         val album: String?,
+        /** A downloaded or local file: a provider picked for it replaces the lyrics it was saved with. */
+        val local: Boolean = false,
     )
 
     private var currentLyricsRequest: LyricsRequest? = null
@@ -441,7 +458,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         lyricsFor = key
         lyricsGeneration += 1
         val generation = lyricsGeneration
-        currentLyricsRequest = LyricsRequest(videoId, title, artist, durationMs, album)
+        currentLyricsRequest = LyricsRequest(videoId, title, artist, durationMs, album, local = localUri != null)
         // A provider picked by hand for this track earlier, kept across leaving it and coming back.
         selectedLyricsSource = LyricsPicks[videoId]?.takeIf { it in sources }
         manualLyricsJobs.values.forEach(Job::cancel)
@@ -466,7 +483,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             // nothing is being matched here — these lyrics were written into
             // this exact file, for this exact recording.
             if (localUri != null) {
-                EmbeddedLyrics.forUri(getApplication(), localUri)?.let { embedded ->
+                // A provider picked for this download earlier replaced its lyrics; else the file's own.
+                (SavedLyrics.read(videoId) ?: EmbeddedLyrics.forUri(getApplication(), localUri))?.let { embedded ->
                     _lyrics.value = embedded
                     // No source to name: what the file records is the lyrics,
                     // not which of the eight services they came from months ago.
@@ -494,6 +512,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             val found = selectedLyricsSource?.let { ask(setOf(it), listOf(it), false) }
                 ?: ask(sources, AppSettings.lyricsSourceOrder.value, AppSettings.prioritizeSyllableSync.value)
             val selected = selectedLyricsSource?.let(lyricsProviderResults::get) ?: found
+            // A download saved without lyrics keeps what was found, for next time offline.
+            if (localUri != null) selected?.let { SavedLyrics.replace(videoId, it.lines) }
             _lyrics.value = selected?.lines
             _lyricsSource.value = selected?.source
             _lyricsChecked.value = true
@@ -587,6 +607,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     private fun showLyricsResult(result: LyricsRepository.Result) {
+        // Picked by hand for a downloaded song: these replace the lyrics it was saved with.
+        currentLyricsRequest?.takeIf { it.local }?.let { request ->
+            viewModelScope.launch { SavedLyrics.replace(request.videoId, result.lines) }
+        }
         _lyrics.value = result.lines
         _lyricsSource.value = result.source
         _lyricsChecked.value = true
@@ -1069,7 +1093,13 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     ) {
         if (playlists.isEmpty() || !canWrite(playlists)) return
         viewModelScope.launch {
-            val outcomes = playlists.map { if (it.isSpotify) addSpotify(it, listOf(song)) else addOne(it, song) }
+            val outcomes = playlists.map {
+                when {
+                    it.isOnDevice -> addOnDevice(it, listOf(song))
+                    it.isSpotify -> addSpotify(it, listOf(song))
+                    else -> addOne(it, song)
+                }
+            }
             onResult(
                 outcomes.count { it == AddOutcome.ADDED },
                 outcomes.count { it == AddOutcome.ALREADY_THERE },
@@ -1079,8 +1109,15 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    /** YouTube's sign-in guards only YouTube's playlists; a Spotify-only pick goes through without it. */
-    private fun canWrite(playlists: List<UserPlaylist>) = playlists.all { it.isSpotify } || requireSignIn()
+    /** YouTube's sign-in guards only YouTube's playlists; a Spotify or on-device pick goes through without it. */
+    private fun canWrite(playlists: List<UserPlaylist>) = playlists.all { it.isSpotify || it.isOnDevice } || requireSignIn()
+
+    private fun addOnDevice(playlist: UserPlaylist, songs: List<Song>): AddOutcome =
+        when (com.music.laya.data.spotify.LocalPlaylistStore.addSongs(playlist.playlistId, songs)) {
+            null -> AddOutcome.FAILED
+            0 -> AddOutcome.ALREADY_THERE
+            else -> AddOutcome.ADDED
+        }
 
     /**
      * [songs] into a Spotify playlist, each matched to its Spotify track by [SpotifyAccount.add]. No duplicate
@@ -1110,6 +1147,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             var unmatched = 0
             val unique = songs.distinctBy { it.videoId }
             playlists.forEach { playlist ->
+                if (playlist.isOnDevice) {
+                    val n = com.music.laya.data.spotify.LocalPlaylistStore.addSongs(playlist.playlistId, unique)
+                    if (n == null) failed += unique.size else { added += n; alreadyThere += unique.size - n }
+                    return@forEach
+                }
                 if (playlist.isSpotify) {
                     runCatching { SpotifyAccount.add(playlist.playlistId.removePrefix(SPOTIFY_PAGE_PREFIX), unique) }
                         .onSuccess { added += it.added; unmatched += it.unmatched.size }
@@ -1164,8 +1206,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
      * playlist the user has to add to again.
      */
     fun createPlaylist(title: String, privacy: PlaylistPrivacy, song: Song? = null) {
-        if (!requireSignIn()) return
         val name = title.trim().ifBlank { text(R.string.new_playlist) }
+        // YouTube can't hold a file off this device, so the playlist made for one is kept here.
+        if (song?.isDeviceFile == true) return createDevicePlaylist(name, listOf(song))
+        if (!requireSignIn()) return
         viewModelScope.launch {
             YtMusicRepository.createPlaylist(
                 title = name,
@@ -1215,6 +1259,13 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /** A playlist kept on this device, seeded with [songs]; needs no account. Lands on it. */
+    fun createDevicePlaylist(title: String, songs: List<Song> = emptyList()) {
+        val name = title.trim().ifBlank { text(R.string.new_playlist) }
+        val made = com.music.laya.data.spotify.LocalPlaylistStore.savePlaylist(name, songs)
+        openDetail(made.browseId, made.title, type = BrowseType.PLAYLIST)
+    }
+
     /**
      * A playlist on the signed-in Spotify account, seeded with [songs] (matched to Spotify's tracks) and given
      * [cover] as its photo. Says how it went, since nothing on screen changes until the Library shows it.
@@ -1254,7 +1305,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         // With no caller of its own to say where to go, lands on what was just made, as every platform does.
         val done = onResult ?: { browseId, made, _ -> if (browseId != null) openDetail(browseId, made, type = BrowseType.PLAYLIST) }
         viewModelScope.launch {
-            if (authStore.isSignedIn) {
+            if (authStore.isSignedIn && songs.none { it.isDeviceFile }) {
                 val initialBatch = videoIds.take(50)
                 YtMusicRepository.createPlaylist(
                     title = name,
@@ -1908,6 +1959,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         _home.value = UiState.Loading
         homeContinuation = null
         homeSeenTitles.clear()
+        homeSupplementTitles.clear()
         _homeLoadingMore.value = false
         _homeRecentlyPlayedLoading.value = _signedIn.value
         // The core feed plus one browse per supplement. Recently played is left
@@ -1920,9 +1972,16 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                     YtMusicRepository.home()
                         .onSuccess { feed ->
                             if (!isCurrentHomeLoad(identity, generation)) return@onSuccess
-                            homeContinuation = feed.continuation
                             _homeChips.value = feed.chips
-                            publishHomeShelves(feed.shelves)
+                            publishHomeShelves(feed.shelves, feed = true)
+                            // The feed's second page, asked for at once rather than on scroll:
+                            // YouTube often keeps "Listen again" (the Replay Mix) and "Forgotten
+                            // favorites" there (#104). The scroll token is held back meanwhile so
+                            // the same page is not asked for twice.
+                            val second = feed.continuation?.let { YtMusicRepository.moreHome(it).getOrNull() }
+                            if (!isCurrentHomeLoad(identity, generation)) return@onSuccess
+                            second?.let { publishHomeShelves(it.shelves, feed = true) }
+                            homeContinuation = if (second != null) second.continuation else feed.continuation
                         }
                         .onFailure { failure ->
                             if (isCurrentHomeLoad(identity, generation) && _home.value !is UiState.Success) {
@@ -1951,7 +2010,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 launch {
                     try {
                         YtMusicRepository.homeSupplement(browseId).onSuccess { shelves ->
-                            if (isCurrentHomeLoad(identity, generation)) publishHomeShelves(shelves)
+                            if (isCurrentHomeLoad(identity, generation)) publishHomeShelves(shelves, supplement = true)
                         }
                     } finally {
                         homeShelfRequestSettled(identity, generation)
@@ -1973,7 +2032,17 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private fun isCurrentHomeLoad(identity: String?, generation: Long) =
         identity == listenerKey() && generation == homeLoadGeneration.get()
 
-    private fun publishHomeShelves(shelves: List<HomeShelf>, prepend: Boolean = false) {
+    /**
+     * @param feed Home's own feed: laid in ahead of the supplementary feeds' shelves, whichever
+     *   arrived first, so its sections (Listen again among them) are not pushed below them.
+     * @param supplement one of [YtMusicRepository.HOME_SUPPLEMENT_BROWSE_IDS]' shelves.
+     */
+    private fun publishHomeShelves(
+        shelves: List<HomeShelf>,
+        prepend: Boolean = false,
+        feed: Boolean = false,
+        supplement: Boolean = false,
+    ) {
         val existing = (_home.value as? UiState.Success)?.data.orEmpty()
         if (prepend) {
             // YouTube's core home can also contain a stale "Recently played"
@@ -1987,7 +2056,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         }
         val added = shelves.withoutRepeatsOf(existing)
             .filter { homeSeenTitles.add(it.title.lowercase(Locale.ROOT)) }
-        if (added.isNotEmpty()) _home.value = UiState.Success(existing + added)
+        if (supplement) added.mapTo(homeSupplementTitles) { it.title.lowercase(Locale.ROOT) }
+        if (added.isEmpty()) return
+        _home.value = UiState.Success(
+            if (feed) existing.withFeedAhead(added, homeSupplementTitles) else existing + added,
+        )
     }
 
     /** Refreshes the core feed without blanking the current Play page first. */
@@ -1995,12 +2068,18 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         val recent = if (_signedIn.value) async { YtMusicRepository.homeRecentlyPlayed() } else null
         YtMusicRepository.home().onSuccess { feed ->
             if (identity != listenerKey()) return@onSuccess
-            homeContinuation = feed.continuation
+            homeContinuation = null
             _homeChips.value = feed.chips
             homeSeenTitles.clear()
+            homeSupplementTitles.clear()
             val shelves = feed.shelves.withoutRepeatsOf(emptyList())
                 .filter { homeSeenTitles.add(it.title.lowercase(Locale.ROOT)) }
             if (shelves.isNotEmpty()) _home.value = UiState.Success(shelves)
+            // As on a first load, the second page comes with it (#104).
+            val second = feed.continuation?.let { YtMusicRepository.moreHome(it).getOrNull() }
+            if (identity != listenerKey()) return@onSuccess
+            second?.let { publishHomeShelves(it.shelves) }
+            homeContinuation = if (second != null) second.continuation else feed.continuation
         }
         recent?.await()?.onSuccess { shelf ->
             if (identity == listenerKey()) shelf?.let { publishHomeShelves(listOf(it), prepend = true) }
@@ -3087,7 +3166,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             val state = localPageState(browseId) ?: return@launch
             _detailStack.value = _detailStack.value.map {
                 if (it.browseId == browseId) {
-                    it.copy(songs = state)
+                    // A device playlist renamed in place keeps its page's heading in step.
+                    it.copy(
+                        songs = state,
+                        title = com.music.laya.data.spotify.LocalPlaylistStore.getPlaylist(browseId)?.title ?: it.title,
+                    )
                 } else it
             }
         }
@@ -3591,6 +3674,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun removeAccount(accountId: String) {
+        com.music.laya.data.preview.PreviewReset.signedOut()
         val fallback = authStore.removeAccount(accountId)
         _googleAccounts.value = authStore.sessions
         if (fallback == null) { signOut(); return }
@@ -3688,6 +3772,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun signOut() {
+        com.music.laya.data.preview.PreviewReset.signedOut()
         // In a multi-account install, sign out removes only the current Google
         // session and restores another one. A legacy single-account install
         // retains the familiar full sign-out behaviour.

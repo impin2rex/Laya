@@ -33,6 +33,7 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import com.music.laya.ui.components.PAGE_GUTTER
 import com.music.laya.ui.components.SourceQualityBadge
 import com.music.laya.ui.components.sourceQualityBadge
@@ -340,6 +341,7 @@ import com.music.laya.ui.screens.liveLibraryShelf
 import com.music.laya.sharedui.resources.Res as SharedRes
 import com.music.laya.sharedui.resources.ic_youtube_music
 import com.music.laya.sharedui.resources.spotify_logo
+import com.music.laya.data.model.withFeedAhead
 import com.music.laya.data.model.withoutRepeatsOf
 import com.music.laya.data.settings.AutomixPerformanceMode
 import com.music.laya.data.settings.LastPlayerScreen
@@ -655,9 +657,17 @@ fun LayaDesktopApp() {
     val navHistory = remember { mutableStateListOf<DesktopNavEntry>() }
     /** Set while [goBack] puts a place back, so that move is not itself recorded as a visit. */
     val navRestoring = remember { booleanArrayOf(false) }
+    // Saved page state per place in [navHistory] (#106), and the pages Back returns to, so a
+    // return is the page as it was rather than a reload that starts it from the top.
+    val placeStates = rememberSaveableStateHolder()
+    val seenPlaceKeys = remember { mutableSetOf<String>() }
+    val artistPages = remember { mutableMapOf<String, ArtistPage>() }
+    val moodPages = remember { mutableMapOf<String, List<HomeShelf>>() }
     /** Opens a song's menu at the pointer; set by the pages' menu host once it is in place. */
     var pageMenu by remember { mutableStateOf<(Song) -> Unit>({}) }
     val homeSeenTitles = remember { HashSet<String>() }
+    /** The supplementary feeds' shelf titles, which Home's own feed is laid in ahead of. */
+    val homeSupplementTitles = remember { HashSet<String>() }
     var homeGeneration by remember { mutableStateOf(0) }
     var homeIdentity by remember { mutableStateOf<String?>(null) }
     var exploreState by remember { mutableStateOf<UiState<List<MoodGenreSection>>>(UiState.Loading) }
@@ -914,7 +924,7 @@ fun LayaDesktopApp() {
             DesktopPlayerHost.showMessage(
                 DesktopStrings.format(
                     "lossless_verify_expired_notice", provider.label,
-                    fallback = "${provider.label} verification expired. Turn it on again in Sources to keep lossless.",
+                    fallback = "${provider.label} needs verifying again. Turn it on again in Sources to keep lossless.",
                 ),
             )
         }
@@ -2435,10 +2445,23 @@ fun LayaDesktopApp() {
                 }
             },
         ).fold(
-            onSuccess = { lyrics = it },
+            onSuccess = {
+                lyrics = it
+                // A provider's lyrics for a download (picked, searched for, or found where it had none) replace
+                // the ones it was saved with: shown first from now on, and written into the file once it stops.
+                if (it.source != DesktopLyricsClient.DOWNLOADED &&
+                    withContext(Dispatchers.IO) { DesktopDownloadManager.isDownloaded(current) }
+                ) {
+                    com.music.laya.data.lyrics.SavedLyrics.replace(current.videoId, it.lines)
+                }
+            },
             onFailure = { lyricsError = it.message ?: "Lyrics unavailable" },
         )
         lyricsLoading = false
+    }
+    // Lyrics picked for a download go into its file once it is no longer the one playing.
+    LaunchedEffect(playback.song?.videoId) {
+        com.music.laya.data.lyrics.SavedLyrics.flush(playback.song?.videoId)
     }
 
     // A manual ask from the song menu's lyrics drawer, for a track whose automatic
@@ -2687,7 +2710,10 @@ fun LayaDesktopApp() {
         val target = openedArtist ?: return@LaunchedEffect
         if (artistState !is UiState.Loading) return@LaunchedEffect
         DesktopSearchClient.artistPage(target.browseId).fold(
-            onSuccess = { artistState = UiState.Success(it) },
+            onSuccess = {
+                artistPages[target.browseId] = it
+                artistState = UiState.Success(it)
+            },
             onFailure = { artistState = UiState.Error(it.message ?: "Could not open ${target.name}") },
         )
     }
@@ -3049,7 +3075,16 @@ fun LayaDesktopApp() {
      * that repeats one's releases — the phone's `publishHomeShelves`. Recently Played is
      * [prepend]ed and replaces any stale copy the core feed carried.
      */
-    fun publishHomeShelves(shelves: List<HomeShelf>, prepend: Boolean = false) {
+    /**
+     * @param feed Home's own feed, laid in ahead of the supplementary feeds' shelves whichever came
+     *   first, so its sections (Listen again among them) are not pushed below them (#104).
+     */
+    fun publishHomeShelves(
+        shelves: List<HomeShelf>,
+        prepend: Boolean = false,
+        feed: Boolean = false,
+        supplement: Boolean = false,
+    ) {
         val existing = (homeState as? UiState.Success)?.data.orEmpty()
         if (prepend) {
             val replacing = shelves.map { it.title.lowercase() }.toSet()
@@ -3059,7 +3094,11 @@ fun LayaDesktopApp() {
         }
         val added = shelves.withoutRepeatsOf(existing)
             .filter { it.items.isNotEmpty() && homeSeenTitles.add(it.title.lowercase()) }
-        if (added.isNotEmpty()) homeState = UiState.Success(existing + added)
+        if (supplement) added.mapTo(homeSupplementTitles) { it.title.lowercase() }
+        if (added.isEmpty()) return
+        homeState = UiState.Success(
+            if (feed) existing.withFeedAhead(added, homeSupplementTitles) else existing + added,
+        )
     }
 
     /**
@@ -3078,6 +3117,7 @@ fun LayaDesktopApp() {
         homeState = UiState.Loading
         homeContinuation = null
         homeSeenTitles.clear()
+        homeSupplementTitles.clear()
         homeLoadingMore = false
         homeRecentsLoading = signedIn
         scope.launch {
@@ -3085,8 +3125,13 @@ fun LayaDesktopApp() {
                 DesktopSearchClient.home().fold(
                     onSuccess = { feed ->
                         if (generation != homeGeneration) return@fold
-                        homeContinuation = feed.continuation
-                        publishHomeShelves(feed.shelves)
+                        publishHomeShelves(feed.shelves, feed = true)
+                        // The second page at once, not on scroll: YouTube often keeps "Listen
+                        // again" (the Replay Mix) there (#104). The scroll token waits for it.
+                        val second = feed.continuation?.let { DesktopSearchClient.moreHome(it).getOrNull() }
+                        if (generation != homeGeneration) return@fold
+                        second?.let { publishHomeShelves(it.shelves, feed = true) }
+                        homeContinuation = if (second != null) second.continuation else feed.continuation
                     },
                     onFailure = {
                         if (generation == homeGeneration && homeState !is UiState.Success) {
@@ -3109,7 +3154,7 @@ fun LayaDesktopApp() {
             DesktopSearchClient.HOME_SUPPLEMENT_BROWSE_IDS.forEach { browseId ->
                 launch {
                     DesktopSearchClient.homeSupplement(browseId).onSuccess { shelves ->
-                        if (generation == homeGeneration) publishHomeShelves(shelves)
+                        if (generation == homeGeneration) publishHomeShelves(shelves, supplement = true)
                     }
                 }
             }
@@ -3423,6 +3468,14 @@ fun LayaDesktopApp() {
 
     fun renameOpenPlaylist(title: String) {
         val collection = openedCollection ?: return
+        // Kept on this computer: renamed here and nowhere else.
+        if (isLocalPlaylist(collection)) {
+            playlists = playlists.map { if (it.id == collection.browseId) it.copy(title = title) else it }
+            persistence.savePlaylists(playlists)
+            openedCollection = collection.copy(title = title)
+            closePlaylistDialogs()
+            return
+        }
         playlistBusy = true
         playlistError = null
         scope.launch {
@@ -3451,6 +3504,14 @@ fun LayaDesktopApp() {
 
     fun deleteOpenPlaylist() {
         val collection = openedCollection ?: return
+        // Kept on this computer: nothing to ask a service.
+        if (isLocalPlaylist(collection)) {
+            playlists = playlists.filterNot { it.id == collection.browseId }
+            persistence.savePlaylists(playlists)
+            closePlaylistDialogs()
+            openedCollection = null
+            return
+        }
         playlistBusy = true
         playlistError = null
         scope.launch {
@@ -3588,6 +3649,18 @@ fun LayaDesktopApp() {
         settings = overlays.settingsPage,
     )
 
+    LaunchedEffect(navHistory.size, here().stateKey) {
+        val live = navHistory.mapTo(HashSet()) { it.stateKey } + here().stateKey
+        seenPlaceKeys.filter { it !in live }.forEach {
+            placeStates.removeState(it)
+            seenPlaceKeys -= it
+        }
+        val artists = (navHistory + here()).mapNotNullTo(HashSet()) { it.artist?.browseId }
+        artistPages.keys.retainAll(artists)
+        val moods = (navHistory + here()).mapNotNullTo(HashSet()) { it.mood?.let { m -> m.browseId + m.params } }
+        moodPages.keys.retainAll(moods)
+    }
+
     // Every move between places is a visit, however it was made — the sidebar, a card, a search
     // hit, the player's credits. The place left is what back returns to.
     LaunchedEffect(Unit) {
@@ -3621,13 +3694,15 @@ fun LayaDesktopApp() {
         libraryShowAll = entry.showAll
         if (entry.mood != selectedMoodGenre) {
             selectedMoodGenre = entry.mood
-            moodGenreShelves = UiState.Loading
+            moodGenreShelves = entry.mood?.let { moodPages[it.browseId + it.params] }
+                ?.let { UiState.Success(it) } ?: UiState.Loading
         }
         if (entry.artist != openedArtist) {
             openedArtist = entry.artist
             if (entry.artist != null) {
-                artistState = UiState.Loading
-                artistReloads++
+                val kept = artistPages[entry.artist.browseId]
+                artistState = kept?.let { UiState.Success(it) } ?: UiState.Loading
+                if (kept == null) artistReloads++
             }
         }
     }
@@ -3642,6 +3717,7 @@ fun LayaDesktopApp() {
         if (moodGenreShelves !is UiState.Loading) return@LaunchedEffect
         DesktopSearchClient.moodGenreShelves(item.browseId, item.params).fold(
             onSuccess = { shelves ->
+                if (shelves.isNotEmpty()) moodPages[item.browseId + item.params] = shelves
                 moodGenreShelves = if (shelves.isEmpty()) {
                     UiState.Error("Nothing to explore here yet")
                 } else {
@@ -4507,7 +4583,7 @@ fun LayaDesktopApp() {
                     openedCollection?.takeIf { addingSongs }?.let { page ->
                         AddSongsDialog(
                             browseId = page.browseId,
-                            alreadyIn = page.songs.mapTo(HashSet()) { it.videoId },
+                            alreadyIn = page.songs.flatMapTo(HashSet()) { listOfNotNull(it.videoId, it.setVideoId) },
                             title = DesktopStrings["add_songs", "Add songs"],
                             placeholder = DesktopStrings["search_for_songs", "Search for songs"],
                             doneLabel = DesktopStrings["done", "Done"],
@@ -4521,6 +4597,22 @@ fun LayaDesktopApp() {
                             },
                             onDismiss = { addingSongs = false },
                             artwork = { url, modifier -> DesktopArtwork(url, modifier) },
+                            // A playlist kept on this computer: its audio files first, and every song stays here.
+                            device = page.takeIf(::isLocalPlaylist)?.let {
+                                com.music.laya.ui.addsongs.DeviceSongs(
+                                    tabLabel = "This computer",
+                                    searchTabLabel = DesktopStrings["youtube_music", "YouTube Music"],
+                                    emptyLabel = "No audio files found",
+                                    load = { withContext(Dispatchers.IO) { DesktopLocalMusic.scan() } },
+                                    add = { song ->
+                                        playlists = playlists.map { p ->
+                                            if (p.id == page.browseId) p.copy(songs = (p.songs + song).distinctBy(Song::videoId)) else p
+                                        }
+                                        persistence.savePlaylists(playlists)
+                                        ""
+                                    },
+                                )
+                            },
                         )
                     }
                     if (overlays.rename) {
@@ -4536,6 +4628,7 @@ fun LayaDesktopApp() {
                         DesktopDeletePlaylistDialog(
                             title = openedCollection?.title.orEmpty(),
                             spotify = openedCollection?.browseId?.startsWith(SPOTIFY_PAGE_PREFIX) == true,
+                            local = openedCollection?.let(::isLocalPlaylist) == true,
                             busy = playlistBusy,
                             error = playlistError,
                             onDelete = ::deleteOpenPlaylist,
@@ -4631,6 +4724,11 @@ fun LayaDesktopApp() {
                             }
                         },
                 ) {
+                    // Each place keeps its saved state — a shelf row's offset, a page's scroll —
+                    // while the window is somewhere else, so Back finds it as it was left (#106).
+                    val placeKey = here().stateKey
+                    seenPlaceKeys += placeKey
+                    placeStates.SaveableStateProvider(placeKey) {
                     when {
                         // Settings and its pages stand in for the page, held to the width the
                         // Settings card had. Its prompts are still cards, over the page.
@@ -4951,9 +5049,12 @@ fun LayaDesktopApp() {
                             collection = openedCollection!!,
                             loadingMore = collectionLoadingMore,
                             onLoadMore = ::loadMoreCollectionSongs,
-                            onRename = { overlays.rename = true }.takeIf { openedCollection?.owned == true || ownsSpotifyPlaylist },
+                            onRename = { overlays.rename = true }.takeIf {
+                                openedCollection?.owned == true || ownsSpotifyPlaylist || openedCollection?.let(::isLocalPlaylist) == true
+                            },
                             onAddSongs = { addingSongs = true }.takeIf {
-                                openedCollection?.type == BrowseType.PLAYLIST && (openedCollection?.owned == true || ownsSpotifyPlaylist)
+                                openedCollection?.type == BrowseType.PLAYLIST &&
+                                    (openedCollection?.owned == true || ownsSpotifyPlaylist || openedCollection?.let(::isLocalPlaylist) == true)
                             },
                             onShare = openedCollection
                                 ?.takeIf { it.type == BrowseType.ALBUM || it.type == BrowseType.PLAYLIST }
@@ -4968,7 +5069,9 @@ fun LayaDesktopApp() {
                                         (libraryState as? UiState.Success)?.data?.shelves.orEmpty().any { shelf -> shelf.items.any { it.browseId == id } } ||
                                         spotifyPlaylists.any { "$SPOTIFY_PAGE_PREFIX${it.id}" == id }
                                 },
-                            onDelete = { overlays.delete = true }.takeIf { openedCollection?.owned == true || ownsSpotifyPlaylist },
+                            onDelete = { overlays.delete = true }.takeIf {
+                                openedCollection?.owned == true || ownsSpotifyPlaylist || openedCollection?.let(::isLocalPlaylist) == true
+                            },
                             onReorder = { overlays.reorder = true }.takeIf {
                                 openedCollection?.owned == true && openedCollection?.type == BrowseType.PLAYLIST
                             },
@@ -5319,6 +5422,7 @@ fun LayaDesktopApp() {
                             contentPadding = contentPadding,
                             menu = { song -> songMenu(song) },
                         )
+                    }
                     }
                 }
                 }
@@ -6636,6 +6740,9 @@ private data class DesktopNavEntry(
     /** What makes two entries the same place: an album that paged in more tracks has not moved. */
     val key: List<Any?>
         get() = listOf(destination, artist?.browseId, collection?.browseId, mood?.browseId, mood?.params, showAll?.title, replay, settings)
+
+    /** [key] as the name this place's saved page state is held under. */
+    val stateKey: String get() = key.joinToString("|")
 }
 
 /** Deep enough for any way back anyone takes; the oldest fall off. */
@@ -7349,6 +7456,13 @@ private fun DesktopSettingsScreen(
                         dolbyAtmos && DesktopCodecs.supportsDolbyAtmos,
                         { if (DesktopCodecs.supportsDolbyAtmos) onDolbyAtmosChange(it) },
                     )
+                    val youtubePremiumAudio by AppSettings.youtubePremiumAudio.collectAsState()
+                    SettingsToggle(
+                        DesktopStrings["youtube_premium_audio", "YouTube Premium audio"],
+                        DesktopStrings["youtube_premium_audio_subtitle", "For YouTube Premium accounts: stream 256 kbps audio. Keep it off on a free account, or songs start slower."],
+                        youtubePremiumAudio,
+                        AppSettings::setYoutubePremiumAudio,
+                    )
                     SettingsNavigationRow(
                         title = DesktopStrings["equalizer", "Equalizer"],
                         subtitle = if (eqOn) {
@@ -8059,7 +8173,7 @@ private fun DesktopSettingsScreen(
 /** The line at the foot of the settings sheet, as Android has it. */
 @Composable
 private fun DesktopSettingsFooter(onLicenses: () -> Unit) {
-    val version = remember { System.getProperty("laya.version") ?: "1.9.9" }
+    val version = remember { System.getProperty("laya.version") ?: "1.10.1" }
     val linkStyles = TextLinkStyles(
         style = SpanStyle(color = DesktopAccent, textDecoration = TextDecoration.Underline),
     )
