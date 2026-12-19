@@ -853,6 +853,8 @@
     <string name="song_info_views">จำนวนการเล่น / การดู</string>
     <string name="song_info_likes">การกดชอบ</string>
     <string name="song_info_comments">ความคิดเห็น</string>
+    <string name="song_info_genre">แนวเพลง</string>
+    <string name="song_info_file">ไฟล์</string>
     <string name="after_this_song">หลังเพลงนี้</string>
     <string name="turn_off_timer">ปิดตัวจับเวลา</string>
     <string name="copy_log">คัดลอกล็อก</string>

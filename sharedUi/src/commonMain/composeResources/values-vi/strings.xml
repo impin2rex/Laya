@@ -853,6 +853,8 @@
     <string name="song_info_views">Lượt phát / lượt xem</string>
     <string name="song_info_likes">Lượt thích</string>
     <string name="song_info_comments">Bình luận</string>
+    <string name="song_info_genre">Thể loại</string>
+    <string name="song_info_file">Tệp</string>
     <string name="after_this_song">Sau bài hát này</string>
     <string name="turn_off_timer">Tắt hẹn giờ</string>
     <string name="copy_log">Sao chép nhật ký</string>

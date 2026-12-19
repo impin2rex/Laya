@@ -1414,6 +1414,8 @@
     <string name="song_info_views">Прослушивания / просмотры</string>
     <string name="song_info_likes">Отметки «Нравится»</string>
     <string name="song_info_comments">Комментарии</string>
+    <string name="song_info_genre">Жанр</string>
+    <string name="song_info_file">Файл</string>
     <string name="song_info_unavailable">Недоступно</string>
     <string name="song_info_error">Не удалось загрузить часть информации.</string>
     <string name="song_info_retry">Повторить</string>

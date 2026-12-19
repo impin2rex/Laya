@@ -1,5 +1,7 @@
 package com.music.laya.ios
 
+import com.music.laya.data.SongInfoRepository
+import androidx.compose.runtime.snapshotFlow
 import com.music.laya.data.settings.MusicVideoChoice
 import com.music.laya.data.aifilter.AiSongs
 import androidx.compose.runtime.getValue
@@ -234,6 +236,9 @@ class IosPlayer(private val engine: AudioEngine, private val scope: CoroutineSco
         IosCast.player = this
         IosMusicVideo.player = this
         IosScrobbler.attach(scope)
+        // Song info for the track being listened to, fetched ahead of anyone opening it.
+        scope.launch { snapshotFlow { song?.takeIf { isPlaying } }.collect { SongInfoRepository.playing(it) } }
+        SongInfoRepository.localFiles = { IosLocalMusic.songInfo(it) }
         IosVolume.level.value = localVolume()
         IosVolume.setter = ::setLocalVolume
         // "In-app volume" on or off, or its level moved: the engine plays at it, and the bar shows it.

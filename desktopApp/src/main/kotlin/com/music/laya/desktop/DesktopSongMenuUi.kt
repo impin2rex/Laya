@@ -1,5 +1,7 @@
 package com.music.laya.desktop
 
+import com.music.laya.data.rows
+import com.music.laya.data.SongInfoField
 import androidx.compose.runtime.LaunchedEffect
 import com.music.laya.ui.components.AiBadge
 import com.music.laya.data.aifilter.AiSongs
@@ -719,13 +721,17 @@ private fun DesktopSongInfo(song: Song) {
     Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(song.title, style = MaterialTheme.typography.titleMedium)
         if (info == null) CircularProgressIndicator(Modifier.size(22.dp))
-        listOf(
-            DesktopStrings["song_info_album", "Album"] to (info?.album ?: song.albumName),
-            DesktopStrings["song_info_release_date", "Release date"] to (info?.releaseDate ?: info?.releaseYear),
-            DesktopStrings["song_info_views", "Plays / views"] to info?.views?.let(::compactCount),
-            DesktopStrings["song_info_likes", "Likes"] to info?.likes,
-            DesktopStrings["song_info_comments", "Comments"] to info?.comments,
-        ).forEach { (label, value) ->
+        info.rows(song).map { (field, value) ->
+            when (field) {
+                SongInfoField.ALBUM -> DesktopStrings["song_info_album", "Album"]
+                SongInfoField.RELEASE_DATE -> DesktopStrings["song_info_release_date", "Release date"]
+                SongInfoField.GENRE -> DesktopStrings["song_info_genre", "Genre"]
+                SongInfoField.FILE -> DesktopStrings["song_info_file", "File"]
+                SongInfoField.VIEWS -> DesktopStrings["song_info_views", "Plays / views"]
+                SongInfoField.LIKES -> DesktopStrings["song_info_likes", "Likes"]
+                SongInfoField.COMMENTS -> DesktopStrings["song_info_comments", "Comments"]
+            } to value
+        }.forEach { (label, value) ->
             Column {
                 Text(label, style = MaterialTheme.typography.labelMedium, color = DesktopSecondary)
                 Text(value ?: if (info == null) "—" else DesktopStrings["song_info_unavailable", "Not available"])

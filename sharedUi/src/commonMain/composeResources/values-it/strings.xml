@@ -859,6 +859,8 @@
     <string name="song_info_views">Riproduzioni / visualizzazioni</string>
     <string name="song_info_likes">Mi piace</string>
     <string name="song_info_comments">Commenti</string>
+    <string name="song_info_genre">Genere</string>
+    <string name="song_info_file">File</string>
     <string name="after_this_song">Dopo questo brano</string>
     <string name="turn_off_timer">Disattiva timer</string>
     <string name="copy_log">Copia log</string>

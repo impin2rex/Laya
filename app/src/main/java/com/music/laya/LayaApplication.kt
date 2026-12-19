@@ -60,6 +60,7 @@ class LayaApplication : Application(), SingletonImageLoader.Factory {
     @OptIn(UnstableApi::class)
     override fun onCreate() {
         super.onCreate()
+        com.music.laya.data.LocalSongInfo.install(this)
         com.music.laya.ui.theme.SFProDisplay = androidx.compose.ui.text.font.FontFamily(
             androidx.compose.ui.text.font.Font(R.font.sf_pro_display_regular, androidx.compose.ui.text.font.FontWeight.W400),
             androidx.compose.ui.text.font.Font(R.font.sf_pro_display_medium, androidx.compose.ui.text.font.FontWeight.W500),

@@ -859,6 +859,8 @@
     <string name="song_info_views">प्ले / व्यू</string>
     <string name="song_info_likes">पसंद</string>
     <string name="song_info_comments">टिप्पणियाँ</string>
+    <string name="song_info_genre">शैली</string>
+    <string name="song_info_file">फ़ाइल</string>
     <string name="after_this_song">इस गाने के बाद</string>
     <string name="turn_off_timer">टाइमर बंद करें</string>
     <string name="copy_log">लॉग कॉपी करें</string>

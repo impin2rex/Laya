@@ -859,6 +859,8 @@
     <string name="song_info_views">Dinlenme / görüntülenme</string>
     <string name="song_info_likes">Beğeniler</string>
     <string name="song_info_comments">Yorumlar</string>
+    <string name="song_info_genre">Tür</string>
+    <string name="song_info_file">Dosya</string>
     <string name="after_this_song">Bu şarkıdan sonra</string>
     <string name="turn_off_timer">Zamanlayıcıyı kapat</string>
     <string name="copy_log">Günlüğü kopyala</string>

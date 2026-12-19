@@ -1150,6 +1150,8 @@
     <string name="song_info_views">প্লে / ভিউ</string>
     <string name="song_info_likes">পছন্দ</string>
     <string name="song_info_comments">মন্তব্য</string>
+    <string name="song_info_genre">শৈলী</string>
+    <string name="song_info_file">ফাইল</string>
     <string name="song_info_unavailable">পাওয়া যাচ্ছে না</string>
     <string name="song_info_error">কিছু তথ্য লোড করা যায়নি।</string>
     <string name="song_info_retry">আবার চেষ্টা করুন</string>

@@ -1,5 +1,6 @@
 package com.music.laya.playback
 
+import com.music.laya.data.SongInfoRepository
 import com.music.laya.data.spotify.SpotifyAccount
 import com.music.laya.data.settings.MusicVideoChoice
 import com.music.laya.data.aifilter.AiSongs
@@ -971,6 +972,7 @@ class PlaybackService : MediaLibraryService() {
             // Nothing to read ahead for while paused, and a pause is often
             // the last thing that happens before the process goes idle.
             if (isPlaying) prefetchAround(exoPlayer) else cancelPrefetch()
+            warmSongInfo(exoPlayer)
             if (isPlaying) lookForBetterCopy(exoPlayer)
             savePlaybackState(exoPlayer)
             // Not strictly needed for the glyph — onPlayWhenReadyChanged has
@@ -3949,6 +3951,7 @@ class PlaybackService : MediaLibraryService() {
         if (exoPlayer.isPlaying) registerCurrentPlay()
         savePlaybackState(exoPlayer)
         prefetchAround(exoPlayer)
+        warmSongInfo(exoPlayer)
         // The second look belongs to the track it was started for; the
         // queue moving on ends it — unless it is already proving what it
         // found, see [cancelStaleUpgradeJob] — and starts the new
@@ -6582,6 +6585,11 @@ class PlaybackService : MediaLibraryService() {
         val song = next.toSong()
         AudioCache.noteSongs(listOf(song))
         AudioCache.prefetchQueue(listOf(AudioCache.Upcoming(song.videoId, TrackMatcher.targetOf(song))))
+    }
+
+    /** Song info for the track being listened to, fetched ahead of anyone opening it. */
+    private fun warmSongInfo(player: ExoPlayer) {
+        SongInfoRepository.playing(player.currentMediaItem?.takeIf { player.isPlaying }?.toSong())
     }
 
     /**

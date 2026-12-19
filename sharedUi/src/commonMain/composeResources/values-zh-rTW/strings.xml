@@ -853,6 +853,8 @@
     <string name="song_info_views">播放 / 觀看次數</string>
     <string name="song_info_likes">喜歡次數</string>
     <string name="song_info_comments">留言數</string>
+    <string name="song_info_genre">曲風</string>
+    <string name="song_info_file">檔案</string>
     <string name="after_this_song">在這首歌之後</string>
     <string name="turn_off_timer">關閉定時器</string>
     <string name="copy_log">複製日誌</string>

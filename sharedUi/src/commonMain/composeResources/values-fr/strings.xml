@@ -859,6 +859,8 @@
     <string name="song_info_views">Écoutes / vues</string>
     <string name="song_info_likes">Mentions J’aime</string>
     <string name="song_info_comments">Commentaires</string>
+    <string name="song_info_genre">Genre</string>
+    <string name="song_info_file">Fichier</string>
     <string name="after_this_song">Après cette chanson</string>
     <string name="turn_off_timer">Désactiver le minuteur</string>
     <string name="copy_log">Copier le journal</string>

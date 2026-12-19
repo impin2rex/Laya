@@ -853,6 +853,8 @@
     <string name="song_info_views">再生回数 / 視聴回数</string>
     <string name="song_info_likes">高評価</string>
     <string name="song_info_comments">コメント</string>
+    <string name="song_info_genre">ジャンル</string>
+    <string name="song_info_file">ファイル</string>
     <string name="after_this_song">この曲の後に</string>
     <string name="turn_off_timer">タイマーをオフにする</string>
     <string name="copy_log">ログをコピー</string>

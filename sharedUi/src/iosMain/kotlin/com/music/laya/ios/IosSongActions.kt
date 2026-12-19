@@ -1,5 +1,6 @@
 package com.music.laya.ios
 
+import com.music.laya.data.rows
 import androidx.compose.material.icons.rounded.Add
 import com.music.laya.sharedui.resources.new_playlist
 import androidx.compose.material3.Icon
@@ -120,13 +121,7 @@ internal fun IosSongInfoDialog(song: Song, onDismiss: () -> Unit) {
                 Text(song.title)
                 Text(song.artist)
                 if (info == null) Text(stringResource(Res.string.loading))
-                else listOf(
-                    stringResource(Res.string.song_info_album) to (info?.album ?: song.albumName),
-                    stringResource(Res.string.song_info_release_date) to (info?.releaseDate ?: info?.releaseYear),
-                    stringResource(Res.string.song_info_views) to info?.views?.let(::compactCount),
-                    stringResource(Res.string.song_info_likes) to info?.likes,
-                    stringResource(Res.string.song_info_comments) to info?.comments,
-                ).forEach { (k, v) ->
+                else info.rows(song).map { (field, value) -> stringResource(field.label) to value }.forEach { (k, v) ->
                     ListItem(
                         headlineContent = { Text(k) },
                         trailingContent = { Text(v ?: "—") },

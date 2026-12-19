@@ -1,5 +1,8 @@
 package com.music.laya.desktop
 
+import com.music.laya.data.SongInfoRepository
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import com.music.laya.data.model.Song
 import com.music.laya.data.settings.AutomixPerformanceMode
 import com.music.laya.data.settings.MixBlend
@@ -88,6 +91,11 @@ class DesktopPlaybackEngine(
 
     init {
         active = this
+        SongInfoRepository.localFiles = { DesktopLocalSongInfo.read(it) }
+        // Song info for the track being listened to, fetched ahead of anyone opening it.
+        scope.launch {
+            _state.map { it.song?.takeIf { _ -> it.isPlaying } }.distinctUntilChanged().collect { SongInfoRepository.playing(it) }
+        }
     }
 
     init {

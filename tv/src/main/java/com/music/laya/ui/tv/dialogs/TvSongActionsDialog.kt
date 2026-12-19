@@ -1,5 +1,7 @@
 package com.music.laya.ui.tv.dialogs
 
+import com.music.laya.ui.components.label
+import com.music.laya.data.rows
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -331,13 +333,7 @@ private fun TvSongInfoDialog(song: Song, onDismiss: () -> Unit) {
         value = SongInfoRepository.load(song)
     }
     val unavailable = stringResource(R.string.song_info_unavailable)
-    val rows = listOf(
-        R.string.song_info_album to (info?.album ?: song.albumName),
-        R.string.song_info_release_date to (info?.releaseDate ?: info?.releaseYear),
-        R.string.song_info_views to info?.views?.let(::compactCount),
-        R.string.song_info_likes to info?.likes,
-        R.string.song_info_comments to info?.comments,
-    )
+    val rows = info.rows(song).map { (field, value) -> field.label to value }
     TvDialog(
         title = stringResource(R.string.song_info),
         message = listOf(song.title, song.artist).filter { it.isNotBlank() }.joinToString(" · "),

@@ -859,6 +859,8 @@
     <string name="song_info_views">השמעות / צפיות</string>
     <string name="song_info_likes">לייקים</string>
     <string name="song_info_comments">תגובות</string>
+    <string name="song_info_genre">ז'אנר</string>
+    <string name="song_info_file">קובץ</string>
     <string name="after_this_song">אחרי השיר הזה</string>
     <string name="turn_off_timer">כבה טיימר</string>
     <string name="copy_log">העתק יומן</string>

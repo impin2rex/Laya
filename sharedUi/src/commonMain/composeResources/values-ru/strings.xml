@@ -868,6 +868,8 @@
     <string name="song_info_views">Прослушивания / просмотры</string>
     <string name="song_info_likes">Отметки «Нравится»</string>
     <string name="song_info_comments">Комментарии</string>
+    <string name="song_info_genre">Жанр</string>
+    <string name="song_info_file">Файл</string>
     <string name="after_this_song">После этой песни</string>
     <string name="turn_off_timer">Выключить таймер</string>
     <string name="copy_log">Скопировать журнал</string>

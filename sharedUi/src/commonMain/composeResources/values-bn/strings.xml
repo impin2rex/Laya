@@ -853,6 +853,8 @@
     <string name="song_info_views">প্লে / ভিউ</string>
     <string name="song_info_likes">পছন্দ</string>
     <string name="song_info_comments">মন্তব্য</string>
+    <string name="song_info_genre">শৈলী</string>
+    <string name="song_info_file">ফাইল</string>
     <string name="after_this_song">এই গানের পরে</string>
     <string name="turn_off_timer">টাইমার বন্ধ করুন</string>
     <string name="copy_log">লগ কপি করুন</string>

@@ -1,5 +1,11 @@
 package com.music.laya.ios
 
+import com.music.laya.data.TagText
+import com.music.laya.data.LocalFileInfo
+import platform.AVFoundation.AVMetadataCommonKeyCreationDate
+import platform.AVFAudio.AVEncoderBitDepthHintKey
+import platform.AVFAudio.AVLinearPCMBitDepthKey
+import platform.AVFAudio.AVAudioFile
 import com.music.laya.data.model.DetailPage
 import com.music.laya.data.model.ShelfItem
 import com.music.laya.data.model.Song
@@ -24,6 +30,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
 import okio.FileSystem
+import okio.use
 import okio.Path
 import okio.Path.Companion.toPath
 import org.jetbrains.compose.resources.getPluralString
@@ -225,6 +232,55 @@ internal object IosLocalMusic {
             NonMusicAudio.isNonMusicGenre(genre) ||
             NonMusicAudio.isNonMusic(path.toString(), millisOf(duration))
         return Read(stamp, song, nonMusic)
+    }
+
+    /**
+     * Song info for a file in Local Music: its tags and format, and every text tag, where a
+     * downloader may have left the YouTube link it saved from.
+     */
+    @OptIn(ExperimentalForeignApi::class)
+    fun songInfo(song: Song): LocalFileInfo? {
+        val path = song.localPath?.toPath() ?: return null
+        val meta = fs.metadataOrNull(path) ?: return null
+        val url = NSURL.fileURLWithPath(path.toString())
+        val asset = AVURLAsset.URLAssetWithURL(url, null)
+        val common = asset.commonMetadata.filterIsInstance<AVMetadataItem>()
+        val all = asset.metadata.filterIsInstance<AVMetadataItem>()
+        fun tag(key: String?) = common.firstOrNull { it.commonKey == key }?.stringValue?.trim()?.takeIf { it.isNotEmpty() }
+        val format = runCatching { AVAudioFile(forReading = url, error = null).fileFormat }.getOrNull()
+        val bits = format?.settings?.let { settings ->
+            (settings[AVLinearPCMBitDepthKey] ?: settings[AVEncoderBitDepthHintKey]) as? Number
+        }?.toInt()
+        val millis = millisOf(IosDownloads.fileDuration(path))
+        val size = meta.size
+        return LocalFileInfo(
+            album = tag(AVMetadataCommonKeyAlbumName),
+            date = tag(AVMetadataCommonKeyCreationDate),
+            genre = all.firstOrNull { it.identifier?.let { i -> i.endsWith("TCON") || i.endsWith("%A9gen") } == true }
+                ?.stringValue?.trim()?.takeIf { it.isNotEmpty() && !it.matches(Regex("\\(\\d+\\)")) },
+            codec = path.name.substringAfterLast('.', "").uppercase().let { if (it == "M4A") "AAC" else it }.takeIf { it.isNotEmpty() },
+            bitsPerSample = bits,
+            sampleRateHz = format?.sampleRate?.toInt(),
+            bitrateKbps = if (size != null && millis > 0) (size * 8 / millis).toInt() else null,
+            sizeBytes = size,
+            // Walked from the file itself: Apple's reader leaves out FLAC's comments and mixes in lyrics.
+            texts = runCatching {
+                fs.openReadOnly(path).use { handle ->
+                    TagText.of(
+                        TagText.Source(size ?: handle.size()) { offset, length ->
+                            val buffer = ByteArray(length.coerceAtLeast(0))
+                            var got = 0
+                            while (got < buffer.size) {
+                                val n = handle.read(offset + got, buffer, got, buffer.size - got)
+                                if (n <= 0) break
+                                got += n
+                            }
+                            buffer.copyOf(got)
+                        },
+                    )
+                }
+            }.getOrDefault(emptyList()),
+        )
     }
 
     /** "m:ss" or "h:mm:ss" in milliseconds; 0 when unknown. */
