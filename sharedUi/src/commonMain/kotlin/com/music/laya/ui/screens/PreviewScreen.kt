@@ -6,7 +6,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -108,6 +107,22 @@ import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutLinearInEasing
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.IntOffset
+import kotlin.math.roundToInt
+import kotlin.random.Random
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.toPixelMap
 import com.music.laya.data.canvas.CanvasRepository
@@ -560,7 +575,24 @@ private fun PreviewPage(
       CompositionLocalProvider(LocalAppBackdrop provides pageBackdrop) {
         // The tap target, laid over the picture rather than on its parent: the Canvas clip is a
         // platform view on Android, and a touch landing on it never reached the pager's swipe.
-        Box(Modifier.fillMaxSize().clickable(remember { MutableInteractionSource() }, indication = null, onClick = onTap))
+        // A tap pauses; a double tap likes (never unlikes, as on Instagram) and pops a heart where
+        // it landed. Telling the two apart holds a single tap back by the double-tap window.
+        val hearts = remember { mutableStateListOf<HeartBurst>() }
+        val tap by rememberUpdatedState(onTap)
+        val isLiked by rememberUpdatedState(liked)
+        val like by rememberUpdatedState(onToggleLike)
+        Box(
+            Modifier.fillMaxSize().pointerInput(Unit) {
+                var next = 0
+                detectTapGestures(
+                    onTap = { tap() },
+                    onDoubleTap = { at ->
+                        hearts += HeartBurst(next++, at, Random.nextInt(-15, 16).toFloat())
+                        if (!isLiked) like()
+                    },
+                )
+            },
+        )
         AnimatedVisibility(
             visible = active && userPaused,
             enter = fadeIn(),
@@ -615,9 +647,49 @@ private fun PreviewPage(
                 Text(stringResource(Res.string.preview_play_full), color = Color.Black, fontSize = 19.sp, fontWeight = FontWeight.SemiBold)
             }
         }
+        // Over everything, and without a pointer handler of its own, so taps go straight through.
+        hearts.forEach { burst -> key(burst.id) { HeartPop(burst) { hearts.remove(burst) } } }
       }
     }
 }
+
+/** One double tap's heart: where it landed, and its slight tilt. */
+private class HeartBurst(val id: Int, val at: Offset, val tilt: Float)
+
+/** Pops in past full size, settles with a bounce, then shrinks, rises and fades away. */
+@Composable
+private fun HeartPop(burst: HeartBurst, onDone: () -> Unit) {
+    val scale = remember { Animatable(0f) }
+    val alpha = remember { Animatable(1f) }
+    val rise = remember { Animatable(0f) }
+    LaunchedEffect(Unit) {
+        scale.animateTo(1.2f, tween(140, easing = FastOutSlowInEasing))
+        scale.animateTo(1f, spring(dampingRatio = 0.45f, stiffness = Spring.StiffnessMedium))
+        delay(220)
+        launch { rise.animateTo(-90f, tween(320, easing = FastOutLinearInEasing)) }
+        launch { scale.animateTo(0.6f, tween(320)) }
+        alpha.animateTo(0f, tween(320))
+        onDone()
+    }
+    val half = with(LocalDensity.current) { (HEART_SIZE / 2).roundToPx() }
+    Icon(
+        LayaIcons.HeartFilled,
+        contentDescription = null,
+        tint = Color(0xFFFF375F),
+        modifier = Modifier
+            .offset { IntOffset(burst.at.x.roundToInt() - half, burst.at.y.roundToInt() - half) }
+            .size(HEART_SIZE)
+            .graphicsLayer {
+                scaleX = scale.value
+                scaleY = scale.value
+                this.alpha = alpha.value
+                translationY = rise.value.dp.toPx()
+                rotationZ = burst.tilt
+            },
+    )
+}
+
+private val HEART_SIZE = 110.dp
 
 /**
  * The credit line: a stack of initials and the names. One artist opens on a
