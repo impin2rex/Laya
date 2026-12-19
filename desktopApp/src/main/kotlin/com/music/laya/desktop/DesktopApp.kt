@@ -4570,7 +4570,7 @@ fun LayaDesktopApp() {
                     openedCollection?.takeIf { addingSongs }?.let { page ->
                         AddSongsDialog(
                             browseId = page.browseId,
-                            alreadyIn = page.songs.mapTo(HashSet()) { it.videoId },
+                            alreadyIn = page.songs.flatMapTo(HashSet()) { listOfNotNull(it.videoId, it.setVideoId) },
                             title = DesktopStrings["add_songs", "Add songs"],
                             placeholder = DesktopStrings["search_for_songs", "Search for songs"],
                             doneLabel = DesktopStrings["done", "Done"],
@@ -4584,6 +4584,22 @@ fun LayaDesktopApp() {
                             },
                             onDismiss = { addingSongs = false },
                             artwork = { url, modifier -> DesktopArtwork(url, modifier) },
+                            // A playlist kept on this computer: its audio files first, and every song stays here.
+                            device = page.takeIf(::isLocalPlaylist)?.let {
+                                com.music.laya.ui.addsongs.DeviceSongs(
+                                    tabLabel = "This computer",
+                                    searchTabLabel = DesktopStrings["youtube_music", "YouTube Music"],
+                                    emptyLabel = "No audio files found",
+                                    load = { withContext(Dispatchers.IO) { DesktopLocalMusic.scan() } },
+                                    add = { song ->
+                                        playlists = playlists.map { p ->
+                                            if (p.id == page.browseId) p.copy(songs = (p.songs + song).distinctBy(Song::videoId)) else p
+                                        }
+                                        persistence.savePlaylists(playlists)
+                                        ""
+                                    },
+                                )
+                            },
                         )
                     }
                     if (overlays.rename) {
@@ -5024,7 +5040,8 @@ fun LayaDesktopApp() {
                                 openedCollection?.owned == true || ownsSpotifyPlaylist || openedCollection?.let(::isLocalPlaylist) == true
                             },
                             onAddSongs = { addingSongs = true }.takeIf {
-                                openedCollection?.type == BrowseType.PLAYLIST && (openedCollection?.owned == true || ownsSpotifyPlaylist)
+                                openedCollection?.type == BrowseType.PLAYLIST &&
+                                    (openedCollection?.owned == true || ownsSpotifyPlaylist || openedCollection?.let(::isLocalPlaylist) == true)
                             },
                             onShare = openedCollection
                                 ?.takeIf { it.type == BrowseType.ALBUM || it.type == BrowseType.PLAYLIST }

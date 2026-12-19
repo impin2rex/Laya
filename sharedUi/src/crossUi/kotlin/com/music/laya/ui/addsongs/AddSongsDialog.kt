@@ -54,6 +54,10 @@ import com.music.laya.data.model.SearchResult
 import com.music.laya.data.model.Song
 import com.music.laya.data.spotify.SPOTIFY_PAGE_PREFIX
 import com.music.laya.data.spotify.SpotifyAccount
+import com.music.laya.data.spotify.SpotifyTrack
+import com.music.laya.data.spotify.asPendingSong
+import com.music.laya.data.spotify.matchedRow
+import com.music.laya.data.spotify.spotifyTrackUri
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import com.music.laya.ui.keyboard.dismissKeyboardOnTouchOutside
@@ -72,9 +76,10 @@ class DeviceSongs(
 )
 
 /**
- * Searching YouTube Music for songs to put on the playlist page [browseId] (a YouTube `VL…` one or a Spotify one),
- * a + on each result. Adds as it goes; [onAdded] gets each song with its new row id (YouTube's setVideoId, or the
- * Spotify track uri), so the page behind can show it at once. [alreadyIn] are the page's video ids, shown ticked.
+ * Searching for songs to put on the playlist page [browseId], a + on each result: YouTube Music for a `VL…` page,
+ * Spotify's own catalogue for a Spotify one. Adds as it goes; [onAdded] gets each song with its new row id
+ * (YouTube's setVideoId, or the Spotify track uri), so the page behind can show it at once. [alreadyIn] are the
+ * page's video ids and row ids, shown ticked.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -90,6 +95,9 @@ fun AddSongsDialog(
     /** A playlist kept on this device: its files to pick from, and where a song goes instead of an account. */
     device: DeviceSongs? = null,
 ) {
+    // A Spotify playlist takes Spotify's tracks as they are, rather than YouTube's matched over.
+    val spotify = device == null && browseId.startsWith(SPOTIFY_PAGE_PREFIX)
+    var spotifyTracks by remember { mutableStateOf<Map<String, SpotifyTrack>>(emptyMap()) }
     var query by remember { mutableStateOf("") }
     var onDevice by remember { mutableStateOf(device != null) }
     val deviceSongs by produceState<List<Song>?>(null) { value = device?.load?.invoke().orEmpty() }
@@ -105,19 +113,26 @@ fun AddSongsDialog(
         if (onDevice || query.isBlank()) { results = emptyList(); return@LaunchedEffect }
         delay(350) // typing settles before a search goes out
         searching = true
-        results = searchSongs(query)
+        results = if (spotify) {
+            val tracks = runCatching { SpotifyAccount.search(query.trim()) }.getOrDefault(emptyList())
+            spotifyTracks = spotifyTracks + tracks.associateBy { spotifyTrackUri(it.id) }
+            tracks.map { it.asPendingSong() }.distinctBy(Song::videoId)
+        } else searchSongs(query)
         searching = false
     }
 
     fun add(song: Song) {
-        if (song.videoId in adding || song.videoId in added) return
-        adding = adding + song.videoId
+        val key = song.addKey()
+        if (key in adding || key in added) return
+        adding = adding + key
         scope.launch {
             val rowId = runCatching { device?.add?.invoke(song) ?: addToPage(browseId, song) }.getOrNull()
-            adding = adding - song.videoId
+            // A Spotify track goes on the page as its YouTube Music version, as the page's own rows are.
+            val row = spotifyTracks[key]?.takeIf { rowId != null }?.matchedRow() ?: song
+            adding = adding - key
             if (rowId != null) {
-                added = added + song.videoId
-                onAdded(song, rowId.ifEmpty { null })
+                added = added + key
+                onAdded(row, rowId.ifEmpty { null })
             }
         }
     }
@@ -187,8 +202,8 @@ fun AddSongsDialog(
                                 )
                             }
                             when {
-                                song.videoId in adding -> CircularProgressIndicator(Modifier.padding(12.dp).size(20.dp), strokeWidth = 2.dp)
-                                song.videoId in added -> Icon(Icons.Rounded.Check, null, Modifier.padding(12.dp), tint = MaterialTheme.colorScheme.primary)
+                                song.addKey() in adding -> CircularProgressIndicator(Modifier.padding(12.dp).size(20.dp), strokeWidth = 2.dp)
+                                song.addKey() in added -> Icon(Icons.Rounded.Check, null, Modifier.padding(12.dp), tint = MaterialTheme.colorScheme.primary)
                                 else -> IconButton(onClick = { add(song) }) {
                                     Icon(Icons.Rounded.Add, title, tint = MaterialTheme.colorScheme.onSurface)
                                 }
@@ -201,6 +216,9 @@ fun AddSongsDialog(
         }
     }
 }
+
+/** What a result is ticked by: a Spotify track's uri (its page row may carry either video id), else its video id. */
+private fun Song.addKey(): String = setVideoId?.takeIf { it.startsWith("spotify:track:") } ?: videoId
 
 private suspend fun searchSongs(query: String): List<Song> =
     YtMusicRepository.search(query.trim(), SearchFilter.SONGS).getOrNull().orEmpty().mapNotNull {

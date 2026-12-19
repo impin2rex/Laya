@@ -4990,7 +4990,7 @@ private fun LayaApp(
             val page = detailStack.lastOrNull { it.browseId == browseId }
             AddSongsDialog(
                 browseId = browseId,
-                alreadyIn = (page?.songs as? UiState.Success)?.data.orEmpty().mapTo(HashSet()) { it.videoId },
+                alreadyIn = (page?.songs as? UiState.Success)?.data.orEmpty().flatMapTo(HashSet()) { listOfNotNull(it.videoId, it.setVideoId) },
                 title = stringResource(R.string.add_songs),
                 placeholder = stringResource(R.string.search_for_songs),
                 doneLabel = stringResource(R.string.done),
@@ -5197,12 +5197,23 @@ private fun LayaApp(
                     {
                         browseActions = null
                         // Filled from its own page, so each song shows up there as it's added.
-                        if (detail?.browseId != p.browseId) {
-                            viewModel.openDetail(p.browseId, p.title, p.subtitle, p.thumbnailUrl, BrowseType.PLAYLIST)
+                        if (detail?.browseId != p.pageId) {
+                            viewModel.openDetail(p.pageId, p.title, p.subtitle, p.thumbnailUrl, BrowseType.PLAYLIST)
                         }
-                        addingSongsTo = p.browseId
+                        addingSongsTo = p.pageId
                     }
-                },
+                } ?: target.browseId
+                    // A playlist kept on this device fills without an account.
+                    ?.takeIf { com.music.laya.data.spotify.LocalPlaylistStore.getPlaylist(it) != null }
+                    ?.let { id ->
+                        {
+                            browseActions = null
+                            if (detail?.browseId != id) {
+                                viewModel.openDetail(id, target.title, target.subtitle, target.thumbnailUrl, BrowseType.PLAYLIST)
+                            }
+                            addingSongsTo = id
+                        }
+                    },
                 onRename = playlist?.let { p ->
                     { name: String ->
                         browseActions = null

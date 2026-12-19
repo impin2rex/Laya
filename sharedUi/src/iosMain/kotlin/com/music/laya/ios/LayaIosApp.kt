@@ -2010,7 +2010,7 @@ fun LayaIosApp(engine: AudioEngine, onStatusBarLight: (Boolean) -> Unit = {}) {
                         val shown = stack.lastOrNull { it is IosPage.Detail && it.page.browseId == browseId } as? IosPage.Detail
                         AddSongsDialog(
                             browseId = browseId,
-                            alreadyIn = (shown?.page?.songs as? UiState.Success)?.data.orEmpty().mapTo(HashSet()) { it.videoId },
+                            alreadyIn = (shown?.page?.songs as? UiState.Success)?.data.orEmpty().flatMapTo(HashSet()) { listOfNotNull(it.videoId, it.setVideoId) },
                             title = stringResource(Res.string.add_songs),
                             placeholder = stringResource(Res.string.search_for_songs),
                             doneLabel = stringResource(Res.string.done),
@@ -2051,6 +2051,8 @@ fun LayaIosApp(engine: AudioEngine, onStatusBarLight: (Boolean) -> Unit = {}) {
                             onDismiss = { cardMenu = null },
                             onRename = if (editable) ({ renamingPlaylist = page }) else null,
                             onDelete = if (editable) ({ deletePlaylist(page) }) else null,
+                            // Filled from its own page, so each song shows up there as it's added.
+                            onAddSongs = if (editable && page.type == BrowseType.PLAYLIST) ({ openCard(page); addingSongsTo = page.browseId }) else null,
                             onOpen = { openCard(page) },
                             libraryIds = libraryIds,
                         )
@@ -2069,6 +2071,8 @@ fun LayaIosApp(engine: AudioEngine, onStatusBarLight: (Boolean) -> Unit = {}) {
                             onDismiss = { cardMenu = null },
                             onRename = if (editable) ({ renamingPlaylist = page }) else null,
                             onDelete = if (editable) ({ deletePlaylist(page) }) else null,
+                            // Filled from its own page, so each song shows up there as it's added.
+                            onAddSongs = if (editable && page.type == BrowseType.PLAYLIST) ({ openCard(page); addingSongsTo = page.browseId }) else null,
                             onOpen = { openCard(page) },
                             libraryIds = libraryIds,
                         ))
