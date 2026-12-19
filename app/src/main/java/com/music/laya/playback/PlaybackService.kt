@@ -180,6 +180,7 @@ import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.isActive
@@ -7399,7 +7400,7 @@ class PlaybackService : MediaLibraryService() {
             AppSettings.bitPerfectMode.drop(1).collect { requestOutputReconfiguration(rebuild = true) }
         }
         scope.launch {
-            AppSettings.usbAllowFixedVolume.drop(1).collect {
+            merge(AppSettings.usbAllowFixedVolume.drop(1), AppSettings.usbSoftwareVolume.drop(1)).collect {
                 if (AppSettings.bitPerfectMode.value == BitPerfectMode.USB_DIRECT) {
                     requestOutputReconfiguration(rebuild = true)
                 }

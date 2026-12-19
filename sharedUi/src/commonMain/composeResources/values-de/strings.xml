@@ -993,6 +993,8 @@
     <string name="usb_allow_fixed_volume_subtitle">Sonst spielt ein solcher DAC über die normale Ausgabe</string>
     <string name="usb_allow_fixed_volume_confirm_title">Mit voller Aussteuerung abspielen?</string>
     <string name="usb_allow_fixed_volume_confirm_message">Laya kann die Lautstärke dieser Art von DAC nicht einstellen. Er spielt daher mit voller Aussteuerung, und nur sein eigener Regler, falls vorhanden, ändert die Lautstärke. Mit empfindlichen Kopfhörern kann das gefährlich laut sein.</string>
+    <string name="usb_software_volume">App-Lautstärke für DACs ohne Lautstärkeregelung</string>
+    <string name="usb_software_volume_subtitle">Behält Direct USB bei und skaliert die Samples. Nur bei voller Lautstärke bit-exakt</string>
     <string name="convert_for_limited_dac">Für einfachere DACs umwandeln</string>
     <string name="convert_for_limited_dac_subtitle">Wandelt Titel, die über dem Limit deines DACs liegen, in sein höchstes Format um. Titel starten eventuell langsamer und sind nicht bit-perfekt zum Original.</string>
     <string name="bit_perfect_confirm_title">Bit-perfekte Ausgabe einschalten?</string>

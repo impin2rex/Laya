@@ -985,6 +985,8 @@
     <string name="usb_allow_fixed_volume_subtitle">否则此类 DAC 将通过普通输出播放</string>
     <string name="usb_allow_fixed_volume_confirm_title">以满刻度播放？</string>
     <string name="usb_allow_fixed_volume_confirm_message">Laya 无法设置此类 DAC 的音量，因此它会以满刻度播放，只有 DAC 自身的旋钮（如果有）才能控制响度。使用灵敏的耳机时，声音可能大到危险。</string>
+    <string name="usb_software_volume">为无音量控制的 DAC 使用应用音量</string>
+    <string name="usb_software_volume_subtitle">保持 USB 直通并缩放采样。仅在最大音量时逐位精确</string>
     <string name="convert_for_limited_dac">为低规格 DAC 转换</string>
     <string name="convert_for_limited_dac_subtitle">将超出 DAC 上限的曲目转换为其支持的最高格式。曲目可能需要更长时间才能开始播放，且相对原始音频不再是比特完美。</string>
     <string name="bit_perfect_confirm_title">开启比特完美输出？</string>

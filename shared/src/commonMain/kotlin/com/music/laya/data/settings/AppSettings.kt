@@ -291,6 +291,13 @@ object AppSettings {
     val usbAllowFixedVolume = MutableStateFlow(false)
 
     /**
+     * Keeps direct USB on a DAC with no volume control Laya can set, with the
+     * app scaling the samples instead. Bit-exact only at full volume. Takes
+     * precedence over [usbAllowFixedVolume].
+     */
+    val usbSoftwareVolume = MutableStateFlow(false)
+
+    /**
      * Lets the exclusive output convert a track its DAC can't take as it is, to
      * the DAC's highest format. Off, such a track goes to normal output and no
      * sample on the exclusive path is ever changed.
@@ -1025,6 +1032,7 @@ object AppSettings {
             BitPerfectMode.valueOf(prefs.getString(KEY_BIT_PERFECT_MODE, null) ?: BitPerfectMode.OFF.name)
         }.getOrDefault(BitPerfectMode.OFF)
         usbAllowFixedVolume.value = prefs.getBoolean(KEY_USB_ALLOW_FIXED_VOLUME, false)
+        usbSoftwareVolume.value = prefs.getBoolean(KEY_USB_SOFTWARE_VOLUME, false)
         convertForLimitedDac.value = prefs.getBoolean(KEY_CONVERT_FOR_LIMITED_DAC, false)
         loudnessNormalization.value = prefs.getBoolean(KEY_LOUDNESS_NORMALIZATION, true)
         loudnessOffOnSpeaker.value = prefs.getBoolean(KEY_LOUDNESS_OFF_ON_SPEAKER, true)
@@ -1862,6 +1870,11 @@ object AppSettings {
         prefs.edit().putBoolean(KEY_USB_ALLOW_FIXED_VOLUME, value).apply()
     }
 
+    fun setUsbSoftwareVolume(value: Boolean) {
+        usbSoftwareVolume.value = value
+        prefs.edit().putBoolean(KEY_USB_SOFTWARE_VOLUME, value).apply()
+    }
+
     fun setConvertForLimitedDac(value: Boolean) {
         convertForLimitedDac.value = value
         prefs.edit().putBoolean(KEY_CONVERT_FOR_LIMITED_DAC, value).apply()
@@ -2362,6 +2375,7 @@ object AppSettings {
     private const val KEY_PREFER_USB_DAC = "prefer_usb_dac"
     private const val KEY_BIT_PERFECT_MODE = "bit_perfect_mode"
     private const val KEY_USB_ALLOW_FIXED_VOLUME = "usb_allow_fixed_volume"
+    private const val KEY_USB_SOFTWARE_VOLUME = "usb_software_volume"
     private const val KEY_CONVERT_FOR_LIMITED_DAC = "convert_for_limited_dac"
     private const val KEY_LOUDNESS_NORMALIZATION = "loudness_normalization"
     private const val KEY_LOUDNESS_OFF_ON_SPEAKER = "loudness_off_on_speaker"

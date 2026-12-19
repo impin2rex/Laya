@@ -993,6 +993,8 @@
     <string name="usb_allow_fixed_volume_subtitle">Caso contrário, esse DAC toca pela saída normal</string>
     <string name="usb_allow_fixed_volume_confirm_title">Tocar em escala total?</string>
     <string name="usb_allow_fixed_volume_confirm_message">O Laya não consegue definir o volume desse tipo de DAC, então ele toca em escala total e só o botão do próprio DAC, se houver, controla o nível. Isso pode ser perigosamente alto com fones sensíveis.</string>
+    <string name="usb_software_volume">Volume do app para DACs sem controle de volume</string>
+    <string name="usb_software_volume_subtitle">Mantém o USB direto e ajusta a escala das amostras. Bit-exato só no volume máximo</string>
     <string name="convert_for_limited_dac">Converter para DACs mais limitados</string>
     <string name="convert_for_limited_dac_subtitle">Converte faixas acima do limite do seu DAC para o formato mais alto dele. As faixas podem demorar mais para começar e não serão bit-perfect em relação ao original.</string>
     <string name="bit_perfect_confirm_title">Ativar a saída bit-perfect?</string>

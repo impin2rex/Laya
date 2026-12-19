@@ -59,7 +59,8 @@ internal object UsbDirectNative {
  * level the listener chose earlier on the same DAC is put back only as far as
  * the DAC's own knob now allows. On release the DAC is returned to the level
  * it had before the stream opened. A DAC with no usable volume control plays
- * only if the listener has explicitly allowed fixed-volume output.
+ * only if the listener has opted into the app's own volume ([SoftwareVolume])
+ * or explicitly allowed fixed-volume output.
  *
  * A failure never redirects to the phone speaker from here: the transport
  * stops, and the sink's owner decides what plays next.
@@ -72,6 +73,7 @@ internal class UsbDirectTransport private constructor(
     override val deviceName: String,
     private val format: UsbDescriptors.OutputFormat,
     private val volumeControl: UsbVolume.Volume?,
+    private val softVolume: SoftwareVolume?,
 ) : BitPerfectTransport {
 
     override val driver = BitPerfectDriver.USB_DIRECT
@@ -82,6 +84,7 @@ internal class UsbDirectTransport private constructor(
     override val outputBits = format.subslot * 8
     override val validBits = format.bits
     override val bufferSizeFrames: Long = UsbDirectNative.capacity(handle).toLong()
+    override val softwareVolume: Boolean get() = softVolume != null
 
     @Volatile private var failure: String? = null
     private var lastFrames = 0L
@@ -91,10 +94,14 @@ internal class UsbDirectTransport private constructor(
         if (input) reply.copyInto(data)
     }
 
-    val volume: UsbVolume.Snapshot? get() = volumeControl?.snapshot
+    val volume: UsbVolume.Snapshot? get() = volumeControl?.snapshot ?: softVolume?.snapshot
 
     /** Called off the playback thread; the native worker serializes it with streaming. */
     fun setVolume(db: Double): UsbVolume.Snapshot {
+        softVolume?.let { soft ->
+            soft.db = db
+            return soft.snapshot
+        }
         val volume = volumeControl ?: throw IllegalStateException("USB hardware volume unavailable")
         return synchronized(volume) { volume.set(control, db) }
     }
@@ -104,7 +111,8 @@ internal class UsbDirectTransport private constructor(
     }
 
     override fun write(buffer: ByteBuffer): Int {
-        val count = call { UsbDirectNative.write(handle, buffer, buffer.position(), minOf(buffer.remaining(), MAX_WRITE)) }
+        val data = softVolume?.process(buffer, MAX_WRITE) ?: buffer
+        val count = call { UsbDirectNative.write(handle, data, data.position(), minOf(data.remaining(), MAX_WRITE)) }
         buffer.position(buffer.position() + count)
         return count
     }
@@ -162,7 +170,10 @@ internal class UsbDirectTransport private constructor(
             sourceBits: Int,
             convert: Boolean,
             allowFixedVolume: Boolean,
+            softwareVolume: Boolean,
             rememberedDb: Double?,
+            /** Whether [rememberedDb] was set since the DAC was plugged in, so it need not be capped. */
+            rememberedThisSession: Boolean,
         ): UsbDirectTransport {
             val connection = manager.openDevice(device) ?: throw BitPerfectTransportException("cannot_open_usb")
             var handle = 0L
@@ -184,7 +195,18 @@ internal class UsbDirectTransport private constructor(
                 // Startup attenuation happens inside Volume.open, before any audio.
                 val volume = UsbVolume.feature(raw, plan.alternate.control, plan.alternate.terminal, channels)
                     ?.let { feature -> runCatching { UsbVolume.Volume.open(control, feature) }.getOrNull() }
-                if (volume == null && !allowFixedVolume) throw BitPerfectTransportException("volume_unavailable")
+                // Samples can only be scaled as PCM: DSD and DoP keep the hardware-or-fixed rule.
+                val soft = if (volume == null && softwareVolume && plan.format.encoding == UsbDescriptors.Encoding.PCM) {
+                    val start = when {
+                        rememberedDb == null -> SoftwareVolume.START_DB
+                        rememberedThisSession -> rememberedDb
+                        else -> minOf(rememberedDb, SoftwareVolume.START_CAP_DB)
+                    }
+                    SoftwareVolume(plan.format.subslot, plan.format.bits, plan.format.channels, start)
+                } else {
+                    null
+                }
+                if (volume == null && soft == null && !allowFixedVolume) throw BitPerfectTransportException("volume_unavailable")
                 if (volume != null && rememberedDb != null) {
                     // A remembered level is now persisted across sessions, so it
                     // can predate a firmware or range change. Lift it into the
@@ -210,6 +232,7 @@ internal class UsbDirectTransport private constructor(
                     deviceName = device.productName?.takeIf { it.isNotBlank() } ?: "USB audio",
                     format = plan.format,
                     volumeControl = volume,
+                    softVolume = soft,
                 )
             } catch (error: Exception) {
                 if (handle != 0L) UsbDirectNative.close(handle)

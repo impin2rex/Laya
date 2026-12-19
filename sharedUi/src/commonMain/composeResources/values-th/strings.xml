@@ -985,6 +985,8 @@
     <string name="usb_allow_fixed_volume_subtitle">มิฉะนั้น DAC ดังกล่าวจะเล่นผ่านเอาต์พุตปกติ</string>
     <string name="usb_allow_fixed_volume_confirm_title">เล่นที่ระดับเต็มสเกลไหม</string>
     <string name="usb_allow_fixed_volume_confirm_message">Laya ตั้งระดับเสียงของ DAC ประเภทนี้ไม่ได้ จึงเล่นที่ระดับเต็มสเกล และมีเพียงปุ่มหมุนของ DAC เอง (หากมี) ที่ควบคุมความดังได้ เสียงอาจดังจนเป็นอันตรายกับหูฟังที่มีความไวสูง</string>
+    <string name="usb_software_volume">ระดับเสียงของแอปสำหรับ DAC ที่ไม่มีการควบคุมระดับเสียง</string>
+    <string name="usb_software_volume_subtitle">คง USB โดยตรงไว้และปรับสเกลตัวอย่างเสียง ตรงทุกบิตเฉพาะที่ระดับเสียงเต็ม</string>
     <string name="convert_for_limited_dac">แปลงสำหรับ DAC สเปกต่ำ</string>
     <string name="convert_for_limited_dac_subtitle">แปลงแทร็กที่เกินขีดจำกัดของ DAC เป็นฟอร์แมตสูงสุดของ DAC แทร็กอาจเริ่มเล่นช้าลงและจะไม่เป็น Bit-perfect เมื่อเทียบกับต้นฉบับ</string>
     <string name="bit_perfect_confirm_title">เปิดเอาต์พุต Bit-perfect ไหม</string>

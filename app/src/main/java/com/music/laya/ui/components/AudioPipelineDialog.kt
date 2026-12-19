@@ -107,6 +107,8 @@ private val PIPELINE_ICON_TINT = Color.White.copy(alpha = 0.6f)
  */
 private fun bitExactVerdict(
     bitPerfect: BitPerfectOutput.Status,
+    /** The app is scaling the samples for a DAC with no volume control of its own. */
+    softwareAttenuated: Boolean = false,
     dsd: Boolean,
     /** The source codec's name when it is a lossy one (Opus, AAC, MP3…); null for lossless or unknown. */
     lossyCodec: String? = null,
@@ -129,6 +131,7 @@ private fun bitExactVerdict(
     bitPerfect.active && bitPerfect.dacLimited ->
         "No — ${bitPerfect.sourceBits}-bit / ${rateText(bitPerfect.sourceRateHz)} converted to " +
             "${bitPerfect.deviceName}'s max"
+    bitPerfect.active && softwareAttenuated -> "No — volume applied in software"
     // Every DSP stage is bypassed on the exclusive output, so the only
     // question left is whether the samples are integer-exact.
     bitPerfect.active && bitPerfect.exact && bitPerfect.verified ->
@@ -173,6 +176,8 @@ fun AudioPipelineDialog(
     val eqPreset by AppSettings.equalizerPreset.collectAsStateWithLifecycle()
     val spatialAudio by AppSettings.spatialAudio.collectAsStateWithLifecycle()
     val bitPerfect by BitPerfectOutput.status.collectAsStateWithLifecycle()
+    val dacVolume by BitPerfectOutput.hardwareVolume.collectAsStateWithLifecycle()
+    val softwareVolumeDb = dacVolume?.currentDb?.takeIf { bitPerfect.active && bitPerfect.softwareVolume }
     val reverbEnabled by AppSettings.reverbEnabled.collectAsStateWithLifecycle()
     val reverb by AppSettings.reverb.collectAsStateWithLifecycle()
     val karaokeEnabled by com.music.laya.playback.Karaoke.enabled.collectAsStateWithLifecycle()
@@ -475,6 +480,7 @@ fun AudioPipelineDialog(
                         eqActive = eqEnabled,
                         spatialActive = spatialAudio,
                         bitPerfect = bitPerfect,
+                        softwareAttenuated = (softwareVolumeDb ?: 0.0) < 0.0,
                         reverbActive = reverbEnabled,
                         karaokeActive = karaokeEnabled,
                     ),
@@ -542,6 +548,12 @@ fun AudioPipelineDialog(
                     if (bitPerfect.active) "Output" else "AudioTrack",
                     if (bitPerfect.active) "PCM${bitPerfect.outputBits} / ${rateText(bitPerfect.sampleRateHz)}" else audioTrackText,
                 )
+                softwareVolumeDb?.let { db ->
+                    PipelineRow(
+                        "Volume",
+                        if (db < 0.0) "App (software), ${"%.1f".format(Locale.ROOT, db)} dB" else "App (software), full — samples untouched",
+                    )
+                }
 
                 val mixerText = when {
                     bitPerfect.active ->

@@ -1005,6 +1005,8 @@
     <string name="usb_allow_fixed_volume_subtitle">Иначе такой ЦАП играет через обычный вывод</string>
     <string name="usb_allow_fixed_volume_confirm_title">Воспроизводить на полной шкале?</string>
     <string name="usb_allow_fixed_volume_confirm_message">Laya не может задать громкость такого ЦАП, поэтому он играет на полной шкале, а уровень регулирует только его собственная ручка, если она есть. С чувствительными наушниками это может быть опасно громко.</string>
+    <string name="usb_software_volume">Громкость приложения для ЦАП без регулировки громкости</string>
+    <string name="usb_software_volume_subtitle">Сохраняет прямой USB и масштабирует сэмплы. Побитово точно только на полной громкости</string>
     <string name="convert_for_limited_dac">Преобразование для слабых ЦАП</string>
     <string name="convert_for_limited_dac_subtitle">Преобразует треки сверх предела вашего ЦАП в его наивысший формат. Треки могут запускаться дольше и не будут bit-perfect относительно оригинала.</string>
     <string name="bit_perfect_confirm_title">Включить вывод bit-perfect?</string>

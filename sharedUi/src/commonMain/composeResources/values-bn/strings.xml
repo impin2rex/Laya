@@ -999,6 +999,8 @@
     <string name="usb_allow_fixed_volume_subtitle">নইলে এমন DAC সাধারণ আউটপুটে চলে</string>
     <string name="usb_allow_fixed_volume_confirm_title">ফুল স্কেলে চালাবেন?</string>
     <string name="usb_allow_fixed_volume_confirm_message">Laya এই ধরনের DAC-এর ভলিউম ঠিক করতে পারে না, তাই ফুল স্কেলে চলে এবং জোর শুধু DAC-এর নিজের নব (থাকলে) নিয়ন্ত্রণ করে। সংবেদনশীল হেডফোনে এটি বিপজ্জনকভাবে জোরে হতে পারে।</string>
+    <string name="usb_software_volume">ভলিউম কন্ট্রোল ছাড়া DAC-এ অ্যাপ ভলিউম</string>
+    <string name="usb_software_volume_subtitle">ডাইরেক্ট USB চালু রাখে এবং স্যাম্পল স্কেল করে। শুধু পূর্ণ ভলিউমে বিট-এক্স্যাক্ট</string>
     <string name="convert_for_limited_dac">কম স্পেকের DAC-এর জন্য কনভার্ট করুন</string>
     <string name="convert_for_limited_dac_subtitle">আপনার DAC-এর সীমার উপরের গান তার সর্বোচ্চ ফরম্যাটে কনভার্ট করা হয়। গান শুরু হতে বেশি সময় লাগতে পারে এবং মূলটির সাথে বিট-পারফেক্ট হবে না।</string>
     <string name="bit_perfect_confirm_title">বিট-পারফেক্ট আউটপুট চালু করবেন?</string>

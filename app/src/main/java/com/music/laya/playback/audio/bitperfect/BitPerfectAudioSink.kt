@@ -725,6 +725,7 @@ internal class BitPerfectAudioSink(
                 exact = exact && converter == null,
                 verified = driverIsIndependentlyVerified(active.driver),
                 dacLimited = converter != null,
+                softwareVolume = active.softwareVolume,
             ),
         )
     }

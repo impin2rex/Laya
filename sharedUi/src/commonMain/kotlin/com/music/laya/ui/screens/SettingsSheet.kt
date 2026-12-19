@@ -247,6 +247,7 @@ fun SettingsScreen(
     val preferUsbDac by AppSettings.preferUsbDac.collectAsStateWithLifecycle()
     val bitPerfectMode by AppSettings.bitPerfectMode.collectAsStateWithLifecycle()
     val usbAllowFixedVolume by AppSettings.usbAllowFixedVolume.collectAsStateWithLifecycle()
+    val usbSoftwareVolume by AppSettings.usbSoftwareVolume.collectAsStateWithLifecycle()
     val convertForLimitedDac by AppSettings.convertForLimitedDac.collectAsStateWithLifecycle()
     // Android only; null hides the section. Ready means lossless tracks will go
     // to the exclusive output, so the rows it bypasses fade.
@@ -732,6 +733,18 @@ fun SettingsScreen(
                         }
                     }
                     if (bitPerfectMode == BitPerfectMode.USB_DIRECT) {
+                        val softwareVolumeTitle = stringResource(Res.string.usb_software_volume)
+                        row(softwareVolumeTitle, "volume", "usb", "dac", "software", divided = false) {
+                            SettingsSubRow(
+                                title = softwareVolumeTitle,
+                                subtitle = stringResource(Res.string.usb_software_volume_subtitle),
+                                checked = usbSoftwareVolume,
+                                onCheckedChange = AppSettings::setUsbSoftwareVolume,
+                            )
+                        }
+                    }
+                    // App volume already keeps such a DAC on direct USB; full scale is only the fallback without it.
+                    if (bitPerfectMode == BitPerfectMode.USB_DIRECT && !usbSoftwareVolume) {
                         val fixedVolumeTitle = stringResource(Res.string.usb_allow_fixed_volume)
                         row(fixedVolumeTitle, "volume", "usb", "dac", divided = false) {
                             SettingsSubRow(

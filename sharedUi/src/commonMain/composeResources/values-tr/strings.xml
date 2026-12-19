@@ -993,6 +993,8 @@
     <string name="usb_allow_fixed_volume_subtitle">Aksi takdirde böyle bir DAC normal çıkıştan çalar</string>
     <string name="usb_allow_fixed_volume_confirm_title">Tam ölçekte çalınsın mı?</string>
     <string name="usb_allow_fixed_volume_confirm_message">Laya bu tür bir DAC'ın ses düzeyini ayarlayamaz, bu yüzden tam ölçekte çalar ve yalnızca varsa DAC'ın kendi düğmesi ses düzeyini denetler. Hassas kulaklıklarla tehlikeli derecede yüksek olabilir.</string>
+    <string name="usb_software_volume">Ses kontrolü olmayan DAC'lar için uygulama sesi</string>
+    <string name="usb_software_volume_subtitle">Doğrudan USB'yi korur ve örnekleri ölçekler. Yalnızca tam seste bit düzeyinde birebir</string>
     <string name="convert_for_limited_dac">Düşük özellikli DAC'lar için dönüştür</string>
     <string name="convert_for_limited_dac_subtitle">DAC'ınızın sınırını aşan parçaları en yüksek biçimine dönüştürür. Parçaların başlaması daha uzun sürebilir ve özgün kayda göre bit-perfect olmaz.</string>
     <string name="bit_perfect_confirm_title">Bit-perfect çıkış açılsın mı?</string>
