@@ -34,7 +34,7 @@ class SpotifyLibraryTest {
         val root = json.parseToJsonElement(
             """
             {"data":{"playlistV2":{"content":{"totalCount":1,"items":[
-              {"itemV2":{"data":{
+              {"addedAt":{"isoString":"2024-03-01T10:00:00Z"},"itemV2":{"data":{
                 "name":"Song","uri":"spotify:track:t1",
                 "artists":{"items":[{"uri":"spotify:artist:a","profile":{"name":"Artist"}}]},
                 "albumOfTrack":{"name":"Album","coverArt":{"sources":[{"url":"https://img"}]}},
@@ -50,6 +50,7 @@ class SpotifyLibraryTest {
         assertEquals("Album", track.album)
         assertEquals(180000, track.durationMs)
         assertEquals("https://img", track.imageUrl)
+        assertEquals(1709287200L, track.addedAtSeconds)
     }
 
     @Test

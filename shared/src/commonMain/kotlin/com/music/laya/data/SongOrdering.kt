@@ -54,25 +54,26 @@ fun List<Song>.sortedForDetail(sort: SongSort): List<Song> = when (sort) {
     SongSort.DEFAULT -> this
     SongSort.TITLE_ASC -> sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.title })
     SongSort.TITLE_DESC -> sortedWith(compareByDescending(String.CASE_INSENSITIVE_ORDER) { it.title })
-    // A catalogue row carries no added date, so its place in the running
-    // order stands in for one: a playlist is appended to as songs are added,
-    // and reversed that puts the most recent addition on top. Rows that do
-    // carry a MediaStore timestamp — device tracks, downloads — are dated
-    // properly, with the position order left to break the ties.
-    SongSort.DATE_ADDED_ASC -> withIndex()
-        .sortedWith(
-            compareBy<IndexedValue<Song>> { (_, song) ->
-                song.localDateAddedSeconds ?: Long.MAX_VALUE
-            }.thenBy { (position, _) -> position },
-        )
-        .map { it.value }
-    SongSort.DATE_ADDED_DESC -> withIndex()
-        .sortedWith(
-            compareByDescending<IndexedValue<Song>> { (_, song) ->
-                song.localDateAddedSeconds ?: Long.MIN_VALUE
-            }.thenByDescending { (position, _) -> position },
-        )
-        .map { it.value }
+    SongSort.DATE_ADDED_ASC -> byDateAdded().map { it.value }
+    SongSort.DATE_ADDED_DESC -> byDateAdded().asReversed().map { it.value }
+}
+
+/**
+ * Oldest first. A catalogue row carries no added date, so its place in the
+ * running order stands in for one: a playlist is appended to as songs are
+ * added. A row without a date takes the newest date of the rows above it, so
+ * one added this session to a dated Spotify playlist (its date only arrives
+ * when the page loads again) sorts as the newest, not below the oldest. A
+ * page with no dates at all keeps its position order.
+ */
+private fun List<Song>.byDateAdded(): List<IndexedValue<Song>> {
+    var latest = Long.MIN_VALUE
+    val dated = withIndex().map { row ->
+        val own = row.value.localDateAddedSeconds
+        if (own != null) latest = maxOf(latest, own)
+        Triple(own ?: latest, row.index, row)
+    }
+    return dated.sortedWith(compareBy({ it.first }, { it.second })).map { it.third }
 }
 
 /**
