@@ -46,6 +46,11 @@ import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material.icons.rounded.SkipPrevious
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
+import com.music.laya.ui.player.LocalLyricsShadow
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Shadow
+import androidx.compose.material3.LocalTextStyle
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -178,6 +183,9 @@ private val REFLECTION_BLUR = 7.dp
 /** How far past the screen the blurred layer reaches. */
 private val BLUR_MARGIN = 40.dp
 
+/** Under the lock screen's text: dark and soft, so it reads as depth on a light cover and vanishes on a dark one. */
+private val TEXT_SHADOW = Shadow(Color.Black.copy(alpha = 0.3f), Offset(0f, 1f), blurRadius = 8f)
+
 /** Sizes the two covers are fetched at: the sharp one fills a phone's width; the blurred one needs little. */
 private const val COVER_PX = 1080
 private const val BACKDROP_PX = 240
@@ -295,103 +303,110 @@ private fun LockScreen(onClose: () -> Unit) {
                 }
             }
         }
-        Column(
-            Modifier
-                .fillMaxSize()
-                .safeDrawingPadding()
-                .padding(horizontal = 24.dp, vertical = 16.dp),
+        // A soft shadow under every word, lyrics included, so white text stays readable on a white cover;
+        // on a dark one it can't be seen. The backdrop itself is left as it is.
+        CompositionLocalProvider(
+            LocalTextStyle provides LocalTextStyle.current.copy(shadow = TEXT_SHADOW),
+            LocalLyricsShadow provides TEXT_SHADOW,
         ) {
-            Clock()
-            Box(Modifier.fillMaxWidth().height(260.dp).padding(top = 16.dp)) {
-                val lines = lyrics
-                // Only timed lyrics: plain text can't follow the song, so none is shown rather than that.
-                if (song != null && lines != null && lines.any { it.timeMs > 0 }) {
-                    SyncedLyricsPanel(
-                        lines = lines,
-                        trackKey = song.videoId,
-                        position = state.position,
-                        looking = false,
-                        isPlaying = state.isPlaying,
-                        onSeekToLine = { if (lyricsInteractive) controller?.seekTo(it) },
-                        centerFocus = true,
-                        subLines = subLines,
-                        modifier = Modifier.fillMaxSize(),
-                    )
-                    // Read-only unless the setting says otherwise: this takes the
-                    // touches so the lines can be neither tapped nor scrolled,
-                    // and leaves them unconsumed for the swipe-up behind.
-                    if (!lyricsInteractive) {
-                        Box(
-                            Modifier.fillMaxSize().pointerInput(Unit) {
-                                awaitPointerEventScope { while (true) awaitPointerEvent() }
-                            },
+            Column(
+                Modifier
+                    .fillMaxSize()
+                    .safeDrawingPadding()
+                    .padding(horizontal = 24.dp, vertical = 16.dp),
+            ) {
+                Clock()
+                Box(Modifier.fillMaxWidth().height(260.dp).padding(top = 16.dp)) {
+                    val lines = lyrics
+                    // Only timed lyrics: plain text can't follow the song, so none is shown rather than that.
+                    if (song != null && lines != null && lines.any { it.timeMs > 0 }) {
+                        SyncedLyricsPanel(
+                            lines = lines,
+                            trackKey = song.videoId,
+                            position = state.position,
+                            looking = false,
+                            isPlaying = state.isPlaying,
+                            onSeekToLine = { if (lyricsInteractive) controller?.seekTo(it) },
+                            centerFocus = true,
+                            subLines = subLines,
+                            modifier = Modifier.fillMaxSize(),
                         )
+                        // Read-only unless the setting says otherwise: this takes the
+                        // touches so the lines can be neither tapped nor scrolled,
+                        // and leaves them unconsumed for the swipe-up behind.
+                        if (!lyricsInteractive) {
+                            Box(
+                                Modifier.fillMaxSize().pointerInput(Unit) {
+                                    awaitPointerEventScope { while (true) awaitPointerEvent() }
+                                },
+                            )
+                        }
                     }
                 }
-            }
-            Spacer(Modifier.weight(1f))
-            if (song != null) {
-                Text(
-                    song.title,
-                    color = Color.White,
-                    fontSize = 22.sp,
-                    fontWeight = FontWeight.Bold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Text(
-                    song.artist,
-                    color = Color.White.copy(alpha = 0.7f),
-                    fontSize = 15.sp,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-            if (showProgress && state.durationMs > 0L) {
-                Spacer(Modifier.height(16.dp))
-                Progress(state.position.positionMs, state.durationMs) { controller?.seekTo(it) }
-            }
-            Spacer(Modifier.height(20.dp))
-            Row(
-                Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceEvenly,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                TransportButton(Icons.Rounded.SkipPrevious, stringResource(R.string.lock_screen_previous)) {
-                    controller?.seekToPrevious()
+                Spacer(Modifier.weight(1f))
+                if (song != null) {
+                    Text(
+                        song.title,
+                        color = Color.White,
+                        fontSize = 22.sp,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Text(
+                        song.artist,
+                        color = Color.White.copy(alpha = 0.7f),
+                        fontSize = 15.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
-                TransportButton(
-                    if (state.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-                    stringResource(R.string.lock_screen_play_pause),
-                    size = 64,
+                if (showProgress && state.durationMs > 0L) {
+                    Spacer(Modifier.height(16.dp))
+                    Progress(state.position.positionMs, state.durationMs) { controller?.seekTo(it) }
+                }
+                Spacer(Modifier.height(20.dp))
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceEvenly,
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    controller?.run { if (isPlaying) pause() else play() }
-                }
-                TransportButton(Icons.Rounded.SkipNext, stringResource(R.string.lock_screen_next)) {
-                    controller?.seekToNext()
-                }
-                // The notification's Favorite, on the same terms: signed in, and
-                // not a file on the device.
-                if (signedIn && song != null && song.localUri == null) {
-                    val liked = likes[song.videoId] == LikeStatus.LIKE
+                    TransportButton(Icons.Rounded.SkipPrevious, stringResource(R.string.lock_screen_previous)) {
+                        controller?.seekToPrevious()
+                    }
                     TransportButton(
-                        if (liked) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
-                        stringResource(R.string.lock_screen_like),
-                        tint = if (liked) Color(0xFFFF4D5E) else Color.White,
-                    ) { controller?.toggleFavorite() }
+                        if (state.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
+                        stringResource(R.string.lock_screen_play_pause),
+                        size = 64,
+                    ) {
+                        controller?.run { if (isPlaying) pause() else play() }
+                    }
+                    TransportButton(Icons.Rounded.SkipNext, stringResource(R.string.lock_screen_next)) {
+                        controller?.seekToNext()
+                    }
+                    // The notification's Favorite, on the same terms: signed in, and
+                    // not a file on the device.
+                    if (signedIn && song != null && song.localUri == null) {
+                        val liked = likes[song.videoId] == LikeStatus.LIKE
+                        TransportButton(
+                            if (liked) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
+                            stringResource(R.string.lock_screen_like),
+                            tint = if (liked) Color(0xFFFF4D5E) else Color.White,
+                        ) { controller?.toggleFavorite() }
+                    }
                 }
+                Spacer(Modifier.height(20.dp))
+                Text(
+                    stringResource(R.string.lock_screen_unlock),
+                    color = Color.White.copy(alpha = 0.6f),
+                    fontSize = 14.sp,
+                    modifier = Modifier
+                        .align(Alignment.CenterHorizontally)
+                        .clip(CircleShape)
+                        .clickable(onClick = onClose)
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                )
             }
-            Spacer(Modifier.height(20.dp))
-            Text(
-                stringResource(R.string.lock_screen_unlock),
-                color = Color.White.copy(alpha = 0.6f),
-                fontSize = 14.sp,
-                modifier = Modifier
-                    .align(Alignment.CenterHorizontally)
-                    .clip(CircleShape)
-                    .clickable(onClick = onClose)
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
-            )
         }
     }
 }

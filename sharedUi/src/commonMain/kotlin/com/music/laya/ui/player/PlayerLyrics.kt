@@ -79,6 +79,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Shadow
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableLongState
@@ -199,6 +201,12 @@ private fun alignsRight(text: String, alignEnd: Boolean, laneLocked: Boolean): B
     if (laneLocked) alignEnd else isRtl(text)
 
 /** Compute per-voice text style with absolute physical alignment based on the voice's own text direction. */
+/**
+ * A shadow under every lyric line, for a panel drawn straight over artwork with nothing dimming it — Android's
+ * lock screen, where white words on a white cover vanished. Null (none) everywhere else.
+ */
+val LocalLyricsShadow = staticCompositionLocalOf<Shadow?> { null }
+
 private fun voiceStyle(
     base: TextStyle,
     text: String,
@@ -2490,6 +2498,7 @@ internal fun LyricsPanel(
                         lineHeight = 41.sp,
                         fontWeight = FontWeight.ExtraBold,
                         textAlign = if (alignEnd) TextAlign.End else TextAlign.Start,
+                        shadow = LocalLyricsShadow.current,
                     )
                 } else {
                     MaterialTheme.typography.headlineMedium.copy(
@@ -2497,6 +2506,7 @@ internal fun LyricsPanel(
                         lineHeight = 38.sp,
                         fontWeight = FontWeight.ExtraBold,
                         textAlign = if (alignEnd) TextAlign.End else TextAlign.Start,
+                        shadow = LocalLyricsShadow.current,
                     )
                 }
                 // The stack sits fractionally back and the playing line comes
