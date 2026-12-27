@@ -2040,25 +2040,29 @@ fun LayaDesktopApp() {
         mprisController.start()
         onDispose { mprisController.stop() }
     }
-    // The Windows half of the same idea. Linux has MPRIS above; on Windows this
-    // is what the media keys and the volume flyout's card talk to.
+    // The Windows and macOS halves of the same idea. Linux has MPRIS above; on Windows this
+    // is what the media keys and the volume flyout's card talk to, on macOS what the media keys,
+    // headphones and Control Center's Now Playing do.
     DisposableEffect(playbackEngine) {
-        DesktopWindowsMedia.start(
-            DesktopWindowsMedia.Controller(
-                onPlay = ::playFromUser,
-                onPause = ::pauseFromUser,
-                onNext = ::playNext,
-                onPrevious = ::playPrevious,
-                onStop = ::pauseFromUser,
-                onSeek = { positionMs ->
-                    if (!DesktopListenTogether.state.value.controlsLocked) {
-                        playbackEngine.seekTo(positionMs)
-                        partySync.onLocalIntent()
-                    }
-                },
-            ),
+        val controller = DesktopWindowsMedia.Controller(
+            onPlay = ::playFromUser,
+            onPause = ::pauseFromUser,
+            onNext = ::playNext,
+            onPrevious = ::playPrevious,
+            onStop = ::pauseFromUser,
+            onSeek = { positionMs ->
+                if (!DesktopListenTogether.state.value.controlsLocked) {
+                    playbackEngine.seekTo(positionMs)
+                    partySync.onLocalIntent()
+                }
+            },
         )
-        onDispose { DesktopWindowsMedia.stop() }
+        DesktopWindowsMedia.start(controller)
+        DesktopMacMedia.start(controller, onPlayPause = ::togglePlayPauseFromUser)
+        onDispose {
+            DesktopWindowsMedia.stop()
+            DesktopMacMedia.stop()
+        }
     }
 
     // In a party every device runs on the party's clock: no speed change, no skipped silences
@@ -2547,6 +2551,15 @@ fun LayaDesktopApp() {
     val systemArt by DesktopSystemArt.changes.collectAsState()
     LaunchedEffect(playback.song?.videoId, playback.isPlaying, playback.durationMs, systemArt) {
         DesktopWindowsMedia.publish(playback)
+    }
+    // Control Center runs its own clock from the last position and speed it was given, so a seek, a
+    // wait for audio and a speed change each have to be told.
+    val macRate = if (partyState.inParty) 1f else playbackSpeed
+    LaunchedEffect(
+        playback.song?.videoId, playback.isPlaying, playback.isLoading, playback.awaitingAudio,
+        playback.durationMs, playback.seeks, macRate, systemArt,
+    ) {
+        DesktopMacMedia.publish(playback, macRate)
     }
     LaunchedEffect(systemArt) { mprisController.refreshArt() }
     // Refetched on opening the page rather than cached for the session: the

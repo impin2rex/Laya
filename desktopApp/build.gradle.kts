@@ -395,15 +395,18 @@ val buildSpeechNative by tasks.registering {
     val speechSource = project.file("native/speech")
     // Music recognition's result notification on macOS (UserNotifications), built alongside.
     val notifySource = project.file("native/notify/LayaNotify.swift")
+    // Control Center's Now Playing card and the media keys on macOS (MediaPlayer), likewise.
+    val nowPlayingSource = project.file("native/nowplaying/LayaNowPlaying.swift")
     val onWindows = targetOs == "windows" && !crossBuildingForWindows
     inputs.dir(speechSource)
     inputs.file(notifySource)
+    inputs.file(nowPlayingSource)
     inputs.property("target", targetOs)
     outputs.dir(outputDir)
     onlyIf {
         when (targetOs) {
             "macos" -> (findOnPath("swiftc") != null).also {
-                if (!it) logger.lifecycle("swiftc not found — the macOS build will have no voice search.")
+                if (!it) logger.lifecycle("swiftc not found — the macOS build will have no voice search, notifications or Now Playing controls.")
             }
             "windows" -> (onWindows && findOnPath("cmake") != null).also {
                 if (!it) logger.lifecycle("Not on Windows with cmake — the mic will use Win+H.")
@@ -432,22 +435,20 @@ val buildSpeechNative by tasks.registering {
             }
             return@doLast
         }
-        providers.exec {
-            commandLine(
-                findOnPath("swiftc")!!.absolutePath, "-emit-library", "-O",
-                "-target", if (isArm64) "arm64-apple-macos11" else "x86_64-apple-macos11",
-                "-o", File(outputDir, "liblaya_speech.dylib").absolutePath,
-                swiftSource.absolutePath,
-            )
-        }.result.get().assertNormalExitValue()
-        providers.exec {
-            commandLine(
-                findOnPath("swiftc")!!.absolutePath, "-emit-library", "-O",
-                "-target", if (isArm64) "arm64-apple-macos11" else "x86_64-apple-macos11",
-                "-o", File(outputDir, "liblaya_notify.dylib").absolutePath,
-                notifySource.absolutePath,
-            )
-        }.result.get().assertNormalExitValue()
+        mapOf(
+            "laya_speech" to swiftSource,
+            "laya_notify" to notifySource,
+            "laya_nowplaying" to nowPlayingSource,
+        ).forEach { (name, source) ->
+            providers.exec {
+                commandLine(
+                    findOnPath("swiftc")!!.absolutePath, "-emit-library", "-O",
+                    "-target", if (isArm64) "arm64-apple-macos11" else "x86_64-apple-macos11",
+                    "-o", File(outputDir, "lib$name.dylib").absolutePath,
+                    source.absolutePath,
+                )
+            }.result.get().assertNormalExitValue()
+        }
     }
 }
 
