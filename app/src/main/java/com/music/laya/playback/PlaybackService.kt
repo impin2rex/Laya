@@ -1003,15 +1003,20 @@ class PlaybackService : MediaLibraryService() {
                 submitListenBrainzPlayingNow(song, exoPlayer.currentPosition, durationMs)
             }
 
-            // Discord: a pause has to clear the presence, not just stop
-            // refreshing it. Discord's countdown runs on its own clock from the
-            // timestamps it was given, so a presence left up while paused goes
-            // on advancing through a song that has stopped — and finishes it.
+            // Discord: a pause clears the presence. Discord counts the bar down
+            // on its own clock, so a card left up would run on through a
+            // stopped song. A seek or a new track buffering (playWhenReady
+            // still set) is not a pause: the card stays, and the push when it
+            // plays again moves it to the new place. Clearing there made
+            // Discord drop the card and redraw it seconds later.
             if (isPlaying) {
                 pushDiscordPresence(exoPlayer)
                 startLyricsTicker()
             } else {
-                clearDiscordPresence()
+                val state = exoPlayer.playbackState
+                val buffering = exoPlayer.playWhenReady &&
+                    (state == Player.STATE_BUFFERING || state == Player.STATE_READY)
+                if (!buffering) clearDiscordPresence()
                 stopLyricsTicker()
             }
         }
