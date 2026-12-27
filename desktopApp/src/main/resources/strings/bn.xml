@@ -617,7 +617,6 @@
     <string name="sources_subtitle">অডিও কোথা থেকে আসে আর কোন ক্রমে</string>
     <string name="spotify_canvas_setup">Spotify Canvas সেটআপ</string>
     <string name="status">স্ট্যাটাস</string>
-    <string name="status_dialog_message">প্রেজেন্স চালু থাকলে আপনার অ্যাকাউন্টে যা দেখাবে।</string>
     <string name="status_dnd">বিরক্ত করবেন না</string>
     <string name="status_dnd_detail">লাল দাগ। নোটিফিকেশনও বন্ধ রাখে।</string>
     <string name="status_idle">নিষ্ক্রিয়</string>

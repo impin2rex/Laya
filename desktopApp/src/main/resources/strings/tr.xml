@@ -492,7 +492,6 @@
     <string name="sources_subtitle">Sesin nereden geldiği ve kullanılan sıra</string>
     <string name="spotify_canvas_setup">Spotify Canvas kurulumu</string>
     <string name="status">Durum</string>
-    <string name="status_dialog_message">Varlık aktifken hesabının gösterdiği şey.</string>
     <string name="status_dnd">Rahatsız etmeyin</string>
     <string name="status_dnd_detail">Kırmızı çizgi. Bildirimleri de bastırır.</string>
     <string name="status_idle">Boşta</string>

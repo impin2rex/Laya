@@ -115,7 +115,6 @@
     <string name="d_downloading_percent">Đang tải xuống · %1$d%%</string>
     <string name="d_downloading">Đang tải xuống</string>
     <string name="d_repeat_one">Lặp lại một bài</string>
-    <string name="d_enter_token_instead">Nhập token thay thế</string>
     <string name="d_party_start_subtitle">Chọn cách bạn bè nhìn thấy bạn và số người có thể tham gia.</string>
     <string name="d_nickname">Biệt danh</string>
     <string name="d_party_join_subtitle">Nhập mã trước. Bạn sẽ thấy ai đang ở trong trước khi tham gia.</string>
@@ -140,9 +139,6 @@
     <string name="d_addon_found">Tiện ích mở rộng · %1$s</string>
     <string name="d_google_sign_in_finish">Hoàn tất trong cửa sổ đăng nhập, rồi chọn “Dùng hồ sơ này”</string>
     <string name="d_spotify_sign_out_subtitle">Đăng xuất khỏi Spotify; Canvas sẽ dừng cho đến khi bạn đăng nhập lại</string>
-    <string name="d_discord_token_warning">Đăng nhập bằng token sẽ cấp toàn quyền truy cập tài khoản, và việc tự động hóa tài khoản vi phạm điều khoản của Discord. Chỉ dùng nếu bạn chấp nhận rủi ro đó.</string>
-    <string name="d_discord_not_running_hint">Dùng tùy chọn này nếu Discord không chạy trên máy tính này</string>
-    <string name="d_signed_in_as_user">Đã đăng nhập với tên @%1$s</string>
     <string name="d_src_detail_addon">Máy chủ Addon do bạn tự lưu trữ hoặc được cấp liên kết. Tìm kiếm và phát trực tuyến qua HTTP thuần — không có mã nào được tải xuống hay chạy.</string>
     <string name="d_src_detail_custom_module">Chỉ mục mô-đun tương thích của riêng bạn. Được thử trước chỉ mục tích hợp sẵn.</string>
     <string name="d_src_detail_module">Các mô-đun JavaScript cho FLAC, lossless, Hi-Res và hơn thế nữa.</string>

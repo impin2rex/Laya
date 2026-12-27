@@ -450,7 +450,6 @@
     <string name="sources_subtitle">Dari mana audio berasal dan urutan yang digunakan</string>
     <string name="spotify_canvas_setup">Penyiapan Spotify Canvas</string>
     <string name="status">Status</string>
-    <string name="status_dialog_message">Apa yang ditampilkan akun Anda saat presence aktif.</string>
     <string name="status_dnd">Jangan ganggu</string>
     <string name="status_dnd_detail">Garis merah. Juga menonaktifkan notifikasi.</string>
     <string name="status_idle">Tidak aktif</string>

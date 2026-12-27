@@ -475,7 +475,6 @@
     <string name="sources_subtitle">Origen del audio y orden de prioridad</string>
     <string name="spotify_canvas_setup">Configuración de Spotify Canvas</string>
     <string name="status">Estado</string>
-    <string name="status_dialog_message">Lo que muestra tu cuenta mientras la presencia está activa.</string>
     <string name="status_dnd">No molestar</string>
     <string name="status_dnd_detail">Línea roja. También silencia las notificaciones.</string>
     <string name="status_idle">Ausente</string>

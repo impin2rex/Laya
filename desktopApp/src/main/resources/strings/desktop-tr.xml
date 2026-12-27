@@ -139,10 +139,6 @@
     <string name="d_downloading">İndiriliyor</string>
     <string name="d_repeat_one">Birini tekrarla</string>
     <string name="d_spotify_sign_out_subtitle">Spotify oturumunu kapatır; yeniden oturum açana kadar Canvas durur</string>
-    <string name="d_discord_token_warning">Belirteçle oturum açmak hesaba tam erişim verir ve hesap otomasyonu Discord’un şartlarına aykırıdır. Yalnızca bu riski kabul ediyorsan kullan.</string>
-    <string name="d_enter_token_instead">Bunun yerine belirteç gir</string>
-    <string name="d_discord_not_running_hint">Discord bu bilgisayarda çalışmıyorsa bunu kullan</string>
-    <string name="d_signed_in_as_user">@%1$s olarak oturum açıldı</string>
     <string name="d_src_detail_addon">Kendi barındırdığın veya bağlantısı sana verilen bir Addon sunucusu. Düz HTTP üzerinden aranır ve akışa alınır — hiçbir kod indirilmez veya çalıştırılmaz.</string>
     <string name="d_src_detail_custom_module">Kendi uyumlu modül dizinin. Yerleşik olandan önce denenir.</string>
     <string name="d_src_detail_module">FLAC, kayıpsız, Hi-Res ve daha fazlası için JavaScript modülleri.</string>

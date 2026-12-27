@@ -452,7 +452,6 @@
     <string name="sources_subtitle">音訊的來源及使用順序</string>
     <string name="spotify_canvas_setup">Spotify Canvas 設定</string>
     <string name="status">狀態</string>
-    <string name="status_dialog_message">狀態顯示開啟時，你的賬號所展示的內容。</string>
     <string name="status_dnd">請勿打擾</string>
     <string name="status_dnd_detail">紅色橫線圖示，同時會遮蔽通知。</string>
     <string name="status_idle">離開</string>

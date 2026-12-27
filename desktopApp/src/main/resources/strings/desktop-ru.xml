@@ -139,10 +139,6 @@
     <string name="d_downloading">Загрузка</string>
     <string name="d_repeat_one">Повтор одной песни</string>
     <string name="d_spotify_sign_out_subtitle">Выход из Spotify; Canvas не работает, пока вы снова не войдёте</string>
-    <string name="d_discord_token_warning">Вход по токену даёт полный доступ к аккаунту, а автоматизация аккаунтов нарушает условия Discord. Используйте его, только если принимаете этот риск.</string>
-    <string name="d_enter_token_instead">Ввести токен</string>
-    <string name="d_discord_not_running_hint">Используйте, если Discord не запущен на этом компьютере</string>
-    <string name="d_signed_in_as_user">Вы вошли как @%1$s</string>
     <string name="d_src_detail_addon">Сервер Addon, который вы разместили сами или ссылку на который вам дали. Поиск и потоковая передача по обычному HTTP — код не загружается и не выполняется.</string>
     <string name="d_src_detail_custom_module">Ваш собственный совместимый индекс модулей. Проверяется раньше встроенного.</string>
     <string name="d_src_detail_module">Модули JavaScript для FLAC, lossless, Hi-Res и не только.</string>

@@ -139,10 +139,6 @@
     <string name="d_downloading">Pobieranie</string>
     <string name="d_repeat_one">Powtórz jeden</string>
     <string name="d_spotify_sign_out_subtitle">Wylogowuje ze Spotify; Canvas przestaje działać do ponownego zalogowania</string>
-    <string name="d_discord_token_warning">Logowanie tokenem daje pełny dostęp do konta, a automatyzacja konta jest sprzeczna z regulaminem Discorda. Używaj go tylko wtedy, gdy akceptujesz to ryzyko.</string>
-    <string name="d_enter_token_instead">Wpisz zamiast tego token</string>
-    <string name="d_discord_not_running_hint">Użyj tego, jeśli Discord nie działa na tym komputerze</string>
-    <string name="d_signed_in_as_user">Zalogowano jako @%1$s</string>
     <string name="d_src_detail_addon">Serwer Addon, który sam hostujesz lub do którego dostałeś link. Wyszukiwanie i strumieniowanie przez zwykły HTTP — żaden kod nie jest pobierany ani uruchamiany.</string>
     <string name="d_src_detail_custom_module">Twój własny zgodny indeks modułów. Sprawdzany przed wbudowanym.</string>
     <string name="d_src_detail_module">Moduły JavaScript dla FLAC, bezstratnego dźwięku, Hi-Res i nie tylko.</string>

@@ -139,10 +139,6 @@
     <string name="d_downloading">מוריד</string>
     <string name="d_repeat_one">חזור על אחד</string>
     <string name="d_spotify_sign_out_subtitle">מנתק מ-Spotify; Canvas נעצר עד שתתחברו שוב</string>
-    <string name="d_discord_token_warning">התחברות באמצעות טוקן מעניקה גישה מלאה לחשבון, ואוטומציית חשבונות מנוגדת לתנאי השימוש של Discord. השתמשו בה רק אם אתם מקבלים את הסיכון.</string>
-    <string name="d_enter_token_instead">הזנת טוקן במקום זאת</string>
-    <string name="d_discord_not_running_hint">השתמשו בזה אם Discord לא פועל במחשב זה</string>
-    <string name="d_signed_in_as_user">מחובר בתור @%1$s</string>
     <string name="d_src_detail_addon">שרת Addon שאתם מארחים או שקיבלתם אליו קישור. החיפוש וההזרמה מתבצעים ב-HTTP פשוט — לא מורד ולא מורץ קוד.</string>
     <string name="d_src_detail_custom_module">אינדקס מודולים תואם משלכם. נבדק לפני המובנה.</string>
     <string name="d_src_detail_module">מודולי JavaScript עבור FLAC, ללא אובדן, Hi-Res ועוד.</string>

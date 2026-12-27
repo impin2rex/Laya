@@ -113,7 +113,6 @@
     <string name="whats_new">新機能</string>
     <string name="log_copied">ログをコピーしました · %1$d行</string>
     <string name="sign_in_youtube_music">YouTube Musicにログイン</string>
-    <string name="sign_in_discord">Discordにログイン</string>
     <string name="personalized_recommendations">あなたに合わせたおすすめを受け取る</string>
     <string name="play_next">次に再生</string>
     <string name="queue">再生キュー</string>
@@ -264,7 +263,6 @@
     <string name="activity_competing">参加中</string>
     <string name="activity_dialog_message">カードの上に表示される動詞です。</string>
     <string name="activity_listening">再生中</string>
-    <string name="activity_name_message">プロフィールで動詞の後に続く文言です。空欄にすると%1$sが使われます。</string>
     <string name="activity_playing">プレイ中</string>
     <string name="activity_watching">視聴中</string>
     <string name="add_to_queue">再生キューに追加</string>
@@ -275,8 +273,6 @@
     <string name="back_in_future_version">今後のバージョンで復活予定</string>
     <string name="buttons">ボタン</string>
     <string name="clear_name">名前を消去</string>
-    <string name="connect_account_first">先にアカウントを連携してください</string>
-    <string name="connected_presence_off">接続済み、プレゼンスはオフ</string>
     <string name="copy_log">ログをコピー</string>
     <string name="couldnt_find">%1$sが見つかりませんでした</string>
     <string name="couldnt_open_link">リンクを開けませんでした</string>
@@ -284,19 +280,12 @@
     <string name="customize_card">カードをカスタマイズ</string>
     <string name="customize_card_subtitle">ステータス、文言、両方のボタン</string>
     <string name="delete">削除</string>
-    <string name="disconnect">接続を解除</string>
     <string name="discord">Discord</string>
-    <string name="discord_account">Discordアカウント</string>
     <string name="discord_button_variables">{song_name}、{artist_name}、{album_name}は現在の曲に置き換えられます。</string>
     <string name="discord_buttons_footer">{song_name}、{artist_name}、{album_name}は曲の情報に置き換えられます。1つ目のボタンはYouTube Musicで曲を開き、2つ目はこのプロジェクトを開きます。</string>
     <string name="discord_presence_footer">曲、再生位置、再生状態が変わるとカードが更新されます。再生が止まると消去されます。</string>
     <string name="discord_show_audio_quality">音質を表示</string>
     <string name="discord_show_audio_quality_subtitle">ステータスカードにハイレゾ・ロスレス・Dolbyの仕様を表示</string>
-    <string name="discord_sign_in_footer">ログインするとDiscordのログインページが開きます。Layaに何かが入力されることはありません。</string>
-    <string name="discord_token">Discordトークン</string>
-    <string name="discord_token_description">Discordアカウントトークンを貼り付けてください。このデバイス内で暗号化され、Discordにのみ送信されます。</string>
-    <string name="discord_token_rejected">Discordがそのトークンを拒否しました。</string>
-    <string name="discord_token_warning">Discordはアプリがプレゼンスを設定できるAPIを提供していないため、この機能はあなたのアカウントとしてログインし、Discordのプロトコルを使用します。トークンはこのデバイス内で暗号化され、Discordにのみ送信されます。アカウント全体へのアクセス権を与えることになり、アカウントの自動化はDiscordの利用規約に違反します。このリスクを受け入れられる場合のみ使用してください。</string>
     <string name="dislike">低評価</string>
     <string name="done">完了</string>
     <string name="download">ダウンロード</string>
@@ -304,11 +293,8 @@
     <string name="downloaded">ダウンロード済み</string>
     <string name="drag_to_reorder">ドラッグして並べ替え</string>
     <string name="enabled">有効</string>
-    <string name="enter_token_instead">代わりにトークンを入力</string>
-    <string name="enter_token_instead_subtitle">ログインページが読み込まれない場合に使用してください</string>
     <string name="enter_token_to_enable">有効にするにはトークンを入力してください</string>
     <string name="first_button">1つ目のボタン</string>
-    <string name="got_it">了解</string>
     <string name="pause">一時停止</string>
     <string name="shuffle_on">シャッフル: オン</string>
     <string name="shuffle_off">シャッフル: オフ</string>
@@ -394,7 +380,6 @@
     <string name="min_song_duration">最小の曲の長さ</string>
     <string name="min_song_duration_subtitle">これより短い曲はスクロブルされません</string>
     <string name="monthly_listeners">月間リスナー数 %1$s人</string>
-    <string name="name">名前</string>
     <string name="no_playlists_yet">プレイリストはまだありません。上の行から作成してください。</string>
     <string name="no_tracks_here">ここにはトラックがありません</string>
     <string name="not_connected">未接続</string>
@@ -437,7 +422,6 @@
     <string name="search_this_list">このリスト内を検索</string>
     <string name="second_button">2つ目のボタン</string>
     <string name="share">共有</string>
-    <string name="sharing_as">@%1$sとして共有中</string>
     <string name="sharing_listens">再生履歴を共有中</string>
     <string name="show_what_playing">再生中の曲を表示する</string>
     <string name="signed_in_as">%1$sとしてログイン済み</string>
@@ -461,19 +445,9 @@
     <string name="spotify_canvas_auto_hide_subtitle">Spotify Canvasの再生中、5秒後にハーフプレーヤーを折りたたみます</string>
     <string name="prioritize_spotify_canvas">Spotify Canvasを優先</string>
     <string name="prioritize_spotify_canvas_subtitle">Apple Musicなどのアニメーションカバーより先にSpotifyを試します</string>
-    <string name="status">ステータス</string>
-    <string name="status_dialog_message">プレゼンスが有効な間、アカウントに表示される内容です。</string>
-    <string name="status_dnd">取り込み中</string>
-    <string name="status_dnd_detail">赤いダッシュ。通知も無効になります。</string>
-    <string name="status_idle">退席中</string>
-    <string name="status_idle_detail">オレンジの三日月、離席として表示されます</string>
-    <string name="status_online">オンライン</string>
-    <string name="status_online_detail">緑のドット</string>
     <string name="subscribers">登録者数 %1$s人</string>
     <string name="tap_to_connect">タップして接続</string>
     <string name="tap_to_sign_in">タップしてログイン</string>
-    <string name="tap_to_sign_in_discord">タップしてDiscordでログイン</string>
-    <string name="token">トークン</string>
     <string name="turn_off_timer">タイマーをオフにする</string>
     <string name="undo_dislike">低評価を取り消す</string>
     <string name="verb_competing">参加中</string>
@@ -1465,4 +1439,5 @@
     <string name="tile_playback">再生または一時停止</string>
     <string name="tile_playing">再生中</string>
     <string name="tile_paused">一時停止中</string>
+    <string name="discord_app_required">Discord アプリのインストールとサインインが必要です</string>
 </resources>

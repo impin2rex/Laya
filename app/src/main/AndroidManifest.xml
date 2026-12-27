@@ -68,6 +68,10 @@
         android:name="android.permission.WRITE_EXTERNAL_STORAGE"
         android:maxSdkVersion="28" />
 
+    <!-- Discord Social SDK: presence uses neither its BLUETOOTH ask nor (below)
+         its voice-call service or OAuth activity, so they are not merged in. -->
+    <uses-permission android:name="android.permission.BLUETOOTH" tools:node="remove" />
+
     <application
         android:name=".LayaApplication"
         android:allowBackup="true"
@@ -688,6 +692,8 @@
         <meta-data
             android:name="com.google.android.gms.cast.framework.OPTIONS_PROVIDER_CLASS_NAME"
             android:value="com.music.laya.playback.cast.CastOptionsProvider" />
+        <service android:name="com.discord.socialsdk.ForegroundService" tools:node="remove" />
+        <activity android:name="com.discord.socialsdk.AuthenticationActivity" tools:node="remove" />
     </application>
 
 </manifest>

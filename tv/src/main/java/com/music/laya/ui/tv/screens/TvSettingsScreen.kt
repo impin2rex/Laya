@@ -69,7 +69,7 @@ import com.music.laya.ui.tv.theme.TvDimensions
 import com.music.laya.ui.tv.theme.TvGlass
 import com.music.laya.ui.tv.theme.TvType
 
-// Discord Rich Presence is hidden on TV for now; TvDiscordDialog is kept for when it returns.
+// Discord Rich Presence is not offered on TV: it needs the Discord app (Social SDK).
 private enum class TvSettingsPage(val title: Int) {
     ACCOUNT(R.string.tv_account),
     PLAYBACK(R.string.playback),

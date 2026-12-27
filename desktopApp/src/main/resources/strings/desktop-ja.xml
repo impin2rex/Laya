@@ -139,10 +139,6 @@
     <string name="d_downloading">ダウンロード中</string>
     <string name="d_repeat_one">1曲をリピート</string>
     <string name="d_spotify_sign_out_subtitle">Spotify からサインアウトします。再びサインインするまで Canvas は停止します</string>
-    <string name="d_discord_token_warning">トークンでのサインインはアカウントへの完全なアクセスを許可します。また、アカウントの自動化は Discord の利用規約に違反します。このリスクを承知の上でのみご利用ください。</string>
-    <string name="d_enter_token_instead">代わりにトークンを入力</string>
-    <string name="d_discord_not_running_hint">このコンピューターで Discord が起動していない場合に使用します</string>
-    <string name="d_signed_in_as_user">@%1$s としてサインイン中</string>
     <string name="d_src_detail_addon">自分でホストしている、またはリンクを受け取った Addon サーバーです。通常の HTTP で検索とストリーミングを行い、コードのダウンロードや実行は行いません。</string>
     <string name="d_src_detail_custom_module">独自の互換モジュールインデックスです。内蔵のものより先に試されます。</string>
     <string name="d_src_detail_module">FLAC、ロスレス、Hi-Res などに対応する JavaScript モジュールです。</string>

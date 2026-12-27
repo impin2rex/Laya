@@ -64,8 +64,6 @@
     <string name="tv_couldnt_add_to">“%1$s”-এ যোগ করা যায়নি</string>
     <string name="tv_couldnt_load">লোড করা যায়নি</string>
     <string name="tv_create">তৈরি করুন</string>
-    <string name="tv_discord_message">আপনি কী শুনছেন তা Discord স্ট্যাটাসে দেখান।</string>
-    <string name="tv_discord_token">Discord টোকেন</string>
     <string name="tv_display">ডিসপ্লে</string>
     <string name="tv_download_and_install">ডাউনলোড ও ইনস্টল করুন</string>
     <string name="tv_downloading">ডাউনলোড হচ্ছে… %1$d%%</string>
@@ -243,10 +241,8 @@
     <string name="tv_top_songs">সেরা গান</string>
     <string name="tv_translate_lyrics">লিরিক্স অনুবাদ করুন</string>
     <string name="tv_try_again_in">%1$s পরে আবার চেষ্টা করুন</string>
-    <string name="tv_turn_off">বন্ধ করুন</string>
     <string name="tv_turn_off_app_lock">অ্যাপ লক বন্ধ করুন</string>
     <string name="tv_turn_off_timer">টাইমার বন্ধ করুন</string>
-    <string name="tv_turn_on">চালু করুন</string>
     <string name="tv_unlove">আনলাভ</string>
     <string name="tv_up_next">এরপর</string>
     <string name="tv_update_available_title">Laya %1$s উপলব্ধ</string>

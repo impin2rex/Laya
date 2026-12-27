@@ -480,7 +480,6 @@
     <string name="sources_subtitle">Откуда поступает аудио и в каком порядке</string>
     <string name="spotify_canvas_setup">Настройка Spotify Canvas</string>
     <string name="status">Статус</string>
-    <string name="status_dialog_message">Что показывает ваш аккаунт, пока Presence активен.</string>
     <string name="status_dnd">Не беспокоить</string>
     <string name="status_dnd_detail">Красный значок. Также отключает уведомления.</string>
     <string name="status_idle">Нет на месте</string>

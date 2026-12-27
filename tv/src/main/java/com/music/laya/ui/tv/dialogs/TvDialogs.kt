@@ -1202,38 +1202,6 @@ private fun TvGoogleSignIn(viewModel: MainViewModel, onBack: () -> Unit, onSigne
 }
 
 @Composable
-fun TvDiscordDialog(onDismiss: () -> Unit) {
-    val enabled by AppSettings.discordRpcEnabled.collectAsState()
-    val savedToken by AppSettings.discordToken.collectAsState()
-    var token by remember { mutableStateOf(savedToken) }
-
-    TvDialog(
-        title = stringResource(R.string.discord),
-        message = stringResource(R.string.tv_discord_message),
-        onDismissRequest = onDismiss,
-    ) {
-        TvTextField(
-            value = token,
-            onValueChange = { token = it },
-            placeholder = stringResource(R.string.tv_discord_token),
-            modifier = Modifier.tvInitialFocus(),
-        )
-        Spacer(modifier = Modifier.height(16.dp))
-        TvDialogButton(
-            text = if (enabled) stringResource(R.string.tv_turn_off) else stringResource(R.string.tv_turn_on),
-            enabled = enabled || token.isNotBlank(),
-            onClick = {
-                AppSettings.setDiscordToken(token)
-                AppSettings.setDiscordRpcEnabled(!enabled)
-                onDismiss()
-            },
-        )
-        Spacer(modifier = Modifier.height(6.dp))
-        TvDialogButton(text = stringResource(R.string.cancel), onClick = onDismiss)
-    }
-}
-
-@Composable
 fun TvScrobbleDialog(onDismiss: () -> Unit) {
     val lastfmEnabled by AppSettings.lastfmEnabled.collectAsState()
     val lastfmUser by AppSettings.lastfmUsername.collectAsState()

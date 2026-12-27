@@ -120,7 +120,6 @@
     <string name="whats_new">Novidades</string>
     <string name="log_copied">Log copiado · %1$d linhas</string>
     <string name="sign_in_youtube_music">Entrar no YouTube Music</string>
-    <string name="sign_in_discord">Entrar no Discord</string>
     <string name="personalized_recommendations">Receba recomendações personalizadas</string>
     <string name="play_next">Tocar a seguir</string>
     <string name="queue">Fila</string>
@@ -271,7 +270,6 @@
     <string name="activity_competing">Competindo</string>
     <string name="activity_dialog_message">O verbo mostrado acima do cartão.</string>
     <string name="activity_listening">Ouvindo</string>
-    <string name="activity_name_message">O que segue o verbo no perfil. Deixe em branco para usar %1$s.</string>
     <string name="activity_playing">Jogando</string>
     <string name="activity_watching">Assistindo</string>
     <string name="add_to_queue">Adicionar à fila</string>
@@ -282,8 +280,6 @@
     <string name="back_in_future_version">De volta em uma versão futura</string>
     <string name="buttons">Botões</string>
     <string name="clear_name">Limpar nome</string>
-    <string name="connect_account_first">Conecte uma conta primeiro</string>
-    <string name="connected_presence_off">Conectado, presença desligada</string>
     <string name="copy_log">Copiar log</string>
     <string name="couldnt_find">Não foi possível encontrar %1$s</string>
     <string name="couldnt_open_link">Não foi possível abrir esse link</string>
@@ -291,19 +287,12 @@
     <string name="customize_card">Personalizar o cartão</string>
     <string name="customize_card_subtitle">Status, texto e ambos os botões</string>
     <string name="delete">Excluir</string>
-    <string name="disconnect">Desconectar</string>
     <string name="discord">Discord</string>
-    <string name="discord_account">Conta do Discord</string>
     <string name="discord_button_variables">{song_name}, {artist_name} e {album_name} são substituídos pela faixa atual.</string>
     <string name="discord_buttons_footer">{song_name}, {artist_name} e {album_name} são substituídos pela faixa. O primeiro botão abre a música no YouTube Music e o segundo abre este projeto.</string>
     <string name="discord_presence_footer">O cartão é atualizado quando a faixa, a posição ou o estado de reprodução mudam. Ele é limpo quando a reprodução para.</string>
     <string name="discord_show_audio_quality">Mostrar qualidade de áudio</string>
     <string name="discord_show_audio_quality_subtitle">Especificações Hi-Res, lossless e Dolby no cartão de status</string>
-    <string name="discord_sign_in_footer">O login abre a página de login do Discord. Nada é digitado no Laya.</string>
-    <string name="discord_token">Token do Discord</string>
-    <string name="discord_token_description">Cole o token da sua conta do Discord. Ele permanece criptografado neste dispositivo e é enviado apenas para o Discord.</string>
-    <string name="discord_token_rejected">O Discord rejeitou esse token.</string>
-    <string name="discord_token_warning">O Discord não oferece uma API que permite aos aplicativos definir sua presença, portanto, este recurso faz login na sua conta e usa o protocolo do Discord. Seu token permanece criptografado neste dispositivo e é enviado apenas para o Discord. Ele concede acesso à sua conta completa e a automação de contas viola os termos do Discord. Use-o apenas se aceitar esse risco.</string>
     <string name="dislike">Não curtir</string>
     <string name="done">Concluído</string>
     <string name="download">Baixar</string>
@@ -311,11 +300,8 @@
     <string name="downloaded">Baixado</string>
     <string name="drag_to_reorder">Arraste para reordenar</string>
     <string name="enabled">Ativado</string>
-    <string name="enter_token_instead">Insira um token</string>
-    <string name="enter_token_instead_subtitle">Use isso se a página de login não carregar</string>
     <string name="enter_token_to_enable">Insira um token para ativar</string>
     <string name="first_button">Primeiro botão</string>
-    <string name="got_it">Entendi</string>
     <string name="pause">Pausar</string>
     <string name="shuffle_on">Ordem aleatória ativada</string>
     <string name="shuffle_off">Ordem aleatória desativada</string>
@@ -374,7 +360,6 @@
     <string name="min_song_duration">Duração mínima da música</string>
     <string name="min_song_duration_subtitle">Músicas mais curtas não farão scrobble</string>
     <string name="monthly_listeners">%1$s ouvintes mensais</string>
-    <string name="name">Nome</string>
     <string name="no_playlists_yet">Nenhuma playlist ainda. Use a linha acima para criar uma.</string>
     <string name="no_tracks_here">Nenhuma faixa aqui</string>
     <string name="not_connected">Não conectado</string>
@@ -417,7 +402,6 @@
     <string name="search_this_list">Pesquisar nesta lista</string>
     <string name="second_button">Segundo botão</string>
     <string name="share">Compartilhar</string>
-    <string name="sharing_as">Compartilhando como @%1$s</string>
     <string name="sharing_listens">Compartilhando o que você ouve</string>
     <string name="show_what_playing">Mostrar o que estou ouvindo</string>
     <string name="signed_in_as">Conectado como %1$s</string>
@@ -441,19 +425,9 @@
     <string name="spotify_canvas_auto_hide_subtitle">Recolhe o meio player após 5 segundos enquanto o Spotify Canvas está tocando</string>
     <string name="prioritize_spotify_canvas">Priorizar Spotify Canvas</string>
     <string name="prioritize_spotify_canvas_subtitle">Tentar o Spotify antes do Apple Music e de outros provedores de capas animadas</string>
-    <string name="status">Status</string>
-    <string name="status_dialog_message">O que sua conta mostra enquanto a presença está ativa.</string>
-    <string name="status_dnd">Não perturbe</string>
-    <string name="status_dnd_detail">Traço vermelho. Também suprime notificações.</string>
-    <string name="status_idle">Ausente</string>
-    <string name="status_idle_detail">Lua crescente, mostrado como ausente</string>
-    <string name="status_online">Online</string>
-    <string name="status_online_detail">Ponto verde</string>
     <string name="subscribers">%1$s inscritos</string>
     <string name="tap_to_connect">Toque para conectar</string>
     <string name="tap_to_sign_in">Toque para fazer login</string>
-    <string name="tap_to_sign_in_discord">Toque para fazer login com o Discord</string>
-    <string name="token">Token</string>
     <string name="turn_off_timer">Desligar temporizador</string>
     <string name="undo_dislike">Desfazer Não Curtir</string>
     <string name="verb_competing">Competindo em</string>
@@ -1489,4 +1463,5 @@
     <string name="tile_playback">Reproduzir ou pausar</string>
     <string name="tile_playing">Tocando</string>
     <string name="tile_paused">Pausado</string>
+    <string name="discord_app_required">Requer o app do Discord instalado e com sessão iniciada</string>
 </resources>

@@ -128,7 +128,6 @@
     <string name="whats_new">Что нового</string>
     <string name="log_copied">Журнал скопирован · %1$d строк</string>
     <string name="sign_in_youtube_music">Войти в YouTube Music</string>
-    <string name="sign_in_discord">Войти в Discord</string>
     <string name="personalized_recommendations">Получайте персональные рекомендации</string>
     <string name="play_next">Следующим</string>
     <string name="queue">Очередь</string>
@@ -279,7 +278,6 @@
     <string name="activity_competing">Соревнуется</string>
     <string name="activity_dialog_message">Глагол, отображаемый над карточкой.</string>
     <string name="activity_listening">Слушает</string>
-    <string name="activity_name_message">То, что стоит после глагола в профиле. Оставьте пустым, чтобы использовать %1$s.</string>
     <string name="activity_playing">Играет</string>
     <string name="activity_watching">Смотрит</string>
     <string name="add_to_queue">Добавить в очередь</string>
@@ -290,8 +288,6 @@
     <string name="back_in_future_version">Вернётся в будущей версии</string>
     <string name="buttons">Кнопки</string>
     <string name="clear_name">Очистить имя</string>
-    <string name="connect_account_first">Сначала подключите аккаунт</string>
-    <string name="connected_presence_off">Подключено, Presence отключён</string>
     <string name="copy_log">Скопировать журнал</string>
     <string name="couldnt_find">Не удалось найти %1$s</string>
     <string name="couldnt_open_link">Не удалось открыть эту ссылку</string>
@@ -299,19 +295,12 @@
     <string name="customize_card">Настроить карточку</string>
     <string name="customize_card_subtitle">Статус, текст и обе кнопки</string>
     <string name="delete">Удалить</string>
-    <string name="disconnect">Отключить</string>
     <string name="discord">Discord</string>
-    <string name="discord_account">Аккаунт Discord</string>
     <string name="discord_button_variables">{song_name}, {artist_name} и {album_name} заменяются данными текущего трека.</string>
     <string name="discord_buttons_footer">{song_name}, {artist_name} и {album_name} заменяются данными трека. Первая кнопка открывает песню в YouTube Music, а вторая — этот проект.</string>
     <string name="discord_presence_footer">Карточка обновляется при изменении трека, позиции воспроизведения или его состояния. Она исчезает, когда воспроизведение останавливается.</string>
     <string name="discord_show_audio_quality">Показывать качество звука</string>
     <string name="discord_show_audio_quality_subtitle">Характеристики Hi-Res, lossless и Dolby в карточке статуса</string>
-    <string name="discord_sign_in_footer">Вход открывает страницу входа Discord. В Laya ничего не вводится.</string>
-    <string name="discord_token">Токен Discord</string>
-    <string name="discord_token_description">Вставьте токен своего аккаунта Discord. Он хранится в зашифрованном виде на этом устройстве и отправляется только в Discord.</string>
-    <string name="discord_token_rejected">Discord отклонил этот токен.</string>
-    <string name="discord_token_warning">Discord не предоставляет API, позволяющий приложениям задавать ваш статус, поэтому эта функция выполняет вход в ваш аккаунт и использует протокол Discord. Ваш токен хранится в зашифрованном виде на этом устройстве и отправляется только в Discord. Он даёт доступ ко всему вашему аккаунту, а автоматизация аккаунта нарушает условия использования Discord. Используйте эту функцию, только если принимаете этот риск.</string>
     <string name="dislike">Не нравится</string>
     <string name="done">Готово</string>
     <string name="download">Загрузить</string>
@@ -319,11 +308,8 @@
     <string name="downloaded">Загружено</string>
     <string name="drag_to_reorder">Перетащите, чтобы изменить порядок</string>
     <string name="enabled">Включено</string>
-    <string name="enter_token_instead">Ввести токен вручную</string>
-    <string name="enter_token_instead_subtitle">Используйте это, если страница входа не загружается</string>
     <string name="enter_token_to_enable">Введите токен, чтобы включить</string>
     <string name="first_button">Первая кнопка</string>
-    <string name="got_it">Понятно</string>
     <string name="pause">Пауза</string>
     <string name="shuffle_on">Перемешивание включено</string>
     <string name="shuffle_off">Перемешивание выключено</string>
@@ -427,7 +413,6 @@
     <string name="min_song_duration">Минимальная длительность песни</string>
     <string name="min_song_duration_subtitle">Более короткие песни не будут скробблиться</string>
     <string name="monthly_listeners">%1$s слушателей в месяц</string>
-    <string name="name">Название</string>
     <string name="no_playlists_yet">Пока нет плейлистов. Используйте строку выше, чтобы создать новый.</string>
     <string name="no_tracks_here">Здесь нет треков</string>
     <string name="not_connected">Не подключено</string>
@@ -470,7 +455,6 @@
     <string name="search_this_list">Искать в этом списке</string>
     <string name="second_button">Вторая кнопка</string>
     <string name="share">Поделиться</string>
-    <string name="sharing_as">Публикация от имени @%1$s</string>
     <string name="sharing_listens">Публикация ваших прослушиваний</string>
     <string name="show_what_playing">Показывать, что я сейчас слушаю</string>
     <string name="signed_in_as">Вход выполнен как %1$s</string>
@@ -494,19 +478,9 @@
     <string name="spotify_canvas_auto_hide_subtitle">Сворачивает половину плеера через 5 секунд, пока играет Spotify Canvas</string>
     <string name="prioritize_spotify_canvas">Приоритет Spotify Canvas</string>
     <string name="prioritize_spotify_canvas_subtitle">Пробовать Spotify раньше Apple Music и других источников анимированных обложек</string>
-    <string name="status">Статус</string>
-    <string name="status_dialog_message">Что показывает ваш аккаунт, пока Presence активен.</string>
-    <string name="status_dnd">Не беспокоить</string>
-    <string name="status_dnd_detail">Красный значок. Также отключает уведомления.</string>
-    <string name="status_idle">Нет на месте</string>
-    <string name="status_idle_detail">Янтарный полумесяц, отображается как «отошёл»</string>
-    <string name="status_online">В сети</string>
-    <string name="status_online_detail">Зелёная точка</string>
     <string name="subscribers">%1$s подписчиков</string>
     <string name="tap_to_connect">Нажмите, чтобы подключить</string>
     <string name="tap_to_sign_in">Нажмите, чтобы войти</string>
-    <string name="tap_to_sign_in_discord">Нажмите, чтобы войти через Discord</string>
-    <string name="token">Токен</string>
     <string name="turn_off_timer">Выключить таймер</string>
     <string name="undo_dislike">Отменить «не нравится»</string>
     <string name="verb_competing">Участвует в</string>
@@ -1519,4 +1493,5 @@
     <string name="tile_playback">Воспроизвести или пауза</string>
     <string name="tile_playing">Играет</string>
     <string name="tile_paused">На паузе</string>
+    <string name="discord_app_required">Нужно установленное приложение Discord с выполненным входом</string>
 </resources>

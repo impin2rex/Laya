@@ -591,7 +591,6 @@
     <string name="sources_quality_capped">Kết nối này được đặt dưới chất lượng Cao, vì vậy luồng phát sẽ được chuyển mã để phù hợp giới hạn đó. Việc tải xuống không bị ảnh hưởng.</string>
     <string name="sources_subtitle">Nguồn cung cấp âm thanh và thứ tự ưu tiên</string>
     <string name="status">Trạng thái</string>
-    <string name="status_dialog_message">Những gì tài khoản của bạn hiển thị khi trạng thái hoạt động được bật.</string>
     <string name="status_dnd">Không làm phiền</string>
     <string name="status_dnd_detail">Gạch đỏ. Đồng thời ẩn các thông báo.</string>
     <string name="status_idle">Chờ</string>

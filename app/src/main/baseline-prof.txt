@@ -8,5 +8,4 @@
 # run on an API 33+ or rooted device. This is a superset of any recorded journey
 # for our own code; the libraries' own profiles cover theirs.
 HSPLcom/music/laya/**->**(**)**
-HSPLcom/my/kizzy/**->**(**)**
 Lcom/music/laya/**;

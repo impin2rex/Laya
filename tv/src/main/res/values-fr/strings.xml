@@ -64,8 +64,6 @@
     <string name="tv_couldnt_add_to">Impossible d’ajouter à « %1$s »</string>
     <string name="tv_couldnt_load">Chargement impossible</string>
     <string name="tv_create">Créer</string>
-    <string name="tv_discord_message">Affichez ce que vous écoutez dans votre statut Discord.</string>
-    <string name="tv_discord_token">Jeton Discord</string>
     <string name="tv_display">Affichage</string>
     <string name="tv_download_and_install">Télécharger et installer</string>
     <string name="tv_downloading">Téléchargement… %1$d %%</string>
@@ -243,10 +241,8 @@
     <string name="tv_top_songs">Titres populaires</string>
     <string name="tv_translate_lyrics">Traduire les paroles</string>
     <string name="tv_try_again_in">Réessayez dans %1$s</string>
-    <string name="tv_turn_off">Désactiver</string>
     <string name="tv_turn_off_app_lock">Désactiver le verrouillage de l’app</string>
     <string name="tv_turn_off_timer">Désactiver le minuteur</string>
-    <string name="tv_turn_on">Activer</string>
     <string name="tv_unlove">Ne plus adorer</string>
     <string name="tv_up_next">À suivre</string>
     <string name="tv_update_available_title">Laya %1$s est disponible</string>

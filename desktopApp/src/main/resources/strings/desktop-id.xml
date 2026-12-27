@@ -139,10 +139,6 @@
     <string name="d_downloading">Mengunduh</string>
     <string name="d_repeat_one">Ulangi satu</string>
     <string name="d_spotify_sign_out_subtitle">Keluar dari Spotify; Canvas berhenti sampai kamu masuk lagi</string>
-    <string name="d_discord_token_warning">Masuk dengan token memberi akses penuh ke akun, dan otomatisasi akun melanggar ketentuan Discord. Gunakan hanya jika kamu menerima risikonya.</string>
-    <string name="d_enter_token_instead">Masukkan token sebagai gantinya</string>
-    <string name="d_discord_not_running_hint">Gunakan ini jika Discord tidak berjalan di komputer ini</string>
-    <string name="d_signed_in_as_user">Masuk sebagai @%1$s</string>
     <string name="d_src_detail_addon">Server Addon yang kamu host sendiri atau yang tautannya diberikan kepadamu. Dicari dan di-streaming lewat HTTP biasa — tidak ada kode yang diunduh atau dijalankan.</string>
     <string name="d_src_detail_custom_module">Indeks modul kompatibel milikmu sendiri. Dicoba sebelum yang bawaan.</string>
     <string name="d_src_detail_module">Modul JavaScript untuk FLAC, lossless, Hi-Res, dan lainnya.</string>

@@ -478,7 +478,6 @@
     <string name="sources_subtitle">เสียงมาจากที่ใดและลำดับที่ใช้</string>
     <string name="spotify_canvas_setup">ตั้งค่า Spotify Canvas</string>
     <string name="status">สถานะ</string>
-    <string name="status_dialog_message">สิ่งที่บัญชีของคุณแสดงขณะเปิดใช้งานการแสดงสถานะ</string>
     <string name="status_dnd">ห้ามรบกวน</string>
     <string name="status_dnd_detail">ขีดสีแดง และระงับการแจ้งเตือนด้วย</string>
     <string name="status_idle">ไม่ได้ใช้งาน</string>

@@ -450,7 +450,6 @@
     <string name="sources_subtitle">音声の取得元と使用する順序</string>
     <string name="spotify_canvas_setup">Spotify Canvasの設定</string>
     <string name="status">ステータス</string>
-    <string name="status_dialog_message">プレゼンスが有効な間、アカウントに表示される内容です。</string>
     <string name="status_dnd">取り込み中</string>
     <string name="status_dnd_detail">赤いダッシュ。通知も無効になります。</string>
     <string name="status_idle">退席中</string>

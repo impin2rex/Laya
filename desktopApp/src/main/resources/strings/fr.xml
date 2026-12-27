@@ -463,7 +463,6 @@
     <string name="sources_subtitle">D\'où vient l\'audio et l\'ordre utilisé</string>
     <string name="spotify_canvas_setup">Configuration de Spotify Canvas</string>
     <string name="status">Statut</string>
-    <string name="status_dialog_message">Ce que votre compte affiche lorsque la présence est active.</string>
     <string name="status_dnd">Ne pas déranger</string>
     <string name="status_dnd_detail">Tiret rouge. Coupe aussi les notifications.</string>
     <string name="status_idle">Inactif</string>
