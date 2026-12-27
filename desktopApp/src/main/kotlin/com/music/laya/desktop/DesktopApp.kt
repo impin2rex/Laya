@@ -3995,6 +3995,14 @@ fun LayaDesktopApp() {
                 val song = liveQueue.current ?: return
                 selectedSong = song
                 saveQueue()
+                // Handed back the song this computer still holds (paused when it handed it over):
+                // carry on in that stream rather than resolve, and upgrade, the same song again.
+                val held = playbackEngine.state.value
+                if (held.song?.videoId == song.videoId && held.error == null && !held.isLoading) {
+                    playbackEngine.seekTo(positionMs)
+                    if (play) playbackEngine.play() else playbackEngine.pause()
+                    return
+                }
                 playbackEngine.load(song, play, positionMs)
             }
 

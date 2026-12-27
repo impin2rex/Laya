@@ -710,9 +710,14 @@ object LanConnect {
         withController { c ->
             scope.launch(Dispatchers.Main) {
                 c.repeatMode = Repeat.toPlayer(load.repeat)
-                c.playSongs(songs, load.index.coerceIn(songs.indices))
+                val index = load.index.coerceIn(songs.indices)
+                // Handed back the song this device still holds (paused when it handed it over):
+                // carry on in that stream rather than resolve, and upgrade, the same song again.
+                val held = c.currentMediaItem?.mediaId == songs[index].videoId &&
+                    c.playbackState != Player.STATE_IDLE && c.playerError == null
+                if (!held) c.playSongs(songs, index)
                 c.seekTo(c.currentMediaItemIndex, load.positionMs.coerceAtLeast(0L))
-                if (!load.playing) c.pause()
+                if (load.playing) c.play() else c.pause()
                 publishNow()
                 if (name != null) toast(app.getString(R.string.connect_now_playing_here, name))
             }

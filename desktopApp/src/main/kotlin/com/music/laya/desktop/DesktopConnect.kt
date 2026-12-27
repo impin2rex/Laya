@@ -269,9 +269,13 @@ internal object DesktopConnect {
         val state = _peers.value.firstOrNull { it.id == id }?.state ?: return
         val p = player ?: return
         val trackId = state.track?.id
-        val at = p.snapshot().queue.indexOfFirst { it.videoId == trackId }
-        if (at >= 0) p.jump(at)
-        p.seekTo(state.positionMs)
+        val snap = p.snapshot()
+        val at = snap.queue.indexOfFirst { it.videoId == trackId }
+        // Still on that song here (paused when it was handed over): seek in the open stream, no
+        // reload, so it neither starts again nor searches out its upgrade a second time. The engine
+        // keeps a seek made while a jumped-to track is still opening.
+        if (at >= 0 && snap.song?.videoId != trackId) p.jump(at)
+        if (at >= 0) p.seekTo(state.positionMs)
         if (resumeHere && state.playing) p.play() else p.pause()
     }
 
