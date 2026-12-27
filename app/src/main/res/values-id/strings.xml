@@ -179,6 +179,7 @@
     <string name="turkish">Turki</string>
     <string name="thai">Thai</string>
     <string name="show_all">Lihat semua</string>
+    <string name="play_all">Putar semua</string>
     <string name="grid_view">Kisi</string>
     <string name="list_view">Daftar</string>
     <string name="switch_to_grid_view">Beralih ke tampilan grid</string>

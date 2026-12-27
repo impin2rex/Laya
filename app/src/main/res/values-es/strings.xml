@@ -185,6 +185,7 @@
     <string name="turkish">Turco</string>
     <string name="thai">Tailandés</string>
     <string name="show_all">Ver todo</string>
+    <string name="play_all">Reproducir todo</string>
     <string name="grid_view">Cuadrícula</string>
     <string name="list_view">Lista</string>
     <string name="switch_to_grid_view">Cambiar a vista de cuadrícula</string>

@@ -195,6 +195,7 @@
     <string name="shelf_trending_community_playlists">急上昇のコミュニティ再生リスト</string>
     <string name="shelf_youtube_charts">YouTube チャート</string>
     <string name="show_all">すべて表示</string>
+    <string name="play_all">すべて再生</string>
     <string name="sign_in">ログイン</string>
     <string name="sign_in_youtube_music">YouTube Musicにログイン</string>
     <string name="subscriptions">登録チャンネル</string>

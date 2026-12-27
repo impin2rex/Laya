@@ -195,6 +195,7 @@
     <string name="shelf_trending_community_playlists">Playlists communautaires tendances</string>
     <string name="shelf_youtube_charts">Classements YouTube</string>
     <string name="show_all">Tout afficher</string>
+    <string name="play_all">Tout lire</string>
     <string name="sign_in">Se connecter</string>
     <string name="sign_in_youtube_music">Se connecter à YouTube Music</string>
     <string name="subscriptions">Abonnements</string>

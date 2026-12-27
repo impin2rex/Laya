@@ -179,6 +179,7 @@
     <string name="turkish">土耳其语</string>
     <string name="thai">泰语</string>
     <string name="show_all">查看全部</string>
+    <string name="play_all">播放全部</string>
     <string name="grid_view">网格</string>
     <string name="list_view">列表</string>
     <string name="switch_to_grid_view">切换到网格视图</string>

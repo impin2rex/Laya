@@ -215,6 +215,7 @@
     <string name="turkish">Turco</string>
     <string name="thai">Tailandese</string>
     <string name="show_all">Mostra tutto</string>
+    <string name="play_all">Riproduci tutto</string>
     <string name="grid_view">Griglia</string>
     <string name="list_view">Elenco</string>
     <string name="switch_to_grid_view">Passa alla vista a griglia</string>

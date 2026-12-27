@@ -236,6 +236,7 @@
     <string name="turkish">তুর্কি</string>
     <string name="thai">থাই</string>
     <string name="show_all">সব দেখুন</string>
+    <string name="play_all">সব চালান</string>
     <string name="grid_view">গ্রিড</string>
     <string name="list_view">লিস্ট</string>
     <string name="switch_to_grid_view">গ্রিড ভিউতে যান</string>

@@ -1,6 +1,8 @@
 package com.music.laya.data
 
 import com.music.laya.data.model.HomeShelf
+import com.music.laya.data.model.ShelfItem
+import com.music.laya.data.model.playAllTracks
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -32,6 +34,15 @@ class HomeLayoutTest {
         listOf("A") + LAYA_SECTIONS + "B",
         shelves("A", "B").homeSectionKeys(emptyList()),
     )
+
+    @Test fun playAllTakesTracksOnceInOrderAndNeedsTwo() {
+        fun item(video: String?) = ShelfItem("t", "s", null, video, if (video == null) "MPRE1" else null)
+        assertEquals(
+            listOf<String?>("b", "a"),
+            HomeShelf("A", listOf(item("b"), item(null), item("a"), item("b"))).playAllTracks().map { it.videoId },
+        )
+        assertEquals(emptyList(), HomeShelf("A", listOf(item("a"), item(null))).playAllTracks())
+    }
 
     @Test fun mergeKeepsSectionsTheFeedIsNotOffering() =
         assertEquals(listOf("B", "A", "X"), mergedHomeOrder(listOf("B", "A"), listOf("A", "X", "B")))

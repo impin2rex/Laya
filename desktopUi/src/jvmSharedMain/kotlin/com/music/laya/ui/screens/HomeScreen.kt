@@ -10,6 +10,7 @@ import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import com.music.laya.ui.components.longPressMenuClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -74,6 +75,7 @@ import coil3.compose.AsyncImage
 import com.music.laya.data.model.CARD_ART_PX
 import com.music.laya.data.model.HEADER_ART_PX
 import com.music.laya.data.model.HomeShelf
+import com.music.laya.data.model.playAllTracks
 import com.music.laya.data.model.ROW_ART_PX
 import com.music.laya.data.model.ShelfItem
 import com.music.laya.data.model.Song
@@ -162,6 +164,8 @@ fun HomeScreen(
     libraryPlaylists: List<ShelfItem> = emptyList(),
     /** Opens the Spotify sign-in, for an inactive Spotify row tapped in Customize Home. */
     onSpotifySignIn: () -> Unit = {},
+    /** A shelf's "Play all": its tracks and its title. Null leaves the button off. */
+    onPlayAll: ((List<ShelfItem>, String) -> Unit)? = null,
 ) {
     val recentsViewType by AppUi.host.homeRecentsViewType.collectAsStateWithLifecycle()
     val sectionOrder by AppSettings.homeSectionOrder.collectAsStateWithLifecycle()
@@ -243,6 +247,7 @@ fun HomeScreen(
                     itemsIndexedShelves(
                         shelves = feed.data,
                         onItemClick = onItemClick,
+                        onPlayAll = onPlayAll,
                         onItemLongPress = onItemLongPress,
                         currentSong = currentSong,
                         isPlaying = isPlaying,
@@ -302,6 +307,7 @@ fun HomeScreen(
 private fun androidx.compose.foundation.lazy.LazyListScope.itemsIndexedShelves(
     shelves: List<HomeShelf>,
     onItemClick: (ShelfItem, String) -> Unit,
+    onPlayAll: ((List<ShelfItem>, String) -> Unit)?,
     onItemLongPress: ((ShelfItem) -> Unit)?,
     currentSong: Song?,
     isPlaying: Boolean,
@@ -312,10 +318,13 @@ private fun androidx.compose.foundation.lazy.LazyListScope.itemsIndexedShelves(
     shelves.forEachIndexed { index, shelf ->
         item(key = shelf.title + index) {
             val openItem: (ShelfItem) -> Unit = { item -> onItemClick(item, shelf.title) }
+            val tracks = remember(shelf) { shelf.playAllTracks() }
+            val playAll: (() -> Unit)? = onPlayAll?.takeIf { tracks.isNotEmpty() }?.let { play -> { play(tracks, shelf.title) } }
             if (shelf.title.equals(RECENTS_TITLE, ignoreCase = true)) {
                 RecentShelf(
                     shelf = shelf,
                     onItemClick = openItem,
+                    onPlayAll = playAll,
                     onItemLongPress = onItemLongPress,
                     currentSong = currentSong,
                     isPlaying = isPlaying,
@@ -326,6 +335,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.itemsIndexedShelves(
                 HeroShelf(
                     shelf = shelf,
                     onItemClick = openItem,
+                    onPlayAll = playAll,
                     onItemLongPress = onItemLongPress,
                     currentSong = currentSong,
                     isPlaying = isPlaying,
@@ -334,6 +344,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.itemsIndexedShelves(
                 Shelf(
                     shelf = shelf,
                     onItemClick = openItem,
+                    onPlayAll = playAll,
                     onItemLongPress = onItemLongPress,
                     currentSong = currentSong,
                     isPlaying = isPlaying,
@@ -353,6 +364,7 @@ private fun RecentShelf(
     isPlaying: Boolean,
     viewType: LibraryViewType,
     onViewTypeToggle: () -> Unit,
+    onPlayAll: (() -> Unit)?,
 ) {
     Column(Modifier.padding(bottom = 26.dp)) {
         RecentSectionHeader(
@@ -360,6 +372,7 @@ private fun RecentShelf(
             subtitle = shelf.subtitle,
             viewType = viewType,
             onViewTypeToggle = onViewTypeToggle,
+            onPlayAll = onPlayAll,
         )
         val isCurrentItem = shelf.items.playingItemMatcher(currentSong)
         if (viewType == LibraryViewType.LIST) {
@@ -413,6 +426,7 @@ private fun RecentSectionHeader(
     subtitle: String,
     viewType: LibraryViewType,
     onViewTypeToggle: () -> Unit,
+    onPlayAll: (() -> Unit)?,
 ) {
     Row(
         modifier = Modifier
@@ -438,6 +452,7 @@ private fun RecentSectionHeader(
                 )
             }
         }
+        if (onPlayAll != null) PlayAllPill(onPlayAll)
         Spacer(Modifier.width(8.dp))
         Box(
             modifier = Modifier
@@ -585,10 +600,15 @@ private const val LOGO_ASPECT = 219.55f / 281.52f
  *
  * [onShowAll] is only ever set on Library, whose rows stop at five cards
  * rather than running the shelf's whole length — see [LibraryGridShelf].
- * Home and Explore never pass it, so their heading is unchanged.
+ * [onPlayAll] is only ever set on Home, for a shelf with tracks to queue.
  */
 @Composable
-internal fun SectionHeader(title: String, subtitle: String = "", onShowAll: (() -> Unit)? = null) {
+internal fun SectionHeader(
+    title: String,
+    subtitle: String = "",
+    onShowAll: (() -> Unit)? = null,
+    onPlayAll: (() -> Unit)? = null,
+) {
     val displayTitle = localizeShelfTitle(title)
     val displaySubtitle = localizeShelfSubtitle(subtitle)
     Row(
@@ -615,6 +635,7 @@ internal fun SectionHeader(title: String, subtitle: String = "", onShowAll: (() 
                 )
             }
         }
+        if (onPlayAll != null) PlayAllPill(onPlayAll)
         if (onShowAll != null) {
             Text(
                 text = stringResource(Res.string.show_all),
@@ -627,6 +648,41 @@ internal fun SectionHeader(title: String, subtitle: String = "", onShowAll: (() 
         }
     }
 }
+
+/** "Play all" at the end of a Home shelf's heading: the Customize pill's glass, with no blur or shadow to draw per shelf. */
+@Composable
+private fun PlayAllPill(onClick: () -> Unit) {
+    val ink = MaterialTheme.colorScheme.onSurface
+    Row(
+        modifier = Modifier
+            .padding(start = 12.dp)
+            .clip(CircleShape)
+            .background(ink.copy(alpha = 0.14f))
+            .border(
+                0.8.dp,
+                Brush.verticalGradient(listOf(ink.copy(alpha = 0.55f), ink.copy(alpha = 0.10f))),
+                CircleShape,
+            )
+            .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 7.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            imageVector = LayaIcons.Play,
+            contentDescription = null,
+            tint = ink,
+            modifier = Modifier.size(14.dp),
+        )
+        Spacer(Modifier.width(6.dp))
+        Text(
+            text = stringResource(Res.string.play_all),
+            style = MaterialTheme.typography.titleSmall,
+            color = ink,
+            maxLines = 1,
+        )
+    }
+}
+
 @Composable
 internal fun localizeShelfTitle(title: String): String {
     val trimmed = title.trim()
@@ -801,12 +857,13 @@ internal fun localizeCardSubtitle(subtitle: String): String {
 private fun HeroShelf(
     shelf: HomeShelf,
     onItemClick: (ShelfItem) -> Unit,
+    onPlayAll: (() -> Unit)? = null,
     onItemLongPress: ((ShelfItem) -> Unit)? = null,
     currentSong: Song? = null,
     isPlaying: Boolean = false,
 ) {
     Column(Modifier.padding(bottom = 26.dp)) {
-        SectionHeader(shelf.title, shelf.subtitle)
+        SectionHeader(shelf.title, shelf.subtitle, onPlayAll = onPlayAll)
         val isCurrentItem = shelf.items.playingItemMatcher(currentSong)
         // Measured rather than taken as a share of the parent, because the card
         // has a ceiling as well as a fraction — see [heroCardWidth]. A fixed
@@ -914,13 +971,14 @@ private fun HeroCard(
 internal fun Shelf(
     shelf: HomeShelf,
     onItemClick: (ShelfItem) -> Unit,
+    onPlayAll: (() -> Unit)? = null,
     onItemLongPress: ((ShelfItem) -> Unit)? = null,
     leadingCard: (@Composable () -> Unit)? = null,
     currentSong: Song? = null,
     isPlaying: Boolean = false,
 ) {
     Column(Modifier.padding(bottom = 26.dp)) {
-        SectionHeader(shelf.title, shelf.subtitle)
+        SectionHeader(shelf.title, shelf.subtitle, onPlayAll = onPlayAll)
         val isCurrentItem = shelf.items.playingItemMatcher(currentSong)
         ShelfRow(
             contentPadding = PaddingValues(horizontal = PAGE_GUTTER),

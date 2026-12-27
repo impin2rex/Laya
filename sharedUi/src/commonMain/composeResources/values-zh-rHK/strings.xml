@@ -201,6 +201,7 @@
     <string name="shelf_trending_community_playlists">熱門社群播放列表</string>
     <string name="shelf_youtube_charts">YouTube 排行榜</string>
     <string name="show_all">檢視全部</string>
+    <string name="play_all">播放全部</string>
     <string name="sign_in">登入</string>
     <string name="sign_in_youtube_music">登入 YouTube Music</string>
     <string name="subscriptions">訂閱</string>

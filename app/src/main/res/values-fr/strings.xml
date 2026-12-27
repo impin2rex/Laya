@@ -185,6 +185,7 @@
     <string name="turkish">Turc</string>
     <string name="thai">Thaï</string>
     <string name="show_all">Tout afficher</string>
+    <string name="play_all">Tout lire</string>
     <string name="grid_view">Grille</string>
     <string name="list_view">Liste</string>
     <string name="switch_to_grid_view">Passer à l\'affichage en grille</string>

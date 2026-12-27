@@ -184,6 +184,7 @@
     <string name="turkish">तुर्की</string>
     <string name="thai">थाई</string>
     <string name="show_all">सभी देखें</string>
+    <string name="play_all">सभी चलाएं</string>
     <string name="grid_view">ग्रिड</string>
     <string name="list_view">लिस्ट</string>
     <string name="switch_to_grid_view">ग्रिड व्यू पर स्विच करें</string>

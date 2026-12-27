@@ -3508,6 +3508,11 @@ private fun LayaApp(
                                             )
                                         }
                                     },
+                                    onPlayAll = { items, shelfTitle ->
+                                        // In order, as a release page's Play: shuffle left on would reorder it (#97).
+                                        QueueShuffle.disableForNextQueue()
+                                        playFrom(items.mapNotNull(shelfSong), 0, QueueSource(shelfTitle, PlaybackSourceType.HOME))
+                                    },
                                     onItemLongPress = onShelfLongPress,
                                     onRetry = viewModel::loadHome,
                                     refreshing = MainViewModel.Feed.HOME in refreshing,

@@ -13,7 +13,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -32,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import androidx.media3.session.MediaController
 import com.music.laya.data.model.BrowseType
 import com.music.laya.data.model.HomeShelf
+import com.music.laya.data.model.playAllTracks
 import com.music.laya.data.arrangedForHome
 import com.music.laya.data.spotify.SpotifyAccount
 import com.music.laya.data.spotify.SpotifyHomeFeed
@@ -41,6 +45,7 @@ import com.music.laya.ui.components.playlistSourceLogo
 import com.music.laya.data.model.ShelfItem
 import com.music.laya.data.model.Song
 import com.music.laya.data.model.UiState
+import com.music.laya.playback.QueueShuffle
 import com.music.laya.playback.playSongs
 import com.music.laya.ui.MainViewModel
 import com.music.laya.ui.tv.components.TvActivityIndicator
@@ -120,6 +125,13 @@ fun TvHomeScreen(
         onNavigateToNowPlaying()
     }
 
+    val playAll: (List<Song>) -> Unit = { songs ->
+        // In order, as on the phone: shuffle left on would reorder it (#97).
+        QueueShuffle.disableForNextQueue()
+        scope.launch { mediaController?.playSongs(songs, 0) }
+        onNavigateToNowPlaying()
+    }
+
     // The phone's Home dials (ported from Melo), dealt by the same shared state, as shelves.
     val speedDialOn by AppSettings.homeSpeedDial.collectAsState()
     val refreshing by viewModel.refreshing.collectAsState()
@@ -151,6 +163,7 @@ fun TvHomeScreen(
             shelves = (picked as? UiState.Success)?.data.orEmpty(),
             loadingMore = picked is UiState.Loading,
             onPlaySong = playSong,
+            onPlayAll = playAll,
             onSongMenu = { menuSong = it },
             onNavigateToDetail = onNavigateToDetail,
             header = chipRow,
@@ -178,6 +191,7 @@ fun TvHomeScreen(
                     loadingMore = loadingMore,
                     onNearEnd = { viewModel.loadMoreHome() },
                     onPlaySong = playSong,
+                    onPlayAll = playAll,
                     header = chipRow,
                     onSongMenu = { menuSong = it },
                     onNavigateToDetail = onNavigateToDetail,
@@ -382,6 +396,8 @@ internal fun TvShelfFeed(
     header: (@Composable () -> Unit)? = null,
     /** After the last shelf: Home's Customize button. */
     footer: (@Composable () -> Unit)? = null,
+    /** Queues a shelf's tracks from the button by its title: Home's. Null leaves the button off. */
+    onPlayAll: ((List<Song>) -> Unit)? = null,
 ) {
     val listState = rememberLazyListState()
     TvChromeScrollEffect(listState)
@@ -425,12 +441,25 @@ internal fun TvShelfFeed(
             val onItemMenu: (ShelfItem) -> (() -> Unit)? = { item ->
                 item.toSong()?.let { song -> { onSongMenu(song) } }
             }
+            val tracks = remember(shelf) { shelf.playAllTracks().mapNotNull { it.toSong() } }
+            val playAll: (@Composable RowScope.() -> Unit)? = onPlayAll?.takeIf { tracks.isNotEmpty() }?.let { play ->
+                {
+                    TvTabPill(
+                        label = stringResource(R.string.play_all),
+                        selected = true,
+                        onClick = { play(tracks) },
+                        // Takes only the title's line, so the cards still rest on the feed's anchor.
+                        modifier = Modifier.height(19.dp).wrapContentHeight(unbounded = true),
+                    )
+                }
+            }
             when {
                 picksFirst && index == 0 -> TvShelf(
                     title = shelf.title,
                     subtitle = shelf.subtitle.takeIf { it.isNotBlank() },
                     items = shelf.items,
                     key = { it.itemKey() },
+                    trailing = playAll,
                 ) { item ->
                     TvCard(
                         title = item.title,
@@ -446,6 +475,7 @@ internal fun TvShelfFeed(
                     subtitle = shelf.subtitle.takeIf { it.isNotBlank() },
                     items = shelf.items,
                     key = { it.itemKey() },
+                    trailing = playAll,
                 ) { item ->
                     TvLockup(
                         title = item.title,
@@ -461,6 +491,7 @@ internal fun TvShelfFeed(
                     subtitle = shelf.subtitle.takeIf { it.isNotBlank() },
                     items = shelf.items,
                     key = { it.itemKey() },
+                    trailing = playAll,
                 ) { item ->
                     TvLockup(
                         title = item.title,

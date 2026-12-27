@@ -184,6 +184,7 @@
     <string name="turkish">Türkisch</string>
     <string name="thai">Thailändisch</string>
     <string name="show_all">Alle anzeigen</string>
+    <string name="play_all">Alle abspielen</string>
     <string name="grid_view">Raster</string>
     <string name="list_view">Liste</string>
     <string name="switch_to_grid_view">Zur Rasteransicht wechseln</string>

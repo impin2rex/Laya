@@ -201,6 +201,7 @@
     <string name="turkish">Tiếng Thổ Nhĩ Kỳ</string>
     <string name="vietnamese">Tiếng Việt</string>
     <string name="show_all">Xem tất cả</string>
+    <string name="play_all">Phát tất cả</string>
     <string name="grid_view">Lưới</string>
     <string name="list_view">Danh sách</string>
     <string name="switch_to_grid_view">Chuyển sang dạng lưới</string>

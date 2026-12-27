@@ -5185,6 +5185,9 @@ fun LayaDesktopApp() {
                                 // Your playlists holds this computer's own, which open from the Library's route.
                                 if (item.browseId?.startsWith(LOCAL_PLAYLIST_PREFIX) == true) openLibraryItem(item) else openShelfItem(item, shelfTitle)
                             },
+                            onPlayAll = { items, shelfTitle ->
+                                playInOrder(items.map { it.toSong() }, DesktopQueueSource(shelfTitle, PlaybackSourceType.HOME))
+                            },
                             onRetry = ::loadHome,
                             refreshing = false,
                             onRefresh = ::loadHome,
