@@ -290,6 +290,8 @@
     <string name="discord">Discord</string>
     <string name="discord_button_variables">{song_name}, {artist_name} e {album_name} são substituídos pela faixa atual.</string>
     <string name="discord_buttons_footer">{song_name}, {artist_name} e {album_name} são substituídos pela faixa. O primeiro botão abre a música no YouTube Music e o segundo abre este projeto.</string>
+    <string name="discord_account_note">Ele aparece na conta ativa no app do Discord. Com várias contas conectadas, troque de conta no Discord para escolher qual o exibe.</string>
+    <string name="discord_activity_sharing_note">O compartilhamento de atividade precisa estar ativado nas configurações de Privacidade de atividade do Discord.</string>
     <string name="discord_presence_footer">O cartão é atualizado quando a faixa, a posição ou o estado de reprodução mudam. Ele é limpo quando a reprodução para.</string>
     <string name="discord_show_audio_quality">Mostrar qualidade de áudio</string>
     <string name="discord_show_audio_quality_subtitle">Especificações Hi-Res, lossless e Dolby no cartão de status</string>
@@ -1464,4 +1466,15 @@
     <string name="tile_playing">Tocando</string>
     <string name="tile_paused">Pausado</string>
     <string name="discord_app_required">Requer o app do Discord instalado e com sessão iniciada</string>
+    <!-- Laya Connect -->
+    <string name="connect_track_not_portable">%1$s não consegue tocar esta faixa</string>
+    <string name="connect_now_playing_here">Tocando de %1$s</string>
+    <string name="connect_failed">Não foi possível conectar a %1$s</string>
+    <string name="connect_pair_title">Parear com %1$s?</string>
+    <string name="connect_pair_incoming">Pareie só se %1$s mostrar o mesmo código.</string>
+    <string name="connect_pair_outgoing">Aceite este código em %1$s.</string>
+    <string name="connect_pair_accept">Parear</string>
+    <string name="connect_pair_decline">Recusar</string>
+    <string name="connect_setting_subtitle">Deixe outros dispositivos Laya nesta Wi-Fi encontrarem e tocarem neste</string>
+    <string name="connect_forget">Esquecer</string>
 </resources>

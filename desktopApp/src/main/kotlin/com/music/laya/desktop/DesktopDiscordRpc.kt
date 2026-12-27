@@ -127,15 +127,23 @@ internal object DesktopDiscordRpc {
     fun onPlaybackStateChanged(state: DesktopPlaybackState, speed: Float) {
         if (!_enabled.value) return
         val song = state.song
-        if (song == null || !state.isPlaying) {
+        if (song == null || state.error != null) {
             clear()
+            return
+        }
+        // A pause clears it: Discord counts the bar down on its own clock and would run it on
+        // through a stopped song. Loading (a new track, or a seek waiting on audio) is not a
+        // pause: the card stays, and the push once it plays moves it to the new place. Clearing
+        // there made Discord drop the card and redraw it seconds later.
+        if (!state.isPlaying) {
+            if (!state.isLoading && !state.awaitingAudio) clear()
             return
         }
         // Read off the state handed in rather than NerdStats.current: the effect
         // that fills that in runs after this one in the same frame, so it would
         // still hold the previous track's format.
         val quality = qualityLine(state)
-        val key = "${song.videoId}|${state.durationMs}|$speed|$quality"
+        val key = "${song.videoId}|${state.durationMs}|$speed|$quality|${state.seeks}"
         val position = state.positionMs
         val duration = state.durationMs.takeIf { it > 0 } ?: 0L
         scope.launch {

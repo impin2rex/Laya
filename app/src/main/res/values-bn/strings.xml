@@ -420,6 +420,8 @@
     <string name="discord">Discord</string>
     <string name="discord_button_variables">{song_name}, {artist_name} এবং {album_name} এখনকার গান দিয়ে বদলে যাবে।</string>
     <string name="discord_buttons_footer">{song_name}, {artist_name} এবং {album_name} গানটি দিয়ে বদলে যাবে। প্রথম বোতামটি YouTube Music-এ গানটি খোলে, আর দ্বিতীয়টি এই প্রোজেক্ট খোলে।</string>
+    <string name="discord_account_note">কার্ডটি Discord অ্যাপে সক্রিয় অ্যাকাউন্টে দেখা যায়। একাধিক অ্যাকাউন্টে সাইন ইন থাকলে, কোনটিতে দেখাবে তা বেছে নিতে Discord-এ অ্যাকাউন্ট বদলান।</string>
+    <string name="discord_activity_sharing_note">Discord-এর অ্যাক্টিভিটি প্রাইভেসি সেটিংসে অ্যাক্টিভিটি শেয়ার করা চালু থাকতে হবে।</string>
     <string name="discord_presence_footer">গান, পজিশন বা প্লেব্যাকের অবস্থা বদলালে কার্ড আপডেট হয়। প্লেব্যাক থামলে কার্ড মুছে যায়।</string>
     <string name="discord_show_audio_quality">অডিও কোয়ালিটি দেখান</string>
     <string name="discord_show_audio_quality_subtitle">প্রেজেন্স কার্ডে Hi-Res, lossless এবং Dolby তথ্য</string>
@@ -1230,4 +1232,15 @@
     <string name="tile_playing">চলছে</string>
     <string name="tile_paused">থামানো</string>
     <string name="discord_app_required">Discord অ্যাপ ইনস্টল ও সাইন ইন করা থাকা দরকার</string>
+    <!-- Laya Connect -->
+    <string name="connect_track_not_portable">%1$s এই গানটি চালাতে পারে না</string>
+    <string name="connect_now_playing_here">%1$s থেকে এখন চলছে</string>
+    <string name="connect_failed">%1$s-এর সাথে সংযোগ করা যায়নি</string>
+    <string name="connect_pair_title">%1$s-এর সাথে পেয়ার করবেন?</string>
+    <string name="connect_pair_incoming">%1$s একই কোড দেখালে তবেই পেয়ার করুন।</string>
+    <string name="connect_pair_outgoing">%1$s-এ এই কোডটি গ্রহণ করুন।</string>
+    <string name="connect_pair_accept">পেয়ার করুন</string>
+    <string name="connect_pair_decline">প্রত্যাখ্যান</string>
+    <string name="connect_setting_subtitle">এই Wi-Fi-তে অন্য Laya ডিভাইস এটিকে খুঁজে পেতে ও এতে চালাতে পারবে</string>
+    <string name="connect_forget">ভুলে যান</string>
 </resources>

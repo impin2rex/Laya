@@ -283,6 +283,8 @@
     <string name="discord">Discord</string>
     <string name="discord_button_variables">{song_name}、{artist_name} 和 {album_name} 會被替換為當前曲目的資訊。</string>
     <string name="discord_buttons_footer">{song_name}、{artist_name} 和 {album_name} 會被替換為該曲目的資訊。第一個按鈕會在 YouTube Music 中開啟這首歌，第二個按鈕會開啟本專案。</string>
+    <string name="discord_account_note">卡片會顯示在 Discord 應用程式目前使用的帳號上。若登入了多個帳號，請在 Discord 中切換帳號，以選擇要顯示在哪個帳號。</string>
+    <string name="discord_activity_sharing_note">需要在 Discord 的活動隱私設定中開啟活動分享。</string>
     <string name="discord_presence_footer">當曲目、播放進度或播放狀態發生變化時，卡片會隨之更新；播放停止時會清除。</string>
     <string name="discord_show_audio_quality">顯示音質</string>
     <string name="discord_show_audio_quality_subtitle">在狀態卡片上顯示 Hi-Res、無損和 Dolby 規格</string>
@@ -1439,4 +1441,15 @@
     <string name="tile_playing">播放中</string>
     <string name="tile_paused">已暫停</string>
     <string name="discord_app_required">需要安裝並登入 Discord 應用程式</string>
+    <!-- Laya Connect -->
+    <string name="connect_track_not_portable">%1$s 無法播放這首歌</string>
+    <string name="connect_now_playing_here">正在從 %1$s 播放</string>
+    <string name="connect_failed">無法連線到 %1$s</string>
+    <string name="connect_pair_title">要與 %1$s 配對嗎？</string>
+    <string name="connect_pair_incoming">只有在 %1$s 顯示相同代碼時才配對。</string>
+    <string name="connect_pair_outgoing">請在 %1$s 上接受此代碼。</string>
+    <string name="connect_pair_accept">配對</string>
+    <string name="connect_pair_decline">拒絕</string>
+    <string name="connect_setting_subtitle">允許同一 Wi-Fi 上的其他 Laya 裝置找到此裝置並在上面播放</string>
+    <string name="connect_forget">忘記</string>
 </resources>

@@ -1145,4 +1145,11 @@
     <string name="folder_unavailable">Impossible d’ouvrir ce dossier. Choisissez-le à nouveau.</string>
     <string name="stop_using_folder">Ne plus lire ce dossier</string>
     <string name="stop_using_folder_subtitle">Musique locale revient au seul dossier de Laya</string>
+    <!-- Laya Connect -->
+    <string name="connect_output_pair">Touchez pour associer</string>
+    <string name="connect_output_playing_there">Lit %1$s</string>
+    <string name="connect_pair_title">Associer à %1$s ?</string>
+    <string name="connect_pair_outgoing">Acceptez ce code sur %1$s.</string>
+    <string name="connect_now_playing_here">Lecture depuis %1$s</string>
+    <string name="connect_failed">Impossible de joindre %1$s</string>
 </resources>

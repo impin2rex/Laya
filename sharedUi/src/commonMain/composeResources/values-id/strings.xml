@@ -1132,4 +1132,11 @@
     <string name="folder_unavailable">Folder ini tidak bisa dibuka lagi. Pilih lagi.</string>
     <string name="stop_using_folder">Berhenti membaca folder ini</string>
     <string name="stop_using_folder_subtitle">Musik Lokal kembali hanya ke folder Laya</string>
+    <!-- Laya Connect -->
+    <string name="connect_output_pair">Ketuk untuk menyandingkan</string>
+    <string name="connect_output_playing_there">Memutar %1$s</string>
+    <string name="connect_pair_title">Sandingkan dengan %1$s?</string>
+    <string name="connect_pair_outgoing">Terima kode ini di %1$s.</string>
+    <string name="connect_now_playing_here">Diputar dari %1$s</string>
+    <string name="connect_failed">Tidak dapat terhubung ke %1$s</string>
 </resources>

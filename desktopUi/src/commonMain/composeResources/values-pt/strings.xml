@@ -317,4 +317,6 @@
     <string name="home_source_spotify">Spotify</string>
     <string name="karaoke_model_first_use">Baixando o modelo de karaokê (%1$d MB) para o primeiro uso. O karaokê começa quando estiver pronto.</string>
     <string name="model_failed">Falha no download. Verifique sua conexão e tente novamente.</string>
+    <string name="connect_output_pair">Toque para parear</string>
+    <string name="connect_output_playing_there">Tocando %1$s</string>
 </resources>

@@ -286,6 +286,8 @@
     <string name="discord">Discord</string>
     <string name="discord_button_variables">{song_name}, {artist_name} i {album_name} są zastępowane obecnym utworem.</string>
     <string name="discord_buttons_footer">{song_name}, {artist_name} i {album_name} są zastępowane utworem. Pierwszy przycisk otwiera utwór w YouTube Music, a drugi otwiera ten projekt.</string>
+    <string name="discord_account_note">Karta pojawia się na koncie aktywnym w aplikacji Discord. Gdy zalogowanych jest kilka kont, przełącz konto w Discordzie, aby wybrać, na którym ma się wyświetlać.</string>
+    <string name="discord_activity_sharing_note">Udostępnianie aktywności musi być włączone w ustawieniach Prywatność aktywności w Discordzie.</string>
     <string name="discord_presence_footer">Karta aktualizuje się, gdy zmieni się utwór, pozycja lub stan odtwarzania. Znika, gdy odtwarzanie się zatrzyma.</string>
     <string name="discord_show_audio_quality">Pokaż jakość dźwięku</string>
     <string name="discord_show_audio_quality_subtitle">Parametry Hi-Res, bezstratne i Dolby na karcie statusu</string>
@@ -1499,4 +1501,15 @@
     <string name="tile_playing">Odtwarzanie</string>
     <string name="tile_paused">Wstrzymano</string>
     <string name="discord_app_required">Wymaga zainstalowanej i zalogowanej aplikacji Discord</string>
+    <!-- Laya Connect -->
+    <string name="connect_track_not_portable">%1$s nie może odtworzyć tego utworu</string>
+    <string name="connect_now_playing_here">Odtwarzane z %1$s</string>
+    <string name="connect_failed">Nie udało się połączyć z %1$s</string>
+    <string name="connect_pair_title">Sparować z %1$s?</string>
+    <string name="connect_pair_incoming">Paruj tylko, jeśli %1$s pokazuje ten sam kod.</string>
+    <string name="connect_pair_outgoing">Zaakceptuj ten kod na %1$s.</string>
+    <string name="connect_pair_accept">Sparuj</string>
+    <string name="connect_pair_decline">Odrzuć</string>
+    <string name="connect_setting_subtitle">Pozwól innym urządzeniom Laya w tej sieci Wi-Fi znaleźć to urządzenie i odtwarzać na nim</string>
+    <string name="connect_forget">Zapomnij</string>
 </resources>

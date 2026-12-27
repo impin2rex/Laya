@@ -1145,4 +1145,11 @@
     <string name="folder_unavailable">Dieser Ordner kann nicht mehr geöffnet werden. Wähle ihn erneut.</string>
     <string name="stop_using_folder">Diesen Ordner nicht mehr lesen</string>
     <string name="stop_using_folder_subtitle">Lokale Musik nutzt wieder nur Layas eigenen Ordner</string>
+    <!-- Laya Connect -->
+    <string name="connect_output_pair">Zum Koppeln tippen</string>
+    <string name="connect_output_playing_there">Spielt %1$s</string>
+    <string name="connect_pair_title">Mit %1$s koppeln?</string>
+    <string name="connect_pair_outgoing">Bestätige diesen Code auf %1$s.</string>
+    <string name="connect_now_playing_here">Jetzt von %1$s</string>
+    <string name="connect_failed">%1$s nicht erreichbar</string>
 </resources>

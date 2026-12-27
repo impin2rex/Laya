@@ -307,6 +307,8 @@
     <string name="discord">Discord</string>
     <string name="discord_button_variables">{song_name}, {artist_name} และ {album_name} จะถูกแทนที่ด้วยข้อมูลแทร็กปัจจุบัน</string>
     <string name="discord_buttons_footer">{song_name}, {artist_name} และ {album_name} จะถูกแทนที่ด้วยข้อมูลแทร็ก ปุ่มแรกเปิดเพลงบน YouTube Music ส่วนปุ่มที่สองเปิดโปรเจกต์นี้</string>
+    <string name="discord_account_note">การ์ดจะแสดงบนบัญชีที่ใช้งานอยู่ในแอป Discord หากลงชื่อเข้าใช้หลายบัญชี ให้สลับบัญชีใน Discord เพื่อเลือกบัญชีที่จะแสดง</string>
+    <string name="discord_activity_sharing_note">ต้องเปิดการแชร์กิจกรรมในการตั้งค่าความเป็นส่วนตัวของกิจกรรมใน Discord</string>
     <string name="discord_presence_footer">การ์ดจะอัปเดตเมื่อแทร็ก ตำแหน่ง หรือสถานะการเล่นเปลี่ยนไป และจะล้างเมื่อหยุดเล่น</string>
     <string name="discord_show_audio_quality">แสดงคุณภาพเสียง</string>
     <string name="discord_show_audio_quality_subtitle">ข้อมูล Hi-Res, Lossless และ Dolby บนการ์ดสถานะ</string>
@@ -1445,4 +1447,15 @@
     <string name="tile_playing">กำลังเล่น</string>
     <string name="tile_paused">หยุดชั่วคราว</string>
     <string name="discord_app_required">ต้องติดตั้งแอป Discord และลงชื่อเข้าใช้</string>
+    <!-- Laya Connect -->
+    <string name="connect_track_not_portable">%1$s เล่นเพลงนี้ไม่ได้</string>
+    <string name="connect_now_playing_here">กำลังเล่นจาก %1$s</string>
+    <string name="connect_failed">เชื่อมต่อกับ %1$s ไม่ได้</string>
+    <string name="connect_pair_title">จับคู่กับ %1$s ไหม</string>
+    <string name="connect_pair_incoming">จับคู่เฉพาะเมื่อ %1$s แสดงรหัสเดียวกัน</string>
+    <string name="connect_pair_outgoing">ยอมรับรหัสนี้บน %1$s</string>
+    <string name="connect_pair_accept">จับคู่</string>
+    <string name="connect_pair_decline">ปฏิเสธ</string>
+    <string name="connect_setting_subtitle">ให้อุปกรณ์ Laya อื่นใน Wi-Fi นี้ค้นหาและเล่นเพลงบนอุปกรณ์นี้ได้</string>
+    <string name="connect_forget">ลืม</string>
 </resources>

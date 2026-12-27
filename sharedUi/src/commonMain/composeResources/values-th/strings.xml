@@ -1132,4 +1132,11 @@
     <string name="folder_unavailable">เปิดโฟลเดอร์นี้ไม่ได้แล้ว โปรดเลือกใหม่</string>
     <string name="stop_using_folder">หยุดอ่านโฟลเดอร์นี้</string>
     <string name="stop_using_folder_subtitle">เพลงในเครื่องกลับไปใช้เฉพาะโฟลเดอร์ของ Laya</string>
+    <!-- Laya Connect -->
+    <string name="connect_output_pair">แตะเพื่อจับคู่</string>
+    <string name="connect_output_playing_there">กำลังเล่น %1$s</string>
+    <string name="connect_pair_title">จับคู่กับ %1$s ไหม</string>
+    <string name="connect_pair_outgoing">ยอมรับรหัสนี้บน %1$s</string>
+    <string name="connect_now_playing_here">กำลังเล่นจาก %1$s</string>
+    <string name="connect_failed">เชื่อมต่อกับ %1$s ไม่ได้</string>
 </resources>

@@ -279,6 +279,7 @@ class DesktopPlaybackEngine(
         nextResolveJob?.cancel()
         upgradeJob?.cancel()
         commands += Command.Flush
+        seekWhileLoading = null
         searchingBetterFor = null
         incomingSearchingFor = null
         _state.value = DesktopPlaybackState(song = song, volume = volume, isLoading = true)
@@ -295,14 +296,25 @@ class DesktopPlaybackEngine(
                 ?: DesktopMusicSources.resolveLive(song, audioQuality, excludedSourceId)
             resolved.fold(
                 onSuccess = { live ->
-                    val opened = openTrack(song, live.stream, startAtMs)
+                    val opened = openTrack(song, live.stream, seekWhileLoading ?: startAtMs)
                     opened.fold(
                         onSuccess = { track ->
+                            // A seek that came in while it was opening.
+                            seekWhileLoading?.let { at ->
+                                seekWhileLoading = null
+                                if (at * 1_000 != track.startUs) {
+                                    track.decoder.seek(at * 1_000)
+                                    track.startUs = at * 1_000
+                                    track.seekKaraoke(track.startUs)
+                                }
+                            }
                             searchingBetterFor = song.videoId.takeIf { live.pendingSubstitute != null }
                             commands += Command.Start(track, playWhenReady)
                             live.pendingSubstitute?.let { watchForUpgrade(song, it) }
                         },
-                        onFailure = { failure -> retryAfterFailure(song, playWhenReady, live.stream, failure) },
+                        onFailure = { failure ->
+                            retryAfterFailure(song, playWhenReady, live.stream, failure, seekWhileLoading ?: startAtMs)
+                        },
                     )
                 },
                 onFailure = { failure ->
@@ -358,12 +370,13 @@ class DesktopPlaybackEngine(
     /**
      * A source that cannot actually be decoded is struck off and the track asked for again, once.
      */
-    private fun retryAfterFailure(song: Song, playWhenReady: Boolean, stream: DesktopStream, failure: Throwable) {
+    private fun retryAfterFailure(song: Song, playWhenReady: Boolean, stream: DesktopStream, failure: Throwable, startAtMs: Long) {
         if (retryingSongId != song.videoId) {
             retryingSongId = song.videoId
             DesktopTrackLog.log("could not decode '${song.title}' from ${DesktopMusicSources.sourceNameFor(stream)}: ${failure.message}")
             stream.sourceId?.let { refusedSources[song.videoId] = it }
-            loadInternal(song, playWhenReady, excludedSourceId = stream.sourceId, priorFailure = failure)
+            // At the same place: a mid-song start (a seek, a Connect handover) stays mid-song.
+            loadInternal(song, playWhenReady, excludedSourceId = stream.sourceId, startAtMs = startAtMs, priorFailure = failure)
         } else {
             _state.value = DesktopPlaybackState(
                 song = song,
@@ -582,8 +595,14 @@ class DesktopPlaybackEngine(
             "seek requested: ${positionMs}ms (at ${_state.value.positionMs}ms) from " +
                 Throwable().stackTrace.drop(1).take(6).joinToString(" < ") { "${it.fileName}:${it.lineNumber}" },
         )
+        // A track still resolving has no decoder to seek: the seek is kept and the track opens there.
+        if (_state.value.isLoading) seekWhileLoading = positionMs.coerceAtLeast(0)
         commands += Command.SeekTo(positionMs.coerceAtLeast(0))
     }
+
+    /** A seek asked for while the track was still being resolved and opened; see [seekTo]. */
+    @Volatile
+    private var seekWhileLoading: Long? = null
 
     fun setPlaybackSpeed(speed: Float) {
         playbackSpeed = speed.coerceIn(0.25f, 3.0f)

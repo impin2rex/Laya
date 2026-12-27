@@ -1163,4 +1163,11 @@
     <string name="folder_unavailable">Эту папку больше нельзя открыть. Выберите её снова.</string>
     <string name="stop_using_folder">Не читать эту папку</string>
     <string name="stop_using_folder_subtitle">«Локальная музыка» снова читает только папку Laya</string>
+    <!-- Laya Connect -->
+    <string name="connect_output_pair">Нажмите, чтобы связать</string>
+    <string name="connect_output_playing_there">Играет %1$s</string>
+    <string name="connect_pair_title">Связать с %1$s?</string>
+    <string name="connect_pair_outgoing">Подтвердите этот код на %1$s.</string>
+    <string name="connect_now_playing_here">Сейчас играет с %1$s</string>
+    <string name="connect_failed">Не удалось подключиться к %1$s</string>
 </resources>

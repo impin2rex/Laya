@@ -159,8 +159,12 @@ internal object IosPlayerHost : PlayerHost {
     override fun rememberOutputPicker(onOpen: () -> Unit): () -> Unit = onOpen
 
     // iOS cannot switch routes itself or list idle ones: the sheet's "Bluetooth & AirPlay" row hosts the system picker.
-    override fun selectAudioOutput(id: Int?) {}
+    override fun selectAudioOutput(id: Int?) = IosConnect.leavePeer()
     override val hasRoutePicker = true
+
+    override val connectOutputs get() = IosConnect.outputs
+    override fun refreshConnectOutputs() = IosConnect.discover()
+    override fun selectConnectOutput(id: String) = IosConnect.selectPeer(id)
 
     @Composable
     override fun RoutePickerOverlay(modifier: Modifier) = IosRoutePicker(modifier)

@@ -155,7 +155,9 @@ fun DiscordScreen(
 
         SettingsGroup(
             header = stringResource(R.string.rich_presence),
-            footer = stringResource(R.string.discord_presence_footer),
+            footer = stringResource(R.string.discord_presence_footer) + " " +
+                stringResource(R.string.discord_account_note) + " " +
+                stringResource(R.string.discord_activity_sharing_note),
         ) {
             SettingsRow(
                 icon = discordIcon,

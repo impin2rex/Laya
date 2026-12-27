@@ -155,6 +155,9 @@ class IosPlayer(private val engine: AudioEngine, private val scope: CoroutineSco
     companion object {
         private var instance: IosPlayer? = null
 
+        /** The player once built, for Laya Connect, which never builds one. */
+        val current: IosPlayer? get() = instance
+
         /**
          * The process's one player. A widget's AudioPlaybackIntent can start the app in the background, where
          * iOS refuses to bring up any UI (continue-in-foreground from a widget is denied), so the player must
@@ -466,11 +469,16 @@ class IosPlayer(private val engine: AudioEngine, private val scope: CoroutineSco
     /** Where playback goes by itself: the same track under Repeat one. */
     private fun autoNext() = if (AppSettings.repeatMode.value == RepeatModes.ONE) index else manualNext()
 
-    fun next() = intent { manualNext().let { if (it >= 0) start(it) } }
-    fun previous() = intent { if (hasPrevious) start(index - 1) else rawSeek(0) }
-    fun jumpTo(i: Int) = intent { if (i in queue.indices) start(i) }
-    fun togglePlayPause() = setPlaying(!isPlaying)
+    // While Laya Connect sends the music to another device, the transport goes there instead.
+    fun next() { if (!IosConnect.forward("next")) intent { manualNext().let { if (it >= 0) start(it) } } }
+    fun previous() { if (!IosConnect.forward("previous")) intent { if (hasPrevious) start(index - 1) else rawSeek(0) } }
+    fun jumpTo(i: Int) {
+        if (IosConnect.speakerPeer.value != null) queue.getOrNull(i)?.let { IosConnect.forwardJump(it.videoId) } else
+        intent { if (i in queue.indices) start(i) }
+    }
+    fun togglePlayPause() { if (!IosConnect.forward("toggle")) setPlaying(!isPlaying) }
     fun setPlaying(play: Boolean) {
+        if (IosConnect.forward(if (play) "play" else "pause")) return
         if (party.handleLockedPlayPause(play)) return
         val at = pendingMs
         if (!play) { cancelAutoMixVisual(); pauseOut() } else if (at != null) start(index, at) else resumeOut()
@@ -479,7 +487,14 @@ class IosPlayer(private val engine: AudioEngine, private val scope: CoroutineSco
 
     private fun saveState() { if (song != null) IosPlayerStore.saveState(pendingMs ?: position.positionMs, durationMs) }
 
-    fun seekTo(ms: Long) = intent { rawSeek(ms) }
+    fun seekTo(ms: Long) { if (!IosConnect.forward("seek", ms)) intent { rawSeek(ms) } }
+
+    /** Music another device handed here over Laya Connect: its queue, from its place. */
+    internal fun connectLoad(songs: List<Song>, at: Int, fromMs: Long, play: Boolean) {
+        queue = songs.map { it.asQueueEntry(QueueTier.CONTEXT) }
+        start(at, fromMs)
+        if (!play) pauseOut()
+    }
 
     private fun rawSeek(ms: Long) {
         cancelAutoMixVisual()

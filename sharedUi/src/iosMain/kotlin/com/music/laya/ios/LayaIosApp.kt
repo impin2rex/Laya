@@ -366,6 +366,7 @@ fun LayaIosApp(engine: AudioEngine, onStatusBarLight: (Boolean) -> Unit = {}) {
     LaunchedEffect(message) {
         message?.let { snackbar.showSnackbar(it); IosPlayerHost.messages.value = null }
     }
+    IosConnectPairingDialog()
 
     // Home / Explore: same calls MainViewModel makes for the first page.
     var home by remember { mutableStateOf<UiState<List<HomeShelf>>>(UiState.Loading) }

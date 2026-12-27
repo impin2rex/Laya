@@ -2,6 +2,7 @@ package com.music.laya.ui.player
 
 import com.music.laya.data.settings.VideoScale
 import com.music.laya.wear.WearBridge
+import com.music.laya.connect.LanConnect
 import android.content.Context
 import android.database.ContentObserver
 import android.media.AudioFormat
@@ -133,9 +134,10 @@ class AndroidPlayerHost(context: Context) : PlayerHost {
         val outputs = rememberAndroidAudioOutputs()
         val cast by CastController.state.collectAsStateWithLifecycle()
         val watch by WearBridge.watchOutput.collectAsStateWithLifecycle()
+        val peer by LanConnect.speakerPeer.collectAsStateWithLifecycle()
         // While a receiver is the speaker no output of this phone is the one
-        // playing, so none of them is lit; the Cast or watch row is.
-        return if (cast.casting || watch.active) outputs.map { it.copy(isActive = false) } else outputs
+        // playing, so none of them is lit; the Cast, watch or Connect row is.
+        return if (cast.casting || watch.active || peer != null) outputs.map { it.copy(isActive = false) } else outputs
     }
 
     @Composable
@@ -147,6 +149,7 @@ class AndroidPlayerHost(context: Context) : PlayerHost {
         if (CastController.state.value.casting) CastController.disconnect(resumeHere = true)
         AudioRouting.select(id)
         WearBridge.leaveWatchOutput()
+        LanConnect.leavePeer(resumeHere = true)
     }
 
     override val watchOutput: StateFlow<WatchOutputUi> by lazy {
@@ -161,8 +164,29 @@ class AndroidPlayerHost(context: Context) : PlayerHost {
         // One speaker at a time: a receiver lets go first, quietly, and the
         // watch picks the queue up from where the phone's player is.
         if (CastController.state.value.casting) CastController.disconnect(resumeHere = false)
+        LanConnect.leavePeer(resumeHere = false)
         WearBridge.selectWatchOutput()
     }
+
+    override val connectOutputs: StateFlow<List<ConnectOutputUi>> by lazy {
+        combine(LanConnect.peers, LanConnect.nearby, LanConnect.speakerPeer) { peers, nearby, speaker ->
+            peers.map { peer ->
+                ConnectOutputUi(
+                    id = peer.id,
+                    name = peer.name,
+                    form = peer.form,
+                    active = peer.id == speaker,
+                    playing = peer.state?.takeIf { it.active && it.playing && peer.id != speaker }?.track?.title,
+                )
+            } + nearby.map { found ->
+                ConnectOutputUi(id = found.id, name = found.name, form = found.form, active = false, paired = found.paired)
+            }
+        }.stateIn(scope, SharingStarted.Eagerly, emptyList())
+    }
+
+    override fun refreshConnectOutputs() = LanConnect.discover()
+
+    override fun selectConnectOutput(id: String) = LanConnect.selectPeer(id)
 
     override val bitPerfectReady: StateFlow<Boolean> get() = BitPerfectOutput.ready
 
@@ -291,9 +315,17 @@ private class CastAwareVolume(
         CastController.state.map { it.casting },
         WearBridge.watchOutput,
         DacVolume.level,
-    ) { phone, receiver, casting, watch, dac ->
+        LanConnect.speakerVolume,
+    ) { values ->
+        val phone = values[0] as Float
+        val receiver = values[1] as Float
+        val casting = values[2] as Boolean
+        val watch = values[3] as com.music.laya.wear.WatchOutputState
+        val dac = values[4] as Float?
+        val peer = values[5] as Float?
         when {
             casting -> receiver
+            peer != null -> peer
             watch.active -> watch.volume
             // Direct USB: the music stream no longer reaches the DAC, so its
             // own hardware volume is the only one that means anything.
@@ -306,6 +338,7 @@ private class CastAwareVolume(
     override fun set(level: Float) {
         when {
             CastController.state.value.casting -> CastController.setVolume(level)
+            LanConnect.speakerPeer.value != null -> LanConnect.setPeerVolume(level)
             WearBridge.watchOutput.value.active -> WearBridge.setWatchVolume(level)
             DacVolume.level.value != null -> DacVolume.set(level)
             else -> system.set(level)

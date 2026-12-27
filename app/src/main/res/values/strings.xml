@@ -452,6 +452,8 @@
     <string name="discord_app_required">Needs the Discord app, installed and signed in</string>
     <string name="discord_button_variables">{song_name}, {artist_name} and {album_name} are replaced with the current track.</string>
     <string name="discord_buttons_footer">{song_name}, {artist_name} and {album_name} are replaced with the track. The first button opens the song on YouTube Music and the second opens this project.</string>
+    <string name="discord_account_note">It shows on the account that is active in the Discord app. With several accounts signed in, switch accounts in Discord to change which one shows it.</string>
+    <string name="discord_activity_sharing_note">Activity sharing must be turned on in Discord\'s Activity Privacy settings.</string>
     <string name="discord_presence_footer">The card updates when the track, position or playback state changes. It clears when playback stops.</string>
     <string name="discord_show_audio_quality">Show audio quality</string>
     <string name="discord_show_audio_quality_subtitle">Hi-Res, lossless and Dolby specs on the presence card</string>
@@ -1314,4 +1316,16 @@
     <string name="tile_playback">Play or Pause</string>
     <string name="tile_playing">Playing</string>
     <string name="tile_paused">Paused</string>
+    <!-- Laya Connect -->
+    <string name="connect_track_not_portable">%1$s can\'t play this track</string>
+    <string name="connect_now_playing_here">Now playing from %1$s</string>
+    <string name="connect_failed">Couldn\'t reach %1$s</string>
+    <string name="connect_pair_title">Pair with %1$s?</string>
+    <string name="connect_pair_incoming">Pair only if %1$s shows the same code.</string>
+    <string name="connect_pair_outgoing">Accept this code on %1$s.</string>
+    <string name="connect_pair_accept">Pair</string>
+    <string name="connect_pair_decline">Decline</string>
+    <string name="connect_setting_subtitle">Let other Laya devices on this Wi-Fi find and play to this one</string>
+    <string name="connect_forget">Forget</string>
+    <string name="connect_setting_title" translatable="false">Laya Connect</string>
 </resources>

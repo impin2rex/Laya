@@ -283,6 +283,8 @@
     <string name="discord">Discord</string>
     <string name="discord_button_variables">{song_name}, {artist_name}, dan {album_name} akan digantikan dengan trek yang sedang diputar.</string>
     <string name="discord_buttons_footer">{song_name}, {artist_name}, dan {album_name} akan digantikan dengan trek tersebut. Tombol pertama membuka lagu di YouTube Music dan tombol kedua membuka proyek ini.</string>
+    <string name="discord_account_note">Kartu muncul di akun yang aktif di aplikasi Discord. Jika beberapa akun masuk, ganti akun di Discord untuk memilih akun yang menampilkannya.</string>
+    <string name="discord_activity_sharing_note">Berbagi aktivitas harus diaktifkan di pengaturan Privasi Aktivitas Discord.</string>
     <string name="discord_presence_footer">Kartu diperbarui saat trek, posisi, atau status pemutaran berubah. Kartu akan hilang saat pemutaran berhenti.</string>
     <string name="discord_show_audio_quality">Tampilkan kualitas audio</string>
     <string name="discord_show_audio_quality_subtitle">Spesifikasi Hi-Res, lossless, dan Dolby di kartu status</string>
@@ -1439,4 +1441,15 @@
     <string name="tile_playing">Diputar</string>
     <string name="tile_paused">Dijeda</string>
     <string name="discord_app_required">Memerlukan aplikasi Discord yang terpasang dan sudah masuk</string>
+    <!-- Laya Connect -->
+    <string name="connect_track_not_portable">%1$s tidak bisa memutar lagu ini</string>
+    <string name="connect_now_playing_here">Diputar dari %1$s</string>
+    <string name="connect_failed">Tidak dapat terhubung ke %1$s</string>
+    <string name="connect_pair_title">Sandingkan dengan %1$s?</string>
+    <string name="connect_pair_incoming">Sandingkan hanya jika %1$s menampilkan kode yang sama.</string>
+    <string name="connect_pair_outgoing">Terima kode ini di %1$s.</string>
+    <string name="connect_pair_accept">Sandingkan</string>
+    <string name="connect_pair_decline">Tolak</string>
+    <string name="connect_setting_subtitle">Izinkan perangkat Laya lain di Wi-Fi ini menemukan dan memutar ke perangkat ini</string>
+    <string name="connect_forget">Lupakan</string>
 </resources>

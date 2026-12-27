@@ -1147,4 +1147,12 @@
     <string name="folder_unavailable">Can’t open this folder any more. Choose it again.</string>
     <string name="stop_using_folder">Stop reading this folder</string>
     <string name="stop_using_folder_subtitle">Local Music goes back to Laya’s own folder</string>
+    <!-- Laya Connect -->
+    <string name="connect_output_pair">Tap to pair</string>
+    <string name="connect_output_playing_there">Playing %1$s</string>
+    <string name="connect_output_subtitle">Laya Connect</string>
+    <string name="connect_pair_title">Pair with %1$s?</string>
+    <string name="connect_pair_outgoing">Accept this code on %1$s.</string>
+    <string name="connect_now_playing_here">Now playing from %1$s</string>
+    <string name="connect_failed">Couldn’t reach %1$s</string>
 </resources>

@@ -1145,4 +1145,11 @@
     <string name="folder_unavailable">Não é mais possível abrir esta pasta. Escolha-a de novo.</string>
     <string name="stop_using_folder">Parar de ler esta pasta</string>
     <string name="stop_using_folder_subtitle">Música local volta a usar só a pasta do Laya</string>
+    <!-- Laya Connect -->
+    <string name="connect_output_pair">Toque para parear</string>
+    <string name="connect_output_playing_there">Tocando %1$s</string>
+    <string name="connect_pair_title">Parear com %1$s?</string>
+    <string name="connect_pair_outgoing">Aceite este código em %1$s.</string>
+    <string name="connect_now_playing_here">Tocando de %1$s</string>
+    <string name="connect_failed">Não foi possível conectar a %1$s</string>
 </resources>

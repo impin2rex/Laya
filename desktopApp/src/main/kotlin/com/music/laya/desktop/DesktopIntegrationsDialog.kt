@@ -17,6 +17,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
@@ -77,6 +78,7 @@ internal fun DesktopIntegrationsDialog(
             SpotifySection(spotify)
             DiscordSection(song, onChoose = { choosing = it }, onEdit = { editing = it })
             ScrobblingSection(onOpenLastfm, onOpenListenBrainz)
+            ConnectSection()
         }
         DesktopCardRule()
         Row(
@@ -202,6 +204,13 @@ private fun DiscordSection(
             "discord_presence_footer",
             "The card updates when the track, position or playback state changes. " +
                 "It clears when playback stops.",
+        ] + " " + DesktopStrings[
+            "discord_account_note",
+            "It shows on the account that is active in the Discord app. " +
+                "With several accounts signed in, switch accounts in Discord to change which one shows it.",
+        ] + " " + DesktopStrings[
+            "discord_activity_sharing_note",
+            "Activity sharing must be turned on in Discord's Activity Privacy settings.",
         ],
     ) {
         PanelSwitchRow(
@@ -566,6 +575,83 @@ private class DiscordField(
     val initial: () -> String,
     val onSave: (String) -> Unit,
 )
+
+/** Laya Connect: whether this computer can be found by Laya on a phone or TV, and the devices it trusts. */
+@Composable
+private fun ConnectSection() {
+    val enabled by DesktopConnect.enabled.collectAsState()
+    val paired by DesktopConnect.paired.collectAsState()
+    PanelGroup(
+        header = "Laya Connect",
+        footer = DesktopStrings[
+            "d_connect_footer",
+            "Turning this on may ask your firewall to let Laya accept connections on your local network.",
+        ],
+    ) {
+        PanelSwitchRow(
+            title = DesktopStrings["d_connect_listen", "Let other devices find this computer"],
+            subtitle = DesktopStrings["d_connect_listen_subtitle", "Laya on a phone or TV on this Wi-Fi can play here"],
+            checked = enabled,
+            onCheckedChange = DesktopConnect::setEnabled,
+        )
+        paired.forEach { device ->
+            PanelActionRow(
+                title = device.name,
+                subtitle = DesktopStrings["d_connect_forget", "Forget this device"],
+                destructive = false,
+                onClick = { DesktopConnect.forget(device.id) },
+            )
+        }
+    }
+}
+
+/**
+ * A pairing in progress. Asked (another device dialled this one): accept or
+ * decline. Asking: only the code to compare, and a way to give up.
+ */
+@Composable
+internal fun DesktopConnectPairingDialog() {
+    val request by DesktopConnect.pairing.collectAsState()
+    val pairing = request ?: return
+    val dismiss = { if (pairing.incoming) DesktopConnect.declinePairing() else DesktopConnect.cancelPairing() }
+    AlertDialog(
+        onDismissRequest = dismiss,
+        title = { Text(DesktopStrings["d_connect_pair_title", "Pair with %s?"].replace("%s", pairing.name)) },
+        text = {
+            Column {
+                Text(
+                    if (pairing.incoming) {
+                        DesktopStrings["d_connect_pair_incoming", "Pair only if %s shows the same code."]
+                    } else {
+                        DesktopStrings["d_connect_pair_outgoing", "Accept this code on %s."]
+                    }.replace("%s", pairing.name),
+                )
+                Spacer(Modifier.height(16.dp))
+                Text(
+                    pairing.code.chunked(3).joinToString(" "),
+                    style = MaterialTheme.typography.displaySmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = Color.White,
+                )
+            }
+        },
+        confirmButton = {
+            if (pairing.incoming) {
+                TextButton(onClick = DesktopConnect::acceptPairing) {
+                    Text(DesktopStrings["d_connect_pair_accept", "Pair"], color = DesktopAccent)
+                }
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = dismiss) {
+                Text(
+                    if (pairing.incoming) DesktopStrings["d_connect_pair_decline", "Decline"] else DesktopStrings["cancel", "Cancel"],
+                    color = DesktopSecondary,
+                )
+            }
+        },
+    )
+}
 
 @Composable
 private fun PanelGroup(

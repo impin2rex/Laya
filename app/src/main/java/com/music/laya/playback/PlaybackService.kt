@@ -830,8 +830,17 @@ class PlaybackService : MediaLibraryService() {
         WearBridge.createSpeaker(this, scope, localPlayer = { player }, onChanged = { publishWidgetState() })
     }
 
+    /**
+     * Another Laya device on the network (a TV, another phone) as the
+     * speaker: the watch's model again, over Laya Connect. See
+     * [com.music.laya.connect.PeerSpeaker].
+     */
+    private val peerSpeaker by lazy {
+        com.music.laya.connect.LanConnect.createSpeaker(localPlayer = { player }, onChanged = { publishWidgetState() })
+    }
+
     /** Every remote speaker, as the one the session player reports. */
-    private val speakers by lazy { Speakers(listOf(castPlayback, watchSpeaker)) }
+    private val speakers by lazy { Speakers(listOf(castPlayback, watchSpeaker, peerSpeaker)) }
 
     /**
      * Binds playback to a Listen Together party, when there is one.
@@ -994,15 +1003,20 @@ class PlaybackService : MediaLibraryService() {
                 submitListenBrainzPlayingNow(song, exoPlayer.currentPosition, durationMs)
             }
 
-            // Discord: a pause has to clear the presence, not just stop
-            // refreshing it. Discord's countdown runs on its own clock from the
-            // timestamps it was given, so a presence left up while paused goes
-            // on advancing through a song that has stopped — and finishes it.
+            // Discord: a pause clears the presence. Discord counts the bar down
+            // on its own clock, so a card left up would run on through a
+            // stopped song. A seek or a new track buffering (playWhenReady
+            // still set) is not a pause: the card stays, and the push when it
+            // plays again moves it to the new place. Clearing there made
+            // Discord drop the card and redraw it seconds later.
             if (isPlaying) {
                 pushDiscordPresence(exoPlayer)
                 startLyricsTicker()
             } else {
-                clearDiscordPresence()
+                val state = exoPlayer.playbackState
+                val buffering = exoPlayer.playWhenReady &&
+                    (state == Player.STATE_BUFFERING || state == Player.STATE_READY)
+                if (!buffering) clearDiscordPresence()
                 stopLyricsTicker()
             }
         }
@@ -7940,6 +7954,7 @@ class PlaybackService : MediaLibraryService() {
         AudioCache.onPinned = null
         WearBridge.attachStreams(null)
         WearBridge.releaseSpeaker()
+        com.music.laya.connect.LanConnect.releaseSpeaker()
         // Let go of the receiver's player but leave its session alone: a
         // service that idles out while casting is not the listener choosing to
         // stop, and the next one picks the session up where it was.

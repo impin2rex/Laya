@@ -121,6 +121,9 @@ fun TvSettingsScreen(
     val eqEnabled by AppSettings.equalizerEnabled.collectAsState()
     val reverbEnabled by AppSettings.reverbEnabled.collectAsState()
     val spatial by TvSettings.spatialAudioEnabled.collectAsState()
+    val connectAvailable by com.music.laya.connect.LanConnect.available.collectAsState()
+    val connectOn by com.music.laya.connect.LanConnect.enabled.collectAsState()
+    val connectPaired by com.music.laya.connect.LanConnect.paired.collectAsState()
     val loudness by AppSettings.loudnessNormalization.collectAsState()
     val usbDac by AppSettings.preferUsbDac.collectAsState()
     val syncedLyrics by AppSettings.syncedLyrics.collectAsState()
@@ -643,6 +646,27 @@ fun TvSettingsScreen(
                     onFocused = { blurb = context.getString(R.string.listen_together_subtitle) },
                     onClick = { sheet = SettingsSheet.ListenTogether },
                 )
+            }
+            // Laya Connect: on by default on a TV, so a phone on the same Wi-Fi finds it.
+            if (connectAvailable) {
+                item {
+                    TvListRow(
+                        title = stringResource(R.string.connect_setting_title),
+                        value = onOff(connectOn),
+                        onFocused = { blurb = context.getString(R.string.connect_setting_subtitle) },
+                        onClick = { com.music.laya.connect.LanConnect.setEnabled(!connectOn) },
+                    )
+                }
+                connectPaired.forEach { device ->
+                    item(key = "connect-${device.id}") {
+                        TvListRow(
+                            title = device.name,
+                            value = stringResource(R.string.connect_forget),
+                            onFocused = { blurb = context.getString(R.string.connect_setting_subtitle) },
+                            onClick = { com.music.laya.connect.LanConnect.forget(device.id) },
+                        )
+                    }
+                }
             }
 
             }

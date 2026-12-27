@@ -289,6 +289,8 @@
     <string name="discord">דיסקורד</string>
     <string name="discord_button_variables">{song_name}, {artist_name} ו-{album_name} מוחלפים בשיר הנוכחי.</string>
     <string name="discord_buttons_footer">{song_name}, {artist_name} ו-{album_name} מוחלפים בשיר. הכפתור הראשון פותח את השיר ב-YouTube Music והשני פותח פרויקט זה.</string>
+    <string name="discord_account_note">הכרטיס מוצג בחשבון הפעיל באפליקציית Discord. אם מחוברים כמה חשבונות, יש להחליף חשבון ב-Discord כדי לבחור איפה הוא יוצג.</string>
+    <string name="discord_activity_sharing_note">יש להפעיל שיתוף פעילות בהגדרות פרטיות הפעילות של Discord.</string>
     <string name="discord_presence_footer">הכרטיס מתעדכן כאשר הרצועה, המיקום או מצב ההפעלה משתנים. הוא נמחק כאשר ההפעלה נפסקת.</string>
     <string name="discord_show_audio_quality">הצגת איכות השמע</string>
     <string name="discord_show_audio_quality_subtitle">מפרטי Hi-Res, Lossless ו-Dolby בכרטיס הנוכחות</string>
@@ -1464,4 +1466,15 @@
     <string name="tile_playing">מתנגן</string>
     <string name="tile_paused">מושהה</string>
     <string name="discord_app_required">נדרשת אפליקציית Discord מותקנת ומחוברת</string>
+    <!-- Laya Connect -->
+    <string name="connect_track_not_portable">%1$s לא יכול לנגן את השיר הזה</string>
+    <string name="connect_now_playing_here">מתנגן עכשיו מ-%1$s</string>
+    <string name="connect_failed">לא ניתן להתחבר אל %1$s</string>
+    <string name="connect_pair_title">לצמד עם %1$s?</string>
+    <string name="connect_pair_incoming">צמדו רק אם %1$s מציג את אותו קוד.</string>
+    <string name="connect_pair_outgoing">אשרו את הקוד הזה ב-%1$s.</string>
+    <string name="connect_pair_accept">צימוד</string>
+    <string name="connect_pair_decline">דחייה</string>
+    <string name="connect_setting_subtitle">מאפשר למכשירי Laya אחרים ב-Wi-Fi הזה למצוא את המכשיר ולנגן בו</string>
+    <string name="connect_forget">שכחה</string>
 </resources>

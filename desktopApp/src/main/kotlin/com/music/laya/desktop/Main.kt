@@ -31,6 +31,8 @@ import okio.Path.Companion.toOkioPath
 import org.jetbrains.compose.resources.painterResource
 
 fun main() {
+    // Before anything else, and above all before any WebView: see claimSingleInstance.
+    if (!claimSingleInstance()) kotlin.system.exitProcess(0)
     // Before any WebView exists, so the sign-in window can start over with an empty jar.
     DesktopWebCookies.install()
     DesktopLossless.install()
@@ -84,6 +86,8 @@ fun main() {
     )
     // The public "apps open right now" count; see Presence.
     DesktopPresence.install()
+    // Laya Connect: listens and advertises here only if Settings turned it on.
+    DesktopConnect.init()
     desktopMain()
 }
 
@@ -242,4 +246,48 @@ private fun desktopAppSettingsStore(): com.russhwolf.settings.Settings {
             )
         } }
     }
+}
+
+private const val SINGLE_INSTANCE_PORT = 47242
+private const val SHOW: Int = 'S'.code
+private const val HERE: Int = 'L'.code
+
+/**
+ * One Laya at a time. A second copy (opened while the first sits in the tray, or a freshly
+ * installed build launched over one still running) opens WebKit's LocalStorage that the first
+ * holds and waits on it for good: the spinning beachball, a window that never loads. The first
+ * copy holds a loopback port; a later one asks it to show its window and quits. A port held by
+ * something that does not answer as Laya does not stop this copy starting.
+ *
+ * ponytail: a fixed port, not a lock file, because the port is also the "show yourself" channel.
+ */
+private fun claimSingleInstance(): Boolean {
+    val loopback = java.net.InetAddress.getLoopbackAddress()
+    val server = try {
+        java.net.ServerSocket(SINGLE_INSTANCE_PORT, 4, loopback)
+    } catch (_: java.io.IOException) {
+        val answered = runCatching {
+            java.net.Socket().use { socket ->
+                socket.connect(java.net.InetSocketAddress(loopback, SINGLE_INSTANCE_PORT), 1_000)
+                socket.soTimeout = 1_000
+                socket.getOutputStream().apply { write(SHOW); flush() }
+                socket.getInputStream().read() == HERE
+            }
+        }.getOrDefault(false)
+        return !answered
+    }
+    Thread({
+        while (true) {
+            runCatching {
+                server.accept().use { socket ->
+                    socket.soTimeout = 1_000
+                    if (socket.getInputStream().read() == SHOW) {
+                        socket.getOutputStream().apply { write(HERE); flush() }
+                        DesktopWindowVisibility.show()
+                    }
+                }
+            }
+        }
+    }, "Laya-SingleInstance").apply { isDaemon = true; start() }
+    return true
 }
