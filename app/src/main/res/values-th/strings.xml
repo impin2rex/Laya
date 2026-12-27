@@ -1444,4 +1444,5 @@
     <string name="tile_playback">เล่นหรือหยุดชั่วคราว</string>
     <string name="tile_playing">กำลังเล่น</string>
     <string name="tile_paused">หยุดชั่วคราว</string>
+    <string name="discord_app_required">ต้องติดตั้งแอป Discord และลงชื่อเข้าใช้</string>
 </resources>

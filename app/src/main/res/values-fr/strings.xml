@@ -1462,4 +1462,5 @@
     <string name="tile_playback">Lecture ou pause</string>
     <string name="tile_playing">En lecture</string>
     <string name="tile_paused">En pause</string>
+    <string name="discord_app_required">Nécessite l\'app Discord, installée et connectée</string>
 </resources>

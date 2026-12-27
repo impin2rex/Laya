@@ -1493,4 +1493,5 @@
     <string name="tile_playback">Воспроизвести или пауза</string>
     <string name="tile_playing">Играет</string>
     <string name="tile_paused">На паузе</string>
+    <string name="discord_app_required">Нужно установленное приложение Discord с выполненным входом</string>
 </resources>

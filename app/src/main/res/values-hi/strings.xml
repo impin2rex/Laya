@@ -1461,4 +1461,5 @@
     <string name="tile_playback">चलाएं या रोकें</string>
     <string name="tile_playing">चल रहा है</string>
     <string name="tile_paused">रुका हुआ</string>
+    <string name="discord_app_required">Discord ऐप इंस्टॉल और साइन इन होना चाहिए</string>
 </resources>

@@ -1498,4 +1498,5 @@
     <string name="tile_playback">Odtwórz lub wstrzymaj</string>
     <string name="tile_playing">Odtwarzanie</string>
     <string name="tile_paused">Wstrzymano</string>
+    <string name="discord_app_required">Wymaga zainstalowanej i zalogowanej aplikacji Discord</string>
 </resources>

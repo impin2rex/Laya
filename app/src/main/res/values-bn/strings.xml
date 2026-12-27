@@ -1229,4 +1229,5 @@
     <string name="tile_playback">চালান বা থামান</string>
     <string name="tile_playing">চলছে</string>
     <string name="tile_paused">থামানো</string>
+    <string name="discord_app_required">Discord অ্যাপ ইনস্টল ও সাইন ইন করা থাকা দরকার</string>
 </resources>

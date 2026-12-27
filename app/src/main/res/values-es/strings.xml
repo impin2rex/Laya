@@ -1433,4 +1433,5 @@
     <string name="tile_playback">Reproducir o pausar</string>
     <string name="tile_playing">Reproduciendo</string>
     <string name="tile_paused">En pausa</string>
+    <string name="discord_app_required">Necesita la app de Discord instalada y con la sesión iniciada</string>
 </resources>

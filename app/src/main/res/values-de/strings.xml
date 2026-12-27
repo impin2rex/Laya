@@ -1461,4 +1461,5 @@
     <string name="tile_playback">Abspielen oder Pausieren</string>
     <string name="tile_playing">Spielt</string>
     <string name="tile_paused">Pausiert</string>
+    <string name="discord_app_required">Benötigt die Discord-App, installiert und angemeldet</string>
 </resources>

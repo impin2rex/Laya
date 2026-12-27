@@ -1378,4 +1378,5 @@
     <string name="tile_playback">Phát hoặc tạm dừng</string>
     <string name="tile_playing">Đang phát</string>
     <string name="tile_paused">Đã tạm dừng</string>
+    <string name="discord_app_required">Cần cài ứng dụng Discord và đăng nhập</string>
 </resources>

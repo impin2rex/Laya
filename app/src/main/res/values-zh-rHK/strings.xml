@@ -1438,4 +1438,5 @@
     <string name="tile_playback">播放或暫停</string>
     <string name="tile_playing">播放中</string>
     <string name="tile_paused">已暫停</string>
+    <string name="discord_app_required">需要安裝並登入 Discord 應用程式</string>
 </resources>

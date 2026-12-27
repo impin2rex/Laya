@@ -1400,4 +1400,5 @@
     <string name="tile_playback">Riproduci o metti in pausa</string>
     <string name="tile_playing">In riproduzione</string>
     <string name="tile_paused">In pausa</string>
+    <string name="discord_app_required">Richiede l\'app Discord, installata e con accesso effettuato</string>
 </resources>
