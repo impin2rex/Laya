@@ -317,4 +317,7 @@
     <string name="home_source_spotify">Spotify</string>
     <string name="karaoke_model_first_use">Downloading the karaoke model (%1$d MB) for first use. Karaoke starts when it's ready.</string>
     <string name="model_failed">Download failed. Check your connection and try again.</string>
+    <string name="connect_output_pair">Tap to pair</string>
+    <string name="connect_output_playing_there">Playing %1$s</string>
+    <string name="connect_output_subtitle">Laya Connect</string>
 </resources>

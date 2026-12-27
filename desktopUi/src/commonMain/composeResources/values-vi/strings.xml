@@ -316,4 +316,6 @@
     <string name="home_source_spotify">Spotify</string>
     <string name="karaoke_model_first_use">Đang tải mô hình karaoke (%1$d MB) cho lần dùng đầu tiên. Karaoke sẽ bắt đầu khi sẵn sàng.</string>
     <string name="model_failed">Tải xuống không thành công. Hãy kiểm tra kết nối và thử lại.</string>
+    <string name="connect_output_pair">Chạm để ghép nối</string>
+    <string name="connect_output_playing_there">Đang phát %1$s</string>
 </resources>

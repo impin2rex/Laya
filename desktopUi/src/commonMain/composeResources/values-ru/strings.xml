@@ -319,4 +319,6 @@
     <string name="home_source_spotify">Spotify</string>
     <string name="karaoke_model_first_use">Загружается модель караоке (%1$d МБ) для первого запуска. Караоке включится, когда она будет готова.</string>
     <string name="model_failed">Не удалось загрузить. Проверьте подключение и повторите попытку.</string>
+    <string name="connect_output_pair">Нажмите, чтобы связать</string>
+    <string name="connect_output_playing_there">Играет %1$s</string>
 </resources>

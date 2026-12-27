@@ -316,4 +316,6 @@
     <string name="home_source_spotify">Spotify</string>
     <string name="karaoke_model_first_use">首次使用，正在下載卡拉 OK 模型（%1$d MB）。準備好後卡拉 OK 會自動開始。</string>
     <string name="model_failed">下載失敗。請檢查網路連線後重試。</string>
+    <string name="connect_output_pair">輕觸以配對</string>
+    <string name="connect_output_playing_there">正在播放 %1$s</string>
 </resources>

@@ -317,4 +317,6 @@
     <string name="home_source_spotify">Spotify</string>
     <string name="karaoke_model_first_use">מוריד את מודל הקריוקי (%1$d MB) לשימוש ראשון. הקריוקי יתחיל כשהוא יהיה מוכן.</string>
     <string name="model_failed">ההורדה נכשלה. בדקו את החיבור ונסו שוב.</string>
+    <string name="connect_output_pair">הקישו לצימוד</string>
+    <string name="connect_output_playing_there">מנגן %1$s</string>
 </resources>
