@@ -423,7 +423,6 @@
     <string name="sources_subtitle">Skąd pochodzi dźwięk i używana kolejność</string>
     <string name="spotify_canvas_setup">Konfiguracja Spotify Canvas</string>
     <string name="status">Status</string>
-    <string name="status_dialog_message">Co pokazuje twoje konto podczas aktywności.</string>
     <string name="status_dnd">Nie przeszkadzać</string>
     <string name="status_dnd_detail">Czerwona kreska. Ukrywa również powiadomienia.</string>
     <string name="status_idle">Zaraz wracam</string>

@@ -145,7 +145,6 @@ enum class SongSort {
 open class AppSettingsHost {
     open var webdavPassword: String? = null
     open var smbPassword: String? = null
-    open var discordToken: String? = null
     open val lastfmApiKey: String = ""
     open val lastfmSecret: String = ""
     open val signatureApiUrl: String = ""
@@ -847,25 +846,10 @@ object AppSettings {
     // ── Discord Rich Presence ───────────────────────────────────────────
 
     /**
-     * The connected Discord account's token, mirrored out of [AuthStore] so
-     * [PlaybackService][com.music.laya.playback.PlaybackService] can pick
-     * up a login without polling for one. Empty means not connected.
-     *
-     * Only the mirror is here — the persisted copy is encrypted, because unlike
-     * a scrobbler key this one is the account itself.
+     * Discord Rich Presence on/off. It goes through the official Social SDK
+     * (Android) or the local Discord socket (desktop): no account sign-in.
      */
-    val discordToken = MutableStateFlow("")
-
-    /**
-     * Who the token belongs to, cached at login. Kept so the settings screen
-     * can show the account without a round trip every time it opens, and can
-     * still show it offline.
-     */
-    val discordUsername = MutableStateFlow("")
-    val discordName = MutableStateFlow("")
-    val discordAvatar = MutableStateFlow("")
-
-    val discordRpcEnabled = MutableStateFlow(true)
+    val discordRpcEnabled = MutableStateFlow(false)
 
     /** Put the track title on the bold profile line, in place of the artist. */
     val discordUseDetails = MutableStateFlow(false)
@@ -873,22 +857,15 @@ object AppSettings {
     /** Show measured Hi-Res, Lossless, or Dolby specs on the presence card. */
     val discordShowAudioQuality = MutableStateFlow(true)
 
-    /** Reveals the presence-shape controls: status, activity type/name, buttons. */
+    /** Reveals the presence-shape controls: activity type and buttons. */
     val discordAdvancedMode = MutableStateFlow(false)
 
-    val discordStatus = MutableStateFlow("online")
     val discordActivityType = MutableStateFlow("listening")
-
-    /** Overrides the "Listening to ___" line; empty means the app's own name. */
-    val discordActivityName = MutableStateFlow("")
 
     val discordButton1Text = MutableStateFlow("")
     val discordButton1Visible = MutableStateFlow(true)
     val discordButton2Text = MutableStateFlow("")
     val discordButton2Visible = MutableStateFlow(true)
-
-    /** The notice about what connecting an account actually does has been read. */
-    val discordInfoDismissed = MutableStateFlow(false)
 
     /** Published by PlaybackService so the UI can open the system equalizer. */
     val audioSessionId = MutableStateFlow(0)
@@ -1192,22 +1169,15 @@ object AppSettings {
             ?: HomeDialTileStyle.GLASS
         homeArtistDialOrder.value = readIdList(KEY_HOME_ARTIST_DIAL_ORDER)
         hiddenFromDial.value = readIdList(KEY_HIDDEN_FROM_DIAL).toSet()
-        discordToken.value = host.discordToken.orEmpty()
-        discordUsername.value = prefs.getString(KEY_DISCORD_USERNAME, "").orEmpty()
-        discordName.value = prefs.getString(KEY_DISCORD_NAME, "").orEmpty()
-        discordAvatar.value = prefs.getString(KEY_DISCORD_AVATAR, "").orEmpty()
-        discordRpcEnabled.value = prefs.getBoolean(KEY_DISCORD_RPC_ENABLED, true)
+        discordRpcEnabled.value = prefs.getBoolean(KEY_DISCORD_RPC_ENABLED, false)
         discordUseDetails.value = prefs.getBoolean(KEY_DISCORD_USE_DETAILS, false)
         discordShowAudioQuality.value = prefs.getBoolean(KEY_DISCORD_SHOW_AUDIO_QUALITY, true)
         discordAdvancedMode.value = prefs.getBoolean(KEY_DISCORD_ADVANCED_MODE, false)
-        discordStatus.value = prefs.getString(KEY_DISCORD_STATUS, "online").orEmpty()
         discordActivityType.value = prefs.getString(KEY_DISCORD_ACTIVITY_TYPE, "listening").orEmpty()
-        discordActivityName.value = prefs.getString(KEY_DISCORD_ACTIVITY_NAME, "").orEmpty()
         discordButton1Text.value = prefs.getString(KEY_DISCORD_BUTTON_1_TEXT, "").orEmpty()
         discordButton1Visible.value = prefs.getBoolean(KEY_DISCORD_BUTTON_1_VISIBLE, true)
         discordButton2Text.value = prefs.getString(KEY_DISCORD_BUTTON_2_TEXT, "").orEmpty()
         discordButton2Visible.value = prefs.getBoolean(KEY_DISCORD_BUTTON_2_VISIBLE, true)
-        discordInfoDismissed.value = prefs.getBoolean(KEY_DISCORD_INFO_DISMISSED, false)
     }
 
     /**
@@ -1935,23 +1905,6 @@ object AppSettings {
         prefs.edit().putBoolean(KEY_LISTENBRAINZ_PRIMARY_ARTIST_ONLY, value).apply()
     }
 
-    /** Writes through to the encrypted store; pass "" to disconnect. */
-    fun setDiscordToken(value: String) {
-        discordToken.value = value
-        host.discordToken = value.ifEmpty { null }
-    }
-
-    fun setDiscordAccount(username: String, name: String, avatar: String?) {
-        discordUsername.value = username
-        discordName.value = name
-        discordAvatar.value = avatar.orEmpty()
-        prefs.edit()
-            .putString(KEY_DISCORD_USERNAME, username)
-            .putString(KEY_DISCORD_NAME, name)
-            .putString(KEY_DISCORD_AVATAR, avatar.orEmpty())
-            .apply()
-    }
-
     fun setDiscordRpcEnabled(value: Boolean) {
         discordRpcEnabled.value = value
         prefs.edit().putBoolean(KEY_DISCORD_RPC_ENABLED, value).apply()
@@ -1972,19 +1925,9 @@ object AppSettings {
         prefs.edit().putBoolean(KEY_DISCORD_ADVANCED_MODE, value).apply()
     }
 
-    fun setDiscordStatus(value: String) {
-        discordStatus.value = value
-        prefs.edit().putString(KEY_DISCORD_STATUS, value).apply()
-    }
-
     fun setDiscordActivityType(value: String) {
         discordActivityType.value = value
         prefs.edit().putString(KEY_DISCORD_ACTIVITY_TYPE, value).apply()
-    }
-
-    fun setDiscordActivityName(value: String) {
-        discordActivityName.value = value
-        prefs.edit().putString(KEY_DISCORD_ACTIVITY_NAME, value).apply()
     }
 
     fun setDiscordButton1Text(value: String) {
@@ -2005,11 +1948,6 @@ object AppSettings {
     fun setDiscordButton2Visible(value: Boolean) {
         discordButton2Visible.value = value
         prefs.edit().putBoolean(KEY_DISCORD_BUTTON_2_VISIBLE, value).apply()
-    }
-
-    fun setDiscordInfoDismissed(value: Boolean) {
-        discordInfoDismissed.value = value
-        prefs.edit().putBoolean(KEY_DISCORD_INFO_DISMISSED, value).apply()
     }
 
     fun setReplayGenres(value: Boolean) {
@@ -2247,12 +2185,6 @@ object AppSettings {
     private fun readPinnedPlaylists(): List<String> {
         val stored = prefs.getString(KEY_PINNED_PLAYLISTS, null) ?: return emptyList()
         return stored.split(",").filter { it.isNotBlank() }
-    }
-
-    /** Forgets the account: token and cached profile. */
-    fun clearDiscordAccount() {
-        setDiscordToken("")
-        setDiscordAccount("", "", null)
     }
 
     // ── Backup ──────────────────────────────────────────────────────────────
@@ -2503,21 +2435,15 @@ object AppSettings {
     private const val KEY_SPOTIFY_PROFILE_CACHE = "spotify_profile_cache"
     private const val KEY_SPOTIFY_LIKE_SYNC = "spotify_like_sync"
 
-    private const val KEY_DISCORD_USERNAME = "discord_username"
-    private const val KEY_DISCORD_NAME = "discord_name"
-    private const val KEY_DISCORD_AVATAR = "discord_avatar"
     private const val KEY_DISCORD_RPC_ENABLED = "discord_rpc_enabled"
     private const val KEY_DISCORD_USE_DETAILS = "discord_use_details"
     private const val KEY_DISCORD_SHOW_AUDIO_QUALITY = "discord_show_audio_quality"
     private const val KEY_DISCORD_ADVANCED_MODE = "discord_advanced_mode"
-    private const val KEY_DISCORD_STATUS = "discord_status"
     private const val KEY_DISCORD_ACTIVITY_TYPE = "discord_activity_type"
-    private const val KEY_DISCORD_ACTIVITY_NAME = "discord_activity_name"
     private const val KEY_DISCORD_BUTTON_1_TEXT = "discord_button_1_text"
     private const val KEY_DISCORD_BUTTON_1_VISIBLE = "discord_button_1_visible"
     private const val KEY_DISCORD_BUTTON_2_TEXT = "discord_button_2_text"
     private const val KEY_DISCORD_BUTTON_2_VISIBLE = "discord_button_2_visible"
-    private const val KEY_DISCORD_INFO_DISMISSED = "discord_info_dismissed"
     private const val KEY_LAST_VERSION_CODE = "last_version_code"
 }
 

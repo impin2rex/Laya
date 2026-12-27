@@ -463,7 +463,6 @@
     <string name="sources_subtitle">ऑडियो कहां से आता है और किस क्रम में इस्तेमाल होता है</string>
     <string name="spotify_canvas_setup">Spotify Canvas सेटअप</string>
     <string name="status">स्टेटस</string>
-    <string name="status_dialog_message">प्रेज़ेंस चालू रहते हुए आपका खाता क्या दिखाता है।</string>
     <string name="status_dnd">डिस्टर्ब न करें</string>
     <string name="status_dnd_detail">लाल डैश। नोटिफ़िकेशन भी रोकता है।</string>
     <string name="status_idle">आइडल</string>

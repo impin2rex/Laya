@@ -64,8 +64,6 @@
     <string name="tv_couldnt_add_to">Couldn\'t add to “%1$s”</string>
     <string name="tv_couldnt_load">Couldn\'t Load</string>
     <string name="tv_create">Create</string>
-    <string name="tv_discord_message">Show what you\'re listening to in your Discord status.</string>
-    <string name="tv_discord_token">Discord Token</string>
     <string name="tv_display">Display</string>
     <string name="tv_download_and_install">Download and Install</string>
     <string name="tv_downloading">Downloading… %1$d%%</string>
@@ -245,10 +243,8 @@
     <string name="tv_top_songs">Top Songs</string>
     <string name="tv_translate_lyrics">Translate lyrics</string>
     <string name="tv_try_again_in">Try again in %1$s</string>
-    <string name="tv_turn_off">Turn Off</string>
     <string name="tv_turn_off_app_lock">Turn Off App Lock</string>
     <string name="tv_turn_off_timer">Turn Off Timer</string>
-    <string name="tv_turn_on">Turn On</string>
     <string name="tv_unlove">Unlove</string>
     <string name="tv_up_next">Up Next</string>
     <string name="tv_update_available_title">Laya %1$s Is Available</string>

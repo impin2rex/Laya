@@ -139,10 +139,6 @@
     <string name="d_downloading">正在下載</string>
     <string name="d_repeat_one">單曲迴圈</string>
     <string name="d_spotify_sign_out_subtitle">登出 Spotify；重新登入前 Canvas 將停止</string>
-    <string name="d_discord_token_warning">使用權杖登入會授予完整的帳號存取權限，且帳號自動化違反 Discord 的條款。僅在你接受該風險時使用。</string>
-    <string name="d_enter_token_instead">改為輸入權杖</string>
-    <string name="d_discord_not_running_hint">如果此電腦上未執行 Discord，請使用此項</string>
-    <string name="d_signed_in_as_user">已以 @%1$s 身分登入</string>
     <string name="d_src_detail_addon">你自己代管或收到連結的 Addon 伺服器。透過一般 HTTP 搜尋和串流，不會下載或執行任何程式碼。</string>
     <string name="d_src_detail_custom_module">你自己的相容模組索引，優先於內建索引嘗試。</string>
     <string name="d_src_detail_module">適用於 FLAC、無損、Hi-Res 等的 JavaScript 模組。</string>

@@ -58,7 +58,6 @@ internal fun DesktopIntegrationsDialog(
     spotify: DesktopSpotifyConnection,
     onOpenLastfm: () -> Unit,
     onOpenListenBrainz: () -> Unit,
-    onOpenDiscordToken: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     var choosing by remember { mutableStateOf<DiscordChoice?>(null) }
@@ -76,7 +75,7 @@ internal fun DesktopIntegrationsDialog(
                 modifier = Modifier.padding(start = panelInset(20.dp), end = panelInset(20.dp), top = 18.dp, bottom = 12.dp),
             )
             SpotifySection(spotify)
-            DiscordSection(song, onOpenDiscordToken, onChoose = { choosing = it }, onEdit = { editing = it })
+            DiscordSection(song, onChoose = { choosing = it }, onEdit = { editing = it })
             ScrobblingSection(onOpenLastfm, onOpenListenBrainz)
         }
         DesktopCardRule()
@@ -178,17 +177,13 @@ private fun SpotifySection(spotify: DesktopSpotifyConnection) {
 @Composable
 private fun DiscordSection(
     song: Song?,
-    onOpenDiscordToken: () -> Unit,
     onChoose: (DiscordChoice) -> Unit,
     onEdit: (DiscordField) -> Unit,
 ) {
     val local by DesktopDiscordRpc.localClient.collectAsState()
-    val token by DesktopDiscordRpc.token.collectAsState()
-    val username by DesktopDiscordRpc.username.collectAsState()
     val rpcEnabled by DesktopDiscordRpc.enabled.collectAsState()
     val useDetails by DesktopDiscordSettings.useDetails.collectAsState()
     val advanced by DesktopDiscordSettings.advancedMode.collectAsState()
-    val status by DesktopDiscordSettings.status.collectAsState()
     val activityType by DesktopDiscordSettings.activityType.collectAsState()
     val activityName by DesktopDiscordSettings.activityName.collectAsState()
     val button1Text by DesktopDiscordSettings.button1Text.collectAsState()
@@ -199,7 +194,7 @@ private fun DiscordSection(
     val nerdStats by NerdStats.current.collectAsState()
     LaunchedEffect(Unit) { DesktopDiscordRpc.refreshLocalClient() }
 
-    val connected = local || token.isNotBlank()
+    val connected = local
 
     PanelGroup(
         header = DesktopStrings["rich_presence", "Rich presence"],
@@ -212,10 +207,8 @@ private fun DiscordSection(
         PanelSwitchRow(
             title = DesktopStrings["show_what_playing", "Show what I am playing"],
             subtitle = when {
-                !connected -> "Connect an account first"
-                local -> "Sharing through the Discord app on this computer"
-                username.isNotBlank() -> "Sharing as @$username"
-                else -> null
+                !connected -> "Needs the Discord app running on this computer"
+                else -> "Sharing through the Discord app on this computer"
             },
             checked = rpcEnabled && connected,
             enabled = connected,
@@ -232,7 +225,7 @@ private fun DiscordSection(
         DesktopCardRule()
         PanelSwitchRow(
             title = DesktopStrings["customize_card", "Customize the card"],
-            subtitle = DesktopStrings["customize_card_subtitle", "Status, wording and both buttons"],
+            subtitle = DesktopStrings["customize_card_subtitle", "Activity and both buttons"],
             checked = advanced,
             enabled = connected && rpcEnabled,
             onCheckedChange = DesktopDiscordSettings::setAdvancedMode,
@@ -249,18 +242,6 @@ private fun DiscordSection(
 
     if (connected && rpcEnabled && advanced) {
         PanelGroup(header = DesktopStrings["presence", "Presence"]) {
-            PanelValueRow("Status", DesktopDiscordSettings.statusLabel(status)) {
-                onChoose(
-                    DiscordChoice(
-                        title = DesktopStrings["status", "Status"],
-                        message = DesktopStrings["status_dialog_message", "What your account shows while presence is active."],
-                        options = DesktopDiscordSettings.statuses,
-                        selected = { status },
-                        onSelect = DesktopDiscordSettings::setStatus,
-                    ),
-                )
-            }
-            DesktopCardRule()
             PanelValueRow("Activity", DesktopDiscordSettings.activityLabel(activityType)) {
                 onChoose(
                     DiscordChoice(
@@ -353,29 +334,6 @@ private fun DiscordSection(
             button2Text = button2Text,
             button2Visible = button2Visible,
         )
-    }
-
-    // The account route stays the alternative, and only while the local client
-    // is not answering; see [DesktopDiscordRpc].
-    if (!local) {
-        PanelGroup(
-            footer = DesktopStrings[
-                "d_discord_token_warning",
-                "Signing in with a token grants full account access, and account " +
-                    "automation is against Discord’s terms. Use it only if you accept that risk.",
-            ],
-        ) {
-            PanelActionRow(
-                title = if (token.isBlank()) DesktopStrings["d_enter_token_instead", "Enter a token instead"] else DesktopStrings["spotify_disconnect", "Disconnect"],
-                subtitle = if (token.isBlank()) {
-                    DesktopStrings["d_discord_not_running_hint", "Use this if Discord is not running on this computer"]
-                } else {
-                    DesktopStrings.format("d_signed_in_as_user", username, fallback = "Signed in as @%1\$s")
-                },
-                destructive = token.isNotBlank(),
-                onClick = { if (token.isBlank()) onOpenDiscordToken() else DesktopDiscordRpc.signOut() },
-            )
-        }
     }
 }
 

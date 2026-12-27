@@ -49,6 +49,15 @@ jobs:
     - name: Unit tests
       run: ./gradlew :app:testProdDebugUnitTest --configure-on-demand
 
+    # Discord Rich Presence's SDK is proprietary: fetched from a private copy (scripts/fetch-discord-sdk.sh).
+    # Without the secrets the build simply leaves Discord out.
+    - name: Discord Social SDK
+      env:
+        DISCORD_SDK_URL: ${{ secrets.DISCORD_SDK_URL }}
+        DISCORD_SDK_TOKEN: ${{ secrets.DISCORD_SDK_TOKEN }}
+        DISCORD_SDK_SHA256: ${{ secrets.DISCORD_SDK_SHA256 }}
+      run: sh scripts/fetch-discord-sdk.sh
+
     - name: Build Signed Prod Release APK
       run: ./gradlew :app:assembleProdRelease --configure-on-demand
 

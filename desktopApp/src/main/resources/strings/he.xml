@@ -427,7 +427,6 @@
     <string name="sources_subtitle">מאיפה מגיע האודיו והסדר שבו נעשה שימוש</string>
     <string name="spotify_canvas_setup">הגדרת Spotify Canvas</string>
     <string name="status">סטטוס</string>
-    <string name="status_dialog_message">מה החשבון שלך מראה בזמן שהנוכחות פעילה.</string>
     <string name="status_dnd">נא לא להפריע</string>
     <string name="status_dnd_detail">פס אדום. מסתיר גם התראות.</string>
     <string name="status_idle">לא נמצא</string>

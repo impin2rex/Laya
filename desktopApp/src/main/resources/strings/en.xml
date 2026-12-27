@@ -384,7 +384,7 @@
     <string name="couldnt_open_link">Couldn\'t open that link</string>
     <string name="create_playlist">Create playlist</string>
     <string name="customize_card">Customize the card</string>
-    <string name="customize_card_subtitle">Status, wording and both buttons</string>
+    <string name="customize_card_subtitle">Activity and both buttons</string>
     <string name="delete">Delete</string>
     <string name="disconnect">Disconnect</string>
     <string name="discord">Discord</string>
@@ -618,7 +618,6 @@
     <string name="sources_subtitle">Where audio comes from and the order used</string>
     <string name="spotify_canvas_setup">Spotify Canvas setup</string>
     <string name="status">Status</string>
-    <string name="status_dialog_message">What your account shows while presence is active.</string>
     <string name="status_dnd">Do not disturb</string>
     <string name="status_dnd_detail">Red dash. Also suppresses notifications.</string>
     <string name="status_idle">Idle</string>

@@ -618,7 +618,6 @@
     <string name="sources_subtitle">오디오를 가져오는 곳과 사용 순서</string>
     <string name="spotify_canvas_setup">Spotify Canvas 설정</string>
     <string name="status">상태</string>
-    <string name="status_dialog_message">상태 표시가 켜져 있는 동안 계정에 표시되는 상태예요.</string>
     <string name="status_dnd">방해 금지</string>
     <string name="status_dnd_detail">빨간색 표시. 알림도 차단해요.</string>
     <string name="status_idle">자리 비움</string>

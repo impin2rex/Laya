@@ -463,7 +463,6 @@
     <string name="sources_subtitle">Woher Audio stammt und in welcher Reihenfolge</string>
     <string name="spotify_canvas_setup">Spotify-Canvas-Einrichtung</string>
     <string name="status">Status</string>
-    <string name="status_dialog_message">Was dein Konto anzeigt, während Presence aktiv ist.</string>
     <string name="status_dnd">Nicht stören</string>
     <string name="status_dnd_detail">Roter Strich. Unterdrückt außerdem Benachrichtigungen.</string>
     <string name="status_idle">Abwesend</string>

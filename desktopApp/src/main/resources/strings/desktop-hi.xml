@@ -139,10 +139,6 @@
     <string name="d_downloading">डाउनलोड हो रहा है</string>
     <string name="d_repeat_one">एक गाना दोहराएं</string>
     <string name="d_spotify_sign_out_subtitle">Spotify से साइन आउट करता है; दोबारा साइन इन करने तक Canvas बंद रहता है</string>
-    <string name="d_discord_token_warning">टोकन से साइन इन करने पर खाते का पूरा एक्सेस मिलता है, और खाते का ऑटोमेशन Discord की शर्तों के खिलाफ़ है। इसे तभी इस्तेमाल करें जब आप यह जोखिम स्वीकार करते हों।</string>
-    <string name="d_enter_token_instead">इसके बजाय टोकन दर्ज करें</string>
-    <string name="d_discord_not_running_hint">अगर इस कंप्यूटर पर Discord नहीं चल रहा है तो इसका इस्तेमाल करें</string>
-    <string name="d_signed_in_as_user">@%1$s के रूप में साइन इन है</string>
     <string name="d_src_detail_addon">आपका खुद होस्ट किया हुआ या लिंक के रूप में मिला Addon सर्वर। सामान्य HTTP पर खोज और स्ट्रीम होता है — कोई कोड डाउनलोड या चलाया नहीं जाता।</string>
     <string name="d_src_detail_custom_module">आपका अपना संगत मॉड्यूल इंडेक्स। इन-बिल्ट वाले से पहले आज़माया जाता है।</string>
     <string name="d_src_detail_module">FLAC, लॉसलेस, Hi-Res और अन्य के लिए JavaScript मॉड्यूल।</string>

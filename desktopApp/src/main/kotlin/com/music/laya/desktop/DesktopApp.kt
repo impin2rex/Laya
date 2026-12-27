@@ -4097,7 +4097,7 @@ fun LayaDesktopApp() {
                         // A page of Settings steps back the way the back button does, unless
                         // one of its prompts is up over it.
                         overlays.settingsPage != null &&
-                            !overlays.lastfmLogin && !overlays.listenBrainzToken && !overlays.discordToken -> {
+                            !overlays.lastfmLogin && !overlays.listenBrainzToken -> {
                             goBack()
                             true
                         }
@@ -4665,9 +4665,6 @@ fun LayaDesktopApp() {
                     if (overlays.listenBrainzToken) {
                         DesktopListenBrainzTokenDialog(onDismiss = { overlays.listenBrainzToken = false })
                     }
-                    if (overlays.discordToken) {
-                        DesktopDiscordTokenDialog(onDismiss = { overlays.discordToken = false })
-                    }
                     if (overlays.listenTogether) {
                         DesktopListenTogetherDialog(
                             autoplayEnabled = autoplay,
@@ -4997,7 +4994,6 @@ fun LayaDesktopApp() {
                                     spotify = spotifyConnection,
                                     onOpenLastfm = { overlays.lastfmLogin = true },
                                     onOpenListenBrainz = { overlays.listenBrainzToken = true },
-                                    onOpenDiscordToken = { overlays.discordToken = true },
                                     onDismiss = ::goBack,
                                 )
                                 DesktopSettingsPage.LICENSES -> DesktopLicensesPage(onDismiss = ::goBack)

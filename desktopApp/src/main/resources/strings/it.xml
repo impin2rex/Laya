@@ -509,7 +509,6 @@
     <string name="sources_subtitle">Da dove proviene l\'audio e l\'ordine usato</string>
     <string name="spotify_canvas_setup">Configurazione Spotify Canvas</string>
     <string name="status">Stato</string>
-    <string name="status_dialog_message">Cosa mostra il tuo account mentre la presenza è attiva.</string>
     <string name="status_dnd">Non disturbare</string>
     <string name="status_dnd_detail">Trattino rosso. Sopprime anche le notifiche.</string>
     <string name="status_idle">Assente</string>
