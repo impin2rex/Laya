@@ -21,8 +21,11 @@ class LyricsPicksTest {
         ) Thread.sleep(20)
         val text = FileSystem.SYSTEM.read(file) { readUtf8() }
         assertEquals(setOf("song-b\t${other.name}", "song-a\t${other.name}"), text.lines().toSet())
-        FileSystem.SYSTEM.write(file) { writeUtf8("song-c\t${source.name}\nbroken line\nsong-d\tNOT_A_SOURCE") }
-        LyricsPicks.install(file)
+        // A fresh file: writes still queued from the picks above target the first one, and could
+        // land on top of this after the write below (seen on CI's slower runners).
+        val restarted = FileSystem.SYSTEM_TEMPORARY_DIRECTORY / "lyrics-picks-${System.nanoTime()}.tsv"
+        FileSystem.SYSTEM.write(restarted) { writeUtf8("song-c\t${source.name}\nbroken line\nsong-d\tNOT_A_SOURCE") }
+        LyricsPicks.install(restarted)
         assertEquals(source, LyricsPicks["song-c"])
         assertEquals(null, LyricsPicks["song-d"])
     }
