@@ -276,6 +276,8 @@
     <string name="discord_account">Compte Discord</string>
     <string name="discord_button_variables">{song_name}, {artist_name} et {album_name} sont remplacés par la piste en cours.</string>
     <string name="discord_buttons_footer">{song_name}, {artist_name} et {album_name} sont remplacés par la piste. Le premier bouton ouvre la chanson sur YouTube Music et le second ouvre ce projet.</string>
+    <string name="discord_account_note">Elle s\'affiche sur le compte actif dans l\'application Discord. Si plusieurs comptes sont connectés, changez de compte dans Discord pour choisir celui qui l\'affiche.</string>
+    <string name="discord_activity_sharing_note">Le partage d\'activité doit être activé dans les paramètres Confidentialité de l\'activité de Discord.</string>
     <string name="discord_presence_footer">La carte se met à jour lorsque la piste, la position ou l\'état de lecture change. Elle s\'efface à l\'arrêt de la lecture.</string>
     <string name="discord_sign_in_footer">La connexion ouvre la page de connexion de Discord. Rien n\'est saisi dans Laya.</string>
     <string name="discord_token">Jeton Discord</string>

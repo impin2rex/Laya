@@ -276,6 +276,8 @@
     <string name="discord_account">Discord खाता</string>
     <string name="discord_button_variables">{song_name}, {artist_name} और {album_name} की जगह मौजूदा ट्रैक की जानकारी आ जाती है।</string>
     <string name="discord_buttons_footer">{song_name}, {artist_name} और {album_name} की जगह ट्रैक की जानकारी आ जाती है। पहला बटन गाने को YouTube Music पर खोलता है और दूसरा इस प्रोजेक्ट को खोलता है।</string>
+    <string name="discord_account_note">कार्ड Discord ऐप में सक्रिय खाते पर दिखता है। कई खातों में साइन इन होने पर, किस खाते पर दिखे यह चुनने के लिए Discord में खाता बदलें।</string>
+    <string name="discord_activity_sharing_note">Discord की गतिविधि गोपनीयता सेटिंग में गतिविधि साझा करना चालू होना चाहिए।</string>
     <string name="discord_presence_footer">ट्रैक, पोज़िशन या प्लेबैक स्थिति बदलने पर कार्ड अपडेट होता है। प्लेबैक रुकने पर यह साफ़ हो जाता है।</string>
     <string name="discord_sign_in_footer">साइन इन करने पर Discord का लॉगिन पेज खुलता है। Laya में कुछ भी टाइप नहीं किया जाता।</string>
     <string name="discord_token">Discord टोकन</string>

@@ -331,6 +331,8 @@
     <string name="discord">Discord</string>
     <string name="discord_button_variables">{song_name}, {artist_name} e {album_name} vengono sostituiti con il brano attuale.</string>
     <string name="discord_buttons_footer">{song_name}, {artist_name} e {album_name} vengono sostituiti con il brano. Il primo pulsante apre il brano su YouTube Music e il secondo apre questo progetto.</string>
+    <string name="discord_account_note">Appare sull\'account attivo nell\'app Discord. Con più account connessi, cambia account in Discord per scegliere quale la mostra.</string>
+    <string name="discord_activity_sharing_note">La condivisione dell\'attività deve essere attiva nelle impostazioni Privacy attività di Discord.</string>
     <string name="discord_presence_footer">La scheda si aggiorna quando cambiano il brano, la posizione o lo stato di riproduzione. Si azzera quando la riproduzione si interrompe.</string>
     <string name="discord_show_audio_quality">Mostra qualità audio</string>
     <string name="discord_show_audio_quality_subtitle">Specifiche Hi-Res, lossless e Dolby sulla scheda di stato</string>

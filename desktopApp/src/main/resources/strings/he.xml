@@ -276,6 +276,8 @@
     <string name="discord_account">חשבון דיסקורד</string>
     <string name="discord_button_variables">{song_name}, {artist_name} ו-{album_name} מוחלפים בשיר הנוכחי.</string>
     <string name="discord_buttons_footer">{song_name}, {artist_name} ו-{album_name} מוחלפים בשיר. הכפתור הראשון פותח את השיר ב-YouTube Music והשני פותח פרויקט זה.</string>
+    <string name="discord_account_note">הכרטיס מוצג בחשבון הפעיל באפליקציית Discord. אם מחוברים כמה חשבונות, יש להחליף חשבון ב-Discord כדי לבחור איפה הוא יוצג.</string>
+    <string name="discord_activity_sharing_note">יש להפעיל שיתוף פעילות בהגדרות פרטיות הפעילות של Discord.</string>
     <string name="discord_presence_footer">הכרטיס מתעדכן כאשר הרצועה, המיקום או מצב ההפעלה משתנים. הוא נמחק כאשר ההפעלה נפסקת.</string>
     <string name="discord_sign_in_footer">הכניסה פותחת את עמוד ההתחברות של דיסקורד. שום דבר אינו מוקלד ב-Laya.</string>
     <string name="discord_token">אסימון דיסקורד</string>

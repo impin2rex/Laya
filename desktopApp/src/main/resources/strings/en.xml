@@ -391,6 +391,8 @@
     <string name="discord_account">Discord account</string>
     <string name="discord_button_variables">{song_name}, {artist_name} and {album_name} are replaced with the current track.</string>
     <string name="discord_buttons_footer">{song_name}, {artist_name} and {album_name} are replaced with the track. The first button opens the song on YouTube Music and the second opens this project.</string>
+    <string name="discord_account_note">It shows on the account that is active in the Discord app. With several accounts signed in, switch accounts in Discord to change which one shows it.</string>
+    <string name="discord_activity_sharing_note">Activity sharing must be turned on in Discord\'s Activity Privacy settings.</string>
     <string name="discord_presence_footer">The card updates when the track, position or playback state changes. It clears when playback stops.</string>
     <string name="discord_sign_in_footer">Signing in opens Discord\'s login page. Nothing is typed into Laya.</string>
     <string name="discord_token">Discord token</string>

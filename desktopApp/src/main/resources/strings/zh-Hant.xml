@@ -274,6 +274,8 @@
     <string name="discord_account">Discord 賬號</string>
     <string name="discord_button_variables">{song_name}、{artist_name} 和 {album_name} 會被替換為當前曲目的資訊。</string>
     <string name="discord_buttons_footer">{song_name}、{artist_name} 和 {album_name} 會被替換為該曲目的資訊。第一個按鈕會在 YouTube Music 中開啟這首歌，第二個按鈕會開啟本專案。</string>
+    <string name="discord_account_note">卡片會顯示在 Discord 應用程式目前使用的帳號上。若登入了多個帳號，請在 Discord 中切換帳號，以選擇要顯示在哪個帳號。</string>
+    <string name="discord_activity_sharing_note">需要在 Discord 的活動隱私設定中開啟活動分享。</string>
     <string name="discord_presence_footer">當曲目、播放進度或播放狀態發生變化時，卡片會隨之更新；播放停止時會清除。</string>
     <string name="discord_sign_in_footer">登入會開啟 Discord 的登入頁面，你不會在 Laya 中輸入任何內容。</string>
     <string name="discord_token">Discord 令牌</string>

@@ -295,6 +295,8 @@
     <string name="discord_account">บัญชี Discord</string>
     <string name="discord_button_variables">{song_name}, {artist_name} และ {album_name} จะถูกแทนที่ด้วยข้อมูลแทร็กปัจจุบัน</string>
     <string name="discord_buttons_footer">{song_name}, {artist_name} และ {album_name} จะถูกแทนที่ด้วยข้อมูลแทร็ก ปุ่มแรกเปิดเพลงบน YouTube Music ส่วนปุ่มที่สองเปิดโปรเจกต์นี้</string>
+    <string name="discord_account_note">การ์ดจะแสดงบนบัญชีที่ใช้งานอยู่ในแอป Discord หากลงชื่อเข้าใช้หลายบัญชี ให้สลับบัญชีใน Discord เพื่อเลือกบัญชีที่จะแสดง</string>
+    <string name="discord_activity_sharing_note">ต้องเปิดการแชร์กิจกรรมในการตั้งค่าความเป็นส่วนตัวของกิจกรรมใน Discord</string>
     <string name="discord_presence_footer">การ์ดจะอัปเดตเมื่อแทร็ก ตำแหน่ง หรือสถานะการเล่นเปลี่ยนไป และจะล้างเมื่อหยุดเล่น</string>
     <string name="discord_sign_in_footer">การลงชื่อเข้าใช้จะเปิดหน้าเข้าสู่ระบบของ Discord ไม่มีการพิมพ์สิ่งใดลงใน Laya</string>
     <string name="discord_token">โทเคน Discord</string>

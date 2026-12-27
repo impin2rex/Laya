@@ -284,6 +284,8 @@
     <string name="discord_account">Аккаунт Discord</string>
     <string name="discord_button_variables">{song_name}, {artist_name} и {album_name} заменяются данными текущего трека.</string>
     <string name="discord_buttons_footer">{song_name}, {artist_name} и {album_name} заменяются данными трека. Первая кнопка открывает песню в YouTube Music, а вторая — этот проект.</string>
+    <string name="discord_account_note">Карточка отображается в аккаунте, активном в приложении Discord. Если выполнен вход в несколько аккаунтов, переключите аккаунт в Discord, чтобы выбрать, где она будет видна.</string>
+    <string name="discord_activity_sharing_note">В настройках Discord «Конфиденциальность активности» должна быть включена демонстрация активности.</string>
     <string name="discord_presence_footer">Карточка обновляется при изменении трека, позиции воспроизведения или его состояния. Она исчезает, когда воспроизведение останавливается.</string>
     <string name="discord_sign_in_footer">Вход открывает страницу входа Discord. В Laya ничего не вводится.</string>
     <string name="discord_token">Токен Discord</string>

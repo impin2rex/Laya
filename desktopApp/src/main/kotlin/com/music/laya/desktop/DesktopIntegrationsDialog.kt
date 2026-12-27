@@ -204,6 +204,13 @@ private fun DiscordSection(
             "discord_presence_footer",
             "The card updates when the track, position or playback state changes. " +
                 "It clears when playback stops.",
+        ] + " " + DesktopStrings[
+            "discord_account_note",
+            "It shows on the account that is active in the Discord app. " +
+                "With several accounts signed in, switch accounts in Discord to change which one shows it.",
+        ] + " " + DesktopStrings[
+            "discord_activity_sharing_note",
+            "Activity sharing must be turned on in Discord's Activity Privacy settings.",
         ],
     ) {
         PanelSwitchRow(
