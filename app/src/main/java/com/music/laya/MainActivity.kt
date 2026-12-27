@@ -5426,6 +5426,9 @@ private fun LayaApp(
             }
         }
 
+        // ---- Laya Connect: another device pairing with this one ----
+        com.music.laya.ui.screens.ConnectPairingDialog()
+
         // ---- Update available (once per launch; held until the welcome is done) ----
         if (showUpdateDialog && onboardingComplete) {
             updateNotice?.let { update ->

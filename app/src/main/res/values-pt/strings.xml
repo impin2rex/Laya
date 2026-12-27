@@ -1464,4 +1464,15 @@
     <string name="tile_playing">Tocando</string>
     <string name="tile_paused">Pausado</string>
     <string name="discord_app_required">Requer o app do Discord instalado e com sessão iniciada</string>
+    <!-- Laya Connect -->
+    <string name="connect_track_not_portable">%1$s não consegue tocar esta faixa</string>
+    <string name="connect_now_playing_here">Tocando de %1$s</string>
+    <string name="connect_failed">Não foi possível conectar a %1$s</string>
+    <string name="connect_pair_title">Parear com %1$s?</string>
+    <string name="connect_pair_incoming">Pareie só se %1$s mostrar o mesmo código.</string>
+    <string name="connect_pair_outgoing">Aceite este código em %1$s.</string>
+    <string name="connect_pair_accept">Parear</string>
+    <string name="connect_pair_decline">Recusar</string>
+    <string name="connect_setting_subtitle">Deixe outros dispositivos Laya nesta Wi-Fi encontrarem e tocarem neste</string>
+    <string name="connect_forget">Esquecer</string>
 </resources>

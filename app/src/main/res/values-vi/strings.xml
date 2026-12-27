@@ -1379,4 +1379,15 @@
     <string name="tile_playing">Đang phát</string>
     <string name="tile_paused">Đã tạm dừng</string>
     <string name="discord_app_required">Cần cài ứng dụng Discord và đăng nhập</string>
+    <!-- Laya Connect -->
+    <string name="connect_track_not_portable">%1$s không phát được bài này</string>
+    <string name="connect_now_playing_here">Đang phát từ %1$s</string>
+    <string name="connect_failed">Không kết nối được với %1$s</string>
+    <string name="connect_pair_title">Ghép nối với %1$s?</string>
+    <string name="connect_pair_incoming">Chỉ ghép nối nếu %1$s hiện cùng mã.</string>
+    <string name="connect_pair_outgoing">Chấp nhận mã này trên %1$s.</string>
+    <string name="connect_pair_accept">Ghép nối</string>
+    <string name="connect_pair_decline">Từ chối</string>
+    <string name="connect_setting_subtitle">Cho phép các thiết bị Laya khác trong Wi-Fi này tìm thấy và phát nhạc trên thiết bị này</string>
+    <string name="connect_forget">Quên</string>
 </resources>

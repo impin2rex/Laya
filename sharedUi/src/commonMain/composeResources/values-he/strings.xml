@@ -1145,4 +1145,11 @@
     <string name="folder_unavailable">לא ניתן עוד לפתוח את התיקייה הזו. בחרו אותה שוב.</string>
     <string name="stop_using_folder">להפסיק לקרוא את התיקייה הזו</string>
     <string name="stop_using_folder_subtitle">מוזיקה מקומית חוזרת לתיקייה של Laya בלבד</string>
+    <!-- Laya Connect -->
+    <string name="connect_output_pair">הקישו לצימוד</string>
+    <string name="connect_output_playing_there">מנגן %1$s</string>
+    <string name="connect_pair_title">לצמד עם %1$s?</string>
+    <string name="connect_pair_outgoing">אשרו את הקוד הזה ב-%1$s.</string>
+    <string name="connect_now_playing_here">מתנגן עכשיו מ-%1$s</string>
+    <string name="connect_failed">לא ניתן להתחבר אל %1$s</string>
 </resources>

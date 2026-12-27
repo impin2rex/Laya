@@ -1984,6 +1984,10 @@ fun SettingsScreen(
                     onClick = { AppSettings.setShowNerdStats(!nerdStats) },
                 )
             }
+            host.connectRow?.let { connectRow ->
+                // A product name, the same in every language.
+                row("Laya Connect", "connect", "devices", "tv", "speaker", "wi-fi", "network", "pair") { connectRow() }
+            }
             host.lockScreenRow?.let { lockScreenRow ->
                 val lockScreenTitle = stringResource(Res.string.lock_screen_player)
                 row(lockScreenTitle, "lock screen", "lockscreen", "lyrics", "keyguard", "album art") { lockScreenRow() }

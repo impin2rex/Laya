@@ -1462,4 +1462,15 @@
     <string name="tile_playing">चल रहा है</string>
     <string name="tile_paused">रुका हुआ</string>
     <string name="discord_app_required">Discord ऐप इंस्टॉल और साइन इन होना चाहिए</string>
+    <!-- Laya Connect -->
+    <string name="connect_track_not_portable">%1$s यह ट्रैक नहीं चला सकता</string>
+    <string name="connect_now_playing_here">%1$s से अभी चल रहा है</string>
+    <string name="connect_failed">%1$s से कनेक्ट नहीं हो सका</string>
+    <string name="connect_pair_title">%1$s के साथ पेयर करें?</string>
+    <string name="connect_pair_incoming">तभी पेयर करें जब %1$s पर भी यही कोड दिखे।</string>
+    <string name="connect_pair_outgoing">%1$s पर यह कोड स्वीकार करें।</string>
+    <string name="connect_pair_accept">पेयर करें</string>
+    <string name="connect_pair_decline">अस्वीकार करें</string>
+    <string name="connect_setting_subtitle">इस Wi-Fi पर दूसरे Laya डिवाइस इसे ढूंढ सकें और इस पर चला सकें</string>
+    <string name="connect_forget">भूल जाएं</string>
 </resources>

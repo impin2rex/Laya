@@ -1169,4 +1169,11 @@
     <string name="folder_unavailable">Nie można już otworzyć tego folderu. Wybierz go ponownie.</string>
     <string name="stop_using_folder">Przestań czytać ten folder</string>
     <string name="stop_using_folder_subtitle">Muzyka lokalna wraca do samego folderu Laya</string>
+    <!-- Laya Connect -->
+    <string name="connect_output_pair">Dotknij, aby sparować</string>
+    <string name="connect_output_playing_there">Odtwarza %1$s</string>
+    <string name="connect_pair_title">Sparować z %1$s?</string>
+    <string name="connect_pair_outgoing">Zaakceptuj ten kod na %1$s.</string>
+    <string name="connect_now_playing_here">Odtwarzane z %1$s</string>
+    <string name="connect_failed">Nie udało się połączyć z %1$s</string>
 </resources>

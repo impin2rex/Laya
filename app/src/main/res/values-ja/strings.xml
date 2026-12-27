@@ -1440,4 +1440,15 @@
     <string name="tile_playing">再生中</string>
     <string name="tile_paused">一時停止中</string>
     <string name="discord_app_required">Discord アプリのインストールとサインインが必要です</string>
+    <!-- Laya Connect -->
+    <string name="connect_track_not_portable">%1$s ではこの曲を再生できません</string>
+    <string name="connect_now_playing_here">%1$s から再生中</string>
+    <string name="connect_failed">%1$s に接続できませんでした</string>
+    <string name="connect_pair_title">%1$s とペアリングしますか？</string>
+    <string name="connect_pair_incoming">%1$s に同じコードが表示されている場合のみペアリングしてください。</string>
+    <string name="connect_pair_outgoing">%1$s でこのコードを承認してください。</string>
+    <string name="connect_pair_accept">ペアリング</string>
+    <string name="connect_pair_decline">拒否</string>
+    <string name="connect_setting_subtitle">同じ Wi-Fi の他の Laya デバイスがこのデバイスを見つけて再生できるようにします</string>
+    <string name="connect_forget">削除</string>
 </resources>

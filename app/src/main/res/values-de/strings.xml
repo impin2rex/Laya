@@ -1462,4 +1462,15 @@
     <string name="tile_playing">Spielt</string>
     <string name="tile_paused">Pausiert</string>
     <string name="discord_app_required">Benötigt die Discord-App, installiert und angemeldet</string>
+    <!-- Laya Connect -->
+    <string name="connect_track_not_portable">%1$s kann diesen Titel nicht abspielen</string>
+    <string name="connect_now_playing_here">Jetzt von %1$s</string>
+    <string name="connect_failed">%1$s nicht erreichbar</string>
+    <string name="connect_pair_title">Mit %1$s koppeln?</string>
+    <string name="connect_pair_incoming">Nur koppeln, wenn %1$s denselben Code zeigt.</string>
+    <string name="connect_pair_outgoing">Bestätige diesen Code auf %1$s.</string>
+    <string name="connect_pair_accept">Koppeln</string>
+    <string name="connect_pair_decline">Ablehnen</string>
+    <string name="connect_setting_subtitle">Andere Laya-Geräte in diesem WLAN können dieses Gerät finden und darauf abspielen</string>
+    <string name="connect_forget">Entfernen</string>
 </resources>

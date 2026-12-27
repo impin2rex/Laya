@@ -84,6 +84,8 @@ fun main() {
     )
     // The public "apps open right now" count; see Presence.
     DesktopPresence.install()
+    // Laya Connect: listens and advertises here only if Settings turned it on.
+    DesktopConnect.init()
     desktopMain()
 }
 

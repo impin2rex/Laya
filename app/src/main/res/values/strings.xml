@@ -1314,4 +1314,16 @@
     <string name="tile_playback">Play or Pause</string>
     <string name="tile_playing">Playing</string>
     <string name="tile_paused">Paused</string>
+    <!-- Laya Connect -->
+    <string name="connect_track_not_portable">%1$s can\'t play this track</string>
+    <string name="connect_now_playing_here">Now playing from %1$s</string>
+    <string name="connect_failed">Couldn\'t reach %1$s</string>
+    <string name="connect_pair_title">Pair with %1$s?</string>
+    <string name="connect_pair_incoming">Pair only if %1$s shows the same code.</string>
+    <string name="connect_pair_outgoing">Accept this code on %1$s.</string>
+    <string name="connect_pair_accept">Pair</string>
+    <string name="connect_pair_decline">Decline</string>
+    <string name="connect_setting_subtitle">Let other Laya devices on this Wi-Fi find and play to this one</string>
+    <string name="connect_forget">Forget</string>
+    <string name="connect_setting_title" translatable="false">Laya Connect</string>
 </resources>

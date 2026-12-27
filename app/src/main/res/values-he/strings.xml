@@ -1464,4 +1464,15 @@
     <string name="tile_playing">מתנגן</string>
     <string name="tile_paused">מושהה</string>
     <string name="discord_app_required">נדרשת אפליקציית Discord מותקנת ומחוברת</string>
+    <!-- Laya Connect -->
+    <string name="connect_track_not_portable">%1$s לא יכול לנגן את השיר הזה</string>
+    <string name="connect_now_playing_here">מתנגן עכשיו מ-%1$s</string>
+    <string name="connect_failed">לא ניתן להתחבר אל %1$s</string>
+    <string name="connect_pair_title">לצמד עם %1$s?</string>
+    <string name="connect_pair_incoming">צמדו רק אם %1$s מציג את אותו קוד.</string>
+    <string name="connect_pair_outgoing">אשרו את הקוד הזה ב-%1$s.</string>
+    <string name="connect_pair_accept">צימוד</string>
+    <string name="connect_pair_decline">דחייה</string>
+    <string name="connect_setting_subtitle">מאפשר למכשירי Laya אחרים ב-Wi-Fi הזה למצוא את המכשיר ולנגן בו</string>
+    <string name="connect_forget">שכחה</string>
 </resources>

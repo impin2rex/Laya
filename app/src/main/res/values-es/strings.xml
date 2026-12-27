@@ -1434,4 +1434,15 @@
     <string name="tile_playing">Reproduciendo</string>
     <string name="tile_paused">En pausa</string>
     <string name="discord_app_required">Necesita la app de Discord instalada y con la sesión iniciada</string>
+    <!-- Laya Connect -->
+    <string name="connect_track_not_portable">%1$s no puede reproducir esta canción</string>
+    <string name="connect_now_playing_here">Sonando desde %1$s</string>
+    <string name="connect_failed">No se pudo conectar con %1$s</string>
+    <string name="connect_pair_title">¿Vincular con %1$s?</string>
+    <string name="connect_pair_incoming">Vincula solo si %1$s muestra el mismo código.</string>
+    <string name="connect_pair_outgoing">Acepta este código en %1$s.</string>
+    <string name="connect_pair_accept">Vincular</string>
+    <string name="connect_pair_decline">Rechazar</string>
+    <string name="connect_setting_subtitle">Permite que otros dispositivos Laya en esta Wi-Fi lo encuentren y reproduzcan en él</string>
+    <string name="connect_forget">Olvidar</string>
 </resources>

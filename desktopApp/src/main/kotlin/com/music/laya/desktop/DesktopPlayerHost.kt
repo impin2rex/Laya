@@ -20,6 +20,7 @@ import com.music.laya.playback.AutoMixArtworkPreferences
 import com.music.laya.ui.player.AudioOutputDevice
 import com.music.laya.ui.player.AudioOutputKind
 import com.music.laya.ui.player.CanvasVideoSpec
+import com.music.laya.ui.player.ConnectOutputUi
 import com.music.laya.ui.player.MusicVideoQualityUi
 import com.music.laya.ui.player.LyricsRomanizationResult
 import com.music.laya.ui.player.LyricsShareRequest
@@ -115,7 +116,9 @@ internal object DesktopPlayerHost : PlayerHost {
         val selected by DesktopAudioDevices.selected.collectAsState()
         val changes by DesktopAudioDevices.changes.collectAsState()
         val devices = remember(changes) { DesktopAudioDevices.available() }
-        return remember(selected, devices) {
+        // While another device is the speaker, no output of this computer is lit; its row is.
+        val peer by DesktopConnect.speakerPeer.collectAsState()
+        return remember(selected, devices, peer) {
             val ids = listOf(DesktopAudioDevices.SYSTEM_DEFAULT) + devices.map { it.id }
             listed = ids
             ids.mapIndexed { index, id ->
@@ -128,7 +131,7 @@ internal object DesktopPlayerHost : PlayerHost {
                     id = index,
                     name = name,
                     kind = kindOf(name),
-                    isActive = id == selected,
+                    isActive = id == selected && peer == null,
                 )
             }
         }
@@ -140,7 +143,29 @@ internal object DesktopPlayerHost : PlayerHost {
     override fun selectAudioOutput(id: Int?) {
         val device = id?.let { listed.getOrNull(it) } ?: DesktopAudioDevices.SYSTEM_DEFAULT
         DesktopAudioDevices.select(device)
+        // Picking an output of this computer is picking this computer: the music comes back here.
+        DesktopConnect.leavePeer(resumeHere = true)
     }
+
+    override val connectOutputs: StateFlow<List<ConnectOutputUi>> by lazy {
+        kotlinx.coroutines.flow.combine(DesktopConnect.peers, DesktopConnect.nearby, DesktopConnect.speakerPeer) { peers, nearby, speaker ->
+            peers.map { peer ->
+                ConnectOutputUi(
+                    id = peer.id,
+                    name = peer.name,
+                    form = peer.form,
+                    active = peer.id == speaker,
+                    playing = peer.state?.takeIf { it.active && it.playing && peer.id != speaker }?.track?.title,
+                )
+            } + nearby.map { found ->
+                ConnectOutputUi(id = found.id, name = found.name, form = found.form, active = false, paired = found.paired)
+            }
+        }.stateIn(scope, SharingStarted.Eagerly, emptyList())
+    }
+
+    override fun refreshConnectOutputs() = DesktopConnect.discover()
+
+    override fun selectConnectOutput(id: String) = DesktopConnect.selectPeer(id)
 
     /** The engine's output stage, kept current by the window. */
     val pipeline = MutableStateFlow(DesktopAudioPipeline())

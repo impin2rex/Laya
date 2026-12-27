@@ -36,6 +36,15 @@ internal object EncryptedPrefs {
     fun open(context: Context, name: String, plainName: String): SharedPreferences =
         opened.getOrPut(name) { resolve(context.applicationContext, name, plainName) }
 
+    /**
+     * The encrypted store alone, with no plain fallback: null where the
+     * Keystore can't be used. For secrets that must not be kept in the clear
+     * at all, such as Laya Connect's pairing keys.
+     */
+    @Synchronized
+    fun openSecure(context: Context, name: String): SharedPreferences? =
+        opened[name] ?: runCatching { create(context.applicationContext, name) }.getOrNull()?.also { opened[name] = it }
+
     private fun resolve(context: Context, name: String, plainName: String): SharedPreferences {
         val encrypted = try {
             create(context, name)

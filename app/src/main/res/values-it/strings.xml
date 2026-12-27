@@ -1401,4 +1401,15 @@
     <string name="tile_playing">In riproduzione</string>
     <string name="tile_paused">In pausa</string>
     <string name="discord_app_required">Richiede l\'app Discord, installata e con accesso effettuato</string>
+    <!-- Laya Connect -->
+    <string name="connect_track_not_portable">%1$s non può riprodurre questo brano</string>
+    <string name="connect_now_playing_here">In riproduzione da %1$s</string>
+    <string name="connect_failed">Impossibile raggiungere %1$s</string>
+    <string name="connect_pair_title">Associare a %1$s?</string>
+    <string name="connect_pair_incoming">Associa solo se %1$s mostra lo stesso codice.</string>
+    <string name="connect_pair_outgoing">Accetta questo codice su %1$s.</string>
+    <string name="connect_pair_accept">Associa</string>
+    <string name="connect_pair_decline">Rifiuta</string>
+    <string name="connect_setting_subtitle">Consenti agli altri dispositivi Laya su questa rete Wi-Fi di trovarlo e riprodurre su di esso</string>
+    <string name="connect_forget">Dimentica</string>
 </resources>

@@ -1494,4 +1494,15 @@
     <string name="tile_playing">Играет</string>
     <string name="tile_paused">На паузе</string>
     <string name="discord_app_required">Нужно установленное приложение Discord с выполненным входом</string>
+    <!-- Laya Connect -->
+    <string name="connect_track_not_portable">%1$s не может воспроизвести этот трек</string>
+    <string name="connect_now_playing_here">Сейчас играет с %1$s</string>
+    <string name="connect_failed">Не удалось подключиться к %1$s</string>
+    <string name="connect_pair_title">Связать с %1$s?</string>
+    <string name="connect_pair_incoming">Связывайте, только если %1$s показывает тот же код.</string>
+    <string name="connect_pair_outgoing">Подтвердите этот код на %1$s.</string>
+    <string name="connect_pair_accept">Связать</string>
+    <string name="connect_pair_decline">Отклонить</string>
+    <string name="connect_setting_subtitle">Другие устройства Laya в этой сети Wi-Fi смогут найти это устройство и включать на нём музыку</string>
+    <string name="connect_forget">Забыть</string>
 </resources>

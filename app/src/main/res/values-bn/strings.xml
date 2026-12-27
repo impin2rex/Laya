@@ -1230,4 +1230,15 @@
     <string name="tile_playing">চলছে</string>
     <string name="tile_paused">থামানো</string>
     <string name="discord_app_required">Discord অ্যাপ ইনস্টল ও সাইন ইন করা থাকা দরকার</string>
+    <!-- Laya Connect -->
+    <string name="connect_track_not_portable">%1$s এই গানটি চালাতে পারে না</string>
+    <string name="connect_now_playing_here">%1$s থেকে এখন চলছে</string>
+    <string name="connect_failed">%1$s-এর সাথে সংযোগ করা যায়নি</string>
+    <string name="connect_pair_title">%1$s-এর সাথে পেয়ার করবেন?</string>
+    <string name="connect_pair_incoming">%1$s একই কোড দেখালে তবেই পেয়ার করুন।</string>
+    <string name="connect_pair_outgoing">%1$s-এ এই কোডটি গ্রহণ করুন।</string>
+    <string name="connect_pair_accept">পেয়ার করুন</string>
+    <string name="connect_pair_decline">প্রত্যাখ্যান</string>
+    <string name="connect_setting_subtitle">এই Wi-Fi-তে অন্য Laya ডিভাইস এটিকে খুঁজে পেতে ও এতে চালাতে পারবে</string>
+    <string name="connect_forget">ভুলে যান</string>
 </resources>

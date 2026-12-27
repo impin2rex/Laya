@@ -1132,4 +1132,11 @@
     <string name="folder_unavailable">このフォルダを開けなくなりました。もう一度選択してください。</string>
     <string name="stop_using_folder">このフォルダの読み込みをやめる</string>
     <string name="stop_using_folder_subtitle">ローカルの音楽はLaya自身のフォルダだけに戻ります</string>
+    <!-- Laya Connect -->
+    <string name="connect_output_pair">タップしてペアリング</string>
+    <string name="connect_output_playing_there">%1$s を再生中</string>
+    <string name="connect_pair_title">%1$s とペアリングしますか？</string>
+    <string name="connect_pair_outgoing">%1$s でこのコードを承認してください。</string>
+    <string name="connect_now_playing_here">%1$s から再生中</string>
+    <string name="connect_failed">%1$s に接続できませんでした</string>
 </resources>

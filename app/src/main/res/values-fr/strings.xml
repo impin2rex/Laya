@@ -1463,4 +1463,15 @@
     <string name="tile_playing">En lecture</string>
     <string name="tile_paused">En pause</string>
     <string name="discord_app_required">Nécessite l\'app Discord, installée et connectée</string>
+    <!-- Laya Connect -->
+    <string name="connect_track_not_portable">%1$s ne peut pas lire ce titre</string>
+    <string name="connect_now_playing_here">Lecture depuis %1$s</string>
+    <string name="connect_failed">Impossible de joindre %1$s</string>
+    <string name="connect_pair_title">Associer à %1$s ?</string>
+    <string name="connect_pair_incoming">N’associez que si %1$s affiche le même code.</string>
+    <string name="connect_pair_outgoing">Acceptez ce code sur %1$s.</string>
+    <string name="connect_pair_accept">Associer</string>
+    <string name="connect_pair_decline">Refuser</string>
+    <string name="connect_setting_subtitle">Permet aux autres appareils Laya de ce Wi-Fi de le trouver et d’y lire de la musique</string>
+    <string name="connect_forget">Oublier</string>
 </resources>

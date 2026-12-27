@@ -1439,4 +1439,15 @@
     <string name="tile_playing">Diputar</string>
     <string name="tile_paused">Dijeda</string>
     <string name="discord_app_required">Memerlukan aplikasi Discord yang terpasang dan sudah masuk</string>
+    <!-- Laya Connect -->
+    <string name="connect_track_not_portable">%1$s tidak bisa memutar lagu ini</string>
+    <string name="connect_now_playing_here">Diputar dari %1$s</string>
+    <string name="connect_failed">Tidak dapat terhubung ke %1$s</string>
+    <string name="connect_pair_title">Sandingkan dengan %1$s?</string>
+    <string name="connect_pair_incoming">Sandingkan hanya jika %1$s menampilkan kode yang sama.</string>
+    <string name="connect_pair_outgoing">Terima kode ini di %1$s.</string>
+    <string name="connect_pair_accept">Sandingkan</string>
+    <string name="connect_pair_decline">Tolak</string>
+    <string name="connect_setting_subtitle">Izinkan perangkat Laya lain di Wi-Fi ini menemukan dan memutar ke perangkat ini</string>
+    <string name="connect_forget">Lupakan</string>
 </resources>

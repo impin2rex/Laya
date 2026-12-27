@@ -1132,4 +1132,11 @@
     <string name="folder_unavailable">Không thể mở thư mục này nữa. Hãy chọn lại.</string>
     <string name="stop_using_folder">Ngừng đọc thư mục này</string>
     <string name="stop_using_folder_subtitle">Nhạc trên thiết bị chỉ đọc lại thư mục của Laya</string>
+    <!-- Laya Connect -->
+    <string name="connect_output_pair">Chạm để ghép nối</string>
+    <string name="connect_output_playing_there">Đang phát %1$s</string>
+    <string name="connect_pair_title">Ghép nối với %1$s?</string>
+    <string name="connect_pair_outgoing">Chấp nhận mã này trên %1$s.</string>
+    <string name="connect_now_playing_here">Đang phát từ %1$s</string>
+    <string name="connect_failed">Không kết nối được với %1$s</string>
 </resources>

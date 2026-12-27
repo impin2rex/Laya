@@ -1429,4 +1429,15 @@
     <string name="tile_playing">正在播放</string>
     <string name="tile_paused">已暫停</string>
     <string name="discord_app_required">需要安裝並登入 Discord 應用程式</string>
+    <!-- Laya Connect -->
+    <string name="connect_track_not_portable">%1$s 無法播放這首歌</string>
+    <string name="connect_now_playing_here">正在從 %1$s 播放</string>
+    <string name="connect_failed">無法連線到 %1$s</string>
+    <string name="connect_pair_title">要與 %1$s 配對嗎？</string>
+    <string name="connect_pair_incoming">只有在 %1$s 顯示相同代碼時才配對。</string>
+    <string name="connect_pair_outgoing">請在 %1$s 上接受此代碼。</string>
+    <string name="connect_pair_accept">配對</string>
+    <string name="connect_pair_decline">拒絕</string>
+    <string name="connect_setting_subtitle">允許同一 Wi-Fi 上的其他 Laya 裝置找到此裝置並在上面播放</string>
+    <string name="connect_forget">忘記</string>
 </resources>

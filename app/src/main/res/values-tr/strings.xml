@@ -1419,4 +1419,15 @@
     <string name="tile_playing">Çalıyor</string>
     <string name="tile_paused">Duraklatıldı</string>
     <string name="discord_app_required">Discord uygulamasının yüklü ve oturum açılmış olması gerekir</string>
+    <!-- Laya Connect -->
+    <string name="connect_track_not_portable">%1$s bu parçayı çalamıyor</string>
+    <string name="connect_now_playing_here">%1$s üzerinden çalıyor</string>
+    <string name="connect_failed">%1$s cihazına ulaşılamadı</string>
+    <string name="connect_pair_title">%1$s ile eşlensin mi?</string>
+    <string name="connect_pair_incoming">Yalnızca %1$s aynı kodu gösteriyorsa eşleyin.</string>
+    <string name="connect_pair_outgoing">Bu kodu %1$s üzerinde onaylayın.</string>
+    <string name="connect_pair_accept">Eşle</string>
+    <string name="connect_pair_decline">Reddet</string>
+    <string name="connect_setting_subtitle">Bu Wi-Fi ağındaki diğer Laya cihazlarının bu cihazı bulmasına ve bunda çalmasına izin ver</string>
+    <string name="connect_forget">Unut</string>
 </resources>

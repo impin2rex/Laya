@@ -584,6 +584,7 @@ fun LayaDesktopApp() {
         val ready = if (DesktopUpdater.automatic.value) DesktopUpdater.download(update) else null
         if (ready != null) readyUpdate = ready else availableUpdate = update
     }
+    DesktopConnectPairingDialog()
     availableUpdate?.let { update ->
         AlertDialog(
             onDismissRequest = { availableUpdate = null },
@@ -1560,6 +1561,7 @@ fun LayaDesktopApp() {
     }
 
     fun playNext() {
+        if (DesktopConnect.forward("next")) return
         if (DesktopListenTogether.state.value.controlsLocked) return
         // Automix on skip: when enabled and the next deck is already prepared, blend into it over a
         // short crossfade instead of cutting. The blend's own hand-off advances the queue, so a
@@ -1589,6 +1591,7 @@ fun LayaDesktopApp() {
     }
 
     fun playPrevious() {
+        if (DesktopConnect.forward("previous")) return
         if (DesktopListenTogether.state.value.controlsLocked) return
         val positionMs = playbackEngine.state.value.positionMs
 
@@ -1944,11 +1947,15 @@ fun LayaDesktopApp() {
         }
     }
     fun togglePlayPauseFromUser() {
+        // The music on another device (Laya Connect): the button drives that one.
+        val remote = DesktopConnect.peers.value.firstOrNull { it.id == DesktopConnect.speakerPeer.value }?.state
+        if (DesktopConnect.forward(if (remote?.playing == true) "pause" else "play")) return
         if (partySync.handleLockedPlayPause()) return
         playbackEngine.togglePlayPause()
         partySync.onLocalIntent()
     }
     fun playFromUser() {
+        if (DesktopConnect.forward("play")) return
         if (DesktopListenTogether.state.value.controlsLocked) {
             if (!playbackEngine.state.value.isPlaying) partySync.handleLockedPlayPause()
             return
@@ -1957,6 +1964,7 @@ fun LayaDesktopApp() {
         partySync.onLocalIntent()
     }
     fun pauseFromUser() {
+        if (DesktopConnect.forward("pause")) return
         if (DesktopListenTogether.state.value.controlsLocked) {
             if (playbackEngine.state.value.isPlaying) partySync.handleLockedPlayPause()
             return
@@ -3949,12 +3957,68 @@ fun LayaDesktopApp() {
     }
 
     fun seekPlayer(target: Long) {
+        if (DesktopConnect.forward("seek", positionMs = target.coerceAtLeast(0L))) return
         if (DesktopListenTogether.state.value.controlsLocked) return
         val duration = playback.durationMs
         playbackEngine.seekTo(
             if (duration > 0) target.coerceIn(0L, duration) else target.coerceAtLeast(0L),
         )
         partySyncHolder[0]?.onLocalIntent()
+    }
+
+    // Laya Connect's view of this window's player, while the window is up: what another device
+    // is told plays here, and what its Load and Control do. Its moves go around forward(), which
+    // is only for this computer's own buttons while it is the remote.
+    val setShuffleHere: (Boolean) -> Unit = ::setShuffle
+    DisposableEffect(playbackEngine) {
+        DesktopConnect.player = object : DesktopConnect.Player {
+            override fun snapshot(): DesktopConnect.Snapshot {
+                val state = playbackEngine.state.value
+                return DesktopConnect.Snapshot(
+                    song = state.song ?: liveQueue.current,
+                    playing = state.isPlaying,
+                    buffering = state.isLoading || state.awaitingAudio,
+                    positionMs = state.positionMs,
+                    durationMs = state.durationMs,
+                    volume = volume,
+                    queue = liveQueue.songs,
+                    index = liveQueue.index,
+                    repeat = repeatMode.name.lowercase(),
+                    shuffle = shuffle,
+                )
+            }
+
+            override fun load(songs: List<Song>, index: Int, positionMs: Long, play: Boolean) {
+                if (DesktopListenTogether.state.value.inParty) return
+                liveQueue = DesktopQueue.startingAt(songs, index)
+                preShuffleOrder = emptyList()
+                val song = liveQueue.current ?: return
+                selectedSong = song
+                saveQueue()
+                playbackEngine.load(song, play, positionMs)
+            }
+
+            override fun play() = playbackEngine.play()
+            override fun pause() = playbackEngine.pause()
+            override fun seekTo(positionMs: Long) = playbackEngine.seekTo(positionMs)
+            override fun next() = playNext()
+            override fun previous() = playPrevious()
+            override fun jump(index: Int) = playQueueIndex(index)
+            override fun setVolume(fraction: Float) {
+                volume = fraction
+                persistence.saveString("volume", volume.toString())
+            }
+
+            override fun setRepeat(mode: String) {
+                repeatMode = runCatching { DesktopRepeatMode.valueOf(mode.uppercase()) }.getOrDefault(DesktopRepeatMode.OFF)
+                persistence.saveString("repeat_mode", repeatMode.name)
+            }
+
+            override fun setShuffle(on: Boolean) {
+                if (on != shuffle) setShuffleHere(on)
+            }
+        }
+        onDispose { DesktopConnect.player = null }
     }
 
     // The floating mini player reads the same state and comes back here for every action. Watched

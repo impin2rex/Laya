@@ -830,8 +830,17 @@ class PlaybackService : MediaLibraryService() {
         WearBridge.createSpeaker(this, scope, localPlayer = { player }, onChanged = { publishWidgetState() })
     }
 
+    /**
+     * Another Laya device on the network (a TV, another phone) as the
+     * speaker: the watch's model again, over Laya Connect. See
+     * [com.music.laya.connect.PeerSpeaker].
+     */
+    private val peerSpeaker by lazy {
+        com.music.laya.connect.LanConnect.createSpeaker(localPlayer = { player }, onChanged = { publishWidgetState() })
+    }
+
     /** Every remote speaker, as the one the session player reports. */
-    private val speakers by lazy { Speakers(listOf(castPlayback, watchSpeaker)) }
+    private val speakers by lazy { Speakers(listOf(castPlayback, watchSpeaker, peerSpeaker)) }
 
     /**
      * Binds playback to a Listen Together party, when there is one.
@@ -7940,6 +7949,7 @@ class PlaybackService : MediaLibraryService() {
         AudioCache.onPinned = null
         WearBridge.attachStreams(null)
         WearBridge.releaseSpeaker()
+        com.music.laya.connect.LanConnect.releaseSpeaker()
         // Let go of the receiver's player but leave its session alone: a
         // service that idles out while casting is not the listener choosing to
         // stop, and the next one picks the session up where it was.
