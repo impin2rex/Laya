@@ -91,6 +91,15 @@ dependencies {
         implementation("org.openjfx:javafx-$module:21.0.13:$javafxClassifier")
     }
 
+    // The Windows SWT jar contains the Edge host and WebView2 loader. Typecheck its adapter
+    // everywhere but only package it on Windows. The generic SWT artifact is a platform selector.
+    val swtWindows = "org.eclipse.platform:org.eclipse.swt.win32.win32.x86_64:3.135.0"
+    if (targetOs == "windows") {
+        implementation(swtWindows) { isTransitive = false }
+    } else {
+        compileOnly(swtWindows) { isTransitive = false }
+    }
+
     // The shared player loads artwork through Coil, as the phone does.
     implementation("io.coil-kt.coil3:coil-network-okhttp:3.0.4")
 

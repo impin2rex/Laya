@@ -142,6 +142,8 @@
     <string name="d_src_detail_addon">Un servidor de addons que alojas tú o cuyo enlace te dieron. Se busca y se transmite por HTTP simple: no se descarga ni se ejecuta código.</string>
     <string name="d_src_detail_custom_module">Tu propio índice de módulos compatible. Se prueba antes que el integrado.</string>
     <string name="d_src_detail_module">Módulos de JavaScript para FLAC, sin pérdida, Hi-Res y más.</string>
+    <string name="lossless_webview2_title">Verificar fuentes sin pérdida en WebView2</string>
+    <string name="lossless_webview2_detail">Solo para Windows. Si WebView2 no está disponible, se usará el navegador predeterminado.</string>
     <string name="d_src_detail_tidal">FLAC sin pérdida de Tidal</string>
     <string name="d_src_detail_qobuz">FLAC sin pérdida y Hi-Res de Qobuz</string>
     <string name="d_src_detail_jiosaavn">Alta calidad · 320 kbps</string>

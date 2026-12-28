@@ -142,6 +142,8 @@
     <string name="d_src_detail_addon">Máy chủ Addon do bạn tự lưu trữ hoặc được cấp liên kết. Tìm kiếm và phát trực tuyến qua HTTP thuần — không có mã nào được tải xuống hay chạy.</string>
     <string name="d_src_detail_custom_module">Chỉ mục mô-đun tương thích của riêng bạn. Được thử trước chỉ mục tích hợp sẵn.</string>
     <string name="d_src_detail_module">Các mô-đun JavaScript cho FLAC, lossless, Hi-Res và hơn thế nữa.</string>
+    <string name="lossless_webview2_title">Xác minh nguồn nhạc lossless trong WebView2</string>
+    <string name="lossless_webview2_detail">Chỉ trên Windows. Nếu không có WebView2, trình duyệt mặc định sẽ mở.</string>
     <string name="d_src_detail_tidal">FLAC lossless từ Tidal</string>
     <string name="d_src_detail_qobuz">FLAC lossless và Hi-Res từ Qobuz</string>
     <string name="d_src_detail_jiosaavn">Chất lượng cao · 320kbps</string>

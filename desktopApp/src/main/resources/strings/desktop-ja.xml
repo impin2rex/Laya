@@ -142,6 +142,8 @@
     <string name="d_src_detail_addon">自分でホストしている、またはリンクを受け取った Addon サーバーです。通常の HTTP で検索とストリーミングを行い、コードのダウンロードや実行は行いません。</string>
     <string name="d_src_detail_custom_module">独自の互換モジュールインデックスです。内蔵のものより先に試されます。</string>
     <string name="d_src_detail_module">FLAC、ロスレス、Hi-Res などに対応する JavaScript モジュールです。</string>
+    <string name="lossless_webview2_title">WebView2 でロスレス音源の認証を行う</string>
+    <string name="lossless_webview2_detail">Windows 専用です。WebView2 が利用できない場合は既定のブラウザを開きます。</string>
     <string name="d_src_detail_tidal">Tidal のロスレス FLAC</string>
     <string name="d_src_detail_qobuz">Qobuz のロスレスおよび Hi-Res FLAC</string>
     <string name="d_src_detail_jiosaavn">高音質 · 320kbps</string>

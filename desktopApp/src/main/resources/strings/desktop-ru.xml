@@ -142,6 +142,8 @@
     <string name="d_src_detail_addon">Сервер Addon, который вы разместили сами или ссылку на который вам дали. Поиск и потоковая передача по обычному HTTP — код не загружается и не выполняется.</string>
     <string name="d_src_detail_custom_module">Ваш собственный совместимый индекс модулей. Проверяется раньше встроенного.</string>
     <string name="d_src_detail_module">Модули JavaScript для FLAC, lossless, Hi-Res и не только.</string>
+    <string name="lossless_webview2_title">Проверять источники звука без потерь в WebView2</string>
+    <string name="lossless_webview2_detail">Только для Windows. Если WebView2 недоступен, откроется браузер по умолчанию.</string>
     <string name="d_src_detail_tidal">Lossless FLAC из Tidal</string>
     <string name="d_src_detail_qobuz">Lossless и Hi-Res FLAC из Qobuz</string>
     <string name="d_src_detail_jiosaavn">Высокое качество · 320 кбит/с</string>

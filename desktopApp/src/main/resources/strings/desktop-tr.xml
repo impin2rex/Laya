@@ -142,6 +142,8 @@
     <string name="d_src_detail_addon">Kendi barındırdığın veya bağlantısı sana verilen bir Addon sunucusu. Düz HTTP üzerinden aranır ve akışa alınır — hiçbir kod indirilmez veya çalıştırılmaz.</string>
     <string name="d_src_detail_custom_module">Kendi uyumlu modül dizinin. Yerleşik olandan önce denenir.</string>
     <string name="d_src_detail_module">FLAC, kayıpsız, Hi-Res ve daha fazlası için JavaScript modülleri.</string>
+    <string name="lossless_webview2_title">Kayıpsız kaynakları WebView2 ile doğrula</string>
+    <string name="lossless_webview2_detail">Yalnızca Windows. WebView2 yoksa varsayılan tarayıcı açılır.</string>
     <string name="d_src_detail_tidal">Tidal’dan kayıpsız FLAC</string>
     <string name="d_src_detail_qobuz">Qobuz’dan kayıpsız ve Hi-Res FLAC</string>
     <string name="d_src_detail_jiosaavn">Yüksek kalite · 320 kbps</string>

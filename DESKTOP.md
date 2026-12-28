@@ -68,6 +68,16 @@ Laya starts but Automix never analyses anything, install the
 and restart it — that is the one dependency the bundled runtime cannot carry
 itself, because Windows expects it to be a system component.
 
+## Verifying lossless sources on Windows
+
+By default, Tidal and Qobuz verification opens in your browser. To use a separate
+window in Laya, turn on **Settings → Playback → Sources → Verify lossless sources
+in WebView2** before enabling the source. Laya uses the system browser if the
+embedded window cannot start. Closing the window cancels that attempt.
+
+Windows builds include Eclipse SWT to host the WebView2 runtime. Other platforms
+compile the adapter but leave SWT out of the application package.
+
 ## Building the packages yourself
 
 jpackage builds a package by driving the target platform's own tooling, so each

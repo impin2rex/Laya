@@ -142,6 +142,8 @@
     <string name="d_src_detail_addon">Un server Addon che ospiti tu o di cui hai ricevuto il link. Ricerca e streaming via HTTP semplice — nessun codice viene scaricato o eseguito.</string>
     <string name="d_src_detail_custom_module">Il tuo indice di moduli compatibile. Viene provato prima di quello integrato.</string>
     <string name="d_src_detail_module">Moduli JavaScript per FLAC, lossless, Hi-Res e altro.</string>
+    <string name="lossless_webview2_title">Verifica le sorgenti senza perdita in WebView2</string>
+    <string name="lossless_webview2_detail">Solo Windows. Se WebView2 non è disponibile, si apre il browser predefinito.</string>
     <string name="d_src_detail_tidal">FLAC lossless da Tidal</string>
     <string name="d_src_detail_qobuz">FLAC lossless e Hi-Res da Qobuz</string>
     <string name="d_src_detail_jiosaavn">Alta qualità · 320 kbps</string>

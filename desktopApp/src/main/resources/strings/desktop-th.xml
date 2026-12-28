@@ -142,6 +142,8 @@
     <string name="d_src_detail_addon">เซิร์ฟเวอร์ Addon ที่คุณโฮสต์เองหรือได้รับลิงก์มา ค้นหาและสตรีมผ่าน HTTP ธรรมดา — ไม่มีการดาวน์โหลดหรือรันโค้ด</string>
     <string name="d_src_detail_custom_module">ดัชนีโมดูลที่เข้ากันได้ของคุณเอง จะถูกลองก่อนตัวที่มาพร้อมแอป</string>
     <string name="d_src_detail_module">โมดูล JavaScript สำหรับ FLAC, lossless, Hi-Res และอื่น ๆ</string>
+    <string name="lossless_webview2_title">ยืนยันแหล่งเสียงแบบไม่สูญเสียคุณภาพใน WebView2</string>
+    <string name="lossless_webview2_detail">เฉพาะ Windows หากใช้งาน WebView2 ไม่ได้ ระบบจะเปิดเบราว์เซอร์เริ่มต้น</string>
     <string name="d_src_detail_tidal">FLAC แบบ lossless จาก Tidal</string>
     <string name="d_src_detail_qobuz">FLAC แบบ lossless และ Hi-Res จาก Qobuz</string>
     <string name="d_src_detail_jiosaavn">คุณภาพสูง · 320kbps</string>

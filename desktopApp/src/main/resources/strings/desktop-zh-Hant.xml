@@ -142,6 +142,8 @@
     <string name="d_src_detail_addon">你自己代管或收到連結的 Addon 伺服器。透過一般 HTTP 搜尋和串流，不會下載或執行任何程式碼。</string>
     <string name="d_src_detail_custom_module">你自己的相容模組索引，優先於內建索引嘗試。</string>
     <string name="d_src_detail_module">適用於 FLAC、無損、Hi-Res 等的 JavaScript 模組。</string>
+    <string name="lossless_webview2_title">在 WebView2 中驗證無損音源</string>
+    <string name="lossless_webview2_detail">僅限 Windows。若 WebView2 無法使用，將開啟預設瀏覽器。</string>
     <string name="d_src_detail_tidal">來自 Tidal 的無損 FLAC</string>
     <string name="d_src_detail_qobuz">來自 Qobuz 的無損和 Hi-Res FLAC</string>
     <string name="d_src_detail_jiosaavn">高品質 · 320kbps</string>

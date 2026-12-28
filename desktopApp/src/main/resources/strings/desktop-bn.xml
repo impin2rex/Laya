@@ -142,6 +142,8 @@
     <string name="d_src_detail_addon">আপনার নিজের হোস্ট করা বা লিঙ্ক পাওয়া একটি Addon সার্ভার। সাধারণ HTTP-তে সার্চ ও স্ট্রিম হয় — কোনো কোড ডাউনলোড বা চালানো হয় না।</string>
     <string name="d_src_detail_custom_module">আপনার নিজের সামঞ্জস্যপূর্ণ মডিউল সূচি। বিল্ট-ইনটির আগে চেষ্টা করা হয়।</string>
     <string name="d_src_detail_module">FLAC, লসলেস, Hi-Res ইত্যাদির জন্য JavaScript মডিউল।</string>
+    <string name="lossless_webview2_title">WebView2-তে লসলেস উৎস যাচাই করুন</string>
+    <string name="lossless_webview2_detail">শুধু Windows-এর জন্য। WebView2 না থাকলে ডিফল্ট ব্রাউজার খুলবে।</string>
     <string name="d_src_detail_tidal">Tidal থেকে লসলেস FLAC</string>
     <string name="d_src_detail_qobuz">Qobuz থেকে লসলেস ও Hi-Res FLAC</string>
     <string name="d_src_detail_jiosaavn">উচ্চ মান · 320kbps</string>

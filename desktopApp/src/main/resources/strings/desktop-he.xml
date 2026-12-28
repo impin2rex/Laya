@@ -142,6 +142,8 @@
     <string name="d_src_detail_addon">שרת Addon שאתם מארחים או שקיבלתם אליו קישור. החיפוש וההזרמה מתבצעים ב-HTTP פשוט — לא מורד ולא מורץ קוד.</string>
     <string name="d_src_detail_custom_module">אינדקס מודולים תואם משלכם. נבדק לפני המובנה.</string>
     <string name="d_src_detail_module">מודולי JavaScript עבור FLAC, ללא אובדן, Hi-Res ועוד.</string>
+    <string name="lossless_webview2_title">אימות מקורות שמע ללא אובדן איכות ב־WebView2</string>
+    <string name="lossless_webview2_detail">ב־Windows בלבד. אם WebView2 לא זמין, ייפתח דפדפן ברירת המחדל.</string>
     <string name="d_src_detail_tidal">FLAC ללא אובדן מ-Tidal</string>
     <string name="d_src_detail_qobuz">FLAC ללא אובדן ו-Hi-Res מ-Qobuz</string>
     <string name="d_src_detail_jiosaavn">איכות גבוהה · 320kbps</string>

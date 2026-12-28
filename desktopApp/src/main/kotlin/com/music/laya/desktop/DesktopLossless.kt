@@ -116,11 +116,11 @@ internal object DesktopLossless {
     }
 
     /**
-     * Runs the captcha in the listener's own browser — Cloudflare's check never passes in JavaFX's
-     * WebKit, nor in a browser Laya drives over DevTools. The zarz page only redirects to app
-     * schemes, but a page it was opened from gets the grant by `postMessage` (`zarz_grant`). So
-     * Laya serves a one-shot page on loopback that opens the captcha as a popup, receives that
-     * message and hands the grant back here. Throws on timeout.
+     * Opens verification in the listener's browser or the optional Windows WebView2 window.
+     * The zarz page only redirects to app schemes. Its opener receives the grant via
+     * `postMessage` (`zarz_grant`). Laya serves a one-shot page on loopback that opens
+     * the captcha as a popup, receives that message and hands the grant back here.
+     * Throws on timeout.
      */
     suspend fun verify(kind: DesktopSourceKind) {
         val provider = provider(kind)
@@ -151,9 +151,13 @@ internal object DesktopLossless {
             // A callback the gateway won't accept leaves the page on its postMessage path.
             challenge = provider.session.verificationUrl("$origin/session-grant")
             if (challenge.isEmpty()) return
-            DesktopExternalLinks.open("$origin/?t=$token").getOrThrow()
-            DesktopTrackLog.log("${provider.label}: verification opened in the browser; waiting for it to finish")
-            val received = withTimeout(VERIFY_TIMEOUT_MS) { grant.await() }
+            val url = "$origin/?t=$token"
+            val edge: (() -> VerificationWindow)? = if (DesktopWebView2.enabled) {
+                { openEdgeWindow("Laya · ${provider.label}", url) }
+            } else null
+            val received = withTimeout(VERIFY_TIMEOUT_MS) {
+                awaitVerification(grant, edge) { DesktopExternalLinks.open(url).getOrThrow() }
+            }
             provider.session.completeGrant(received)
             DesktopTrackLog.log("${provider.label}: verified")
         } finally {

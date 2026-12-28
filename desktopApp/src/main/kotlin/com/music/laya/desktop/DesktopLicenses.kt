@@ -69,6 +69,12 @@ internal object DesktopLicenses {
                     "https://github.com/chrisbanes/haze",
                     "The backdrop blur behind the floating bars, as on Android.",
                 ),
+                DesktopLicense(
+                    "Eclipse SWT",
+                    "EPL-2.0",
+                    "https://eclipse.dev/eclipse/swt/",
+                    "Hosts the Windows verification window, with Microsoft's WebView2 loader (BSD-3-Clause).",
+                ),
                 DesktopLicense("SLF4J", "MIT", "https://www.slf4j.org"),
             ),
         ),

@@ -144,6 +144,8 @@
     <string name="d_src_detail_addon">An addon server you host or were given a link to. Searched and streamed over plain HTTP — no code is downloaded or run.</string>
     <string name="d_src_detail_custom_module">Your own compatible module index. Tried before the built-in one.</string>
     <string name="d_src_detail_module">JavaScript modules for FLAC, lossless, Hi-Res and more.</string>
+    <string name="lossless_webview2_title">Verify lossless sources in WebView2</string>
+    <string name="lossless_webview2_detail">Windows only. Use the default browser if WebView2 is unavailable.</string>
     <string name="d_src_detail_tidal">Lossless FLAC from Tidal</string>
     <string name="d_src_detail_qobuz">Lossless and Hi-Res FLAC from Qobuz</string>
     <string name="d_src_detail_jiosaavn">High Quality · 320kbps</string>
