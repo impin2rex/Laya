@@ -3,6 +3,7 @@ package com.music.laya.desktop
 import java.io.DataOutputStream
 import java.io.IOException
 import java.io.InputStream
+import java.io.OutputStream
 import java.net.InetSocketAddress
 import java.nio.file.Files
 import java.nio.file.LinkOption
@@ -186,6 +187,23 @@ internal fun installWireGuard(directory: Path, binary: ByteArray): Path {
     }
 }
 
+internal fun sendProfile(bytes: ByteArray, output: OutputStream, reply: InputStream): TunnelState {
+    // Leave stdin open. EOF ends the tunnel after a JVM crash.
+    try {
+        DataOutputStream(output).apply {
+            writeInt(bytes.size)
+            write(bytes)
+            flush()
+        }
+    } catch (_: IOException) {
+        // A profile rejection can reach stdout just before the helper closes its input pipe.
+        return if (tunnelReply(reply) == TunnelState.InvalidProfile) TunnelState.InvalidProfile else TunnelState.Failed
+    } finally {
+        bytes.fill(0)
+    }
+    return tunnelReply(reply)
+}
+
 internal suspend fun runWireGuard(profile: Path, directory: Path, publish: (TunnelState) -> Unit) {
     val binary = checkNotNull(DesktopWireGuard::class.java.getResourceAsStream(helperResource)).use { it.readBytes() }
     val executable = installWireGuard(directory, binary)
@@ -203,17 +221,7 @@ internal suspend fun runWireGuard(profile: Path, directory: Path, publish: (Tunn
     try {
         val ready = coroutineScope {
             val reply = async(Dispatchers.IO) {
-                // The remaining pipe is a lifetime lease. EOF also ends the tunnel after a JVM crash.
-                try {
-                    DataOutputStream(child.outputStream).apply {
-                        writeInt(bytes.size)
-                        write(bytes)
-                        flush()
-                    }
-                } finally {
-                    bytes.fill(0)
-                }
-                tunnelReply(child.inputStream)
+                sendProfile(bytes, child.outputStream, child.inputStream)
             }
             try {
                 withTimeoutOrNull(20_000) { reply.await() } ?: TunnelState.Failed

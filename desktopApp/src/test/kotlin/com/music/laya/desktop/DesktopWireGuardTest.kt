@@ -1,5 +1,7 @@
 package com.music.laya.desktop
 
+import java.io.IOException
+import java.io.OutputStream
 import java.net.InetSocketAddress
 import java.net.Proxy
 import java.net.ProxySelector
@@ -229,7 +231,7 @@ class DesktopWireGuardTest {
     fun aFailedPreferenceWriteCannotStartTheHelperOrUnblockTraffic() {
         val tunnel = DesktopWireGuard(
             run = { _, _ -> error("Should not start") },
-            saveRequired = { throw java.io.IOException() },
+            saveRequired = { throw IOException() },
         )
         try {
             tunnel.connect(Path.of("profile"))
@@ -251,6 +253,18 @@ class DesktopWireGuardTest {
         } finally {
             tunnel.shutdown()
         }
+    }
+
+    @Test
+    fun aBrokenPipePreservesProfileErrorsButCannotReportSuccess() {
+        val closed = object : OutputStream() {
+            override fun write(b: Int) = throw IOException()
+        }
+        val bytes = byteArrayOf(1, 2, 3)
+        assertEquals(TunnelState.InvalidProfile, sendProfile(bytes, closed, "ERROR PROFILE\n".byteInputStream()))
+        assertTrue(bytes.all { it == 0.toByte() })
+        assertEquals(TunnelState.Failed, sendProfile(bytes, closed, "READY 4321\n".byteInputStream()))
+        assertEquals(TunnelState.Failed, sendProfile(bytes, closed, "".byteInputStream()))
     }
 
     @Test
