@@ -15,6 +15,7 @@
     <string name="network_wireguard_help">YouTube और मीडिया के नए कनेक्शन के लिए प्रॉक्सी से पहले WireGuard का उपयोग होता है। प्रोफ़ाइल केवल इस सत्र के दौरान मेमोरी में रहती है।</string>
     <string name="network_wireguard_invalid">प्रोफ़ाइल अमान्य है। .conf फ़ाइल और DNS जाँचें। सामान्य ऐक्सेस के लिए डिसकनेक्ट करें।</string>
     <string name="network_wireguard_failed">टनल उपलब्ध नहीं है। फिर से कनेक्ट या डिसकनेक्ट करने तक YouTube ब्लॉक रहेगा।</string>
+    <string name="network_wireguard_required">रीस्टार्ट के बाद YouTube ब्लॉक है। WireGuard से फिर से कनेक्ट करें या सामान्य कनेक्शन का इस्तेमाल करने के लिए “डिसकनेक्ट करें” चुनें।</string>
     <string name="d_addon_url">ऐडऑन URL</string>
     <string name="d_an_addon_server">एक ऐडऑन सर्वर — Laya इससे सामान्य HTTP पर पूछता है और इसका कोई कोड नहीं चलाता। संगत मॉड्यूल इंडेक्स भी चलता है और उसी रूप में सहेजा जाता है।</string>
     <string name="d_animated_canvas">एनिमेटेड कैनवास</string>

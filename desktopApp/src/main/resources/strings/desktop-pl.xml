@@ -15,6 +15,7 @@
     <string name="network_wireguard_help">WireGuard ma pierwszeństwo przed serwerem proxy przy nowych połączeniach z YouTube i multimediami. Profil pozostaje w pamięci tylko na czas sesji.</string>
     <string name="network_wireguard_invalid">Nieprawidłowy profil. Sprawdź plik .conf i DNS. Rozłącz, aby przywrócić zwykły dostęp.</string>
     <string name="network_wireguard_failed">Tunel niedostępny. YouTube jest zablokowany do czasu ponownego połączenia lub rozłączenia.</string>
+    <string name="network_wireguard_required">Po ponownym uruchomieniu dostęp do YouTube jest zablokowany. Połącz się ponownie z WireGuard lub wybierz „Odłącz”, aby korzystać ze zwykłego połączenia.</string>
     <string name="d_addon_url">Adres URL dodatku</string>
     <string name="d_an_addon_server">Serwer dodatków — Laya pyta go zwykłym HTTP i nie uruchamia żadnego jego kodu. Zgodny indeks modułów też zadziała i jest zapisywany tak samo.</string>
     <string name="d_animated_canvas">Animowane tło</string>

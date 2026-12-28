@@ -30,6 +30,7 @@ internal val wireGuardBundled = DesktopWireGuard::class.java.getResource(helperR
 
 internal sealed interface TunnelState {
     data object Off : TunnelState
+    data object Required : TunnelState
     data object Starting : TunnelState
     data class Connected(val address: InetSocketAddress) : TunnelState
     data object InvalidProfile : TunnelState
@@ -40,11 +41,13 @@ internal sealed interface TunnelState {
 internal class DesktopWireGuard(
     private val run: suspend (Path, (TunnelState) -> Unit) -> Unit = ::runWireGuard,
     private val routeChanged: () -> Unit = {},
+    requiredAtStartup: Boolean = false,
+    private val saveRequired: (Boolean) -> Unit = {},
 ) {
     private val session = SupervisorJob()
     private val scope = CoroutineScope(Dispatchers.IO + session)
     private val lifecycle = Mutex()
-    private val state = MutableStateFlow<TunnelState>(TunnelState.Off)
+    private val state = MutableStateFlow<TunnelState>(if (requiredAtStartup) TunnelState.Required else TunnelState.Off)
     val status = state.asStateFlow()
     private var generation = 0L
     private var worker: Job? = null
@@ -55,6 +58,8 @@ internal class DesktopWireGuard(
         val request = ++generation
         state.value = TunnelState.Starting
         worker?.cancel()
+        // Commit the requirement before starting the helper, even for a profile that later fails.
+        if (!persistRequirement(true)) return
         worker = scope.launch {
             // Joining only the last request loses the original child when a waiting
             // replacement is itself cancelled. Hold this lock through process cleanup.
@@ -88,16 +93,27 @@ internal class DesktopWireGuard(
         if (generation == request) state.value = update
     }
 
+    private fun persistRequirement(required: Boolean): Boolean = try {
+        saveRequired(required)
+        true
+    } catch (_: Exception) {
+        state.value = TunnelState.Failed
+        false
+    }
+
     @Synchronized
     fun disconnect() {
+        if (!session.isActive) return
         generation++
-        state.value = TunnelState.Off
         worker?.cancel()
+        if (persistRequirement(false)) state.value = TunnelState.Off
     }
 
     fun shutdown() {
         synchronized(this) {
-            disconnect()
+            // Only an explicit Disconnect may restore the previous route.
+            generation++
+            if (state.value != TunnelState.Off) state.value = TunnelState.Required
             session.cancel()
         }
         runBlocking { withTimeoutOrNull(3_000) { session.join() } }

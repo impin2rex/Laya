@@ -15,6 +15,7 @@
     <string name="network_wireguard_help">WireGuard diprioritaskan di atas proksi untuk koneksi baru ke YouTube dan media. Profil hanya disimpan di memori selama sesi ini.</string>
     <string name="network_wireguard_invalid">Profil tidak valid. Periksa berkas .conf dan DNS. Putuskan koneksi untuk memulihkan akses normal.</string>
     <string name="network_wireguard_failed">Terowongan tidak tersedia. YouTube diblokir hingga Anda menyambung kembali atau memutuskan koneksi.</string>
+    <string name="network_wireguard_required">YouTube diblokir setelah aplikasi dimulai ulang. Sambungkan kembali ke WireGuard atau pilih “Putuskan” untuk menggunakan koneksi biasa.</string>
     <string name="d_addon_url">URL addon</string>
     <string name="d_an_addon_server">Sebuah server addon — Laya bertanya lewat HTTP biasa dan tidak menjalankan kodenya. Indeks modul yang kompatibel juga bisa dan disimpan dengan cara yang sama.</string>
     <string name="d_animated_canvas">Kanvas animasi</string>

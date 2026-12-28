@@ -33,6 +33,7 @@
     <string name="network_wireguard_help">การเชื่อมต่อใหม่กับ YouTube และสื่อจะใช้ WireGuard ก่อนพร็อกซี โปรไฟล์จะอยู่ในหน่วยความจำเฉพาะเซสชันนี้</string>
     <string name="network_wireguard_invalid">โปรไฟล์ไม่ถูกต้อง ตรวจสอบไฟล์ .conf และ DNS ตัดการเชื่อมต่อเพื่อกลับมาใช้งานตามปกติ</string>
     <string name="network_wireguard_failed">ใช้อุโมงค์ไม่ได้ ระบบจะบล็อก YouTube จนกว่าจะเชื่อมต่อใหม่หรือตัดการเชื่อมต่อ</string>
+    <string name="network_wireguard_required">ระบบบล็อก YouTube หลังจากเริ่มแอปใหม่ เชื่อมต่อ WireGuard อีกครั้งหรือเลือก “ยกเลิกการเชื่อมต่อ” เพื่อใช้การเชื่อมต่อปกติ</string>
     <string name="d_addon_url">URL ของแอดออน</string>
     <string name="d_an_addon_server">เซิร์ฟเวอร์แอดออน — Laya สอบถามผ่าน HTTP ธรรมดาและไม่รันโค้ดใด ๆ จากเซิร์ฟเวอร์นั้น ดัชนีโมดูลที่เข้ากันได้ก็ใช้ได้เช่นกัน และจะถูกเก็บเป็นแอดออนหนึ่งรายการ</string>
     <string name="d_animated_canvas">แคนวาสแบบเคลื่อนไหว</string>

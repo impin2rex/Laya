@@ -61,11 +61,14 @@ internal fun DesktopNetworkDialog(onDismiss: () -> Unit) {
                 Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
+                if (tunnel == TunnelState.Required || (!wireGuardBundled && active)) {
+                    Text(DesktopStrings["network_wireguard_required"], color = MaterialTheme.colorScheme.error)
+                }
                 if (wireGuardBundled) {
                     Text("WireGuard", style = MaterialTheme.typography.titleMedium)
                     Text(DesktopStrings["network_wireguard_help"])
                     when (tunnel) {
-                        TunnelState.Off -> Unit
+                        TunnelState.Off, TunnelState.Required -> Unit
                         TunnelState.Starting -> Text(DesktopStrings["testing"])
                         is TunnelState.Connected -> Text(DesktopStrings["connected"], color = MaterialTheme.colorScheme.primary)
                         TunnelState.InvalidProfile, TunnelState.Failed -> {
@@ -73,7 +76,7 @@ internal fun DesktopNetworkDialog(onDismiss: () -> Unit) {
                             Text(DesktopStrings[key], color = MaterialTheme.colorScheme.error)
                         }
                     }
-                    if (!active || tunnel == TunnelState.InvalidProfile || tunnel == TunnelState.Failed) {
+                    if (!connected && tunnel != TunnelState.Starting) {
                         TextButton(
                             enabled = !testing,
                             onClick = { chooseWireGuardProfile()?.let(wireGuard::connect) },

@@ -585,6 +585,8 @@ fun LayaDesktopApp() {
         if (ready != null) readyUpdate = ready else availableUpdate = update
     }
     DesktopConnectPairingDialog()
+    var showTunnelPrompt by remember { mutableStateOf(DesktopNetwork.wireGuard.status.value == TunnelState.Required) }
+    if (showTunnelPrompt) DesktopNetworkDialog { showTunnelPrompt = false }
     availableUpdate?.let { update ->
         AlertDialog(
             onDismissRequest = { availableUpdate = null },

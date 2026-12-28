@@ -15,6 +15,7 @@
     <string name="network_wireguard_help">Yeni YouTube ve medya bağlantılarında WireGuard, proxy sunucusundan önceliklidir. Profil yalnızca bu oturum süresince bellekte tutulur.</string>
     <string name="network_wireguard_invalid">Profil geçersiz. .conf dosyasını ve DNS ayarlarını kontrol edin. Normal erişim için bağlantıyı kesin.</string>
     <string name="network_wireguard_failed">Tünel kullanılamıyor. Yeniden bağlanana veya bağlantıyı kesene kadar YouTube engellenir.</string>
+    <string name="network_wireguard_required">Yeniden başlatmanın ardından YouTube engellendi. WireGuard’a yeniden bağlanın veya normal bağlantıyı kullanmak için “Bağlantıyı kes” seçeneğini seçin.</string>
     <string name="d_addon_url">Eklenti URL\'si</string>
     <string name="d_an_addon_server">Bir eklenti sunucusu — Laya ona düz HTTP üzerinden sorar ve hiçbir kodunu çalıştırmaz. Uyumlu bir modül dizini de çalışır ve aynı şekilde saklanır.</string>
     <string name="d_animated_canvas">Hareketli kanvas</string>

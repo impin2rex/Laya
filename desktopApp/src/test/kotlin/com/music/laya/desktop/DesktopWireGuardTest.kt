@@ -42,7 +42,7 @@ class DesktopWireGuardTest {
         assertFalse(selector.permits(video, original))
         assertFalse(selector.permits(video, Proxy.NO_PROXY))
         assertEquals(Proxy.NO_PROXY, selector.select(other).single())
-        listOf(TunnelState.Starting, TunnelState.Failed, TunnelState.InvalidProfile).forEach {
+        listOf(TunnelState.Required, TunnelState.Starting, TunnelState.Failed, TunnelState.InvalidProfile).forEach {
             state = it
             val blocked = selector.select(video).single()
             assertEquals(0, (blocked.address() as InetSocketAddress).port)
@@ -189,7 +189,56 @@ class DesktopWireGuardTest {
             tunnel.shutdown()
         }
         tunnel.connect(Path.of("after-shutdown"))
-        assertEquals(TunnelState.Off, tunnel.status.value)
+        assertEquals(TunnelState.Required, tunnel.status.value)
+    }
+
+    @Test
+    fun restartBlocksBeforeAnyRequestUntilExplicitDisconnect() = runBlocking {
+        var required = false
+        fun launchSession() = DesktopWireGuard(
+            run = { _, publish -> publish(peer); awaitCancellation() },
+            requiredAtStartup = required,
+            saveRequired = { required = it },
+        )
+        val first = launchSession()
+        try {
+            first.connect(Path.of("profile"))
+            withTimeout(5_000) { first.status.first { it == peer } }
+        } finally {
+            first.shutdown()
+        }
+        assertTrue(required)
+        val next = launchSession()
+        try {
+            val proxy = YouTubeProxy(null, null) { next.status.value }
+            assertEquals(TunnelState.Required, next.status.value)
+            assertFalse(proxy.permits(video, Proxy.NO_PROXY))
+            assertTrue(proxy.permits(other, Proxy.NO_PROXY))
+            next.disconnect()
+            assertTrue(proxy.permits(video, Proxy.NO_PROXY))
+        } finally {
+            next.shutdown()
+        }
+        assertFalse(required)
+        val last = launchSession()
+        assertEquals(TunnelState.Off, last.status.value)
+        last.shutdown()
+    }
+
+    @Test
+    fun aFailedPreferenceWriteCannotStartTheHelperOrUnblockTraffic() {
+        val tunnel = DesktopWireGuard(
+            run = { _, _ -> error("Should not start") },
+            saveRequired = { throw java.io.IOException() },
+        )
+        try {
+            tunnel.connect(Path.of("profile"))
+            assertEquals(TunnelState.Failed, tunnel.status.value)
+            tunnel.disconnect()
+            assertEquals(TunnelState.Failed, tunnel.status.value)
+        } finally {
+            tunnel.shutdown()
+        }
     }
 
     @Test

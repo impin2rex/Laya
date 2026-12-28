@@ -15,6 +15,7 @@
     <string name="network_wireguard_help">Для новых подключений к YouTube и медиаресурсам WireGuard имеет приоритет над прокси. Профиль хранится в памяти только во время сеанса.</string>
     <string name="network_wireguard_invalid">Неверный профиль. Проверьте файл .conf и DNS. Отключитесь для обычного доступа.</string>
     <string name="network_wireguard_failed">Туннель недоступен. Доступ к YouTube заблокирован до повторного подключения или отключения.</string>
+    <string name="network_wireguard_required">После перезапуска доступ к YouTube заблокирован. Подключитесь к WireGuard снова или выберите «Отключить», чтобы использовать обычное соединение.</string>
     <string name="d_addon_url">URL дополнения</string>
     <string name="d_an_addon_server">Сервер дополнений — Laya обращается к нему по обычному HTTP и не выполняет его код. Совместимый индекс модулей тоже подойдёт и сохраняется так же.</string>
     <string name="d_animated_canvas">Анимированный фон</string>

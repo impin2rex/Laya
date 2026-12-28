@@ -17,6 +17,7 @@
     <string name="network_wireguard_help">새 YouTube 및 미디어 연결에는 프록시보다 WireGuard를 우선합니다. 프로필은 이번 실행 중에만 메모리에 보관합니다.</string>
     <string name="network_wireguard_invalid">프로필을 읽을 수 없습니다. .conf 파일과 DNS를 확인하세요. 연결을 해제하면 기존 경로로 돌아갑니다.</string>
     <string name="network_wireguard_failed">터널에 연결할 수 없습니다. 다시 연결하거나 연결을 해제할 때까지 YouTube 요청을 차단합니다.</string>
+    <string name="network_wireguard_required">재시작 후 YouTube 요청을 차단하고 있습니다. WireGuard에 다시 연결하거나 ‘연결 해제’를 선택해 기존 경로를 사용하세요.</string>
     <string name="d_addon_url">애드온 URL</string>
     <string name="d_an_addon_server">애드온 서버입니다. Laya는 일반 HTTP로 요청만 보내고 서버의 코드는 실행하지 않습니다. 호환되는 모듈 인덱스도 사용할 수 있으며 모듈 인덱스로 저장됩니다.</string>
     <string name="d_animated_canvas">애니메이션 캔버스</string>

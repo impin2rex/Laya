@@ -90,13 +90,21 @@ internal class YouTubeProxy(
 }
 
 internal object DesktopNetwork {
+    private const val REQUIRE_TUNNEL = "youtube_require_wireguard"
     private const val PROXY = "youtube_https_proxy"
     private val store = DesktopPersistence()
     val atStartup = store.string(PROXY)
     val configured get() = store.string(PROXY)
     private val system = ProxySelector.getDefault()
 
-    val wireGuard = DesktopWireGuard(routeChanged = { Http.client.connectionPool.evictAll() })
+    val wireGuard = DesktopWireGuard(
+        routeChanged = { Http.client.connectionPool.evictAll() },
+        requiredAtStartup = store.boolean(REQUIRE_TUNNEL, false),
+        saveRequired = { required ->
+            store.saveBoolean(REQUIRE_TUNNEL, required)
+            store.preferences.flush()
+        },
+    )
 
     private val selector = YouTubeProxy(YouTubeProxy.parse(atStartup), system) { wireGuard.status.value }
 

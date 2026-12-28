@@ -64,7 +64,13 @@ Keep personal profiles outside the source tree.
 3. Wait for **Connected**. Laya verifies a TCP connection to `music.youtube.com` through
    the tunnel. The optional connection test checks the current route without account data.
 4. Use **Disconnect** to return to the startup proxy or system settings. Closing the dialog
-   keeps the session running. Quitting Laya stops it. Select the file again after a restart.
+   keeps the session running. Quitting Laya stops the helper.
+
+Laya remembers only that the tunnel is required. After a restart, it blocks YouTube
+before creating the first HTTP client and opens the connection dialog. Select the
+profile again or choose **Disconnect** to restore the saved proxy or system route.
+Closing the prompt leaves YouTube blocked. **Disconnect** is also available in builds
+without the helper if a previous session required a tunnel.
 
 The tunnel takes priority over the saved HTTP proxy for new HTTPS connections to
 YouTube and its media hosts. An already open stream may continue on its original route.

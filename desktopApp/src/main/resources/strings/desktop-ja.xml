@@ -15,6 +15,7 @@
     <string name="network_wireguard_help">YouTube とメディアへの新しい接続ではプロキシより WireGuard が優先されます。プロファイルはこのセッション中のみメモリに保持されます。</string>
     <string name="network_wireguard_invalid">プロファイルが無効です。.conf ファイルと DNS を確認してください。切断すると通常の接続に戻ります。</string>
     <string name="network_wireguard_failed">トンネルを利用できません。再接続または切断するまで YouTube への通信はブロックされます。</string>
+    <string name="network_wireguard_required">再起動後は YouTube への通信がブロックされます。WireGuard に再接続するか、「接続を解除」を選んで通常の接続に戻してください。</string>
     <string name="d_addon_url">アドオンの URL</string>
     <string name="d_an_addon_server">アドオンサーバー。Laya は通常の HTTP で問い合わせるだけで、そのコードは実行しません。 互換のあるモジュールインデックスも使え、同じものとして保存されます。</string>
     <string name="d_animated_canvas">アニメーションキャンバス</string>

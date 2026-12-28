@@ -15,6 +15,7 @@
     <string name="network_wireguard_help">新建 YouTube 和媒体连接时，WireGuard 优先于代理。配置仅在本次会话期间保留在内存中。</string>
     <string name="network_wireguard_invalid">配置无效。请检查 .conf 文件和 DNS。断开连接可恢复正常访问。</string>
     <string name="network_wireguard_failed">隧道不可用。重新连接或断开之前，将阻止访问 YouTube。</string>
+    <string name="network_wireguard_required">重启后，YouTube 访问已被阻止。请重新连接 WireGuard，或选择“断开连接”以使用常规网络连接。</string>
     <string name="d_addon_url">插件 URL</string>
     <string name="d_an_addon_server">一个插件服务器——Laya 通过普通 HTTP 向它请求，不运行它的任何代码。 兼容的模块索引同样可用，并会以相同方式保存。</string>
     <string name="d_animated_canvas">动态画布</string>

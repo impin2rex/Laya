@@ -17,6 +17,7 @@
     <string name="network_wireguard_help">WireGuard takes priority over the proxy for new YouTube and media connections. Laya keeps the profile in memory for this session only.</string>
     <string name="network_wireguard_invalid">Invalid profile. Check the .conf file and DNS. Disconnect to resume normal access.</string>
     <string name="network_wireguard_failed">Tunnel unavailable. YouTube is blocked until you reconnect or disconnect.</string>
+    <string name="network_wireguard_required">YouTube is blocked after restart. Reconnect to WireGuard or choose Disconnect to use the normal route.</string>
     <string name="d_addon_url">Addon URL</string>
     <string name="d_an_addon_server">An addon server — Laya asks it over plain HTTP and runs no code from it. A compatible module index also works and is stored as one.</string>
     <string name="d_animated_canvas">Animated canvas</string>
