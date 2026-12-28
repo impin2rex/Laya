@@ -25,6 +25,19 @@ nix-shell -p jdk21 libglvnd glib gtk3 pango atk cairo cmake gdk-pixbuf libXtst l
 On Windows, use a Java 21 shell or install and select a Java 21 JDK before
 running `gradlew.bat :desktopApp:run`.
 
+## YouTube proxy
+
+Open **Settings → Advanced → Network → Proxy and connection tests**. Enter an
+HTTP CONNECT proxy as `host:port` or `[IPv6]:port` without credentials, or leave it
+blank to use the system settings. Test the draft route with **Test**, then save
+and restart Laya. The test sends account-free HEAD requests to the YouTube and
+YouTube Music home pages and reports only the result and elapsed time.
+
+The proxy applies to HTTPS requests for `youtube.com`, `youtubei.googleapis.com`,
+`googlevideo.com`, `ytimg.com` and their subdomains. When routing through the
+proxy, Laya withholds remote artwork URLs for these hosts from system media
+controls because the OS would fetch them independently.
+
 ## Installing a release
 
 Every download on the [releases page](https://github.com/impin2rex/Laya/releases) carries its own Java

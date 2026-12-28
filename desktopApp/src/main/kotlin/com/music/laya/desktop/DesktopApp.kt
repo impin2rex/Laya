@@ -8212,6 +8212,16 @@ private fun DesktopSettingsScreen(
                 }
             }
             if (section == DesktopSettingsSection.ADVANCED) item {
+                var networkDialog by remember { mutableStateOf(false) }
+                SettingsGroup(DesktopStrings["network_options"]) {
+                    SettingsNavigationRow(
+                        DesktopStrings["network_connection"],
+                        DesktopStrings[if (DesktopNetwork.configured != DesktopNetwork.atStartup) "network_restart" else "network_diagnostics"],
+                    ) { networkDialog = true }
+                }
+                if (networkDialog) DesktopNetworkDialog { networkDialog = false }
+            }
+            if (section == DesktopSettingsSection.ADVANCED) item {
                 SettingsGroup(DesktopStrings["advanced_options", "Advanced options"]) {
                     SettingsToggle(
                         DesktopStrings["show_best_part", "Best Part button"],

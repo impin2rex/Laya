@@ -5,6 +5,13 @@
     <string name="d_a_slim_bar_above_the_toolbar">A slim bar above the toolbar with the window\'s own buttons. Off, the window has no title bar at all.</string>
     <string name="d_about_artist">About artist</string>
     <string name="d_account">Account</string>
+    <string name="network_options">Network</string>
+    <string name="network_connection">Proxy and connection tests</string>
+    <string name="network_restart">Restart Laya to apply proxy changes.</string>
+    <string name="network_proxy_help">HTTP proxy for YouTube HTTPS requests. Enter host:port without a username or password. Leave blank to use system settings.</string>
+    <string name="network_proxy_error">Enter a valid host and port from 1 to 65535.</string>
+    <string name="network_save_failed">Could not save the proxy settings.</string>
+    <string name="network_diagnostics">Test this route to YouTube without sending account data.</string>
     <string name="d_addon_url">Addon URL</string>
     <string name="d_an_addon_server">An addon server — Laya asks it over plain HTTP and runs no code from it. A compatible module index also works and is stored as one.</string>
     <string name="d_animated_canvas">Animated canvas</string>

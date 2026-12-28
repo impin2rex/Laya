@@ -3,6 +3,13 @@
     <string name="d_a_slim_bar_above_the_toolbar">פס דק מעל סרגל הכלים, עם הלחצנים של החלון עצמו. כשהאפשרות כבויה, לחלון אין שורת כותרת כלל.</string>
     <string name="d_about_artist">על האמן</string>
     <string name="d_account">חשבון</string>
+    <string name="network_options">רשת</string>
+    <string name="network_connection">פרוקסי ובדיקות חיבור</string>
+    <string name="network_restart">כדי להחיל את השינויים בפרוקסי יש להפעיל מחדש את Laya.</string>
+    <string name="network_proxy_help">פרוקסי HTTP לבקשות HTTPS אל YouTube. יש להזין host:port ללא שם משתמש או סיסמה. שדה ריק יחיל את הגדרות המערכת.</string>
+    <string name="network_proxy_error">יש להזין שרת תקין ויציאה בין 1 ל־65535.</string>
+    <string name="network_save_failed">לא ניתן לשמור את הגדרות הפרוקסי.</string>
+    <string name="network_diagnostics">בדיקת החיבור ל־YouTube דרך נתיב זה ללא שליחת פרטי החשבון.</string>
     <string name="d_addon_url">כתובת התוסף</string>
     <string name="d_an_addon_server">שרת תוספים — Laya פונה אליו ב-HTTP רגיל ואינו מריץ ממנו שום קוד. גם אינדקס מודולים תואם עובד ונשמר באותה צורה.</string>
     <string name="d_animated_canvas">קנבס מונפש</string>

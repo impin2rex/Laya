@@ -311,7 +311,8 @@ internal class DesktopMprisController(
     } ?: emptyMap()
 
     /** The square cover's file once made, the remote picture otherwise — see [DesktopSystemArt]. */
-    private fun artFor(song: Song?): String? = DesktopSystemArt.forUrl(song?.thumbnailUrl)?.let { it.file ?: it.remote }
+    private fun artFor(song: Song?): String? =
+        DesktopSystemArt.forUrl(song?.thumbnailUrl)?.let { it.file ?: DesktopNetwork.forSystem(it.remote) }
 
     /** A square cover just landed: the metadata goes out again with it. */
     fun refreshArt() = publish(force = false)

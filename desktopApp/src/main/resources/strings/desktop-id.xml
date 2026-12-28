@@ -3,6 +3,13 @@
     <string name="d_a_slim_bar_above_the_toolbar">Bilah tipis di atas bilah alat, berisi tombol jendela itu sendiri. Jika mati, jendela sama sekali tidak punya bilah judul.</string>
     <string name="d_about_artist">Tentang artis</string>
     <string name="d_account">Akun</string>
+    <string name="network_options">Jaringan</string>
+    <string name="network_connection">Proksi dan uji koneksi</string>
+    <string name="network_restart">Mulai ulang Laya untuk menerapkan perubahan proksi.</string>
+    <string name="network_proxy_help">Proksi HTTP untuk permintaan HTTPS ke YouTube. Masukkan host:port tanpa nama pengguna atau kata sandi. Kosongkan untuk memakai setelan sistem.</string>
+    <string name="network_proxy_error">Masukkan host yang valid dan port dari 1 hingga 65535.</string>
+    <string name="network_save_failed">Setelan proksi tidak dapat disimpan.</string>
+    <string name="network_diagnostics">Uji koneksi ke YouTube melalui rute ini tanpa mengirim data akun.</string>
     <string name="d_addon_url">URL addon</string>
     <string name="d_an_addon_server">Sebuah server addon — Laya bertanya lewat HTTP biasa dan tidak menjalankan kodenya. Indeks modul yang kompatibel juga bisa dan disimpan dengan cara yang sama.</string>
     <string name="d_animated_canvas">Kanvas animasi</string>

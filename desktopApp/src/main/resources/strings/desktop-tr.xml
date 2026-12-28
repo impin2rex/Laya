@@ -3,6 +3,13 @@
     <string name="d_a_slim_bar_above_the_toolbar">Araç çubuğunun üstünde, pencerenin kendi düğmelerini taşıyan ince bir şerit. Kapalıyken pencerede hiç başlık çubuğu olmaz.</string>
     <string name="d_about_artist">Sanatçı hakkında</string>
     <string name="d_account">Hesap</string>
+    <string name="network_options">Ağ</string>
+    <string name="network_connection">Proxy ve bağlantı testleri</string>
+    <string name="network_restart">Proxy değişikliklerini uygulamak için Laya’yı yeniden başlatın.</string>
+    <string name="network_proxy_help">YouTube HTTPS istekleri için HTTP proxy. Kullanıcı adı ve parola olmadan sunucu:port girin. Sistem ayarları için boş bırakın.</string>
+    <string name="network_proxy_error">Geçerli bir sunucu ve 1 ile 65535 arasında bir port girin.</string>
+    <string name="network_save_failed">Proxy ayarları kaydedilemedi.</string>
+    <string name="network_diagnostics">Hesap verilerini göndermeden bu yolla YouTube bağlantısını test edin.</string>
     <string name="d_addon_url">Eklenti URL\'si</string>
     <string name="d_an_addon_server">Bir eklenti sunucusu — Laya ona düz HTTP üzerinden sorar ve hiçbir kodunu çalıştırmaz. Uyumlu bir modül dizini de çalışır ve aynı şekilde saklanır.</string>
     <string name="d_animated_canvas">Hareketli kanvas</string>

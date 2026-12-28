@@ -9,9 +9,18 @@ import okio.BufferedSource
 import okio.ForwardingSource
 import okio.Source
 import okio.buffer
+import java.io.IOException
+import java.net.Proxy
+import java.net.ProxySelector
+import java.net.URI
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicLong
+
+/** Optional policy for a selector whose route can change during the lifetime of a pooled connection. */
+interface NetworkRoutePolicy {
+    fun permits(uri: URI, proxy: Proxy): Boolean
+}
 
 /**
  * One OkHttp client for the whole app.
@@ -133,6 +142,21 @@ object Http {
         .dispatcher(Dispatcher().apply { maxRequestsPerHost = 16 })
         .connectionPool(ConnectionPool(16, 5, TimeUnit.MINUTES))
         .addInterceptor(webDavInterceptor)
+        .apply {
+            val policy = ProxySelector.getDefault() as? NetworkRoutePolicy
+            if (policy != null) addNetworkInterceptor { chain ->
+                val request = chain.request()
+                val connection = chain.connection()
+                val proxy = connection?.route()?.proxy ?: Proxy.NO_PROXY
+                if (!policy.permits(request.url.toUri(), proxy)) {
+                    // One that was busy when the pool was emptied is still in it. Left open, it would be
+                    // picked, and refused, for every later request to this host.
+                    connection?.socket()?.close()
+                    throw IOException("Network route changed")
+                }
+                chain.proceed(request)
+            }
+        }
         .apply { if (USAGE_LOGGING_ENABLED) addNetworkInterceptor(usageInterceptor) }
         .build()
 }

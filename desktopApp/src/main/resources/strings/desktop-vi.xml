@@ -20,6 +20,13 @@
     <string name="automix_mini_art_transition_subtitle">Hiển thị hiệu ứng chuyển ảnh bìa trong trình phát nhỏ khi dùng Automix.</string>
     <string name="d_a_slim_bar_above_the_toolbar">Một thanh mỏng phía trên thanh công cụ với các nút riêng của cửa sổ. Khi tắt, cửa sổ sẽ không có thanh tiêu đề.</string>
     <string name="d_about_artist">Giới thiệu nghệ sĩ</string>
+    <string name="network_options">Mạng</string>
+    <string name="network_connection">Proxy và kiểm tra kết nối</string>
+    <string name="network_restart">Khởi động lại Laya để áp dụng thay đổi proxy.</string>
+    <string name="network_proxy_help">Proxy HTTP cho yêu cầu HTTPS đến YouTube. Nhập máy chủ:cổng, không kèm tên người dùng hoặc mật khẩu. Để trống để dùng cài đặt hệ thống.</string>
+    <string name="network_proxy_error">Nhập máy chủ hợp lệ và cổng từ 1 đến 65535.</string>
+    <string name="network_save_failed">Không thể lưu cài đặt proxy.</string>
+    <string name="network_diagnostics">Kiểm tra đường kết nối này đến YouTube mà không gửi dữ liệu tài khoản.</string>
     <string name="d_addon_url">URL tiện ích mở rộng</string>
     <string name="d_an_addon_server">Một máy chủ tiện ích mở rộng — Laya truy vấn qua HTTP thuần và không chạy mã nào từ đó. Một chỉ mục mô-đun tương thích cũng dùng được và được lưu như một tiện ích mở rộng.</string>
     <string name="d_animated_canvas">Canvas động</string>
