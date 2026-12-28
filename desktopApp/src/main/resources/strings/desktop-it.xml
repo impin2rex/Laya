@@ -55,6 +55,7 @@
     <string name="d_recents">Recenti</string>
     <string name="d_remove_from_playlist">Rimuovi dalla playlist</string>
     <string name="d_repeat">Ripeti</string>
+    <string name="d_restart_window_material">Riavvia Laya per attivare il materiale della finestra</string>
     <string name="d_scroll_left">Scorri a sinistra</string>
     <string name="d_scroll_right">Scorri a destra</string>
     <string name="d_search_your_music">Cerca nella tua musica</string>

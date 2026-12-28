@@ -7732,7 +7732,7 @@ private fun DesktopSettingsScreen(
                                 Text(
                                     when {
                                         backdropChoice != DesktopBackdrop.OFF && !DesktopWindowBackdrop.transparent ->
-                                            "Restart Laya to enable window material"
+                                            DesktopStrings["d_restart_window_material", "Restart Laya to enable window material"]
                                         backdropChoice != DesktopBackdrop.OFF && backdropActive == DesktopBackdrop.OFF ->
                                             if (DesktopPlatform.isMac) "Native vibrancy could not be attached"
                                             else "Needs Windows 11 version 22H2 or later"

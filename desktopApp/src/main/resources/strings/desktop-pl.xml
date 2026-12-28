@@ -55,6 +55,7 @@
     <string name="d_recents">Ostatnie</string>
     <string name="d_remove_from_playlist">Usuń z playlisty</string>
     <string name="d_repeat">Powtarzaj</string>
+    <string name="d_restart_window_material">Uruchom ponownie aplikację Laya, aby włączyć materiał okna</string>
     <string name="d_scroll_left">Przewiń w lewo</string>
     <string name="d_scroll_right">Przewiń w prawo</string>
     <string name="d_search_your_music">Szukaj w swojej muzyce</string>

@@ -55,6 +55,7 @@
     <string name="d_recents">हाल के</string>
     <string name="d_remove_from_playlist">प्लेलिस्ट से हटाएँ</string>
     <string name="d_repeat">दोहराएँ</string>
+    <string name="d_restart_window_material">विंडो मटेरियल चालू करने के लिए Laya को फिर से शुरू करें</string>
     <string name="d_scroll_left">बाएँ स्क्रॉल करें</string>
     <string name="d_scroll_right">दाएँ स्क्रॉल करें</string>
     <string name="d_search_your_music">अपना संगीत खोजें</string>

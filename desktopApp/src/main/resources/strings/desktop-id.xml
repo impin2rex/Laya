@@ -55,6 +55,7 @@
     <string name="d_recents">Terbaru</string>
     <string name="d_remove_from_playlist">Hapus dari playlist</string>
     <string name="d_repeat">Ulangi</string>
+    <string name="d_restart_window_material">Mulai ulang Laya untuk mengaktifkan material jendela</string>
     <string name="d_scroll_left">Geser ke kiri</string>
     <string name="d_scroll_right">Geser ke kanan</string>
     <string name="d_search_your_music">Cari musikmu</string>

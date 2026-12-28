@@ -67,6 +67,7 @@
     <string name="d_recently_played_on_this_computer">เล่นล่าสุดในคอมพิวเตอร์เครื่องนี้</string>
     <string name="d_remove_from_playlist">นำออกจากเพลย์ลิสต์</string>
     <string name="d_repeat">วนซ้ำ</string>
+    <string name="d_restart_window_material">เริ่ม Laya ใหม่เพื่อเปิดใช้เอฟเฟกต์วัสดุของหน้าต่าง</string>
     <string name="d_scroll_left">เลื่อนไปทางซ้าย</string>
     <string name="d_scroll_right">เลื่อนไปทางขวา</string>
     <string name="d_search_your_music">ค้นหาเพลงของคุณ</string>

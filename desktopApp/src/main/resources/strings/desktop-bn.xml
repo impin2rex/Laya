@@ -55,6 +55,7 @@
     <string name="d_recents">সাম্প্রতিক</string>
     <string name="d_remove_from_playlist">প্লেলিস্ট থেকে সরান</string>
     <string name="d_repeat">রিপিট</string>
+    <string name="d_restart_window_material">উইন্ডোর উপাদান চালু করতে Laya আবার চালু করুন</string>
     <string name="d_scroll_left">বাঁদিকে স্ক্রল করুন</string>
     <string name="d_scroll_right">ডানদিকে স্ক্রল করুন</string>
     <string name="d_search_your_music">আপনার গান খুঁজুন</string>
