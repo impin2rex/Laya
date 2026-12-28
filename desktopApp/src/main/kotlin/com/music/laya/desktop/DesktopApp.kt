@@ -8215,7 +8215,7 @@ private fun DesktopSettingsScreen(
                 var networkDialog by remember { mutableStateOf(false) }
                 SettingsGroup(DesktopStrings["network_options"]) {
                     SettingsNavigationRow(
-                        DesktopStrings["network_connection"],
+                        DesktopStrings[connectionTitleKey],
                         DesktopStrings[if (DesktopNetwork.configured != DesktopNetwork.atStartup) "network_restart" else "network_diagnostics"],
                     ) { networkDialog = true }
                 }

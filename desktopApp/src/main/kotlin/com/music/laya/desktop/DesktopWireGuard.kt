@@ -25,6 +25,9 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeoutOrNull
 
+private val helperResource = if (DesktopPlatform.isWindows) "/native/laya-wireguard.exe" else "/native/laya-wireguard"
+internal val wireGuardBundled = DesktopWireGuard::class.java.getResource(helperResource) != null
+
 internal sealed interface TunnelState {
     data object Off : TunnelState
     data object Starting : TunnelState
@@ -133,10 +136,9 @@ private fun readProfile(path: Path): ByteArray? = try {
 
 /** The executable contains wireguard-go and its userspace network stack. Only the executable is extracted. */
 internal suspend fun runWireGuard(profile: Path, publish: (TunnelState) -> Unit) {
-    val binary = if (DesktopPlatform.isWindows) "laya-wireguard.exe" else "laya-wireguard"
     val executable = Files.createTempFile("laya-wireguard-", if (DesktopPlatform.isWindows) ".exe" else "")
     try {
-        checkNotNull(DesktopWireGuard::class.java.getResourceAsStream("/native/$binary")).use { resource ->
+        checkNotNull(DesktopWireGuard::class.java.getResourceAsStream(helperResource)).use { resource ->
             Files.newOutputStream(executable).use { resource.copyTo(it) }
         }
         check(DesktopPlatform.isWindows || executable.toFile().setExecutable(true, true))

@@ -540,7 +540,7 @@ abstract class BuildWireGuard @Inject constructor(private val runner: ExecOperat
         val suffix = if (goOs.get() == "windows") ".exe" else ""
         val binary = File(resources, "native/laya-wireguard$suffix")
         binary.parentFile.mkdirs()
-        go("build", "-trimpath", "-mod=readonly", "-buildvcs=false", "-o", binary.absolutePath, ".")
+        go("build", "-ldflags=-s -w", "-trimpath", "-mod=readonly", "-buildvcs=false", "-o", binary.absolutePath, ".")
 
         // Use the same target and build constraints as the executable, including Windows-only imports.
         val module = "{{with .Module}}{{if not .Main}}{{.Path}} {{.Version}} {{.Dir}}{{end}}{{end}}"
@@ -574,11 +574,14 @@ abstract class BuildWireGuard @Inject constructor(private val runner: ExecOperat
     }
 }
 
+val wireGuardEnabled = providers.gradleProperty("laya.wireguard")
+    .map { it.toBooleanStrict() }.getOrElse(true)
+
 val buildWireGuard by tasks.registering(BuildWireGuard::class) {
     group = "build"
     description = "Builds the embedded WireGuard helper and its third-party notices."
     val platform = if (targetOs == "macos") "darwin" else targetOs
-    val architecture = if (targetOs == "macos" && isArm64) "arm64" else "amd64"
+    val architecture = if (isArm64) "arm64" else "amd64"
     goOs.set(platform)
     goArch.set(architecture)
     moduleDir.set(layout.projectDirectory.dir("native/wireguard"))
@@ -587,19 +590,25 @@ val buildWireGuard by tasks.registering(BuildWireGuard::class) {
     // Resolve lazily so that configuring another target never requires a desktop toolchain.
     val windows = hostIsWindows
     val executable = if (windows) "go.exe" else "go"
-    goTool.set(layout.file(providers.environmentVariable("PATH").orElse("").map { searchPath ->
+    val configured = providers.gradleProperty("laya.go")
+        .orElse(providers.environmentVariable("GO"))
+        .orElse(providers.environmentVariable("GOROOT").map { File(it, "bin/$executable").path })
+    val tool = configured.map { file(it) }.orElse(providers.environmentVariable("PATH").orElse("").map { searchPath ->
         searchPath.splitToSequence(File.pathSeparatorChar)
             .filter(String::isNotBlank)
             .map { File(it, executable) }
             .firstOrNull { it.isFile && (windows || it.canExecute()) }
-            ?: error("Laya Desktop needs Go 1.23.1 or newer on PATH to build the embedded WireGuard helper.")
-    }))
+            ?: error("Set GO to a Go 1.26.12+ executable, set GOROOT, or build without WireGuard (-Playa.wireguard=false).")
+    })
+    goTool.set(layout.file(tool))
 }
 
 tasks.named<ProcessResources>("processResources") {
     dependsOn(buildAnalysisNative, buildWindowNative, buildSpeechNative, prepareVosk)
-    from(buildWireGuard) {
-        include("native/laya-wireguard", "native/laya-wireguard.exe", "META-INF/laya-wireguard-NOTICES.txt")
+    if (wireGuardEnabled) {
+        from(buildWireGuard) {
+            include("native/laya-wireguard", "native/laya-wireguard.exe", "META-INF/laya-wireguard-NOTICES.txt")
+        }
     }
     from(speechNativeDir) {
         include("*.dylib", "laya_speech.dll")
@@ -646,7 +655,9 @@ val windowsPortableAssemble by tasks.registering {
     val partyServer = listenTogetherServer
     val signatureUrl = signatureApiUrl
     val mainClass = composeMainClass
+    val bundleWireGuard = wireGuardEnabled
     // Declared, not implied.
+    inputs.property("wireGuard", bundleWireGuard)
     inputs.file(appJar)
     inputs.files(runtime)
     inputs.property("version", version)
@@ -703,7 +714,7 @@ val windowsPortableAssemble by tasks.registering {
             if (!holds("com/music/laya/desktop/MainKt.class")) {
                 add("the Laya desktop entry point is missing")
             }
-            if (!holds("native/laya-wireguard.exe") || !holds("META-INF/laya-wireguard-NOTICES.txt")) {
+            if (bundleWireGuard && (!holds("native/laya-wireguard.exe") || !holds("META-INF/laya-wireguard-NOTICES.txt"))) {
                 add("the Windows WireGuard helper or its notices are missing")
             }
             if (!holds("androidx/compose/runtime/Composer.class")) {

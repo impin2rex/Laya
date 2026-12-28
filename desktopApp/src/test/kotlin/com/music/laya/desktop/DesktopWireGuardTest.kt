@@ -206,7 +206,13 @@ class DesktopWireGuardTest {
 
     @Test
     fun bundledEngineRejectsAnInvalidProfileWithoutNeedingAnInstalledVpn() = runBlocking {
-        // A cross-built binary is packaged for the target and cannot run on the build host.
+        if (!wireGuardBundled) {
+            assertEquals("network_connection", connectionTitleKey)
+            assertNull(javaClass.getResource("/META-INF/laya-wireguard-NOTICES.txt"))
+            return@runBlocking
+        }
+        assertEquals("network_connection_wireguard", connectionTitleKey)
+        assertTrue(javaClass.getResource("/META-INF/laya-wireguard-NOTICES.txt") != null)
         val file = Files.createTempFile("laya-invalid-", ".conf")
         try {
             Files.writeString(file, "[Interface]\nPrivateKey = invalid\n")

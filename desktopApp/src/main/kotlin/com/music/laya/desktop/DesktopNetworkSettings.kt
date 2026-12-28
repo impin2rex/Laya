@@ -27,6 +27,8 @@ import java.nio.file.Path
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
+internal val connectionTitleKey = if (wireGuardBundled) "network_connection_wireguard" else "network_connection"
+
 private fun chooseWireGuardProfile(): Path? {
     val dialog = FileDialog(null as Frame?, DesktopStrings["network_wireguard"], FileDialog.LOAD)
     return try {
@@ -53,28 +55,30 @@ internal fun DesktopNetworkDialog(onDismiss: () -> Unit) {
     var saveFailed by remember { mutableStateOf(false) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(DesktopStrings["network_connection"]) },
+        title = { Text(DesktopStrings[connectionTitleKey]) },
         text = {
             Column(
                 Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                Text("WireGuard", style = MaterialTheme.typography.titleMedium)
-                Text(DesktopStrings["network_wireguard_help"])
-                when (tunnel) {
-                    TunnelState.Off -> Unit
-                    TunnelState.Starting -> Text(DesktopStrings["testing"])
-                    is TunnelState.Connected -> Text(DesktopStrings["connected"], color = MaterialTheme.colorScheme.primary)
-                    TunnelState.InvalidProfile, TunnelState.Failed -> {
-                        val key = if (tunnel == TunnelState.InvalidProfile) "network_wireguard_invalid" else "network_wireguard_failed"
-                        Text(DesktopStrings[key], color = MaterialTheme.colorScheme.error)
+                if (wireGuardBundled) {
+                    Text("WireGuard", style = MaterialTheme.typography.titleMedium)
+                    Text(DesktopStrings["network_wireguard_help"])
+                    when (tunnel) {
+                        TunnelState.Off -> Unit
+                        TunnelState.Starting -> Text(DesktopStrings["testing"])
+                        is TunnelState.Connected -> Text(DesktopStrings["connected"], color = MaterialTheme.colorScheme.primary)
+                        TunnelState.InvalidProfile, TunnelState.Failed -> {
+                            val key = if (tunnel == TunnelState.InvalidProfile) "network_wireguard_invalid" else "network_wireguard_failed"
+                            Text(DesktopStrings[key], color = MaterialTheme.colorScheme.error)
+                        }
                     }
-                }
-                if (!active || tunnel == TunnelState.InvalidProfile || tunnel == TunnelState.Failed) {
-                    TextButton(
-                        enabled = !testing,
-                        onClick = { chooseWireGuardProfile()?.let(wireGuard::connect) },
-                    ) { Text(DesktopStrings["network_wireguard"]) }
+                    if (!active || tunnel == TunnelState.InvalidProfile || tunnel == TunnelState.Failed) {
+                        TextButton(
+                            enabled = !testing,
+                            onClick = { chooseWireGuardProfile()?.let(wireGuard::connect) },
+                        ) { Text(DesktopStrings["network_wireguard"]) }
+                    }
                 }
                 if (active) {
                     TextButton(onClick = wireGuard::disconnect) { Text(DesktopStrings["disconnect"]) }

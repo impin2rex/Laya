@@ -4,10 +4,16 @@ Laya has a Kotlin Multiplatform shared module and a Compose Multiplatform
 desktop application for macOS, Linux, and Windows. Desktop uses the JVM target, which is
 the supported Compose Multiplatform desktop model.
 
-Building the desktop app requires a Java 21 JDK and Go 1.23.1 or newer on `PATH`.
-Check both with `java -version` and `go version`. Gradle uses the local Go toolchain
-to build the bundled WireGuard helper. The first build needs access to the Go modules
-pinned in [go.mod](desktopApp/native/wireguard/go.mod) and [go.sum](desktopApp/native/wireguard/go.sum).
+The desktop target uses Java 21. To run or test without Go, pass
+`-Playa.wireguard=false`, for example `./gradlew -Playa.wireguard=false :desktopApp:test`.
+The app then omits the helper, its notices and the profile picker. HTTP proxy
+settings and connection tests remain available.
+
+The default build bundles WireGuard. It requires Go 1.26.12 or newer. Set
+`-Playa.go=/absolute/path/to/go` or the `GO` environment variable to the executable,
+or set `GOROOT` to the installation directory. Gradle checks those in order before
+searching `PATH`. The first build needs the modules pinned in
+[go.mod](desktopApp/native/wireguard/go.mod) and [go.sum](desktopApp/native/wireguard/go.sum).
 With those dependencies cached, Gradle's `--offline` flag also disables Go module downloads.
 
 On macOS (Apple Silicon or Intel), run it with a Java 21 JDK available in your environment:
@@ -31,7 +37,7 @@ running `gradlew.bat :desktopApp:run`.
 
 ## YouTube proxy
 
-Open **Settings → Advanced → Network → Proxy and connection tests**. Enter an
+Open the connection settings under **Settings → Advanced → Network**. Enter an
 HTTP CONNECT proxy as `host:port` or `[IPv6]:port` without credentials, or leave it
 blank to use the system settings. Test the draft route with **Test**, then save
 and restart Laya. The test sends account-free HEAD requests to the YouTube and
@@ -50,7 +56,7 @@ Keep personal profiles outside the source tree.
 
 ### Connecting from Laya
 
-1. In Settings, open **Network** and choose **Proxy, WireGuard and connection tests**.
+1. In Settings, open **Advanced → Network** and choose **Proxy, WireGuard and connection tests**.
 2. Choose **Connect with a .conf file**. Use a WireGuard profile with an interface address,
    an IP address for DNS, a private key and at least one peer with a public key, endpoint
    and allowed IPs. The routes must cover the DNS server and the YouTube destinations.
@@ -79,16 +85,18 @@ the local bridge and two in-memory WireGuard peers. The tests use synthetic keys
 
 `:desktopApp:processResources` runs `:desktopApp:buildWireGuard` automatically.
 The task builds [the Go module](desktopApp/native/wireguard) with `CGO_ENABLED=0`,
-`-trimpath`, `-mod=readonly` and `-buildvcs=false`. Gradle tracks the toolchain
+`-ldflags="-s -w"`, `-trimpath`, `-mod=readonly` and `-buildvcs=false`. Gradle tracks the toolchain
 executable, module contents and target platform. To check only this step, run
 `./gradlew :desktopApp:buildWireGuard`.
 
 | Desktop package | Go target | Resource in the application JAR |
 |---|---|---|
 | Linux x64 | `linux/amd64` | `native/laya-wireguard` |
+| Linux ARM64 | `linux/arm64` | `native/laya-wireguard` |
 | Intel Mac | `darwin/amd64` | `native/laya-wireguard` |
 | Apple Silicon Mac | `darwin/arm64` | `native/laya-wireguard` |
 | Windows x64 | `windows/amd64` | `native/laya-wireguard.exe` |
+| Windows ARM64 | `windows/arm64` | `native/laya-wireguard.exe` |
 
 The generated files are under `desktopApp/build/wireguard/<GOOS>-<GOARCH>/`.
 The application JAR also contains `META-INF/laya-wireguard-NOTICES.txt` with the
@@ -100,7 +108,7 @@ in `desktopApp/build.gradle.kts`.
 To cross-build the Windows helper on Linux or macOS, run
 `./gradlew -Playa.target=windows :desktopApp:buildWireGuard`. For the portable
 developer ZIP, run `./gradlew -Playa.target=windows :desktopApp:windowsPortable`.
-The portable task checks that the helper and notices are present. Launch that
+When enabled, the portable task checks for the helper and notices. Launch that
 ZIP's `Laya.bat` with Java 21 or newer installed. The native installers below
 use the target platform's packaging tools and bundle their own runtime.
 
