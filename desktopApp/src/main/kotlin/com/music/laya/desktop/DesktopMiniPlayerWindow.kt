@@ -169,6 +169,9 @@ internal fun DesktopMiniPlayerWindow() {
             close
         },
     ) {
+        if (DesktopPlatform.isWindows) {
+            LaunchedEffect(window) { DesktopWindowsFrame.roundMiniPlayerCorners(window) }
+        }
         // A switch of shape keeps the right edge where it was, as the card is docked from the right,
         // and never leaves any of it off the screen it is on.
         LaunchedEffect(compact) {
@@ -215,7 +218,7 @@ internal fun DesktopMiniPlayerWindow() {
     }
 }
 
-/** Rounded where the window is transparent. Windows' is opaque, and corners cut from it would show white. */
+/** DWM rounds the opaque Windows surface. Clipping it in Compose would leave white corners. */
 private fun miniWindowShape(radius: Dp): Shape =
     if (DesktopPlatform.isWindows) RectangleShape else RoundedCornerShape(radius)
 

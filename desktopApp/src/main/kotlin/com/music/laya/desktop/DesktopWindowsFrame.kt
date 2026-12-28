@@ -1,5 +1,10 @@
 package com.music.laya.desktop
 
+import com.sun.jna.Native
+import com.sun.jna.Pointer
+import com.sun.jna.ptr.IntByReference
+import com.sun.jna.win32.StdCallLibrary
+import java.awt.Window
 import kotlinx.coroutines.delay
 
 /**
@@ -71,6 +76,27 @@ internal object DesktopWindowsFrame {
 
     @JvmStatic
     private external fun nativeSetBackdrop(kind: Int): Boolean
+
+    /** Pass the mini player's own HWND. The native frame bridge targets the main window. */
+    fun roundMiniPlayerCorners(window: Window) {
+        if (DesktopPlatform.windowsGeneration < 11) return
+        // A declined preference leaves an ordinary opaque rectangle.
+        runCatching {
+            Native.load("dwmapi", DwmApi::class.java).DwmSetWindowAttribute(
+                Native.getWindowPointer(window),
+                DWMWA_WINDOW_CORNER_PREFERENCE,
+                IntByReference(DWMWCP_ROUND),
+                Int.SIZE_BYTES,
+            )
+        }
+    }
+
+    private interface DwmApi : StdCallLibrary {
+        fun DwmSetWindowAttribute(window: Pointer, attribute: Int, value: IntByReference, size: Int): Int
+    }
+
+    private const val DWMWA_WINDOW_CORNER_PREFERENCE = 33
+    private const val DWMWCP_ROUND = 2
 
     @JvmStatic
     private external fun nativeInstall(title: String): Boolean
