@@ -62,12 +62,6 @@ internal object DesktopLicenses {
                     "https://www.jetbrains.com/lp/compose-multiplatform/",
                     "The user interface, shared with the Android application.",
                 ),
-                DesktopLicense(
-                    "Eclipse SWT",
-                    "EPL-2.0",
-                    "https://eclipse.dev/eclipse/swt/",
-                    "Hosts the Windows verification window, with Microsoft's WebView2 loader (BSD-3-Clause).",
-                ),
                 DesktopLicense("wireguard-go", "MIT", "https://git.zx2c4.com/wireguard-go/"),
                 DesktopLicense("gVisor netstack", "Apache-2.0", "https://gvisor.dev/"),
                 DesktopLicense("Ktor", "Apache-2.0", "https://ktor.io"),

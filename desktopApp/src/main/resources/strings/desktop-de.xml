@@ -4,8 +4,6 @@
     <string name="d_about_artist">Über den Künstler</string>
     <string name="d_account">Konto</string>
     <string name="network_options">Netzwerk</string>
-    <string name="network_general_title">Auf YouTube suchen</string>
-    <string name="network_general_detail">„Alle“ und „Videos“ suchen Videos auf YouTube. Andere Filter nutzen weiterhin den Musikkatalog.</string>
     <string name="network_connection">Proxy, WireGuard und Verbindungstests</string>
     <string name="network_restart">Starte Laya neu, um die Proxyänderungen zu übernehmen.</string>
     <string name="network_proxy_help">HTTP-Proxy für HTTPS-Anfragen an YouTube. Gib Host:Port ohne Benutzername oder Passwort ein. Leer lassen für Systemeinstellungen.</string>
@@ -16,9 +14,6 @@
     <string name="network_wireguard_help">Bei neuen YouTube- und Medienverbindungen hat WireGuard Vorrang vor dem Proxy. Das Profil bleibt nur für diese Sitzung im Arbeitsspeicher.</string>
     <string name="network_wireguard_invalid">Ungültiges Profil. Prüfe die .conf-Datei und DNS. Trenne die Verbindung für den normalen Zugriff.</string>
     <string name="network_wireguard_failed">Tunnel nicht verfügbar. YouTube bleibt gesperrt, bis du die Verbindung wiederherstellst oder trennst.</string>
-    <string name="network_webview2_title">Verlustfreie Quellen in WebView2 verifizieren</string>
-    <string name="network_webview2_detail">Nur unter Windows. Wenn WebView2 fehlt, wird der Standardbrowser geöffnet.</string>
-    <string name="youtube_search_failed">YouTube-Suche fehlgeschlagen. Versuche es erneut.</string>
     <string name="d_addon_url">Addon-URL</string>
     <string name="d_an_addon_server">Ein Addon-Server – Laya fragt ihn über einfaches HTTP ab und führt keinen Code von ihm aus. Ein kompatibler Modulindex funktioniert ebenfalls und wird als solcher gespeichert.</string>
     <string name="d_animated_canvas">Animiertes Canvas</string>

@@ -4,8 +4,6 @@
     <string name="d_about_artist">कलाकार के बारे में</string>
     <string name="d_account">खाता</string>
     <string name="network_options">नेटवर्क</string>
-    <string name="network_general_title">सामान्य YouTube पर खोजें</string>
-    <string name="network_general_detail">सभी और वीडियो फ़िल्टर YouTube पर वीडियो खोजते हैं। बाकी फ़िल्टर संगीत कैटलॉग का इस्तेमाल करते हैं।</string>
     <string name="network_connection">प्रॉक्सी, WireGuard और कनेक्शन जाँच</string>
     <string name="network_restart">प्रॉक्सी में बदलाव लागू करने के लिए Laya फिर से शुरू करें।</string>
     <string name="network_proxy_help">YouTube के HTTPS अनुरोधों के लिए HTTP प्रॉक्सी। उपयोगकर्ता नाम और पासवर्ड के बिना होस्ट:पोर्ट दर्ज करें। सिस्टम सेटिंग के लिए खाली छोड़ें।</string>
@@ -16,9 +14,6 @@
     <string name="network_wireguard_help">YouTube और मीडिया के नए कनेक्शन के लिए प्रॉक्सी से पहले WireGuard का उपयोग होता है। प्रोफ़ाइल केवल इस सत्र के दौरान मेमोरी में रहती है।</string>
     <string name="network_wireguard_invalid">प्रोफ़ाइल अमान्य है। .conf फ़ाइल और DNS जाँचें। सामान्य ऐक्सेस के लिए डिसकनेक्ट करें।</string>
     <string name="network_wireguard_failed">टनल उपलब्ध नहीं है। फिर से कनेक्ट या डिसकनेक्ट करने तक YouTube ब्लॉक रहेगा।</string>
-    <string name="network_webview2_title">WebView2 में लॉसलेस स्रोतों की पुष्टि करें</string>
-    <string name="network_webview2_detail">केवल Windows पर। WebView2 उपलब्ध न होने पर डिफ़ॉल्ट ब्राउज़र खुलेगा।</string>
-    <string name="youtube_search_failed">YouTube पर खोज नहीं हो सकी। फिर से कोशिश करें।</string>
     <string name="d_addon_url">ऐडऑन URL</string>
     <string name="d_an_addon_server">एक ऐडऑन सर्वर — Laya इससे सामान्य HTTP पर पूछता है और इसका कोई कोड नहीं चलाता। संगत मॉड्यूल इंडेक्स भी चलता है और उसी रूप में सहेजा जाता है।</string>
     <string name="d_animated_canvas">एनिमेटेड कैनवास</string>

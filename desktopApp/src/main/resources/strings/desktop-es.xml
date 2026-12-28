@@ -4,8 +4,6 @@
     <string name="d_about_artist">Sobre el artista</string>
     <string name="d_account">Cuenta</string>
     <string name="network_options">Red</string>
-    <string name="network_general_title">Buscar en YouTube</string>
-    <string name="network_general_detail">«Todo» y «Vídeos» buscan vídeos de YouTube. Los demás filtros siguen usando el catálogo musical.</string>
     <string name="network_connection">Proxy, WireGuard y pruebas de conexión</string>
     <string name="network_restart">Reinicia Laya para aplicar los cambios del proxy.</string>
     <string name="network_proxy_help">Proxy HTTP para solicitudes HTTPS a YouTube. Escribe host:puerto sin usuario ni contraseña. Deja el campo vacío para usar los ajustes del sistema.</string>
@@ -16,9 +14,6 @@
     <string name="network_wireguard_help">WireGuard tiene prioridad sobre el proxy para nuevas conexiones a YouTube y contenido multimedia. El perfil solo se mantiene en memoria durante esta sesión.</string>
     <string name="network_wireguard_invalid">Perfil no válido. Revisa el archivo .conf y el DNS. Desconecta para volver al acceso normal.</string>
     <string name="network_wireguard_failed">Túnel no disponible. YouTube seguirá bloqueado hasta que vuelvas a conectar o desconectes.</string>
-    <string name="network_webview2_title">Verificar fuentes sin pérdida en WebView2</string>
-    <string name="network_webview2_detail">Solo para Windows. Si WebView2 no está disponible, se usará el navegador predeterminado.</string>
-    <string name="youtube_search_failed">Error al buscar en YouTube. Inténtalo de nuevo.</string>
     <string name="d_addon_url">URL del complemento</string>
     <string name="d_an_addon_server">Un servidor de complementos: Laya lo consulta por HTTP simple y no ejecuta código suyo. Un índice de módulos compatible también sirve y se guarda como tal.</string>
     <string name="d_animated_canvas">Lienzo animado</string>

@@ -25,8 +25,6 @@ data class SearchHistoryEntity(
     val entityType: EntityType,
     /** Timestamp (epoch millis) — updated on each re-tap to bubble it to the top. */
     val timestamp: Long = currentTimeMillis(),
-    /** Allows replaying an explicit video search result after changing search providers. */
-    val fromYouTubeSearch: Boolean = false,
 )
 
 enum class EntityType {
@@ -47,7 +45,5 @@ fun SearchHistoryEntity.toSong(): Song? = if (entityType == EntityType.TRACK && 
         title = title,
         artist = subtitle,
         thumbnailUrl = artworkUrl,
-        isVideo = fromYouTubeSearch,
-        fromYouTubeSearch = fromYouTubeSearch,
     )
 } else null

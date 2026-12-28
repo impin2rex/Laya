@@ -46,7 +46,6 @@ import com.music.laya.data.YtMusicRepository
 import com.music.laya.data.stats.ListenIdentity
 import com.music.laya.data.model.EntityType
 import com.music.laya.data.model.SearchHistoryEntity
-import com.music.laya.data.model.toSong
 import com.music.laya.ui.LocalPullToRefreshEnabled
 import com.music.laya.ui.screens.ExploreScreen
 import com.music.laya.ui.screens.MixesScreen
@@ -611,8 +610,6 @@ fun LayaDesktopApp() {
     var destination by remember { mutableStateOf(DesktopDestination.LISTEN_NOW) }
     var query by remember { mutableStateOf("") }
     var searchFilter by remember { mutableStateOf(SearchFilter.ALL) }
-    val generalYouTube by DesktopNetwork.generalYouTube.collectAsState()
-    val youtubeSearch = DesktopYouTubeSearch.applies(generalYouTube, searchFilter)
     var searchRows by remember { mutableStateOf<List<SearchResult>>(emptyList()) }
     // What has been searched before, and what YouTube thinks is being typed.
     val searchHistory by DesktopSearchHistory.recent.collectAsState()
@@ -624,7 +621,6 @@ fun LayaDesktopApp() {
     var searchSuggestions by remember { mutableStateOf<List<String>>(emptyList()) }
     // Playable rows for the half-typed query, shown under the text completions.
     var searchTypeahead by remember { mutableStateOf<List<SearchResult>>(emptyList()) }
-    var searchTypeaheadQuery by remember { mutableStateOf("") }
     // False while the query is being set *by* the app.
     var searchTyping by remember { mutableStateOf(false) }
     var searchLoading by remember { mutableStateOf(false) }
@@ -632,7 +628,7 @@ fun LayaDesktopApp() {
     // The Addons tab: every enabled addon's and Tidal/Qobuz catalogue's rows instead of YouTube's.
     var searchAddons by remember { mutableStateOf(false) }
     var addonResults by remember { mutableStateOf<UiState<List<Song>>?>(null) }
-    val searchRequests = remember(scope) { DesktopSearchRequests(scope) }
+    var addonSearchJob by remember { mutableStateOf<Job?>(null) }
     val addonSearchHistory by DesktopAddonSearchHistory.recent.collectAsState()
     var homeState by remember { mutableStateOf<UiState<List<HomeShelf>>>(UiState.Loading) }
     // The home feed is paged: `FEmusic_home` answers with a couple of shelves and a token, and
@@ -2181,9 +2177,7 @@ fun LayaDesktopApp() {
     LaunchedEffect(selectedSong?.videoId, liveQueue.songs, partyState.inParty, repeatMode) {
         val current = selectedSong ?: return@LaunchedEffect
         val next = liveQueue.followingFor(current.videoId, repeatAll = repeatMode == DesktopRepeatMode.ALL)
-        if (next == null || next.fromYouTubeSearch || !MusicVideoChoice.swapAheadWanted(next, partyState.inParty)) {
-            return@LaunchedEffect
-        }
+        if (!MusicVideoChoice.swapAheadWanted(next, partyState.inParty) || next == null) return@LaunchedEffect
         val audio = withContext(Dispatchers.IO) { runCatching { YtMusicRepository.resolveAudio(next) }.getOrNull() }
             ?.takeIf { it.videoId != next.videoId } ?: return@LaunchedEffect
         val at = liveQueue.songs.indexOfFirst { it === next }.takeIf { it >= 0 } ?: return@LaunchedEffect
@@ -2255,11 +2249,6 @@ fun LayaDesktopApp() {
         // from the file for a stream of its audio.
         if (playing == null || partyState.inParty || (playing.localUri != null && playing.isVideo)) return@LaunchedEffect
         if (playing.isVideo) DesktopMusicVideo.prefetch(playing.videoId)
-        // The exact upload was requested. An unrelated music release might share this title.
-        if (playing.fromYouTubeSearch) {
-            watching = playing.videoId
-            return@LaunchedEffect
-        }
         var song = asPlayed(playing)
         // Without "Prefer music-only version" a video is watched from the start, never swapped.
         val preferMusicOnly = DesktopAppearanceSettings.preferMusicOnly.value
@@ -2313,7 +2302,7 @@ fun LayaDesktopApp() {
         when {
             song?.videoId == shown && watching == shown -> Unit
             // Without "Prefer music-only" the next music video plays as a video: the window moves to it.
-            song != null && song.isVideo && (song.fromYouTubeSearch || !DesktopAppearanceSettings.preferMusicOnly.value) ->
+            song != null && song.isVideo && !DesktopAppearanceSettings.preferMusicOnly.value ->
                 DesktopPictureInPicture.open(song.videoId)
             else -> DesktopPictureInPicture.close()
         }
@@ -2789,7 +2778,6 @@ fun LayaDesktopApp() {
             subtitle = song.artist,
             artworkUrl = song.thumbnailUrl,
             entityType = EntityType.TRACK,
-            fromYouTubeSearch = song.fromYouTubeSearch,
         ),
     )
 
@@ -2830,17 +2818,15 @@ fun LayaDesktopApp() {
 
     /** Typing, from the page's field or the sidebar's: the typeahead follows, and an empty field goes back to recents. */
     fun editQuery(text: String) {
-        if (text != query) {
-            // The suggestions stay until the new text's arrive: cleared here, they would blink with every key.
-            searchRequests.cancel()
-            searchLoading = false
+        query = text
+        searchTyping = true
+        if (text.isBlank()) {
             searchCommitted = false
             searchRows = emptyList()
             searchError = null
+            addonSearchJob?.cancel()
             addonResults = null
         }
-        query = text
-        searchTyping = true
     }
 
     /** Asks every addon and lossless catalogue at once — see [DesktopSourceRegistry.searchAddons]. */
@@ -2851,9 +2837,8 @@ fun LayaDesktopApp() {
         searchTyping = false
         searchSuggestions = emptyList()
         searchScrollReset++
-        searchLoading = false
+        addonSearchJob?.cancel()
         if (!DesktopSourceRegistry.hasAddonSearch()) {
-            searchRequests.cancel()
             addonResults = UiState.Error(
                 DesktopStrings["search_addons_none", "No addons are enabled. Add one in Settings → Sources."],
             )
@@ -2861,35 +2846,22 @@ fun LayaDesktopApp() {
         }
         DesktopAddonSearchHistory.record(q)
         addonResults = UiState.Loading
-        searchRequests.submit(q, null, { Result.success(DesktopSourceRegistry.searchAddons(q)) }) { result ->
-            addonResults = result.fold({ UiState.Success(it) }, { UiState.Error(it.message ?: "Search failed") })
-        }
-    }
-
-    // A catalogue edited while a search is outstanding cannot supply rows for the new one.
-    LaunchedEffect(sourceConfigs, audioQuality) {
-        if (searchAddons && !searchTyping && addonResults != null && query.isNotBlank()) {
-            searchRequests.cancel()
-            addonResults = null
-            if (onSearchPage()) searchAddonSources()
+        addonSearchJob = scope.launch {
+            addonResults = runCatching { DesktopSourceRegistry.searchAddons(q) }
+                .fold({ UiState.Success(it) }, { UiState.Error(it.message ?: "Search failed") })
         }
     }
 
     fun search() {
         if (searchAddons) return searchAddonSources()
-        val q = query.trim()
-        val filter = searchFilter
-        if (q.isEmpty()) return
+        if (query.isBlank() || searchLoading) return
         // An artist or album opened from the last results is left for the new ones; back returns to it.
         if (!onSearchPage()) selectDestination(DesktopDestination.SEARCH)
         searchTyping = false
-        // The typeahead is YouTube Music's: it has no part in a search of YouTube's videos.
-        if (DesktopYouTubeSearch.applies(DesktopNetwork.generalYouTube.value, filter)) searchTypeahead = emptyList()
         searchSuggestions = emptyList()
         // Submitting is picking the first track the typeahead offered, as on the phone — or, with
         // none, the first the results bring back.
-        // The rows on screen may still be an earlier keystroke's.
-        val typedHit = if (searchTypeaheadQuery.trim() != q) null else searchTypeahead.firstNotNullOfOrNull { row ->
+        val typedHit = searchTypeahead.firstNotNullOfOrNull { row ->
             when (row) {
                 is SearchResult.TopTrack -> row.song
                 is SearchResult.Track -> row.song
@@ -2901,56 +2873,57 @@ fun LayaDesktopApp() {
         searchScrollReset++
         searchLoading = true
         searchError = null
-        searchRequests.submit(q, filter, { DesktopMusicSources.search(q, filter) }) { result ->
-            searchLoading = false
-            result.fold(
-                onSuccess = { rows ->
-                    searchRows = rows
-                    if (typedHit == null) {
-                        rows.firstNotNullOfOrNull { row ->
-                            when (row) {
-                                is SearchResult.TopTrack -> row.song
-                                is SearchResult.Track -> row.song
-                                else -> null
-                            }
-                        }?.let(::recordSongSearch)
-                    }
-                },
-                onFailure = { searchError = it.message ?: "Search failed" },
-            )
+        scope.launch {
+            try {
+                DesktopMusicSources.search(query, searchFilter).fold(
+                    onSuccess = { rows ->
+                        searchRows = rows
+                        if (typedHit == null) {
+                            rows.firstNotNullOfOrNull { row ->
+                                when (row) {
+                                    is SearchResult.TopTrack -> row.song
+                                    is SearchResult.Track -> row.song
+                                    else -> null
+                                }
+                            }?.let(::recordSongSearch)
+                        }
+                    },
+                    onFailure = { searchError = it.message ?: "Search failed" },
+                )
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (failure: Throwable) {
+                searchError = failure.message ?: "Search failed"
+            } finally {
+                // OBS and other desktop capture tools can briefly interrupt focus/coroutines.
+                searchLoading = false
+            }
         }
     }
 
     /** The typeahead, one request behind the keystrokes rather than one per. */
-    LaunchedEffect(query, searchTyping, searchAddons) {
-        val q = query
-        if (!searchTyping || searchAddons || q.isBlank()) {
+    LaunchedEffect(query, searchTyping) {
+        if (!searchTyping || query.isBlank()) {
             searchSuggestions = emptyList()
             return@LaunchedEffect
         }
-        if (youtubeSearch) return@LaunchedEffect
         delay(SUGGESTION_DEBOUNCE_MS)
-        val suggestions = DesktopSearchClient.searchSuggestions(q)
-        if (isActive && q == query && searchTyping && !searchAddons) {
-            searchSuggestions = suggestions.getOrDefault(emptyList())
-        }
+        DesktopSearchClient.searchSuggestions(query)
+            .onSuccess { if (searchTyping) searchSuggestions = it }
+            .onFailure { searchSuggestions = emptyList() }
     }
 
     // Its own pass, on its own delay: a search costs far more than a completion, so it waits for a
     // longer pause in the typing rather than riding the same one.
-    LaunchedEffect(query, searchTyping, searchAddons) {
-        val q = query
-        if (!searchTyping || searchAddons || q.isBlank()) {
+    LaunchedEffect(query, searchTyping) {
+        if (!searchTyping || query.isBlank()) {
             searchTypeahead = emptyList()
             return@LaunchedEffect
         }
-        if (youtubeSearch) return@LaunchedEffect
         delay(TYPEAHEAD_MEDIA_DEBOUNCE_MS)
-        val media = DesktopSearchClient.searchTypeahead(q)
-        if (isActive && q == query && searchTyping && !searchAddons) {
-            searchTypeahead = media.getOrDefault(emptyList()).take(TYPEAHEAD_MEDIA_LIMIT)
-            searchTypeaheadQuery = q
-        }
+        DesktopSearchClient.searchTypeahead(query)
+            .onSuccess { if (searchTyping) searchTypeahead = it.take(TYPEAHEAD_MEDIA_LIMIT) }
+            .onFailure { searchTypeahead = emptyList() }
     }
 
     fun runSearch(term: String) {
@@ -2959,23 +2932,6 @@ fun LayaDesktopApp() {
         searchSuggestions = emptyList()
         searchTypeahead = emptyList()
         search()
-    }
-
-    // Changing the catalogue retires the previous results, including pending suggestions.
-    var lastCatalogue by remember { mutableStateOf(generalYouTube) }
-    LaunchedEffect(generalYouTube) {
-        if (lastCatalogue == generalYouTube) return@LaunchedEffect
-        lastCatalogue = generalYouTube
-        if (!searchAddons) {
-            searchRequests.cancel()
-            searchLoading = false
-            searchCommitted = false
-            searchRows = emptyList()
-            searchError = null
-            searchSuggestions = emptyList()
-            searchTypeahead = emptyList()
-            searchTyping = false
-        }
     }
 
     // Settings' search and scroll outlive a visit to one of its pages, and start over each time
@@ -5288,9 +5244,15 @@ fun LayaDesktopApp() {
                             onHistoryClick = { entity ->
                                 // Going back to a recent does not record it again, as on the phone.
                                 when (entity.entityType) {
-                                    EntityType.TRACK -> entity.toSong()?.let { song ->
-                                        playSong(song, source = DesktopQueueSource(entity.title, PlaybackSourceType.SEARCH))
-                                    }
+                                    EntityType.TRACK -> playSong(
+                                        Song(
+                                            videoId = entity.id,
+                                            title = entity.title,
+                                            artist = entity.subtitle,
+                                            thumbnailUrl = entity.artworkUrl,
+                                        ),
+                                        source = DesktopQueueSource(entity.title, PlaybackSourceType.SEARCH),
+                                    )
                                     EntityType.ARTIST -> openArtist(entity.id, entity.title)
                                     EntityType.ALBUM, EntityType.PLAYLIST -> openBrowseItem(
                                         BrowseItem(
@@ -8164,25 +8126,11 @@ private fun DesktopSettingsScreen(
             }
             if (section == DesktopSettingsSection.ADVANCED) item {
                 var networkDialog by remember { mutableStateOf(false) }
-                val regularVideos by DesktopNetwork.generalYouTube.collectAsState()
                 SettingsGroup(DesktopStrings["network_options"]) {
-                    SettingsToggle(
-                        DesktopStrings["network_general_title"],
-                        DesktopStrings["network_general_detail"],
-                        regularVideos,
-                        DesktopNetwork::setGeneralYouTube,
-                    )
                     SettingsNavigationRow(
                         DesktopStrings["network_connection"],
                         DesktopStrings[if (DesktopNetwork.configured != DesktopNetwork.atStartup) "network_restart" else "network_diagnostics"],
                     ) { networkDialog = true }
-                    if (DesktopPlatform.isWindows) {
-                        SettingsToggle(
-                            DesktopStrings["network_webview2_title"],
-                            DesktopStrings["network_webview2_detail"],
-                            DesktopWebView2.enabled,
-                        ) { DesktopWebView2.enabled = it }
-                    }
                 }
                 if (networkDialog) DesktopNetworkDialog { networkDialog = false }
             }

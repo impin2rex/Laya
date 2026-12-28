@@ -21,8 +21,6 @@
     <string name="d_a_slim_bar_above_the_toolbar">Một thanh mỏng phía trên thanh công cụ với các nút riêng của cửa sổ. Khi tắt, cửa sổ sẽ không có thanh tiêu đề.</string>
     <string name="d_about_artist">Giới thiệu nghệ sĩ</string>
     <string name="network_options">Mạng</string>
-    <string name="network_general_title">Tìm kiếm trên YouTube thông thường</string>
-    <string name="network_general_detail">Mục Tất cả và Video tìm video trên YouTube. Các bộ lọc khác vẫn dùng danh mục nhạc.</string>
     <string name="network_connection">Proxy, WireGuard và kiểm tra kết nối</string>
     <string name="network_restart">Khởi động lại Laya để áp dụng thay đổi proxy.</string>
     <string name="network_proxy_help">Proxy HTTP cho yêu cầu HTTPS đến YouTube. Nhập máy chủ:cổng, không kèm tên người dùng hoặc mật khẩu. Để trống để dùng cài đặt hệ thống.</string>
@@ -33,9 +31,6 @@
     <string name="network_wireguard_help">WireGuard được ưu tiên hơn proxy cho các kết nối mới đến YouTube và nội dung đa phương tiện. Hồ sơ chỉ được lưu trong bộ nhớ trong phiên này.</string>
     <string name="network_wireguard_invalid">Hồ sơ không hợp lệ. Kiểm tra tệp .conf và DNS. Ngắt kết nối để truy cập bình thường.</string>
     <string name="network_wireguard_failed">Đường hầm không khả dụng. YouTube bị chặn cho đến khi bạn kết nối lại hoặc ngắt kết nối.</string>
-    <string name="network_webview2_title">Xác minh nguồn nhạc lossless trong WebView2</string>
-    <string name="network_webview2_detail">Chỉ trên Windows. Nếu không có WebView2, trình duyệt mặc định sẽ mở.</string>
-    <string name="youtube_search_failed">Tìm kiếm trên YouTube không thành công. Hãy thử lại.</string>
     <string name="d_addon_url">URL tiện ích mở rộng</string>
     <string name="d_an_addon_server">Một máy chủ tiện ích mở rộng — Laya truy vấn qua HTTP thuần và không chạy mã nào từ đó. Một chỉ mục mô-đun tương thích cũng dùng được và được lưu như một tiện ích mở rộng.</string>
     <string name="d_animated_canvas">Canvas động</string>

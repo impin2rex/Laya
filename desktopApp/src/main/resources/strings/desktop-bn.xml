@@ -4,8 +4,6 @@
     <string name="d_about_artist">শিল্পী সম্পর্কে</string>
     <string name="d_account">অ্যাকাউন্ট</string>
     <string name="network_options">নেটওয়ার্ক</string>
-    <string name="network_general_title">সাধারণ YouTube-এ খুঁজুন</string>
-    <string name="network_general_detail">সব ও ভিডিও ফিল্টার YouTube-এ ভিডিও খোঁজে। অন্য ফিল্টারগুলি আগের মতোই সঙ্গীত ক্যাটালগ ব্যবহার করে।</string>
     <string name="network_connection">প্রক্সি, WireGuard ও সংযোগ পরীক্ষা</string>
     <string name="network_restart">প্রক্সির পরিবর্তন প্রয়োগ করতে Laya আবার চালু করুন।</string>
     <string name="network_proxy_help">YouTube-এর HTTPS অনুরোধের জন্য HTTP প্রক্সি। ব্যবহারকারীর নাম ও পাসওয়ার্ড ছাড়া হোস্ট:পোর্ট লিখুন। সিস্টেম সেটিংস ব্যবহার করতে ফাঁকা রাখুন।</string>
@@ -16,9 +14,6 @@
     <string name="network_wireguard_help">YouTube ও মিডিয়ার নতুন সংযোগে প্রক্সির আগে WireGuard ব্যবহার করা হয়। প্রোফাইলটি শুধু এই সেশনের জন্য মেমরিতে থাকে।</string>
     <string name="network_wireguard_invalid">প্রোফাইলটি সঠিক নয়। .conf ফাইল ও DNS পরীক্ষা করুন। স্বাভাবিক সংযোগে ফিরতে সংযোগ বিচ্ছিন্ন করুন।</string>
     <string name="network_wireguard_failed">টানেলটি উপলভ্য নয়। পুনরায় সংযোগ বা সংযোগ বিচ্ছিন্ন না করা পর্যন্ত YouTube বন্ধ থাকবে।</string>
-    <string name="network_webview2_title">WebView2-তে লসলেস উৎস যাচাই করুন</string>
-    <string name="network_webview2_detail">শুধু Windows-এর জন্য। WebView2 না থাকলে ডিফল্ট ব্রাউজার খুলবে।</string>
-    <string name="youtube_search_failed">YouTube-এ অনুসন্ধান করা যায়নি। আবার চেষ্টা করুন।</string>
     <string name="d_addon_url">অ্যাডঅন URL</string>
     <string name="d_an_addon_server">একটা অ্যাডঅন সার্ভার — Laya সাধারণ HTTP-তে এর কাছে অনুরোধ পাঠায়, এর থেকে কোনো কোড চালায় না। সামঞ্জস্যপূর্ণ মডিউল ইনডেক্সও চলবে, সেটা মডিউল ইনডেক্স হিসেবেই সেভ হবে।</string>
     <string name="d_animated_canvas">অ্যানিমেটেড ক্যানভাস</string>

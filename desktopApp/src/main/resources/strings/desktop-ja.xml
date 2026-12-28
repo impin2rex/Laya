@@ -4,8 +4,6 @@
     <string name="d_about_artist">アーティストについて</string>
     <string name="d_account">アカウント</string>
     <string name="network_options">ネットワーク</string>
-    <string name="network_general_title">通常の YouTube を検索</string>
-    <string name="network_general_detail">「すべて」と「動画」では YouTube の動画を検索します。ほかのフィルタでは引き続き音楽カタログを検索します。</string>
     <string name="network_connection">プロキシ、WireGuard、接続テスト</string>
     <string name="network_restart">プロキシの変更を適用するには Laya を再起動してください。</string>
     <string name="network_proxy_help">YouTube への HTTPS リクエスト用の HTTP プロキシです。ユーザー名とパスワードを含めずにホスト:ポートを入力します。空欄ではシステム設定を使用します。</string>
@@ -16,9 +14,6 @@
     <string name="network_wireguard_help">YouTube とメディアへの新しい接続ではプロキシより WireGuard が優先されます。プロファイルはこのセッション中のみメモリに保持されます。</string>
     <string name="network_wireguard_invalid">プロファイルが無効です。.conf ファイルと DNS を確認してください。切断すると通常の接続に戻ります。</string>
     <string name="network_wireguard_failed">トンネルを利用できません。再接続または切断するまで YouTube への通信はブロックされます。</string>
-    <string name="network_webview2_title">WebView2 でロスレス音源の認証を行う</string>
-    <string name="network_webview2_detail">Windows 専用です。WebView2 が利用できない場合は既定のブラウザを開きます。</string>
-    <string name="youtube_search_failed">YouTube 検索に失敗しました。もう一度お試しください。</string>
     <string name="d_addon_url">アドオンの URL</string>
     <string name="d_an_addon_server">アドオンサーバー。Laya は通常の HTTP で問い合わせるだけで、そのコードは実行しません。 互換のあるモジュールインデックスも使え、同じものとして保存されます。</string>
     <string name="d_animated_canvas">アニメーションキャンバス</string>

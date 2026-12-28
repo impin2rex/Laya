@@ -4,8 +4,6 @@
     <string name="d_about_artist">Об исполнителе</string>
     <string name="d_account">Аккаунт</string>
     <string name="network_options">Сеть</string>
-    <string name="network_general_title">Искать на обычном YouTube</string>
-    <string name="network_general_detail">Фильтры «Все» и «Видео» ищут ролики на YouTube. Остальные фильтры используют музыкальный каталог.</string>
     <string name="network_connection">Прокси, WireGuard и проверка подключения</string>
     <string name="network_restart">Перезапустите Laya, чтобы применить настройки прокси.</string>
     <string name="network_proxy_help">HTTP-прокси для HTTPS-запросов к YouTube. Введите хост:порт без имени пользователя и пароля. Оставьте поле пустым для системных настроек.</string>
@@ -16,9 +14,6 @@
     <string name="network_wireguard_help">Для новых подключений к YouTube и медиаресурсам WireGuard имеет приоритет над прокси. Профиль хранится в памяти только во время сеанса.</string>
     <string name="network_wireguard_invalid">Неверный профиль. Проверьте файл .conf и DNS. Отключитесь для обычного доступа.</string>
     <string name="network_wireguard_failed">Туннель недоступен. Доступ к YouTube заблокирован до повторного подключения или отключения.</string>
-    <string name="network_webview2_title">Проверять источники звука без потерь в WebView2</string>
-    <string name="network_webview2_detail">Только для Windows. Если WebView2 недоступен, откроется браузер по умолчанию.</string>
-    <string name="youtube_search_failed">Ошибка поиска на YouTube. Повторите попытку.</string>
     <string name="d_addon_url">URL дополнения</string>
     <string name="d_an_addon_server">Сервер дополнений — Laya обращается к нему по обычному HTTP и не выполняет его код. Совместимый индекс модулей тоже подойдёт и сохраняется так же.</string>
     <string name="d_animated_canvas">Анимированный фон</string>

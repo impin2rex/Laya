@@ -1,8 +1,6 @@
 package com.music.laya.desktop
 
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.runInterruptible
 import com.music.laya.data.Http
 import com.music.laya.data.NetworkRoutePolicy
@@ -93,10 +91,7 @@ internal class YouTubeProxy(
 
 internal object DesktopNetwork {
     private const val PROXY = "youtube_https_proxy"
-    private const val VIDEO_SEARCH = "general_youtube_search"
     private val store = DesktopPersistence()
-    private val general = MutableStateFlow(store.boolean(VIDEO_SEARCH, false))
-    val generalYouTube = general.asStateFlow()
     val atStartup = store.string(PROXY)
     val configured get() = store.string(PROXY)
     private val system = ProxySelector.getDefault()
@@ -116,11 +111,6 @@ internal object DesktopNetwork {
     fun install() {
         ProxySelector.setDefault(selector)
         Runtime.getRuntime().addShutdownHook(Thread({ wireGuard.shutdown() }, "Laya-WireGuard-shutdown"))
-    }
-
-    fun setGeneralYouTube(enabled: Boolean) {
-        store.saveBoolean(VIDEO_SEARCH, enabled)
-        general.value = enabled
     }
 
     fun saveProxy(input: String): Boolean {

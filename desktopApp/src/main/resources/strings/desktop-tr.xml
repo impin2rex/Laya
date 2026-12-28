@@ -4,8 +4,6 @@
     <string name="d_about_artist">Sanatçı hakkında</string>
     <string name="d_account">Hesap</string>
     <string name="network_options">Ağ</string>
-    <string name="network_general_title">Standart YouTube araması</string>
-    <string name="network_general_detail">Tümü ve Videolar, YouTube videolarını arar. Diğer filtreler müzik kataloğunu kullanmaya devam eder.</string>
     <string name="network_connection">Proxy, WireGuard ve bağlantı testleri</string>
     <string name="network_restart">Proxy değişikliklerini uygulamak için Laya’yı yeniden başlatın.</string>
     <string name="network_proxy_help">YouTube HTTPS istekleri için HTTP proxy. Kullanıcı adı ve parola olmadan sunucu:port girin. Sistem ayarları için boş bırakın.</string>
@@ -16,9 +14,6 @@
     <string name="network_wireguard_help">Yeni YouTube ve medya bağlantılarında WireGuard, proxy sunucusundan önceliklidir. Profil yalnızca bu oturum süresince bellekte tutulur.</string>
     <string name="network_wireguard_invalid">Profil geçersiz. .conf dosyasını ve DNS ayarlarını kontrol edin. Normal erişim için bağlantıyı kesin.</string>
     <string name="network_wireguard_failed">Tünel kullanılamıyor. Yeniden bağlanana veya bağlantıyı kesene kadar YouTube engellenir.</string>
-    <string name="network_webview2_title">Kayıpsız kaynakları WebView2 ile doğrula</string>
-    <string name="network_webview2_detail">Yalnızca Windows. WebView2 yoksa varsayılan tarayıcı açılır.</string>
-    <string name="youtube_search_failed">YouTube araması başarısız oldu. Tekrar deneyin.</string>
     <string name="d_addon_url">Eklenti URL\'si</string>
     <string name="d_an_addon_server">Bir eklenti sunucusu — Laya ona düz HTTP üzerinden sorar ve hiçbir kodunu çalıştırmaz. Uyumlu bir modül dizini de çalışır ve aynı şekilde saklanır.</string>
     <string name="d_animated_canvas">Hareketli kanvas</string>

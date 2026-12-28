@@ -22,8 +22,6 @@
     <string name="d_a_slim_bar_above_the_toolbar">แถบบางเหนือแถบเครื่องมือที่มีปุ่มของหน้าต่างเอง เมื่อปิด หน้าต่างจะไม่มีแถบชื่อเรื่องเลย</string>
     <string name="d_about_artist">เกี่ยวกับศิลปิน</string>
     <string name="network_options">เครือข่าย</string>
-    <string name="network_general_title">ค้นหาใน YouTube ปกติ</string>
-    <string name="network_general_detail">แท็บทั้งหมดและวิดีโอจะค้นหาวิดีโอใน YouTube ส่วนตัวกรองอื่นยังใช้แคตตาล็อกเพลง</string>
     <string name="network_connection">พร็อกซี, WireGuard และการทดสอบการเชื่อมต่อ</string>
     <string name="network_restart">เริ่ม Laya ใหม่เพื่อใช้การเปลี่ยนแปลงพร็อกซี</string>
     <string name="network_proxy_help">พร็อกซี HTTP สำหรับคำขอ HTTPS ไปยัง YouTube ป้อนโฮสต์:พอร์ตโดยไม่ใส่ชื่อผู้ใช้หรือรหัสผ่าน เว้นว่างเพื่อใช้การตั้งค่าระบบ</string>
@@ -34,9 +32,6 @@
     <string name="network_wireguard_help">การเชื่อมต่อใหม่กับ YouTube และสื่อจะใช้ WireGuard ก่อนพร็อกซี โปรไฟล์จะอยู่ในหน่วยความจำเฉพาะเซสชันนี้</string>
     <string name="network_wireguard_invalid">โปรไฟล์ไม่ถูกต้อง ตรวจสอบไฟล์ .conf และ DNS ตัดการเชื่อมต่อเพื่อกลับมาใช้งานตามปกติ</string>
     <string name="network_wireguard_failed">ใช้อุโมงค์ไม่ได้ ระบบจะบล็อก YouTube จนกว่าจะเชื่อมต่อใหม่หรือตัดการเชื่อมต่อ</string>
-    <string name="network_webview2_title">ยืนยันแหล่งเสียงแบบไม่สูญเสียคุณภาพใน WebView2</string>
-    <string name="network_webview2_detail">เฉพาะ Windows หากใช้งาน WebView2 ไม่ได้ ระบบจะเปิดเบราว์เซอร์เริ่มต้น</string>
-    <string name="youtube_search_failed">ค้นหาใน YouTube ไม่สำเร็จ โปรดลองอีกครั้ง</string>
     <string name="d_addon_url">URL ของแอดออน</string>
     <string name="d_an_addon_server">เซิร์ฟเวอร์แอดออน — Laya สอบถามผ่าน HTTP ธรรมดาและไม่รันโค้ดใด ๆ จากเซิร์ฟเวอร์นั้น ดัชนีโมดูลที่เข้ากันได้ก็ใช้ได้เช่นกัน และจะถูกเก็บเป็นแอดออนหนึ่งรายการ</string>
     <string name="d_animated_canvas">แคนวาสแบบเคลื่อนไหว</string>

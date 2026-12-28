@@ -4,8 +4,6 @@
     <string name="d_about_artist">關於藝人</string>
     <string name="d_account">賬戶</string>
     <string name="network_options">網路</string>
-    <string name="network_general_title">搜尋一般 YouTube 影片</string>
-    <string name="network_general_detail">「全部」和「影片」會搜尋 YouTube 影片，其他篩選條件仍使用音樂目錄。</string>
     <string name="network_connection">代理伺服器、WireGuard 和連線測試</string>
     <string name="network_restart">重新啟動 Laya 以套用代理伺服器變更。</string>
     <string name="network_proxy_help">用於 YouTube HTTPS 請求的 HTTP 代理伺服器。輸入主機:連接埠，不要包含使用者名稱或密碼。留空則使用系統設定。</string>
@@ -16,9 +14,6 @@
     <string name="network_wireguard_help">新的 YouTube 和媒體連線會優先使用 WireGuard。設定檔只在本次工作階段保留於記憶體中。</string>
     <string name="network_wireguard_invalid">設定檔無效。請檢查 .conf 檔案和 DNS。中斷連線可恢復一般存取。</string>
     <string name="network_wireguard_failed">通道無法使用。重新連線或中斷連線前，將封鎖 YouTube 存取。</string>
-    <string name="network_webview2_title">在 WebView2 中驗證無損音源</string>
-    <string name="network_webview2_detail">僅限 Windows。若 WebView2 無法使用，將開啟預設瀏覽器。</string>
-    <string name="youtube_search_failed">YouTube 搜尋失敗，請重試。</string>
     <string name="d_addon_url">外掛 URL</string>
     <string name="d_an_addon_server">一個外掛伺服器——Laya 透過普通 HTTP 向它請求，不執行它的任何程式碼。 相容的模組索引同樣可用，並會以相同方式儲存。</string>
     <string name="d_animated_canvas">動態畫布</string>

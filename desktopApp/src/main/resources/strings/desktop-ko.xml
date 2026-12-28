@@ -6,8 +6,6 @@
     <string name="d_about_artist">아티스트 정보</string>
     <string name="d_account">계정</string>
     <string name="network_options">네트워크</string>
-    <string name="network_general_title">일반 YouTube 검색</string>
-    <string name="network_general_detail">전체 및 동영상 탭에서 일반 YouTube 동영상을 검색합니다. 다른 필터에서는 기존 음악 목록을 검색합니다.</string>
     <string name="network_connection">프록시, WireGuard 및 연결 테스트</string>
     <string name="network_restart">프록시 변경 사항을 적용하려면 Laya를 다시 시작하세요.</string>
     <string name="network_proxy_help">YouTube HTTPS 요청에 사용할 HTTP 프록시입니다. 사용자 이름과 비밀번호 없이 호스트:포트 형식으로 입력하세요. 비워 두면 시스템 설정을 사용합니다.</string>
@@ -18,9 +16,6 @@
     <string name="network_wireguard_help">새 YouTube 및 미디어 연결에는 프록시보다 WireGuard를 우선합니다. 프로필은 이번 실행 중에만 메모리에 보관합니다.</string>
     <string name="network_wireguard_invalid">프로필을 읽을 수 없습니다. .conf 파일과 DNS를 확인하세요. 연결을 해제하면 기존 경로로 돌아갑니다.</string>
     <string name="network_wireguard_failed">터널에 연결할 수 없습니다. 다시 연결하거나 연결을 해제할 때까지 YouTube 요청을 차단합니다.</string>
-    <string name="network_webview2_title">WebView2로 무손실 소스 인증</string>
-    <string name="network_webview2_detail">Windows 전용입니다. WebView2를 사용할 수 없으면 기본 브라우저를 엽니다.</string>
-    <string name="youtube_search_failed">YouTube 검색에 실패했습니다. 다시 시도하세요.</string>
     <string name="d_addon_url">애드온 URL</string>
     <string name="d_an_addon_server">애드온 서버입니다. Laya는 일반 HTTP로 요청만 보내고 서버의 코드는 실행하지 않습니다. 호환되는 모듈 인덱스도 사용할 수 있으며 모듈 인덱스로 저장됩니다.</string>
     <string name="d_animated_canvas">애니메이션 캔버스</string>

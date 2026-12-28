@@ -4,8 +4,6 @@
     <string name="d_about_artist">Tentang artis</string>
     <string name="d_account">Akun</string>
     <string name="network_options">Jaringan</string>
-    <string name="network_general_title">Telusuri YouTube biasa</string>
-    <string name="network_general_detail">Semua dan Video mencari video di YouTube. Filter lainnya tetap memakai katalog musik.</string>
     <string name="network_connection">Proksi, WireGuard, dan uji koneksi</string>
     <string name="network_restart">Mulai ulang Laya untuk menerapkan perubahan proksi.</string>
     <string name="network_proxy_help">Proksi HTTP untuk permintaan HTTPS ke YouTube. Masukkan host:port tanpa nama pengguna atau kata sandi. Kosongkan untuk memakai setelan sistem.</string>
@@ -16,9 +14,6 @@
     <string name="network_wireguard_help">WireGuard diprioritaskan di atas proksi untuk koneksi baru ke YouTube dan media. Profil hanya disimpan di memori selama sesi ini.</string>
     <string name="network_wireguard_invalid">Profil tidak valid. Periksa berkas .conf dan DNS. Putuskan koneksi untuk memulihkan akses normal.</string>
     <string name="network_wireguard_failed">Terowongan tidak tersedia. YouTube diblokir hingga Anda menyambung kembali atau memutuskan koneksi.</string>
-    <string name="network_webview2_title">Verifikasi sumber lossless di WebView2</string>
-    <string name="network_webview2_detail">Khusus Windows. Jika WebView2 tidak tersedia, browser default akan terbuka.</string>
-    <string name="youtube_search_failed">Penelusuran YouTube gagal. Coba lagi.</string>
     <string name="d_addon_url">URL addon</string>
     <string name="d_an_addon_server">Sebuah server addon — Laya bertanya lewat HTTP biasa dan tidak menjalankan kodenya. Indeks modul yang kompatibel juga bisa dan disimpan dengan cara yang sama.</string>
     <string name="d_animated_canvas">Kanvas animasi</string>
