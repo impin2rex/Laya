@@ -584,6 +584,7 @@ fun LayaDesktopApp() {
         val ready = if (DesktopUpdater.automatic.value) DesktopUpdater.download(update) else null
         if (ready != null) readyUpdate = ready else availableUpdate = update
     }
+    DesktopConnectPairingDialog()
     availableUpdate?.let { update ->
         AlertDialog(
             onDismissRequest = { availableUpdate = null },
@@ -1560,6 +1561,7 @@ fun LayaDesktopApp() {
     }
 
     fun playNext() {
+        if (DesktopConnect.forward("next")) return
         if (DesktopListenTogether.state.value.controlsLocked) return
         // Automix on skip: when enabled and the next deck is already prepared, blend into it over a
         // short crossfade instead of cutting. The blend's own hand-off advances the queue, so a
@@ -1589,6 +1591,7 @@ fun LayaDesktopApp() {
     }
 
     fun playPrevious() {
+        if (DesktopConnect.forward("previous")) return
         if (DesktopListenTogether.state.value.controlsLocked) return
         val positionMs = playbackEngine.state.value.positionMs
 
@@ -1944,11 +1947,15 @@ fun LayaDesktopApp() {
         }
     }
     fun togglePlayPauseFromUser() {
+        // The music on another device (Laya Connect): the button drives that one.
+        val remote = DesktopConnect.peers.value.firstOrNull { it.id == DesktopConnect.speakerPeer.value }?.state
+        if (DesktopConnect.forward(if (remote?.playing == true) "pause" else "play")) return
         if (partySync.handleLockedPlayPause()) return
         playbackEngine.togglePlayPause()
         partySync.onLocalIntent()
     }
     fun playFromUser() {
+        if (DesktopConnect.forward("play")) return
         if (DesktopListenTogether.state.value.controlsLocked) {
             if (!playbackEngine.state.value.isPlaying) partySync.handleLockedPlayPause()
             return
@@ -1957,6 +1964,7 @@ fun LayaDesktopApp() {
         partySync.onLocalIntent()
     }
     fun pauseFromUser() {
+        if (DesktopConnect.forward("pause")) return
         if (DesktopListenTogether.state.value.controlsLocked) {
             if (playbackEngine.state.value.isPlaying) partySync.handleLockedPlayPause()
             return
@@ -2032,25 +2040,29 @@ fun LayaDesktopApp() {
         mprisController.start()
         onDispose { mprisController.stop() }
     }
-    // The Windows half of the same idea. Linux has MPRIS above; on Windows this
-    // is what the media keys and the volume flyout's card talk to.
+    // The Windows and macOS halves of the same idea. Linux has MPRIS above; on Windows this
+    // is what the media keys and the volume flyout's card talk to, on macOS what the media keys,
+    // headphones and Control Center's Now Playing do.
     DisposableEffect(playbackEngine) {
-        DesktopWindowsMedia.start(
-            DesktopWindowsMedia.Controller(
-                onPlay = ::playFromUser,
-                onPause = ::pauseFromUser,
-                onNext = ::playNext,
-                onPrevious = ::playPrevious,
-                onStop = ::pauseFromUser,
-                onSeek = { positionMs ->
-                    if (!DesktopListenTogether.state.value.controlsLocked) {
-                        playbackEngine.seekTo(positionMs)
-                        partySync.onLocalIntent()
-                    }
-                },
-            ),
+        val controller = DesktopWindowsMedia.Controller(
+            onPlay = ::playFromUser,
+            onPause = ::pauseFromUser,
+            onNext = ::playNext,
+            onPrevious = ::playPrevious,
+            onStop = ::pauseFromUser,
+            onSeek = { positionMs ->
+                if (!DesktopListenTogether.state.value.controlsLocked) {
+                    playbackEngine.seekTo(positionMs)
+                    partySync.onLocalIntent()
+                }
+            },
         )
-        onDispose { DesktopWindowsMedia.stop() }
+        DesktopWindowsMedia.start(controller)
+        DesktopMacMedia.start(controller, onPlayPause = ::togglePlayPauseFromUser)
+        onDispose {
+            DesktopWindowsMedia.stop()
+            DesktopMacMedia.stop()
+        }
     }
 
     // In a party every device runs on the party's clock: no speed change, no skipped silences
@@ -2540,6 +2552,15 @@ fun LayaDesktopApp() {
     LaunchedEffect(playback.song?.videoId, playback.isPlaying, playback.durationMs, systemArt) {
         DesktopWindowsMedia.publish(playback)
     }
+    // Control Center runs its own clock from the last position and speed it was given, so a seek, a
+    // wait for audio and a speed change each have to be told.
+    val macRate = if (partyState.inParty) 1f else playbackSpeed
+    LaunchedEffect(
+        playback.song?.videoId, playback.isPlaying, playback.isLoading, playback.awaitingAudio,
+        playback.durationMs, playback.seeks, macRate, systemArt,
+    ) {
+        DesktopMacMedia.publish(playback, macRate)
+    }
     LaunchedEffect(systemArt) { mprisController.refreshArt() }
     // Refetched on opening the page rather than cached for the session: the
     // point of it is that something played elsewhere shows up here.
@@ -2558,7 +2579,10 @@ fun LayaDesktopApp() {
     }
     // Keyed on the same things, plus the rate: Discord counts the bar down on
     // its own clock, so only a change to what it was told is worth another push.
-    LaunchedEffect(listen?.videoId, playback.isPlaying, playback.durationMs, playbackSpeed, playback.streamFormat) {
+    LaunchedEffect(
+        listen?.videoId, playback.isPlaying, playback.isLoading, playback.seeks,
+        playback.durationMs, playbackSpeed, playback.streamFormat,
+    ) {
         DesktopDiscordRpc.onPlaybackStateChanged(playback.copy(song = listen ?: return@LaunchedEffect), playbackSpeed)
     }
     // The account's own history on YouTube Music, which is what the home feed is built out of.
@@ -3949,12 +3973,76 @@ fun LayaDesktopApp() {
     }
 
     fun seekPlayer(target: Long) {
+        if (DesktopConnect.forward("seek", positionMs = target.coerceAtLeast(0L))) return
         if (DesktopListenTogether.state.value.controlsLocked) return
         val duration = playback.durationMs
         playbackEngine.seekTo(
             if (duration > 0) target.coerceIn(0L, duration) else target.coerceAtLeast(0L),
         )
         partySyncHolder[0]?.onLocalIntent()
+    }
+
+    // Laya Connect's view of this window's player, while the window is up: what another device
+    // is told plays here, and what its Load and Control do. Its moves go around forward(), which
+    // is only for this computer's own buttons while it is the remote.
+    val setShuffleHere: (Boolean) -> Unit = ::setShuffle
+    DisposableEffect(playbackEngine) {
+        DesktopConnect.player = object : DesktopConnect.Player {
+            override fun snapshot(): DesktopConnect.Snapshot {
+                val state = playbackEngine.state.value
+                return DesktopConnect.Snapshot(
+                    song = state.song ?: liveQueue.current,
+                    playing = state.isPlaying,
+                    buffering = state.isLoading || state.awaitingAudio,
+                    positionMs = state.positionMs,
+                    durationMs = state.durationMs,
+                    volume = volume,
+                    queue = liveQueue.songs,
+                    index = liveQueue.index,
+                    repeat = repeatMode.name.lowercase(),
+                    shuffle = shuffle,
+                )
+            }
+
+            override fun load(songs: List<Song>, index: Int, positionMs: Long, play: Boolean) {
+                if (DesktopListenTogether.state.value.inParty) return
+                liveQueue = DesktopQueue.startingAt(songs, index)
+                preShuffleOrder = emptyList()
+                val song = liveQueue.current ?: return
+                selectedSong = song
+                saveQueue()
+                // Handed back the song this computer still holds (paused when it handed it over):
+                // carry on in that stream rather than resolve, and upgrade, the same song again.
+                val held = playbackEngine.state.value
+                if (held.song?.videoId == song.videoId && held.error == null && !held.isLoading) {
+                    playbackEngine.seekTo(positionMs)
+                    if (play) playbackEngine.play() else playbackEngine.pause()
+                    return
+                }
+                playbackEngine.load(song, play, positionMs)
+            }
+
+            override fun play() = playbackEngine.play()
+            override fun pause() = playbackEngine.pause()
+            override fun seekTo(positionMs: Long) = playbackEngine.seekTo(positionMs)
+            override fun next() = playNext()
+            override fun previous() = playPrevious()
+            override fun jump(index: Int) = playQueueIndex(index)
+            override fun setVolume(fraction: Float) {
+                volume = fraction
+                persistence.saveString("volume", volume.toString())
+            }
+
+            override fun setRepeat(mode: String) {
+                repeatMode = runCatching { DesktopRepeatMode.valueOf(mode.uppercase()) }.getOrDefault(DesktopRepeatMode.OFF)
+                persistence.saveString("repeat_mode", repeatMode.name)
+            }
+
+            override fun setShuffle(on: Boolean) {
+                if (on != shuffle) setShuffleHere(on)
+            }
+        }
+        onDispose { DesktopConnect.player = null }
     }
 
     // The floating mini player reads the same state and comes back here for every action. Watched
@@ -4097,7 +4185,7 @@ fun LayaDesktopApp() {
                         // A page of Settings steps back the way the back button does, unless
                         // one of its prompts is up over it.
                         overlays.settingsPage != null &&
-                            !overlays.lastfmLogin && !overlays.listenBrainzToken && !overlays.discordToken -> {
+                            !overlays.lastfmLogin && !overlays.listenBrainzToken -> {
                             goBack()
                             true
                         }
@@ -4665,9 +4753,6 @@ fun LayaDesktopApp() {
                     if (overlays.listenBrainzToken) {
                         DesktopListenBrainzTokenDialog(onDismiss = { overlays.listenBrainzToken = false })
                     }
-                    if (overlays.discordToken) {
-                        DesktopDiscordTokenDialog(onDismiss = { overlays.discordToken = false })
-                    }
                     if (overlays.listenTogether) {
                         DesktopListenTogetherDialog(
                             autoplayEnabled = autoplay,
@@ -4997,7 +5082,6 @@ fun LayaDesktopApp() {
                                     spotify = spotifyConnection,
                                     onOpenLastfm = { overlays.lastfmLogin = true },
                                     onOpenListenBrainz = { overlays.listenBrainzToken = true },
-                                    onOpenDiscordToken = { overlays.discordToken = true },
                                     onDismiss = ::goBack,
                                 )
                                 DesktopSettingsPage.LICENSES -> DesktopLicensesPage(onDismiss = ::goBack)
@@ -5113,6 +5197,9 @@ fun LayaDesktopApp() {
                             onItemClick = { item, shelfTitle ->
                                 // Your playlists holds this computer's own, which open from the Library's route.
                                 if (item.browseId?.startsWith(LOCAL_PLAYLIST_PREFIX) == true) openLibraryItem(item) else openShelfItem(item, shelfTitle)
+                            },
+                            onPlayAll = { items, shelfTitle ->
+                                playInOrder(items.map { it.toSong() }, DesktopQueueSource(shelfTitle, PlaybackSourceType.HOME))
                             },
                             onRetry = ::loadHome,
                             refreshing = false,

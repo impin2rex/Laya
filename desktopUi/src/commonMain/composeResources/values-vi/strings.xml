@@ -195,6 +195,7 @@
     <string name="shelf_trending_community_playlists">Danh sách phát cộng đồng thịnh hành</string>
     <string name="shelf_youtube_charts">Bảng xếp hạng YouTube</string>
     <string name="show_all">Xem tất cả</string>
+    <string name="play_all">Phát tất cả</string>
     <string name="sign_in">Đăng nhập</string>
     <string name="sign_in_youtube_music">Đăng nhập vào YouTube Music</string>
     <string name="subscriptions">Đã đăng ký</string>
@@ -316,4 +317,6 @@
     <string name="home_source_spotify">Spotify</string>
     <string name="karaoke_model_first_use">Đang tải mô hình karaoke (%1$d MB) cho lần dùng đầu tiên. Karaoke sẽ bắt đầu khi sẵn sàng.</string>
     <string name="model_failed">Tải xuống không thành công. Hãy kiểm tra kết nối và thử lại.</string>
+    <string name="connect_output_pair">Chạm để ghép nối</string>
+    <string name="connect_output_playing_there">Đang phát %1$s</string>
 </resources>

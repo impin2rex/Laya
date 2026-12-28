@@ -113,7 +113,6 @@
     <string name="whats_new">Yang baru</string>
     <string name="log_copied">Log disalin · %1$d baris</string>
     <string name="sign_in_youtube_music">Masuk ke YouTube Music</string>
-    <string name="sign_in_discord">Masuk ke Discord</string>
     <string name="personalized_recommendations">Dapatkan rekomendasi yang dipersonalisasi</string>
     <string name="play_next">Putar berikutnya</string>
     <string name="queue">Antrean</string>
@@ -180,6 +179,7 @@
     <string name="turkish">Turki</string>
     <string name="thai">Thai</string>
     <string name="show_all">Lihat semua</string>
+    <string name="play_all">Putar semua</string>
     <string name="grid_view">Kisi</string>
     <string name="list_view">Daftar</string>
     <string name="switch_to_grid_view">Beralih ke tampilan grid</string>
@@ -264,7 +264,6 @@
     <string name="activity_competing">Berkompetisi</string>
     <string name="activity_dialog_message">Kata kerja yang ditampilkan di atas kartu.</string>
     <string name="activity_listening">Mendengarkan</string>
-    <string name="activity_name_message">Apa yang mengikuti kata kerja di profil. Kosongkan untuk menggunakan %1$s.</string>
     <string name="activity_playing">Bermain</string>
     <string name="activity_watching">Menonton</string>
     <string name="add_to_queue">Tambahkan ke antrean</string>
@@ -275,8 +274,6 @@
     <string name="back_in_future_version">Akan kembali di versi mendatang</string>
     <string name="buttons">Tombol</string>
     <string name="clear_name">Hapus nama</string>
-    <string name="connect_account_first">Hubungkan akun terlebih dahulu</string>
-    <string name="connected_presence_off">Terhubung, presence nonaktif</string>
     <string name="copy_log">Salin log</string>
     <string name="couldnt_find">Tidak dapat menemukan %1$s</string>
     <string name="couldnt_open_link">Tidak dapat membuka tautan itu</string>
@@ -284,19 +281,14 @@
     <string name="customize_card">Sesuaikan kartu</string>
     <string name="customize_card_subtitle">Status, teks, dan kedua tombol</string>
     <string name="delete">Hapus</string>
-    <string name="disconnect">Putuskan</string>
     <string name="discord">Discord</string>
-    <string name="discord_account">Akun Discord</string>
     <string name="discord_button_variables">{song_name}, {artist_name}, dan {album_name} akan digantikan dengan trek yang sedang diputar.</string>
     <string name="discord_buttons_footer">{song_name}, {artist_name}, dan {album_name} akan digantikan dengan trek tersebut. Tombol pertama membuka lagu di YouTube Music dan tombol kedua membuka proyek ini.</string>
+    <string name="discord_account_note">Kartu muncul di akun yang aktif di aplikasi Discord. Jika beberapa akun masuk, ganti akun di Discord untuk memilih akun yang menampilkannya.</string>
+    <string name="discord_activity_sharing_note">Berbagi aktivitas harus diaktifkan di pengaturan Privasi Aktivitas Discord.</string>
     <string name="discord_presence_footer">Kartu diperbarui saat trek, posisi, atau status pemutaran berubah. Kartu akan hilang saat pemutaran berhenti.</string>
     <string name="discord_show_audio_quality">Tampilkan kualitas audio</string>
     <string name="discord_show_audio_quality_subtitle">Spesifikasi Hi-Res, lossless, dan Dolby di kartu status</string>
-    <string name="discord_sign_in_footer">Masuk akan membuka halaman login Discord. Tidak ada yang diketik ke Laya.</string>
-    <string name="discord_token">Token Discord</string>
-    <string name="discord_token_description">Tempel token akun Discord Anda. Token ini tetap terenkripsi di perangkat ini dan hanya dikirim ke Discord.</string>
-    <string name="discord_token_rejected">Discord menolak token tersebut.</string>
-    <string name="discord_token_warning">Discord tidak menyediakan API yang memungkinkan aplikasi mengatur presence Anda, sehingga fitur ini masuk sebagai akun Anda dan menggunakan protokol Discord. Token Anda tetap terenkripsi di perangkat ini dan hanya dikirim ke Discord. Token ini memberikan akses ke seluruh akun Anda, dan otomatisasi akun melanggar ketentuan layanan Discord. Gunakan hanya jika Anda menerima risiko ini.</string>
     <string name="dislike">Tidak suka</string>
     <string name="done">Selesai</string>
     <string name="download">Unduh</string>
@@ -304,11 +296,8 @@
     <string name="downloaded">Diunduh</string>
     <string name="drag_to_reorder">Seret untuk mengatur ulang urutan</string>
     <string name="enabled">Aktif</string>
-    <string name="enter_token_instead">Masukkan token sebagai gantinya</string>
-    <string name="enter_token_instead_subtitle">Gunakan ini jika halaman login tidak dimuat</string>
     <string name="enter_token_to_enable">Masukkan token untuk mengaktifkan</string>
     <string name="first_button">Tombol pertama</string>
-    <string name="got_it">Mengerti</string>
     <string name="pause">Jeda</string>
     <string name="shuffle_on">Acak aktif</string>
     <string name="shuffle_off">Acak nonaktif</string>
@@ -394,7 +383,6 @@
     <string name="min_song_duration">Durasi lagu minimum</string>
     <string name="min_song_duration_subtitle">Lagu yang lebih pendek tidak akan di-scrobble</string>
     <string name="monthly_listeners">%1$s pendengar bulanan</string>
-    <string name="name">Nama</string>
     <string name="no_playlists_yet">Belum ada playlist. Gunakan baris di atas untuk membuat satu.</string>
     <string name="no_tracks_here">Tidak ada trek di sini</string>
     <string name="not_connected">Tidak terhubung</string>
@@ -437,7 +425,6 @@
     <string name="search_this_list">Cari di daftar ini</string>
     <string name="second_button">Tombol kedua</string>
     <string name="share">Bagikan</string>
-    <string name="sharing_as">Berbagi sebagai @%1$s</string>
     <string name="sharing_listens">Membagikan yang Anda dengarkan</string>
     <string name="show_what_playing">Tampilkan apa yang sedang saya putar</string>
     <string name="signed_in_as">Masuk sebagai %1$s</string>
@@ -461,19 +448,9 @@
     <string name="spotify_canvas_auto_hide_subtitle">Menciutkan setengah pemutar setelah 5 detik saat Spotify Canvas diputar</string>
     <string name="prioritize_spotify_canvas">Prioritaskan Spotify Canvas</string>
     <string name="prioritize_spotify_canvas_subtitle">Coba Spotify sebelum Apple Music dan penyedia sampul animasi lainnya</string>
-    <string name="status">Status</string>
-    <string name="status_dialog_message">Apa yang ditampilkan akun Anda saat presence aktif.</string>
-    <string name="status_dnd">Jangan ganggu</string>
-    <string name="status_dnd_detail">Garis merah. Juga menonaktifkan notifikasi.</string>
-    <string name="status_idle">Tidak aktif</string>
-    <string name="status_idle_detail">Bulan sabit oranye, ditampilkan sebagai tidak ada di tempat</string>
-    <string name="status_online">Online</string>
-    <string name="status_online_detail">Titik hijau</string>
     <string name="subscribers">%1$s pelanggan</string>
     <string name="tap_to_connect">Ketuk untuk menghubungkan</string>
     <string name="tap_to_sign_in">Ketuk untuk masuk</string>
-    <string name="tap_to_sign_in_discord">Ketuk untuk masuk dengan Discord</string>
-    <string name="token">Token</string>
     <string name="turn_off_timer">Matikan timer</string>
     <string name="undo_dislike">Batalkan tidak suka</string>
     <string name="verb_competing">Berkompetisi di</string>
@@ -1464,4 +1441,16 @@
     <string name="tile_playback">Putar atau Jeda</string>
     <string name="tile_playing">Diputar</string>
     <string name="tile_paused">Dijeda</string>
+    <string name="discord_app_required">Memerlukan aplikasi Discord yang terpasang dan sudah masuk</string>
+    <!-- Laya Connect -->
+    <string name="connect_track_not_portable">%1$s tidak bisa memutar lagu ini</string>
+    <string name="connect_now_playing_here">Diputar dari %1$s</string>
+    <string name="connect_failed">Tidak dapat terhubung ke %1$s</string>
+    <string name="connect_pair_title">Sandingkan dengan %1$s?</string>
+    <string name="connect_pair_incoming">Sandingkan hanya jika %1$s menampilkan kode yang sama.</string>
+    <string name="connect_pair_outgoing">Terima kode ini di %1$s.</string>
+    <string name="connect_pair_accept">Sandingkan</string>
+    <string name="connect_pair_decline">Tolak</string>
+    <string name="connect_setting_subtitle">Izinkan perangkat Laya lain di Wi-Fi ini menemukan dan memutar ke perangkat ini</string>
+    <string name="connect_forget">Lupakan</string>
 </resources>

@@ -214,6 +214,7 @@
     <string name="shelf_trending_community_playlists">Trending community playlists</string>
     <string name="shelf_youtube_charts">YouTube Charts</string>
     <string name="show_all">Show all</string>
+    <string name="play_all">Play all</string>
     <string name="sign_in">Sign in</string>
     <string name="sign_in_youtube_music">Sign in to YouTube Music</string>
     <string name="subscriptions">Subscriptions</string>
@@ -1147,4 +1148,12 @@
     <string name="folder_unavailable">Can’t open this folder any more. Choose it again.</string>
     <string name="stop_using_folder">Stop reading this folder</string>
     <string name="stop_using_folder_subtitle">Local Music goes back to Laya’s own folder</string>
+    <!-- Laya Connect -->
+    <string name="connect_output_pair">Tap to pair</string>
+    <string name="connect_output_playing_there">Playing %1$s</string>
+    <string name="connect_output_subtitle">Laya Connect</string>
+    <string name="connect_pair_title">Pair with %1$s?</string>
+    <string name="connect_pair_outgoing">Accept this code on %1$s.</string>
+    <string name="connect_now_playing_here">Now playing from %1$s</string>
+    <string name="connect_failed">Couldn’t reach %1$s</string>
 </resources>

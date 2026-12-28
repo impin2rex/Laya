@@ -64,8 +64,6 @@
     <string name="tv_couldnt_add_to">לא ניתן להוסיף אל “%1$s”</string>
     <string name="tv_couldnt_load">הטעינה נכשלה</string>
     <string name="tv_create">יצירה</string>
-    <string name="tv_discord_message">הציגו מה אתם שומעים בסטטוס Discord שלכם.</string>
-    <string name="tv_discord_token">אסימון Discord</string>
     <string name="tv_display">תצוגה</string>
     <string name="tv_download_and_install">הורדה והתקנה</string>
     <string name="tv_downloading">מוריד… %1$d%%</string>
@@ -243,10 +241,8 @@
     <string name="tv_top_songs">השירים המובילים</string>
     <string name="tv_translate_lyrics">תרגום מילים</string>
     <string name="tv_try_again_in">נסו שוב בעוד %1$s</string>
-    <string name="tv_turn_off">כיבוי</string>
     <string name="tv_turn_off_app_lock">כיבוי נעילת האפליקציה</string>
     <string name="tv_turn_off_timer">כיבוי הטיימר</string>
-    <string name="tv_turn_on">הפעלה</string>
     <string name="tv_unlove">ביטול אהבתי</string>
     <string name="tv_up_next">הבא בתור</string>
     <string name="tv_update_available_title">Laya %1$s זמינה</string>

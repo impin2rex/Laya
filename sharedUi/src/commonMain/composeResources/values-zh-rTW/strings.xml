@@ -201,6 +201,7 @@
     <string name="shelf_trending_community_playlists">熱門社群播放列表</string>
     <string name="shelf_youtube_charts">YouTube 排行榜</string>
     <string name="show_all">檢視全部</string>
+    <string name="play_all">播放全部</string>
     <string name="sign_in">登入</string>
     <string name="sign_in_youtube_music">登入 YouTube Music</string>
     <string name="subscriptions">訂閱</string>
@@ -1132,4 +1133,11 @@
     <string name="folder_unavailable">無法再開啟此資料夾。請重新選擇。</string>
     <string name="stop_using_folder">停止讀取此資料夾</string>
     <string name="stop_using_folder_subtitle">本地音樂將只讀取 Laya 自己的資料夾</string>
+    <!-- Laya Connect -->
+    <string name="connect_output_pair">輕觸以配對</string>
+    <string name="connect_output_playing_there">正在播放 %1$s</string>
+    <string name="connect_pair_title">要與 %1$s 配對嗎？</string>
+    <string name="connect_pair_outgoing">請在 %1$s 上接受此代碼。</string>
+    <string name="connect_now_playing_here">正在從 %1$s 播放</string>
+    <string name="connect_failed">無法連線到 %1$s</string>
 </resources>

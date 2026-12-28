@@ -124,7 +124,6 @@
     <string name="channel_session_unavailable">Chưa có phiên nào trên trang này — hãy mở YouTube Music trước</string>
     <string name="channel_switch_instructions">Chuyển bằng ảnh đại diện, sau đó nhấn Sử dụng kênh này</string>
     <string name="use_this_channel">Sử dụng kênh này</string>
-    <string name="sign_in_discord">Đăng nhập vào Discord</string>
     <string name="personalized_recommendations">Nhận các đề xuất dành riêng cho bạn</string>
     <string name="play_next">Phát tiếp theo</string>
     <string name="queue">Hàng đợi</string>
@@ -202,6 +201,7 @@
     <string name="turkish">Tiếng Thổ Nhĩ Kỳ</string>
     <string name="vietnamese">Tiếng Việt</string>
     <string name="show_all">Xem tất cả</string>
+    <string name="play_all">Phát tất cả</string>
     <string name="grid_view">Lưới</string>
     <string name="list_view">Danh sách</string>
     <string name="switch_to_grid_view">Chuyển sang dạng lưới</string>
@@ -301,7 +301,6 @@
     <string name="activity_competing">Đang thi đấu</string>
     <string name="activity_dialog_message">Động từ hiển thị phía trên thẻ.</string>
     <string name="activity_listening">Đang nghe</string>
-    <string name="activity_name_message">Nội dung theo sau động từ trên hồ sơ. Để trống để sử dụng %1$s.</string>
     <string name="activity_playing">Đang phát</string>
     <string name="activity_watching">Đang xem</string>
     <string name="add_addon">Thêm tiện ích mở rộng</string>
@@ -314,8 +313,6 @@
     <string name="back_in_future_version">Sẽ quay trở lại trong phiên bản tương lai</string>
     <string name="buttons">Các nút</string>
     <string name="clear_name">Xóa tên</string>
-    <string name="connect_account_first">Hãy kết nối tài khoản trước</string>
-    <string name="connected_presence_off">Đã kết nối, tắt trạng thái</string>
     <string name="copy_log">Sao chép nhật ký</string>
     <string name="couldnt_find">Không thể tìm thấy %1$s</string>
     <string name="couldnt_open_link">Không thể mở liên kết đó</string>
@@ -323,19 +320,14 @@
     <string name="customize_card">Tùy chỉnh thẻ</string>
     <string name="customize_card_subtitle">Trạng thái, câu từ và cả hai nút</string>
     <string name="delete">Xóa</string>
-    <string name="disconnect">Ngắt kết nối</string>
     <string name="discord">Discord</string>
-    <string name="discord_account">Tài khoản Discord</string>
     <string name="discord_button_variables">{song_name}, {artist_name} và {album_name} sẽ được thay thế bằng bài hát hiện tại.</string>
     <string name="discord_buttons_footer">{song_name}, {artist_name} và {album_name} sẽ được thay thế bằng bài hát. Nút đầu tiên mở bài hát trên YouTube Music và nút thứ hai mở dự án này.</string>
+    <string name="discord_account_note">Thẻ hiển thị trên tài khoản đang hoạt động trong ứng dụng Discord. Nếu đăng nhập nhiều tài khoản, hãy chuyển tài khoản trong Discord để chọn tài khoản hiển thị thẻ.</string>
+    <string name="discord_activity_sharing_note">Cần bật chia sẻ hoạt động trong phần Quyền riêng tư hoạt động của Discord.</string>
     <string name="discord_presence_footer">Thẻ sẽ cập nhật khi bài hát, vị trí phát hoặc trạng thái phát thay đổi. Thẻ sẽ biến mất khi dừng phát.</string>
     <string name="discord_show_audio_quality">Hiển thị chất lượng âm thanh</string>
     <string name="discord_show_audio_quality_subtitle">Thông số Hi-Res, lossless và Dolby trên thẻ trạng thái</string>
-    <string name="discord_sign_in_footer">Đăng nhập sẽ mở trang đăng nhập của Discord. Không có thông tin nào được nhập vào Laya.</string>
-    <string name="discord_token">Token Discord</string>
-    <string name="discord_token_description">Dán mã token tài khoản Discord của bạn. Token được mã hóa an toàn trên thiết bị này và chỉ được gửi đến Discord.</string>
-    <string name="discord_token_rejected">Discord đã từ chối token đó.</string>
-    <string name="discord_token_warning">Discord không cung cấp API cho phép ứng dụng đặt trạng thái của bạn, vì vậy tính năng này đăng nhập bằng tài khoản của bạn và sử dụng giao thức của Discord. Token của bạn được mã hóa trên thiết bị này và chỉ gửi đến Discord. Token cấp toàn quyền truy cập tài khoản của bạn, và việc tự động hóa tài khoản vi phạm điều khoản của Discord. Bạn chỉ nên sử dụng nếu chấp nhận rủi ro này.</string>
     <string name="dislike">Không thích</string>
     <string name="done">Xong</string>
     <string name="download">Tải xuống</string>
@@ -343,11 +335,8 @@
     <string name="downloaded">Đã tải</string>
     <string name="drag_to_reorder">Kéo để sắp xếp lại</string>
     <string name="enabled">Đã bật</string>
-    <string name="enter_token_instead">Nhập token thay thế</string>
-    <string name="enter_token_instead_subtitle">Dùng tùy chọn này nếu trang đăng nhập không tải được</string>
     <string name="enter_token_to_enable">Nhập token để bật</string>
     <string name="first_button">Nút thứ nhất</string>
-    <string name="got_it">Đã hiểu</string>
     <string name="pause">Tạm dừng</string>
     <string name="shuffle_on">Bật trộn bài</string>
     <string name="shuffle_off">Tắt trộn bài</string>
@@ -438,7 +427,6 @@
     <string name="min_song_duration_subtitle">Các bài hát ngắn hơn sẽ không được scrobble</string>
     <string name="addon_url_description">Dán URL của tiện ích mở rộng — đường dẫn gốc hoặc manifest.json. Laya sẽ đọc các mục có thể tìm kiếm và phát, sau đó yêu cầu bản nhạc qua giao thức HTTP tiêu chuẩn.</string>
     <string name="monthly_listeners">%1$s người nghe hàng tháng</string>
-    <string name="name">Tên</string>
     <string name="no_playlists_yet">Chưa có danh sách phát nào. Dùng hàng bên trên để tạo danh sách phát.</string>
     <string name="no_tracks_here">Không có bản nhạc nào ở đây</string>
     <string name="not_connected">Chưa kết nối</string>
@@ -481,7 +469,6 @@
     <string name="search_this_list">Tìm kiếm danh sách này</string>
     <string name="second_button">Nút thứ hai</string>
     <string name="share">Chia sẻ</string>
-    <string name="sharing_as">Đang chia sẻ dưới tên @%1$s</string>
     <string name="sharing_listens">Đang chia sẻ lượt nghe của bạn</string>
     <string name="show_what_playing">Hiển thị nội dung tôi đang phát</string>
     <string name="signed_in_as">Đã đăng nhập dưới tên %1$s</string>
@@ -498,19 +485,9 @@
     <string name="upgrade_length_slack_footer">Dung sai lớn hơn chấp nhận nhiều kết quả khớp hơn; dung sai nhỏ hơn sẽ chặt chẽ hơn. Mặc định là 3 giây.</string>
     <string name="seconds_short">%1$d giây</string>
     <string name="spotify_canvas_setup">Thiết lập Spotify</string>
-    <string name="status">Trạng thái</string>
-    <string name="status_dialog_message">Những gì tài khoản của bạn hiển thị khi trạng thái hoạt động được bật.</string>
-    <string name="status_dnd">Không làm phiền</string>
-    <string name="status_dnd_detail">Gạch đỏ. Đồng thời ẩn các thông báo.</string>
-    <string name="status_idle">Chờ</string>
-    <string name="status_idle_detail">Trăng lưỡi liềm vàng, hiển thị là vắng mặt</string>
-    <string name="status_online">Trực tuyến</string>
-    <string name="status_online_detail">Chấm xanh lục</string>
     <string name="subscribers">%1$s người đăng ký</string>
     <string name="tap_to_connect">Nhấn để kết nối</string>
     <string name="tap_to_sign_in">Nhấn để đăng nhập</string>
-    <string name="tap_to_sign_in_discord">Nhấn để đăng nhập với Discord</string>
-    <string name="token">Token</string>
     <string name="turn_off_timer">Tắt hẹn giờ</string>
     <string name="undo_dislike">Bỏ không thích</string>
     <string name="verb_competing">Đang thi đấu trong</string>
@@ -1404,4 +1381,16 @@
     <string name="tile_playback">Phát hoặc tạm dừng</string>
     <string name="tile_playing">Đang phát</string>
     <string name="tile_paused">Đã tạm dừng</string>
+    <string name="discord_app_required">Cần cài ứng dụng Discord và đăng nhập</string>
+    <!-- Laya Connect -->
+    <string name="connect_track_not_portable">%1$s không phát được bài này</string>
+    <string name="connect_now_playing_here">Đang phát từ %1$s</string>
+    <string name="connect_failed">Không kết nối được với %1$s</string>
+    <string name="connect_pair_title">Ghép nối với %1$s?</string>
+    <string name="connect_pair_incoming">Chỉ ghép nối nếu %1$s hiện cùng mã.</string>
+    <string name="connect_pair_outgoing">Chấp nhận mã này trên %1$s.</string>
+    <string name="connect_pair_accept">Ghép nối</string>
+    <string name="connect_pair_decline">Từ chối</string>
+    <string name="connect_setting_subtitle">Cho phép các thiết bị Laya khác trong Wi-Fi này tìm thấy và phát nhạc trên thiết bị này</string>
+    <string name="connect_forget">Quên</string>
 </resources>

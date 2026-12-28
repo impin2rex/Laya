@@ -201,6 +201,7 @@
     <string name="shelf_trending_community_playlists">ट्रेंडिंग कम्युनिटी प्लेलिस्ट</string>
     <string name="shelf_youtube_charts">YouTube चार्ट्स</string>
     <string name="show_all">सभी देखें</string>
+    <string name="play_all">सभी चलाएं</string>
     <string name="sign_in">साइन इन करें</string>
     <string name="sign_in_youtube_music">YouTube Music में साइन इन करें</string>
     <string name="subscriptions">सदस्यताएं</string>
@@ -1145,4 +1146,11 @@
     <string name="folder_unavailable">यह फ़ोल्डर अब नहीं खुल सकता। इसे फिर से चुनें।</string>
     <string name="stop_using_folder">यह फ़ोल्डर पढ़ना बंद करें</string>
     <string name="stop_using_folder_subtitle">लोकल संगीत फिर से केवल Laya का फ़ोल्डर पढ़ेगा</string>
+    <!-- Laya Connect -->
+    <string name="connect_output_pair">पेयर करने के लिए टैप करें</string>
+    <string name="connect_output_playing_there">%1$s चल रहा है</string>
+    <string name="connect_pair_title">%1$s के साथ पेयर करें?</string>
+    <string name="connect_pair_outgoing">%1$s पर यह कोड स्वीकार करें।</string>
+    <string name="connect_now_playing_here">%1$s से अभी चल रहा है</string>
+    <string name="connect_failed">%1$s से कनेक्ट नहीं हो सका</string>
 </resources>

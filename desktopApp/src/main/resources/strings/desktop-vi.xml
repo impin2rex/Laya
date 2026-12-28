@@ -21,12 +21,13 @@
     <string name="d_a_slim_bar_above_the_toolbar">Một thanh mỏng phía trên thanh công cụ với các nút riêng của cửa sổ. Khi tắt, cửa sổ sẽ không có thanh tiêu đề.</string>
     <string name="d_about_artist">Giới thiệu nghệ sĩ</string>
     <string name="network_options">Mạng</string>
-    <string name="network_connection">Proxy, WireGuard và kiểm tra kết nối</string>
+    <string name="network_connection">Proxy và kiểm tra kết nối</string>
     <string name="network_restart">Khởi động lại Laya để áp dụng thay đổi proxy.</string>
     <string name="network_proxy_help">Proxy HTTP cho yêu cầu HTTPS đến YouTube. Nhập máy chủ:cổng, không kèm tên người dùng hoặc mật khẩu. Để trống để dùng cài đặt hệ thống.</string>
     <string name="network_proxy_error">Nhập máy chủ hợp lệ và cổng từ 1 đến 65535.</string>
     <string name="network_save_failed">Không thể lưu cài đặt proxy.</string>
     <string name="network_diagnostics">Kiểm tra đường kết nối này đến YouTube mà không gửi dữ liệu tài khoản.</string>
+    <string name="network_connection_wireguard">Proxy, WireGuard và kiểm tra kết nối</string>
     <string name="network_wireguard">Kết nối bằng tệp .conf</string>
     <string name="network_wireguard_help">WireGuard được ưu tiên hơn proxy cho các kết nối mới đến YouTube và nội dung đa phương tiện. Hồ sơ chỉ được lưu trong bộ nhớ trong phiên này.</string>
     <string name="network_wireguard_invalid">Hồ sơ không hợp lệ. Kiểm tra tệp .conf và DNS. Ngắt kết nối để truy cập bình thường.</string>
@@ -126,7 +127,6 @@
     <string name="d_downloading_percent">Đang tải xuống · %1$d%%</string>
     <string name="d_downloading">Đang tải xuống</string>
     <string name="d_repeat_one">Lặp lại một bài</string>
-    <string name="d_enter_token_instead">Nhập token thay thế</string>
     <string name="d_party_start_subtitle">Chọn cách bạn bè nhìn thấy bạn và số người có thể tham gia.</string>
     <string name="d_nickname">Biệt danh</string>
     <string name="d_party_join_subtitle">Nhập mã trước. Bạn sẽ thấy ai đang ở trong trước khi tham gia.</string>
@@ -151,9 +151,6 @@
     <string name="d_addon_found">Tiện ích mở rộng · %1$s</string>
     <string name="d_google_sign_in_finish">Hoàn tất trong cửa sổ đăng nhập, rồi chọn “Dùng hồ sơ này”</string>
     <string name="d_spotify_sign_out_subtitle">Đăng xuất khỏi Spotify; Canvas sẽ dừng cho đến khi bạn đăng nhập lại</string>
-    <string name="d_discord_token_warning">Đăng nhập bằng token sẽ cấp toàn quyền truy cập tài khoản, và việc tự động hóa tài khoản vi phạm điều khoản của Discord. Chỉ dùng nếu bạn chấp nhận rủi ro đó.</string>
-    <string name="d_discord_not_running_hint">Dùng tùy chọn này nếu Discord không chạy trên máy tính này</string>
-    <string name="d_signed_in_as_user">Đã đăng nhập với tên @%1$s</string>
     <string name="d_src_detail_addon">Máy chủ Addon do bạn tự lưu trữ hoặc được cấp liên kết. Tìm kiếm và phát trực tuyến qua HTTP thuần — không có mã nào được tải xuống hay chạy.</string>
     <string name="d_src_detail_custom_module">Chỉ mục mô-đun tương thích của riêng bạn. Được thử trước chỉ mục tích hợp sẵn.</string>
     <string name="d_src_detail_module">Các mô-đun JavaScript cho FLAC, lossless, Hi-Res và hơn thế nữa.</string>

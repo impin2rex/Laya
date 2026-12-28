@@ -4,12 +4,13 @@
     <string name="d_about_artist">关于艺人</string>
     <string name="d_account">账户</string>
     <string name="network_options">网络</string>
-    <string name="network_connection">代理、WireGuard 和连接测试</string>
+    <string name="network_connection">代理和连接测试</string>
     <string name="network_restart">重启 Laya 以应用代理更改。</string>
     <string name="network_proxy_help">用于 YouTube HTTPS 请求的 HTTP 代理。输入主机:端口，不要包含用户名或密码。留空则使用系统设置。</string>
     <string name="network_proxy_error">请输入有效的主机和 1 到 65535 之间的端口。</string>
     <string name="network_save_failed">无法保存代理设置。</string>
     <string name="network_diagnostics">不发送账号信息，测试通过此路径连接 YouTube。</string>
+    <string name="network_connection_wireguard">代理、WireGuard 和连接测试</string>
     <string name="network_wireguard">使用 .conf 文件连接</string>
     <string name="network_wireguard_help">新建 YouTube 和媒体连接时，WireGuard 优先于代理。配置仅在本次会话期间保留在内存中。</string>
     <string name="network_wireguard_invalid">配置无效。请检查 .conf 文件和 DNS。断开连接可恢复正常访问。</string>
@@ -150,10 +151,6 @@
     <string name="d_downloading">正在下载</string>
     <string name="d_repeat_one">单曲循环</string>
     <string name="d_spotify_sign_out_subtitle">退出 Spotify；重新登录前 Canvas 将停止</string>
-    <string name="d_discord_token_warning">使用令牌登录会授予完整的账号访问权限，且账号自动化违反 Discord 的条款。仅在你接受该风险时使用。</string>
-    <string name="d_enter_token_instead">改为输入令牌</string>
-    <string name="d_discord_not_running_hint">如果此电脑上未运行 Discord，请使用此项</string>
-    <string name="d_signed_in_as_user">已以 @%1$s 身份登录</string>
     <string name="d_src_detail_addon">你自己托管或收到链接的 Addon 服务器。通过普通 HTTP 搜索和串流，不会下载或运行任何代码。</string>
     <string name="d_src_detail_custom_module">你自己的兼容模块索引，优先于内置索引尝试。</string>
     <string name="d_src_detail_module">适用于 FLAC、无损、Hi-Res 等的 JavaScript 模块。</string>

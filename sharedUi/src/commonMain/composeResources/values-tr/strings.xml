@@ -201,6 +201,7 @@
     <string name="shelf_trending_community_playlists">Popüler topluluk çalma listeleri</string>
     <string name="shelf_youtube_charts">YouTube Listeleri</string>
     <string name="show_all">Tümünü göster</string>
+    <string name="play_all">Tümünü çal</string>
     <string name="sign_in">Giriş yap</string>
     <string name="sign_in_youtube_music">YouTube Music'e giriş yap</string>
     <string name="subscriptions">Abonelikler</string>
@@ -1145,4 +1146,11 @@
     <string name="folder_unavailable">Bu klasör artık açılamıyor. Yeniden seçin.</string>
     <string name="stop_using_folder">Bu klasörü okumayı bırak</string>
     <string name="stop_using_folder_subtitle">Yerel Müzik yalnızca Laya’nın kendi klasörüne döner</string>
+    <!-- Laya Connect -->
+    <string name="connect_output_pair">Eşlemek için dokunun</string>
+    <string name="connect_output_playing_there">%1$s çalıyor</string>
+    <string name="connect_pair_title">%1$s ile eşlensin mi?</string>
+    <string name="connect_pair_outgoing">Bu kodu %1$s üzerinde onaylayın.</string>
+    <string name="connect_now_playing_here">%1$s üzerinden çalıyor</string>
+    <string name="connect_failed">%1$s cihazına ulaşılamadı</string>
 </resources>

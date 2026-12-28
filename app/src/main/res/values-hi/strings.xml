@@ -118,7 +118,6 @@
     <string name="whats_new">नया क्या है</string>
     <string name="log_copied">लॉग कॉपी किया गया · %1$d लाइनें</string>
     <string name="sign_in_youtube_music">YouTube Music में साइन इन करें</string>
-    <string name="sign_in_discord">Discord में साइन इन करें</string>
     <string name="personalized_recommendations">अपने लिए पर्सनलाइज़्ड सुझाव पाएं</string>
     <string name="play_next">आगे चलाएं</string>
     <string name="queue">कतार</string>
@@ -185,6 +184,7 @@
     <string name="turkish">तुर्की</string>
     <string name="thai">थाई</string>
     <string name="show_all">सभी देखें</string>
+    <string name="play_all">सभी चलाएं</string>
     <string name="grid_view">ग्रिड</string>
     <string name="list_view">लिस्ट</string>
     <string name="switch_to_grid_view">ग्रिड व्यू पर स्विच करें</string>
@@ -269,7 +269,6 @@
     <string name="activity_competing">प्रतिस्पर्धा</string>
     <string name="activity_dialog_message">कार्ड के ऊपर दिखाई जाने वाली क्रिया।</string>
     <string name="activity_listening">सुनना</string>
-    <string name="activity_name_message">प्रोफ़ाइल पर क्रिया के बाद क्या आता है। %1$s इस्तेमाल करने के लिए इसे खाली छोड़ें।</string>
     <string name="activity_playing">चलाना</string>
     <string name="activity_watching">देखना</string>
     <string name="add_to_queue">कतार में जोड़ें</string>
@@ -280,8 +279,6 @@
     <string name="back_in_future_version">आने वाले वर्शन में वापस</string>
     <string name="buttons">बटन</string>
     <string name="clear_name">नाम साफ़ करें</string>
-    <string name="connect_account_first">पहले कोई खाता कनेक्ट करें</string>
-    <string name="connected_presence_off">कनेक्टेड, प्रेज़ेंस बंद</string>
     <string name="copy_log">लॉग कॉपी करें</string>
     <string name="couldnt_find">%1$s नहीं मिला</string>
     <string name="couldnt_open_link">वह लिंक नहीं खोला जा सका</string>
@@ -289,19 +286,14 @@
     <string name="customize_card">कार्ड कस्टमाइज़ करें</string>
     <string name="customize_card_subtitle">स्टेटस, शब्द और दोनों बटन</string>
     <string name="delete">मिटाएं</string>
-    <string name="disconnect">डिसकनेक्ट करें</string>
     <string name="discord">Discord</string>
-    <string name="discord_account">Discord खाता</string>
     <string name="discord_button_variables">{song_name}, {artist_name} और {album_name} की जगह मौजूदा ट्रैक की जानकारी आ जाती है।</string>
     <string name="discord_buttons_footer">{song_name}, {artist_name} और {album_name} की जगह ट्रैक की जानकारी आ जाती है। पहला बटन गाने को YouTube Music पर खोलता है और दूसरा इस प्रोजेक्ट को खोलता है।</string>
+    <string name="discord_account_note">कार्ड Discord ऐप में सक्रिय खाते पर दिखता है। कई खातों में साइन इन होने पर, किस खाते पर दिखे यह चुनने के लिए Discord में खाता बदलें।</string>
+    <string name="discord_activity_sharing_note">Discord की गतिविधि गोपनीयता सेटिंग में गतिविधि साझा करना चालू होना चाहिए।</string>
     <string name="discord_presence_footer">ट्रैक, पोज़िशन या प्लेबैक स्थिति बदलने पर कार्ड अपडेट होता है। प्लेबैक रुकने पर यह साफ़ हो जाता है।</string>
     <string name="discord_show_audio_quality">ऑडियो क्वालिटी दिखाएँ</string>
     <string name="discord_show_audio_quality_subtitle">स्टेटस कार्ड पर Hi-Res, लॉसलेस और Dolby जानकारी</string>
-    <string name="discord_sign_in_footer">साइन इन करने पर Discord का लॉगिन पेज खुलता है। Laya में कुछ भी टाइप नहीं किया जाता।</string>
-    <string name="discord_token">Discord टोकन</string>
-    <string name="discord_token_description">अपना Discord खाता टोकन पेस्ट करें। यह इस डिवाइस पर एन्क्रिप्टेड रहता है और केवल Discord को भेजा जाता है।</string>
-    <string name="discord_token_rejected">Discord ने वह टोकन अस्वीकार कर दिया।</string>
-    <string name="discord_token_warning">Discord कोई ऐसा API नहीं देता जिससे ऐप्स आपकी प्रेज़ेंस सेट कर सकें, इसलिए यह फ़ीचर आपके खाते के रूप में साइन इन करता है और Discord के प्रोटोकॉल का इस्तेमाल करता है। आपका टोकन इस डिवाइस पर एन्क्रिप्टेड रहता है और केवल Discord को भेजा जाता है। यह आपके पूरे खाते तक पहुंच देता है, और खाता ऑटोमेशन Discord की शर्तों का उल्लंघन करता है। इसे तभी इस्तेमाल करें जब आप यह जोखिम स्वीकार करते हों।</string>
     <string name="dislike">नापसंद</string>
     <string name="done">हो गया</string>
     <string name="download">डाउनलोड करें</string>
@@ -309,11 +301,8 @@
     <string name="downloaded">डाउनलोड किया गया</string>
     <string name="drag_to_reorder">क्रम बदलने के लिए खींचें</string>
     <string name="enabled">चालू</string>
-    <string name="enter_token_instead">इसके बजाय टोकन डालें</string>
-    <string name="enter_token_instead_subtitle">अगर लॉगिन पेज लोड न हो तो इसका इस्तेमाल करें</string>
     <string name="enter_token_to_enable">चालू करने के लिए टोकन डालें</string>
     <string name="first_button">पहला बटन</string>
-    <string name="got_it">समझ गए</string>
     <string name="pause">रोकें</string>
     <string name="shuffle_on">शफ़ल चालू</string>
     <string name="shuffle_off">शफ़ल बंद</string>
@@ -408,7 +397,6 @@
     <string name="min_song_duration">गाने की न्यूनतम अवधि</string>
     <string name="min_song_duration_subtitle">इससे छोटे गाने स्क्रॉबल नहीं होंगे</string>
     <string name="monthly_listeners">%1$s मासिक श्रोता</string>
-    <string name="name">नाम</string>
     <string name="no_playlists_yet">अभी तक कोई प्लेलिस्ट नहीं है। एक बनाने के लिए ऊपर दी गई पंक्ति का इस्तेमाल करें।</string>
     <string name="no_tracks_here">यहां कोई ट्रैक नहीं है</string>
     <string name="not_connected">कनेक्टेड नहीं</string>
@@ -451,7 +439,6 @@
     <string name="search_this_list">इस लिस्ट में खोजें</string>
     <string name="second_button">दूसरा बटन</string>
     <string name="share">शेयर करें</string>
-    <string name="sharing_as">@%1$s के रूप में शेयर हो रहा है</string>
     <string name="sharing_listens">आपकी सुनी चीज़ें शेयर हो रही हैं</string>
     <string name="show_what_playing">मैं क्या चला रहा हूं, यह दिखाएं</string>
     <string name="signed_in_as">%1$s के रूप में साइन इन है</string>
@@ -475,19 +462,9 @@
     <string name="spotify_canvas_auto_hide_subtitle">Spotify Canvas चलते समय 5 सेकंड बाद आधा प्लेयर छोटा कर देता है</string>
     <string name="prioritize_spotify_canvas">Spotify Canvas को प्राथमिकता दें</string>
     <string name="prioritize_spotify_canvas_subtitle">Apple Music और दूसरे एनिमेटेड कवर प्रदाताओं से पहले Spotify आज़माएँ</string>
-    <string name="status">स्टेटस</string>
-    <string name="status_dialog_message">प्रेज़ेंस चालू रहते हुए आपका खाता क्या दिखाता है।</string>
-    <string name="status_dnd">डिस्टर्ब न करें</string>
-    <string name="status_dnd_detail">लाल डैश। नोटिफ़िकेशन भी रोकता है।</string>
-    <string name="status_idle">आइडल</string>
-    <string name="status_idle_detail">एम्बर अर्धचंद्र, दूर के रूप में दिखता है</string>
-    <string name="status_online">ऑनलाइन</string>
-    <string name="status_online_detail">हरा डॉट</string>
     <string name="subscribers">%1$s सब्सक्राइबर</string>
     <string name="tap_to_connect">कनेक्ट करने के लिए टैप करें</string>
     <string name="tap_to_sign_in">साइन इन करने के लिए टैप करें</string>
-    <string name="tap_to_sign_in_discord">Discord से साइन इन करने के लिए टैप करें</string>
-    <string name="token">टोकन</string>
     <string name="turn_off_timer">टाइमर बंद करें</string>
     <string name="undo_dislike">नापसंद वापस लें</string>
     <string name="verb_competing">में प्रतिस्पर्धा कर रहे हैं</string>
@@ -1487,4 +1464,16 @@
     <string name="tile_playback">चलाएं या रोकें</string>
     <string name="tile_playing">चल रहा है</string>
     <string name="tile_paused">रुका हुआ</string>
+    <string name="discord_app_required">Discord ऐप इंस्टॉल और साइन इन होना चाहिए</string>
+    <!-- Laya Connect -->
+    <string name="connect_track_not_portable">%1$s यह ट्रैक नहीं चला सकता</string>
+    <string name="connect_now_playing_here">%1$s से अभी चल रहा है</string>
+    <string name="connect_failed">%1$s से कनेक्ट नहीं हो सका</string>
+    <string name="connect_pair_title">%1$s के साथ पेयर करें?</string>
+    <string name="connect_pair_incoming">तभी पेयर करें जब %1$s पर भी यही कोड दिखे।</string>
+    <string name="connect_pair_outgoing">%1$s पर यह कोड स्वीकार करें।</string>
+    <string name="connect_pair_accept">पेयर करें</string>
+    <string name="connect_pair_decline">अस्वीकार करें</string>
+    <string name="connect_setting_subtitle">इस Wi-Fi पर दूसरे Laya डिवाइस इसे ढूंढ सकें और इस पर चला सकें</string>
+    <string name="connect_forget">भूल जाएं</string>
 </resources>

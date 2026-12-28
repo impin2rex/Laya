@@ -77,7 +77,7 @@
 - **Sign in with your Google account** for personalized content.
 - **Spotify integration** — connect your account to play your playlists and Liked Songs.
 - **Listen Together** — start a party, share its code, link or QR code, and everyone hears the same song at the same moment. The host can take sole control or remove listeners. Android, iPhone, desktop and Android TV.
-- **Discord Rich Presence** — in-app login, live track/artist/album and progress.
+- **Discord Rich Presence** — live track/artist/album and progress through the Discord app, no login. It shows on the account active in Discord; with several accounts signed in, switch accounts in Discord to pick which one.
 - **Scrobbling** to Last.fm and ListenBrainz.
 - **Pluggable sources** — add, edit, test and health-check module sources.
 

@@ -4,12 +4,13 @@
     <string name="d_about_artist">アーティストについて</string>
     <string name="d_account">アカウント</string>
     <string name="network_options">ネットワーク</string>
-    <string name="network_connection">プロキシ、WireGuard、接続テスト</string>
+    <string name="network_connection">プロキシと接続テスト</string>
     <string name="network_restart">プロキシの変更を適用するには Laya を再起動してください。</string>
     <string name="network_proxy_help">YouTube への HTTPS リクエスト用の HTTP プロキシです。ユーザー名とパスワードを含めずにホスト:ポートを入力します。空欄ではシステム設定を使用します。</string>
     <string name="network_proxy_error">有効なホストと 1〜65535 のポートを入力してください。</string>
     <string name="network_save_failed">プロキシ設定を保存できませんでした。</string>
     <string name="network_diagnostics">アカウント情報を送信せずにこの経路で YouTube への接続をテストします。</string>
+    <string name="network_connection_wireguard">プロキシ、WireGuard、接続テスト</string>
     <string name="network_wireguard">.conf ファイルで接続</string>
     <string name="network_wireguard_help">YouTube とメディアへの新しい接続ではプロキシより WireGuard が優先されます。プロファイルはこのセッション中のみメモリに保持されます。</string>
     <string name="network_wireguard_invalid">プロファイルが無効です。.conf ファイルと DNS を確認してください。切断すると通常の接続に戻ります。</string>
@@ -150,10 +151,6 @@
     <string name="d_downloading">ダウンロード中</string>
     <string name="d_repeat_one">1曲をリピート</string>
     <string name="d_spotify_sign_out_subtitle">Spotify からサインアウトします。再びサインインするまで Canvas は停止します</string>
-    <string name="d_discord_token_warning">トークンでのサインインはアカウントへの完全なアクセスを許可します。また、アカウントの自動化は Discord の利用規約に違反します。このリスクを承知の上でのみご利用ください。</string>
-    <string name="d_enter_token_instead">代わりにトークンを入力</string>
-    <string name="d_discord_not_running_hint">このコンピューターで Discord が起動していない場合に使用します</string>
-    <string name="d_signed_in_as_user">@%1$s としてサインイン中</string>
     <string name="d_src_detail_addon">自分でホストしている、またはリンクを受け取った Addon サーバーです。通常の HTTP で検索とストリーミングを行い、コードのダウンロードや実行は行いません。</string>
     <string name="d_src_detail_custom_module">独自の互換モジュールインデックスです。内蔵のものより先に試されます。</string>
     <string name="d_src_detail_module">FLAC、ロスレス、Hi-Res などに対応する JavaScript モジュールです。</string>

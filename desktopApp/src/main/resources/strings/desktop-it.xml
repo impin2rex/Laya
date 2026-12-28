@@ -4,12 +4,13 @@
     <string name="d_about_artist">Informazioni sull\'artista</string>
     <string name="d_account">Account</string>
     <string name="network_options">Rete</string>
-    <string name="network_connection">Proxy, WireGuard e test di connessione</string>
+    <string name="network_connection">Proxy e test di connessione</string>
     <string name="network_restart">Riavvia Laya per applicare le modifiche al proxy.</string>
     <string name="network_proxy_help">Proxy HTTP per le richieste HTTPS a YouTube. Inserisci host:porta senza nome utente o password. Lascia vuoto per usare le impostazioni di sistema.</string>
     <string name="network_proxy_error">Inserisci un host valido e una porta da 1 a 65535.</string>
     <string name="network_save_failed">Impossibile salvare le impostazioni del proxy.</string>
     <string name="network_diagnostics">Prova questa connessione a YouTube senza inviare dati dell’account.</string>
+    <string name="network_connection_wireguard">Proxy, WireGuard e test di connessione</string>
     <string name="network_wireguard">Connetti con un file .conf</string>
     <string name="network_wireguard_help">WireGuard ha la precedenza sul proxy per le nuove connessioni a YouTube e ai contenuti multimediali. Il profilo resta in memoria solo per questa sessione.</string>
     <string name="network_wireguard_invalid">Profilo non valido. Verifica il file .conf e il DNS. Disconnetti per ripristinare il normale accesso.</string>
@@ -150,10 +151,6 @@
     <string name="d_downloading">Download in corso</string>
     <string name="d_repeat_one">Ripeti uno</string>
     <string name="d_spotify_sign_out_subtitle">Esce da Spotify; Canvas si ferma finché non accedi di nuovo</string>
-    <string name="d_discord_token_warning">Accedere con un token concede pieno accesso all’account, e l’automazione degli account è contro i termini di Discord. Usalo solo se accetti questo rischio.</string>
-    <string name="d_enter_token_instead">Inserisci invece un token</string>
-    <string name="d_discord_not_running_hint">Usalo se Discord non è in esecuzione su questo computer</string>
-    <string name="d_signed_in_as_user">Accesso eseguito come @%1$s</string>
     <string name="d_src_detail_addon">Un server Addon che ospiti tu o di cui hai ricevuto il link. Ricerca e streaming via HTTP semplice — nessun codice viene scaricato o eseguito.</string>
     <string name="d_src_detail_custom_module">Il tuo indice di moduli compatibile. Viene provato prima di quello integrato.</string>
     <string name="d_src_detail_module">Moduli JavaScript per FLAC, lossless, Hi-Res e altro.</string>

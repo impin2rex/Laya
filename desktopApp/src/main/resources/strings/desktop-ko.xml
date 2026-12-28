@@ -6,12 +6,13 @@
     <string name="d_about_artist">아티스트 정보</string>
     <string name="d_account">계정</string>
     <string name="network_options">네트워크</string>
-    <string name="network_connection">프록시, WireGuard 및 연결 테스트</string>
+    <string name="network_connection">프록시 및 연결 테스트</string>
     <string name="network_restart">프록시 변경 사항을 적용하려면 Laya를 다시 시작하세요.</string>
     <string name="network_proxy_help">YouTube HTTPS 요청에 사용할 HTTP 프록시입니다. 사용자 이름과 비밀번호 없이 호스트:포트 형식으로 입력하세요. 비워 두면 시스템 설정을 사용합니다.</string>
     <string name="network_proxy_error">올바른 호스트와 1~65535 사이의 포트를 입력하세요.</string>
     <string name="network_save_failed">프록시 설정을 저장할 수 없습니다.</string>
     <string name="network_diagnostics">계정 정보를 보내지 않고 이 경로로 YouTube에 연결되는지 테스트합니다.</string>
+    <string name="network_connection_wireguard">프록시, WireGuard 및 연결 테스트</string>
     <string name="network_wireguard">.conf 파일로 연결</string>
     <string name="network_wireguard_help">새 YouTube 및 미디어 연결에는 프록시보다 WireGuard를 우선합니다. 프로필은 이번 실행 중에만 메모리에 보관합니다.</string>
     <string name="network_wireguard_invalid">프로필을 읽을 수 없습니다. .conf 파일과 DNS를 확인하세요. 연결을 해제하면 기존 경로로 돌아갑니다.</string>
@@ -152,10 +153,6 @@
     <string name="d_downloading">다운로드 중</string>
     <string name="d_repeat_one">한 곡 반복</string>
     <string name="d_spotify_sign_out_subtitle">Spotify에서 로그아웃합니다. 다시 로그인할 때까지 Canvas가 중지됩니다</string>
-    <string name="d_discord_token_warning">토큰으로 로그인하면 계정 전체에 접근할 수 있으며, 계정 자동화는 Discord 약관에 위배됩니다. 이 위험을 감수하는 경우에만 사용하세요.</string>
-    <string name="d_enter_token_instead">대신 토큰 입력</string>
-    <string name="d_discord_not_running_hint">이 컴퓨터에서 Discord가 실행 중이 아닐 때 사용하세요</string>
-    <string name="d_signed_in_as_user">@%1$s(으)로 로그인됨</string>
     <string name="d_src_detail_addon">직접 호스팅하거나 링크를 받은 애드온 서버입니다. 일반 HTTP로 검색하고 스트리밍하며, 코드를 다운로드하거나 실행하지 않습니다.</string>
     <string name="d_src_detail_custom_module">직접 만든 호환 모듈 인덱스입니다. 기본 제공 인덱스보다 먼저 시도됩니다.</string>
     <string name="d_src_detail_module">FLAC, 무손실, Hi-Res 등을 위한 JavaScript 모듈입니다.</string>

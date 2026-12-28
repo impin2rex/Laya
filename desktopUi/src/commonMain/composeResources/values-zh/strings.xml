@@ -195,6 +195,7 @@
     <string name="shelf_trending_community_playlists">热门社区播放列表</string>
     <string name="shelf_youtube_charts">YouTube 排行榜</string>
     <string name="show_all">查看全部</string>
+    <string name="play_all">播放全部</string>
     <string name="sign_in">登录</string>
     <string name="sign_in_youtube_music">登录 YouTube Music</string>
     <string name="subscriptions">订阅</string>
@@ -316,4 +317,6 @@
     <string name="home_source_spotify">Spotify</string>
     <string name="karaoke_model_first_use">首次使用，正在下载卡拉 OK 模型（%1$d MB）。准备好后卡拉 OK 会自动开始。</string>
     <string name="model_failed">下载失败。请检查网络连接后重试。</string>
+    <string name="connect_output_pair">点按以配对</string>
+    <string name="connect_output_playing_there">正在播放 %1$s</string>
 </resources>

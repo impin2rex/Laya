@@ -42,7 +42,6 @@
 # Our own @Serializable models, whole: kotlinx.serialization's bundled rules
 # cover the generated serializers, and keeping the classes too costs little.
 -keep @kotlinx.serialization.Serializable class com.music.laya.** { *; }
--keep @kotlinx.serialization.Serializable class com.my.kizzy.** { *; }
 
 # ---- WebView bridges ------------------------------------------------------------
 # PoToken minting and the Spotify token page call back into these from JavaScript.
@@ -56,6 +55,8 @@
 # of them exist on Android and none of those paths run here — the debug build,
 # which R8 never touches, has always lived without them.
 -dontwarn java.beans.**
+# Ktor server's development auto-reload, which Laya Connect never turns on.
+-dontwarn com.sun.nio.file.SensitivityWatchEventModifier
 -dontwarn java.lang.management.**
 -dontwarn javax.el.**
 -dontwarn javax.script.**

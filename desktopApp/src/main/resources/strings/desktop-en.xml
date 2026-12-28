@@ -6,12 +6,13 @@
     <string name="d_about_artist">About artist</string>
     <string name="d_account">Account</string>
     <string name="network_options">Network</string>
-    <string name="network_connection">Proxy, WireGuard and connection tests</string>
+    <string name="network_connection">Proxy and connection tests</string>
     <string name="network_restart">Restart Laya to apply proxy changes.</string>
     <string name="network_proxy_help">HTTP proxy for YouTube HTTPS requests. Enter host:port without a username or password. Leave blank to use system settings.</string>
     <string name="network_proxy_error">Enter a valid host and port from 1 to 65535.</string>
     <string name="network_save_failed">Could not save the proxy settings.</string>
     <string name="network_diagnostics">Test this route to YouTube without sending account data.</string>
+    <string name="network_connection_wireguard">Proxy, WireGuard and connection tests</string>
     <string name="network_wireguard">Connect with a .conf file</string>
     <string name="network_wireguard_help">WireGuard takes priority over the proxy for new YouTube and media connections. Laya keeps the profile in memory for this session only.</string>
     <string name="network_wireguard_invalid">Invalid profile. Check the .conf file and DNS. Disconnect to resume normal access.</string>
@@ -152,10 +153,6 @@
     <string name="d_downloading">Downloading</string>
     <string name="d_repeat_one">Repeat one</string>
     <string name="d_spotify_sign_out_subtitle">Signs out of Spotify; Canvas stops until you sign in again</string>
-    <string name="d_discord_token_warning">Signing in with a token grants full account access, and account automation is against Discord’s terms. Use it only if you accept that risk.</string>
-    <string name="d_enter_token_instead">Enter a token instead</string>
-    <string name="d_discord_not_running_hint">Use this if Discord is not running on this computer</string>
-    <string name="d_signed_in_as_user">Signed in as @%1$s</string>
     <string name="d_src_detail_addon">An addon server you host or were given a link to. Searched and streamed over plain HTTP — no code is downloaded or run.</string>
     <string name="d_src_detail_custom_module">Your own compatible module index. Tried before the built-in one.</string>
     <string name="d_src_detail_module">JavaScript modules for FLAC, lossless, Hi-Res and more.</string>

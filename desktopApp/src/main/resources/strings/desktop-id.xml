@@ -4,12 +4,13 @@
     <string name="d_about_artist">Tentang artis</string>
     <string name="d_account">Akun</string>
     <string name="network_options">Jaringan</string>
-    <string name="network_connection">Proksi, WireGuard, dan uji koneksi</string>
+    <string name="network_connection">Proksi dan uji koneksi</string>
     <string name="network_restart">Mulai ulang Laya untuk menerapkan perubahan proksi.</string>
     <string name="network_proxy_help">Proksi HTTP untuk permintaan HTTPS ke YouTube. Masukkan host:port tanpa nama pengguna atau kata sandi. Kosongkan untuk memakai setelan sistem.</string>
     <string name="network_proxy_error">Masukkan host yang valid dan port dari 1 hingga 65535.</string>
     <string name="network_save_failed">Setelan proksi tidak dapat disimpan.</string>
     <string name="network_diagnostics">Uji koneksi ke YouTube melalui rute ini tanpa mengirim data akun.</string>
+    <string name="network_connection_wireguard">Proksi, WireGuard, dan uji koneksi</string>
     <string name="network_wireguard">Hubungkan dengan berkas .conf</string>
     <string name="network_wireguard_help">WireGuard diprioritaskan di atas proksi untuk koneksi baru ke YouTube dan media. Profil hanya disimpan di memori selama sesi ini.</string>
     <string name="network_wireguard_invalid">Profil tidak valid. Periksa berkas .conf dan DNS. Putuskan koneksi untuk memulihkan akses normal.</string>
@@ -150,10 +151,6 @@
     <string name="d_downloading">Mengunduh</string>
     <string name="d_repeat_one">Ulangi satu</string>
     <string name="d_spotify_sign_out_subtitle">Keluar dari Spotify; Canvas berhenti sampai kamu masuk lagi</string>
-    <string name="d_discord_token_warning">Masuk dengan token memberi akses penuh ke akun, dan otomatisasi akun melanggar ketentuan Discord. Gunakan hanya jika kamu menerima risikonya.</string>
-    <string name="d_enter_token_instead">Masukkan token sebagai gantinya</string>
-    <string name="d_discord_not_running_hint">Gunakan ini jika Discord tidak berjalan di komputer ini</string>
-    <string name="d_signed_in_as_user">Masuk sebagai @%1$s</string>
     <string name="d_src_detail_addon">Server Addon yang kamu host sendiri atau yang tautannya diberikan kepadamu. Dicari dan di-streaming lewat HTTP biasa — tidak ada kode yang diunduh atau dijalankan.</string>
     <string name="d_src_detail_custom_module">Indeks modul kompatibel milikmu sendiri. Dicoba sebelum yang bawaan.</string>
     <string name="d_src_detail_module">Modul JavaScript untuk FLAC, lossless, Hi-Res, dan lainnya.</string>

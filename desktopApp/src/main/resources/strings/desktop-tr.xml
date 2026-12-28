@@ -4,12 +4,13 @@
     <string name="d_about_artist">Sanatçı hakkında</string>
     <string name="d_account">Hesap</string>
     <string name="network_options">Ağ</string>
-    <string name="network_connection">Proxy, WireGuard ve bağlantı testleri</string>
+    <string name="network_connection">Proxy ve bağlantı testleri</string>
     <string name="network_restart">Proxy değişikliklerini uygulamak için Laya’yı yeniden başlatın.</string>
     <string name="network_proxy_help">YouTube HTTPS istekleri için HTTP proxy. Kullanıcı adı ve parola olmadan sunucu:port girin. Sistem ayarları için boş bırakın.</string>
     <string name="network_proxy_error">Geçerli bir sunucu ve 1 ile 65535 arasında bir port girin.</string>
     <string name="network_save_failed">Proxy ayarları kaydedilemedi.</string>
     <string name="network_diagnostics">Hesap verilerini göndermeden bu yolla YouTube bağlantısını test edin.</string>
+    <string name="network_connection_wireguard">Proxy, WireGuard ve bağlantı testleri</string>
     <string name="network_wireguard">.conf dosyasıyla bağlan</string>
     <string name="network_wireguard_help">Yeni YouTube ve medya bağlantılarında WireGuard, proxy sunucusundan önceliklidir. Profil yalnızca bu oturum süresince bellekte tutulur.</string>
     <string name="network_wireguard_invalid">Profil geçersiz. .conf dosyasını ve DNS ayarlarını kontrol edin. Normal erişim için bağlantıyı kesin.</string>
@@ -150,10 +151,6 @@
     <string name="d_downloading">İndiriliyor</string>
     <string name="d_repeat_one">Birini tekrarla</string>
     <string name="d_spotify_sign_out_subtitle">Spotify oturumunu kapatır; yeniden oturum açana kadar Canvas durur</string>
-    <string name="d_discord_token_warning">Belirteçle oturum açmak hesaba tam erişim verir ve hesap otomasyonu Discord’un şartlarına aykırıdır. Yalnızca bu riski kabul ediyorsan kullan.</string>
-    <string name="d_enter_token_instead">Bunun yerine belirteç gir</string>
-    <string name="d_discord_not_running_hint">Discord bu bilgisayarda çalışmıyorsa bunu kullan</string>
-    <string name="d_signed_in_as_user">@%1$s olarak oturum açıldı</string>
     <string name="d_src_detail_addon">Kendi barındırdığın veya bağlantısı sana verilen bir Addon sunucusu. Düz HTTP üzerinden aranır ve akışa alınır — hiçbir kod indirilmez veya çalıştırılmaz.</string>
     <string name="d_src_detail_custom_module">Kendi uyumlu modül dizinin. Yerleşik olandan önce denenir.</string>
     <string name="d_src_detail_module">FLAC, kayıpsız, Hi-Res ve daha fazlası için JavaScript modülleri.</string>

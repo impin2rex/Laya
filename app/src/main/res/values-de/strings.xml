@@ -118,7 +118,6 @@
     <string name="whats_new">Neuerungen</string>
     <string name="log_copied">Protokoll kopiert · %1$d Zeilen</string>
     <string name="sign_in_youtube_music">Bei YouTube Music anmelden</string>
-    <string name="sign_in_discord">Bei Discord anmelden</string>
     <string name="personalized_recommendations">Erhalte personalisierte Empfehlungen</string>
     <string name="play_next">Als Nächstes wiedergeben</string>
     <string name="queue">Warteschlange</string>
@@ -185,6 +184,7 @@
     <string name="turkish">Türkisch</string>
     <string name="thai">Thailändisch</string>
     <string name="show_all">Alle anzeigen</string>
+    <string name="play_all">Alle abspielen</string>
     <string name="grid_view">Raster</string>
     <string name="list_view">Liste</string>
     <string name="switch_to_grid_view">Zur Rasteransicht wechseln</string>
@@ -269,7 +269,6 @@
     <string name="activity_competing">Tritt an</string>
     <string name="activity_dialog_message">Das Verb, das über der Karte angezeigt wird.</string>
     <string name="activity_listening">Hört</string>
-    <string name="activity_name_message">Was nach dem Verb im Profil folgt. Leer lassen, um %1$s zu verwenden.</string>
     <string name="activity_playing">Spielt</string>
     <string name="activity_watching">Sieht zu</string>
     <string name="add_to_queue">Zur Warteschlange hinzufügen</string>
@@ -280,8 +279,6 @@
     <string name="back_in_future_version">Kommt in einer zukünftigen Version zurück</string>
     <string name="buttons">Schaltflächen</string>
     <string name="clear_name">Namen löschen</string>
-    <string name="connect_account_first">Verbinde zuerst ein Konto</string>
-    <string name="connected_presence_off">Verbunden, Presence aus</string>
     <string name="copy_log">Protokoll kopieren</string>
     <string name="couldnt_find">%1$s konnte nicht gefunden werden</string>
     <string name="couldnt_open_link">Dieser Link konnte nicht geöffnet werden</string>
@@ -289,19 +286,14 @@
     <string name="customize_card">Karte anpassen</string>
     <string name="customize_card_subtitle">Status, Text und beide Schaltflächen</string>
     <string name="delete">Löschen</string>
-    <string name="disconnect">Trennen</string>
     <string name="discord">Discord</string>
-    <string name="discord_account">Discord-Konto</string>
     <string name="discord_button_variables">{song_name}, {artist_name} und {album_name} werden durch den aktuellen Titel ersetzt.</string>
     <string name="discord_buttons_footer">{song_name}, {artist_name} und {album_name} werden durch den Titel ersetzt. Die erste Schaltfläche öffnet den Song in YouTube Music, die zweite öffnet dieses Projekt.</string>
+    <string name="discord_account_note">Die Karte erscheint bei dem Konto, das in der Discord-App aktiv ist. Bei mehreren angemeldeten Konten legt der Kontowechsel in Discord fest, welches sie zeigt.</string>
+    <string name="discord_activity_sharing_note">In Discord muss unter Aktivitäts-Privatsphäre das Teilen der Aktivität aktiviert sein.</string>
     <string name="discord_presence_footer">Die Karte wird aktualisiert, wenn sich Titel, Position oder Wiedergabestatus ändern. Sie wird geleert, sobald die Wiedergabe stoppt.</string>
     <string name="discord_show_audio_quality">Audioqualität anzeigen</string>
     <string name="discord_show_audio_quality_subtitle">Hi-Res-, Lossless- und Dolby-Angaben auf der Statuskarte</string>
-    <string name="discord_sign_in_footer">Die Anmeldung öffnet Discords Login-Seite. Es wird nichts in Laya eingegeben.</string>
-    <string name="discord_token">Discord-Token</string>
-    <string name="discord_token_description">Füge deinen Discord-Konto-Token ein. Er bleibt verschlüsselt auf diesem Gerät gespeichert und wird nur an Discord gesendet.</string>
-    <string name="discord_token_rejected">Discord hat diesen Token abgelehnt.</string>
-    <string name="discord_token_warning">Discord bietet keine API, mit der Apps deine Presence festlegen können. Diese Funktion meldet sich daher als dein Konto an und nutzt Discords Protokoll. Dein Token bleibt verschlüsselt auf diesem Gerät gespeichert und wird nur an Discord gesendet. Er gewährt Zugriff auf dein gesamtes Konto, und Kontoautomatisierung verstößt gegen Discords Nutzungsbedingungen. Verwende ihn nur, wenn du dieses Risiko akzeptierst.</string>
     <string name="dislike">Nicht gefällt mir</string>
     <string name="done">Fertig</string>
     <string name="download">Herunterladen</string>
@@ -309,11 +301,8 @@
     <string name="downloaded">Heruntergeladen</string>
     <string name="drag_to_reorder">Ziehen, um die Reihenfolge zu ändern</string>
     <string name="enabled">Aktiviert</string>
-    <string name="enter_token_instead">Stattdessen einen Token eingeben</string>
-    <string name="enter_token_instead_subtitle">Nutze dies, wenn die Anmeldeseite nicht lädt</string>
     <string name="enter_token_to_enable">Token eingeben, um zu aktivieren</string>
     <string name="first_button">Erste Schaltfläche</string>
-    <string name="got_it">Verstanden</string>
     <string name="pause">Pause</string>
     <string name="shuffle_on">Zufallswiedergabe an</string>
     <string name="shuffle_off">Zufallswiedergabe aus</string>
@@ -408,7 +397,6 @@
     <string name="min_song_duration">Mindestdauer des Songs</string>
     <string name="min_song_duration_subtitle">Kürzere Songs werden nicht gescrobbelt</string>
     <string name="monthly_listeners">%1$s monatliche Hörer</string>
-    <string name="name">Name</string>
     <string name="no_playlists_yet">Noch keine Playlists. Nutze die Zeile oben, um eine zu erstellen.</string>
     <string name="no_tracks_here">Keine Titel hier</string>
     <string name="not_connected">Nicht verbunden</string>
@@ -451,7 +439,6 @@
     <string name="search_this_list">Diese Liste durchsuchen</string>
     <string name="second_button">Zweite Schaltfläche</string>
     <string name="share">Teilen</string>
-    <string name="sharing_as">Teilen als @%1$s</string>
     <string name="sharing_listens">Deine Wiedergaben werden geteilt</string>
     <string name="show_what_playing">Zeigen, was ich gerade höre</string>
     <string name="signed_in_as">Angemeldet als %1$s</string>
@@ -475,19 +462,9 @@
     <string name="spotify_canvas_auto_hide_subtitle">Klappt den halben Player nach 5 Sekunden ein, während Spotify Canvas läuft</string>
     <string name="prioritize_spotify_canvas">Spotify Canvas bevorzugen</string>
     <string name="prioritize_spotify_canvas_subtitle">Spotify vor Apple Music und anderen Anbietern animierter Cover versuchen</string>
-    <string name="status">Status</string>
-    <string name="status_dialog_message">Was dein Konto anzeigt, während Presence aktiv ist.</string>
-    <string name="status_dnd">Nicht stören</string>
-    <string name="status_dnd_detail">Roter Strich. Unterdrückt außerdem Benachrichtigungen.</string>
-    <string name="status_idle">Abwesend</string>
-    <string name="status_idle_detail">Bernsteinfarbener Halbmond, angezeigt als abwesend</string>
-    <string name="status_online">Online</string>
-    <string name="status_online_detail">Grüner Punkt</string>
     <string name="subscribers">%1$s Abonnenten</string>
     <string name="tap_to_connect">Tippen, um zu verbinden</string>
     <string name="tap_to_sign_in">Tippen, um sich anzumelden</string>
-    <string name="tap_to_sign_in_discord">Tippen, um sich mit Discord anzumelden</string>
-    <string name="token">Token</string>
     <string name="turn_off_timer">Timer ausschalten</string>
     <string name="undo_dislike">„Nicht gefällt mir“ rückgängig machen</string>
     <string name="verb_competing">Tritt an in</string>
@@ -1487,4 +1464,16 @@
     <string name="tile_playback">Abspielen oder Pausieren</string>
     <string name="tile_playing">Spielt</string>
     <string name="tile_paused">Pausiert</string>
+    <string name="discord_app_required">Benötigt die Discord-App, installiert und angemeldet</string>
+    <!-- Laya Connect -->
+    <string name="connect_track_not_portable">%1$s kann diesen Titel nicht abspielen</string>
+    <string name="connect_now_playing_here">Jetzt von %1$s</string>
+    <string name="connect_failed">%1$s nicht erreichbar</string>
+    <string name="connect_pair_title">Mit %1$s koppeln?</string>
+    <string name="connect_pair_incoming">Nur koppeln, wenn %1$s denselben Code zeigt.</string>
+    <string name="connect_pair_outgoing">Bestätige diesen Code auf %1$s.</string>
+    <string name="connect_pair_accept">Koppeln</string>
+    <string name="connect_pair_decline">Ablehnen</string>
+    <string name="connect_setting_subtitle">Andere Laya-Geräte in diesem WLAN können dieses Gerät finden und darauf abspielen</string>
+    <string name="connect_forget">Entfernen</string>
 </resources>

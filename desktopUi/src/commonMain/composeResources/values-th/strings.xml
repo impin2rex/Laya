@@ -195,6 +195,7 @@
     <string name="shelf_trending_community_playlists">เพลย์ลิสต์ชุมชนที่กำลังมาแรง</string>
     <string name="shelf_youtube_charts">ชาร์ต YouTube</string>
     <string name="show_all">แสดงทั้งหมด</string>
+    <string name="play_all">เล่นทั้งหมด</string>
     <string name="sign_in">ลงชื่อเข้าใช้</string>
     <string name="sign_in_youtube_music">ลงชื่อเข้าใช้ YouTube Music</string>
     <string name="subscriptions">การติดตาม</string>
@@ -316,4 +317,6 @@
     <string name="home_source_spotify">Spotify</string>
     <string name="karaoke_model_first_use">กำลังดาวน์โหลดโมเดลคาราโอเกะ (%1$d MB) สำหรับการใช้งานครั้งแรก คาราโอเกะจะเริ่มเมื่อพร้อม</string>
     <string name="model_failed">ดาวน์โหลดไม่สำเร็จ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง</string>
+    <string name="connect_output_pair">แตะเพื่อจับคู่</string>
+    <string name="connect_output_playing_there">กำลังเล่น %1$s</string>
 </resources>

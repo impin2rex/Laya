@@ -64,8 +64,6 @@
     <string name="tv_couldnt_add_to">「%1$s」に追加できませんでした</string>
     <string name="tv_couldnt_load">読み込めませんでした</string>
     <string name="tv_create">作成</string>
-    <string name="tv_discord_message">聴いている曲をDiscordのステータスに表示します。</string>
-    <string name="tv_discord_token">Discordトークン</string>
     <string name="tv_display">ディスプレイ</string>
     <string name="tv_download_and_install">ダウンロードしてインストール</string>
     <string name="tv_downloading">ダウンロード中… %1$d%%</string>
@@ -243,10 +241,8 @@
     <string name="tv_top_songs">人気の曲</string>
     <string name="tv_translate_lyrics">歌詞を翻訳</string>
     <string name="tv_try_again_in">%1$s後にもう一度お試しください</string>
-    <string name="tv_turn_off">オフにする</string>
     <string name="tv_turn_off_app_lock">アプリロックをオフにする</string>
     <string name="tv_turn_off_timer">タイマーをオフにする</string>
-    <string name="tv_turn_on">オンにする</string>
     <string name="tv_unlove">お気に入りを解除</string>
     <string name="tv_up_next">次に再生</string>
     <string name="tv_update_available_title">Laya %1$sが利用可能です</string>

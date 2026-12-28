@@ -218,6 +218,7 @@
     <string name="shelf_trending_community_playlists">Trending community playlists</string>
     <string name="shelf_youtube_charts">YouTube Charts</string>
     <string name="show_all">Show all</string>
+    <string name="play_all">Play all</string>
     <string name="sign_in">Sign in</string>
     <string name="sign_in_youtube_music">Sign in to YouTube Music</string>
     <string name="subscriptions">Subscriptions</string>
@@ -317,4 +318,7 @@
     <string name="home_source_spotify">Spotify</string>
     <string name="karaoke_model_first_use">Downloading the karaoke model (%1$d MB) for first use. Karaoke starts when it's ready.</string>
     <string name="model_failed">Download failed. Check your connection and try again.</string>
+    <string name="connect_output_pair">Tap to pair</string>
+    <string name="connect_output_playing_there">Playing %1$s</string>
+    <string name="connect_output_subtitle">Laya Connect</string>
 </resources>

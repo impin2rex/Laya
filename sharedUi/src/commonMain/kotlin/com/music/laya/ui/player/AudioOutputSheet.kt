@@ -23,10 +23,13 @@ import androidx.compose.material.icons.rounded.Bluetooth
 import androidx.compose.material.icons.rounded.Cast
 import androidx.compose.material.icons.rounded.CastConnected
 import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Computer
 import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.Headphones
+import androidx.compose.material.icons.rounded.Laptop
 import androidx.compose.material.icons.rounded.PhoneAndroid
 import androidx.compose.material.icons.rounded.Speaker
+import androidx.compose.material.icons.rounded.TabletAndroid
 import androidx.compose.material.icons.rounded.Tv
 import androidx.compose.material.icons.rounded.Usb
 import androidx.compose.material.icons.rounded.Waves
@@ -95,8 +98,12 @@ internal fun AudioOutputSheet(
     val outputs = rememberAudioOutputs()
     val cast by PlayerPlatform.host.castState.collectAsStateWithLifecycle()
     val watch by PlayerPlatform.host.watchOutput.collectAsStateWithLifecycle()
-    // A watch comes and goes; ask again each time the drawer opens.
-    LaunchedEffect(Unit) { PlayerPlatform.host.refreshWatchOutput() }
+    val devices by PlayerPlatform.host.connectOutputs.collectAsStateWithLifecycle()
+    // A watch, or a Laya device on the network, comes and goes; look again each time the drawer opens.
+    LaunchedEffect(Unit) {
+        PlayerPlatform.host.refreshWatchOutput()
+        PlayerPlatform.host.refreshConnectOutputs()
+    }
 
     PlayerDrawer(
         hazeState = hazeState,
@@ -133,6 +140,10 @@ internal fun AudioOutputSheet(
             // directly, since there is only ever the one.
             if (watch.available || watch.active) {
                 WatchRow(watch = watch, onClick = { PlayerPlatform.host.selectWatchOutput() })
+            }
+            // Laya on another device on this network (Laya Connect), by its own name.
+            devices.forEach { device ->
+                ConnectRow(device = device, onClick = { PlayerPlatform.host.selectConnectOutput(device.id) })
             }
             if (cast.supported) CastRow(cast = cast, onClick = onOpenCast)
         }
@@ -412,15 +423,51 @@ private fun CastRow(cast: CastUi, onClick: () -> Unit) {
     }
 }
 
+/** The Laya watch app as the speaker. */
+@Composable
+private fun WatchRow(watch: WatchOutputUi, onClick: () -> Unit) = RemoteRow(
+    icon = Icons.Rounded.Watch,
+    title = watch.name?.takeIf(String::isNotBlank) ?: stringResource(Res.string.watch_output),
+    subtitle = stringResource(if (watch.active) Res.string.audio_output_playing else Res.string.watch_output_subtitle),
+    active = watch.active,
+    onClick = onClick,
+)
+
+/** Laya on another device, by its own name: what it plays by itself, or that it is yet to be paired. */
+@Composable
+private fun ConnectRow(device: ConnectOutputUi, onClick: () -> Unit) = RemoteRow(
+    icon = when (device.form) {
+        "tv" -> Icons.Rounded.Tv
+        "laptop" -> Icons.Rounded.Laptop
+        "desktop" -> Icons.Rounded.Computer
+        "tablet" -> Icons.Rounded.TabletAndroid
+        else -> Icons.Rounded.PhoneAndroid
+    },
+    title = device.name,
+    subtitle = when {
+        device.active -> stringResource(Res.string.audio_output_playing)
+        !device.paired -> stringResource(Res.string.connect_output_pair)
+        device.playing != null -> stringResource(Res.string.connect_output_playing_there, device.playing)
+        else -> stringResource(Res.string.connect_output_subtitle)
+    },
+    active = device.active,
+    onClick = onClick,
+)
+
 /**
- * The Laya watch app as the speaker. Drawn like an output of this phone —
- * lit, with a check, while it is the one playing — because to the listener that
- * is what it is.
+ * Another device as the speaker: the watch, a TV, another phone. Drawn like
+ * an output of this phone — lit, with a check, while it is the one playing —
+ * because to the listener that is what it is.
  */
 @Composable
-private fun WatchRow(watch: WatchOutputUi, onClick: () -> Unit) {
+private fun RemoteRow(
+    icon: ImageVector,
+    title: String,
+    subtitle: String,
+    active: Boolean,
+    onClick: () -> Unit,
+) {
     val haptics = rememberHaptics()
-    val active = watch.active
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -445,7 +492,7 @@ private fun WatchRow(watch: WatchOutputUi, onClick: () -> Unit) {
             contentAlignment = Alignment.Center,
         ) {
             Icon(
-                imageVector = Icons.Rounded.Watch,
+                imageVector = icon,
                 contentDescription = null,
                 tint = Color.White.copy(alpha = if (active) 1f else 0.7f),
                 modifier = Modifier.size(21.dp),
@@ -454,7 +501,7 @@ private fun WatchRow(watch: WatchOutputUi, onClick: () -> Unit) {
         Spacer(Modifier.width(13.dp))
         Column(Modifier.weight(1f)) {
             Text(
-                text = watch.name?.takeIf(String::isNotBlank) ?: stringResource(Res.string.watch_output),
+                text = title,
                 style = MaterialTheme.typography.bodyLarge.copy(
                     fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal,
                 ),
@@ -464,7 +511,7 @@ private fun WatchRow(watch: WatchOutputUi, onClick: () -> Unit) {
             )
             Spacer(Modifier.height(2.dp))
             Text(
-                text = stringResource(if (active) Res.string.audio_output_playing else Res.string.watch_output_subtitle),
+                text = subtitle,
                 style = MaterialTheme.typography.labelMedium,
                 color = Color.White.copy(alpha = 0.55f),
                 maxLines = 1,

@@ -67,3 +67,6 @@ graphify-out/
 
 # Model files are downloaded (ModelDownloads), not committed; drop them here to run the model tests.
 /models/
+
+# Discord Social SDK: proprietary, from the developer portal (Social SDK > Downloads), never committed.
+app/libs/discord_partner_sdk.aar

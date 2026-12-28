@@ -113,7 +113,6 @@
     <string name="whats_new">新版本说明</string>
     <string name="log_copied">日志已复制 · %1$d 行</string>
     <string name="sign_in_youtube_music">登录 YouTube Music</string>
-    <string name="sign_in_discord">登录 Discord</string>
     <string name="personalized_recommendations">获取个性化推荐</string>
     <string name="play_next">下一首播放</string>
     <string name="queue">播放队列</string>
@@ -180,6 +179,7 @@
     <string name="turkish">土耳其语</string>
     <string name="thai">泰语</string>
     <string name="show_all">查看全部</string>
+    <string name="play_all">播放全部</string>
     <string name="grid_view">网格</string>
     <string name="list_view">列表</string>
     <string name="switch_to_grid_view">切换到网格视图</string>
@@ -264,7 +264,6 @@
     <string name="activity_competing">竞赛</string>
     <string name="activity_dialog_message">显示在卡片上方的动词。</string>
     <string name="activity_listening">收听</string>
-    <string name="activity_name_message">显示在个人资料中动词后面的内容。留空则使用 %1$s。</string>
     <string name="activity_playing">玩</string>
     <string name="activity_watching">观看</string>
     <string name="add_to_queue">添加到播放队列</string>
@@ -275,8 +274,6 @@
     <string name="back_in_future_version">将在未来版本中回归</string>
     <string name="buttons">按钮</string>
     <string name="clear_name">清除名称</string>
-    <string name="connect_account_first">请先连接账号</string>
-    <string name="connected_presence_off">已连接，状态显示已关闭</string>
     <string name="copy_log">复制日志</string>
     <string name="couldnt_find">找不到%1$s</string>
     <string name="couldnt_open_link">无法打开该链接</string>
@@ -284,19 +281,14 @@
     <string name="customize_card">自定义卡片</string>
     <string name="customize_card_subtitle">状态、文字和两个按钮</string>
     <string name="delete">删除</string>
-    <string name="disconnect">断开连接</string>
     <string name="discord">Discord</string>
-    <string name="discord_account">Discord 账号</string>
     <string name="discord_button_variables">{song_name}、{artist_name} 和 {album_name} 会被替换为当前曲目的信息。</string>
     <string name="discord_buttons_footer">{song_name}、{artist_name} 和 {album_name} 会被替换为该曲目的信息。第一个按钮会在 YouTube Music 中打开这首歌，第二个按钮会打开本项目。</string>
+    <string name="discord_account_note">卡片显示在 Discord 应用当前使用的账号上。若登录了多个账号，请在 Discord 中切换账号来选择显示在哪个账号。</string>
+    <string name="discord_activity_sharing_note">需要在 Discord 的活动隐私设置中开启活动分享。</string>
     <string name="discord_presence_footer">当曲目、播放进度或播放状态发生变化时，卡片会随之更新；播放停止时会清除。</string>
     <string name="discord_show_audio_quality">显示音质</string>
     <string name="discord_show_audio_quality_subtitle">在状态卡片上显示 Hi-Res、无损和 Dolby 规格</string>
-    <string name="discord_sign_in_footer">登录会打开 Discord 的登录页面，你不会在 Laya 中输入任何内容。</string>
-    <string name="discord_token">Discord 令牌</string>
-    <string name="discord_token_description">粘贴你的 Discord 账号令牌。它会在此设备上加密保存，且只会发送给 Discord。</string>
-    <string name="discord_token_rejected">Discord 拒绝了该令牌。</string>
-    <string name="discord_token_warning">Discord 没有提供可供应用设置状态的 API，因此此功能会以你的账号登录并使用 Discord 的协议。你的令牌会在此设备上加密保存，且只会发送给 Discord。它会授予对你整个账号的访问权限，而账号自动化违反了 Discord 的服务条款。请仅在你接受此风险时使用此功能。</string>
     <string name="dislike">不喜欢</string>
     <string name="done">完成</string>
     <string name="download">下载</string>
@@ -304,11 +296,8 @@
     <string name="downloaded">已下载</string>
     <string name="drag_to_reorder">拖动以重新排序</string>
     <string name="enabled">已启用</string>
-    <string name="enter_token_instead">改为输入令牌</string>
-    <string name="enter_token_instead_subtitle">如果登录页面无法加载，请使用此方式</string>
     <string name="enter_token_to_enable">输入令牌以启用</string>
     <string name="first_button">第一个按钮</string>
-    <string name="got_it">知道了</string>
     <string name="pause">暂停</string>
     <string name="shuffle_on">随机播放已开启</string>
     <string name="shuffle_off">随机播放已关闭</string>
@@ -394,7 +383,6 @@
     <string name="min_song_duration">最短歌曲时长</string>
     <string name="min_song_duration_subtitle">短于此时长的歌曲不会被 Scrobble</string>
     <string name="monthly_listeners">%1$s 位月度听众</string>
-    <string name="name">名称</string>
     <string name="no_playlists_yet">还没有播放列表，使用上方的选项创建一个吧。</string>
     <string name="no_tracks_here">这里没有曲目</string>
     <string name="not_connected">未连接</string>
@@ -437,7 +425,6 @@
     <string name="search_this_list">搜索此列表</string>
     <string name="second_button">第二个按钮</string>
     <string name="share">分享</string>
-    <string name="sharing_as">以 @%1$s 身份分享</string>
     <string name="sharing_listens">正在分享你的收听记录</string>
     <string name="show_what_playing">显示我正在播放的内容</string>
     <string name="signed_in_as">已登录为 %1$s</string>
@@ -461,19 +448,9 @@
     <string name="spotify_canvas_auto_hide_subtitle">播放 Spotify Canvas 时，5 秒后收起半屏播放器</string>
     <string name="prioritize_spotify_canvas">优先使用 Spotify Canvas</string>
     <string name="prioritize_spotify_canvas_subtitle">先尝试 Spotify，再尝试 Apple Music 和其他动态封面来源</string>
-    <string name="status">状态</string>
-    <string name="status_dialog_message">状态显示开启时，你的账号所展示的内容。</string>
-    <string name="status_dnd">请勿打扰</string>
-    <string name="status_dnd_detail">红色横线图标，同时会屏蔽通知。</string>
-    <string name="status_idle">离开</string>
-    <string name="status_idle_detail">琥珀色月牙图标，显示为离开状态</string>
-    <string name="status_online">在线</string>
-    <string name="status_online_detail">绿色圆点</string>
     <string name="subscribers">%1$s 位订阅者</string>
     <string name="tap_to_connect">点按以连接</string>
     <string name="tap_to_sign_in">点按以登录</string>
-    <string name="tap_to_sign_in_discord">点按以使用 Discord 登录</string>
-    <string name="token">令牌</string>
     <string name="turn_off_timer">关闭定时器</string>
     <string name="undo_dislike">撤销不喜欢</string>
     <string name="verb_competing">参与</string>
@@ -1464,4 +1441,16 @@
     <string name="tile_playback">播放或暂停</string>
     <string name="tile_playing">正在播放</string>
     <string name="tile_paused">已暂停</string>
+    <string name="discord_app_required">需要安装并登录 Discord 应用</string>
+    <!-- Laya Connect -->
+    <string name="connect_track_not_portable">%1$s 无法播放这首歌</string>
+    <string name="connect_now_playing_here">正在从 %1$s 播放</string>
+    <string name="connect_failed">无法连接到 %1$s</string>
+    <string name="connect_pair_title">与 %1$s 配对？</string>
+    <string name="connect_pair_incoming">仅当 %1$s 显示相同代码时才配对。</string>
+    <string name="connect_pair_outgoing">请在 %1$s 上接受此代码。</string>
+    <string name="connect_pair_accept">配对</string>
+    <string name="connect_pair_decline">拒绝</string>
+    <string name="connect_setting_subtitle">允许同一 Wi-Fi 下的其他 Laya 设备找到此设备并在其上播放</string>
+    <string name="connect_forget">忘记</string>
 </resources>

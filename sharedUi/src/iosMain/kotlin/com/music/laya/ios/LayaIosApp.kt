@@ -366,6 +366,7 @@ fun LayaIosApp(engine: AudioEngine, onStatusBarLight: (Boolean) -> Unit = {}) {
     LaunchedEffect(message) {
         message?.let { snackbar.showSnackbar(it); IosPlayerHost.messages.value = null }
     }
+    IosConnectPairingDialog()
 
     // Home / Explore: same calls MainViewModel makes for the first page.
     var home by remember { mutableStateOf<UiState<List<HomeShelf>>>(UiState.Loading) }
@@ -1515,6 +1516,16 @@ fun LayaIosApp(engine: AudioEngine, onStatusBarLight: (Boolean) -> Unit = {}) {
                                     val tapped = item.toSong()
                                     if (tapped == null) openShelfItem(item)
                                     else player.playOneOff(tapped, com.music.laya.playback.QueueSource(shelfTitle, com.music.laya.data.model.PlaybackSourceType.HOME))
+                                },
+                                onPlayAll = { items, shelfTitle ->
+                                    // In order, as a release page's Play: shuffle left on would reorder it (#97).
+                                    AppSettings.setShuffleEnabled(false)
+                                    player.play(
+                                        items.songs().map {
+                                            it.copy(playbackSource = shelfTitle, playbackSourceType = com.music.laya.data.model.PlaybackSourceType.HOME)
+                                        },
+                                        0,
+                                    )
                                 },
                                 onItemLongPress = ::shelfMenu,
                                 onRetry = { scope.launch { home = UiState.Loading; loadHome() } },

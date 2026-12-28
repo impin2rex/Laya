@@ -20,6 +20,15 @@
       "screenshots": [],
       "versions": [
         {
+          "version": "1.10.1",
+          "buildVersion": "41",
+          "date": "2026-12-19T09:49:34Z",
+          "localizedDescription": "- Added **Local Music**, an **Import music** picker and a music folder setting (see Highlights).\n- Added the **Export compatible downloads** switch. When on, new downloads are saved as \"Artist - Title\" in the Files app under On My iPhone > Laya.\n- Downloads now carry title, artist, album, cover and lyrics in the file, as on Android.\n- Local Music files are treated like downloads: no quality upgrade, no Revert to original, and they aren't cast.\n- Fixed every song failing after one slow HiRes FLAC until the app was restarted. Slow FLAC starts now fall back to the next source.\n- A source that fails to play now falls to the next-ranked one (JioSaavn, say) before YouTube.\n- YouTube Premium audio plays on iPhone too, and downloads with it are saved as MP4.\n- Fixed the cover art landing off screen in right-to-left languages such as Hebrew. Playback controls and the seek bar now stay left to right in every language.\n- Add songs on a device playlist now adds them to that playlist, instead of sending them to YouTube Music.\n- Add songs now appears in card menus.\n\n\n- **Double-tap to like:** double-tap a Preview video to like the song, with a heart that pops where you tapped. The heart button still unlikes, and a single tap still pauses.\n- The feed now learns from your YouTube and Spotify playlists, liked songs and listening history, and mixes styles across each batch. What it learned resets when you sign out.\n- A surprise pick, the top song from a chart or genre, lands every 5–8 songs. Holding on one brings the next sooner; skipping pushes it back.\n- New discoveries start around song 12 instead of after song 19.\n- Opening an artist from Preview and going back returns you to the same song.\n- **Hide tabs from the nav bar:** Appearance settings can now hide Preview, Explore and Radio from the nav bar. A hidden Preview stops loading songs ahead.",
+          "downloadURL": "https://github.com/impin2rex/Laya/releases/download/v1.10.1/Laya-1.10.1-ios.ipa",
+          "size": 58150512,
+          "minOSVersion": "16.0"
+        },
+        {
           "version": "1.9.9",
           "buildVersion": "40",
           "date": "2026-12-15T14:09:59Z",

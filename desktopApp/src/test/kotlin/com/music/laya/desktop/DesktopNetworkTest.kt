@@ -12,6 +12,7 @@ import java.net.http.HttpTimeoutException
 import java.nio.channels.UnresolvedAddressException
 import javax.net.ssl.SSLHandshakeException
 import kotlin.test.Test
+import kotlin.test.assertFalse
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
@@ -71,6 +72,21 @@ class DesktopNetworkTest {
         selector.connectFailed(unrelated, fallback.address(), IOException())
         selector.connectFailed(URI("https://youtube.com/"), address, IOException())
         assertEquals(listOf(unrelated), failures)
+    }
+
+    @Test
+    fun pooledConnectionsAndSystemArtworkRespectTheChosenProxy() {
+        val art = URI("https://i.ytimg.com/vi/x/hq720.jpg")
+        val plain = YouTubeProxy(null, null)
+        val configured = YouTubeProxy(address, null)
+        val proxy = configured.select(art).single()
+        assertTrue(configured.routes(art))
+        assertTrue(configured.permits(art, proxy))
+        assertFalse(configured.permits(art, Proxy.NO_PROXY))
+        assertFalse(plain.routes(art))
+        assertFalse(plain.permits(art, proxy))
+        assertTrue(plain.permits(art, Proxy.NO_PROXY))
+        assertTrue(configured.permits(URI("https://example.com"), Proxy.NO_PROXY))
     }
 
     @Test

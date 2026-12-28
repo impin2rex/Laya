@@ -64,8 +64,6 @@
     <string name="tv_couldnt_add_to">Не удалось добавить в «%1$s»</string>
     <string name="tv_couldnt_load">Не удалось загрузить</string>
     <string name="tv_create">Создать</string>
-    <string name="tv_discord_message">Показывайте в статусе Discord, что вы слушаете.</string>
-    <string name="tv_discord_token">Токен Discord</string>
     <string name="tv_display">Экран</string>
     <string name="tv_download_and_install">Загрузить и установить</string>
     <string name="tv_downloading">Загрузка… %1$d%%</string>
@@ -243,10 +241,8 @@
     <string name="tv_top_songs">Лучшие песни</string>
     <string name="tv_translate_lyrics">Перевести текст</string>
     <string name="tv_try_again_in">Повторите через %1$s</string>
-    <string name="tv_turn_off">Выключить</string>
     <string name="tv_turn_off_app_lock">Отключить блокировку приложения</string>
     <string name="tv_turn_off_timer">Выключить таймер</string>
-    <string name="tv_turn_on">Включить</string>
     <string name="tv_unlove">Не нравится</string>
     <string name="tv_up_next">Далее</string>
     <string name="tv_update_available_title">Доступна версия Laya %1$s</string>

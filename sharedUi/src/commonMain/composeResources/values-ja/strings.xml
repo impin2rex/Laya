@@ -201,6 +201,7 @@
     <string name="shelf_trending_community_playlists">急上昇のコミュニティ再生リスト</string>
     <string name="shelf_youtube_charts">YouTube チャート</string>
     <string name="show_all">すべて表示</string>
+    <string name="play_all">すべて再生</string>
     <string name="sign_in">ログイン</string>
     <string name="sign_in_youtube_music">YouTube Musicにログイン</string>
     <string name="subscriptions">登録チャンネル</string>
@@ -1132,4 +1133,11 @@
     <string name="folder_unavailable">このフォルダを開けなくなりました。もう一度選択してください。</string>
     <string name="stop_using_folder">このフォルダの読み込みをやめる</string>
     <string name="stop_using_folder_subtitle">ローカルの音楽はLaya自身のフォルダだけに戻ります</string>
+    <!-- Laya Connect -->
+    <string name="connect_output_pair">タップしてペアリング</string>
+    <string name="connect_output_playing_there">%1$s を再生中</string>
+    <string name="connect_pair_title">%1$s とペアリングしますか？</string>
+    <string name="connect_pair_outgoing">%1$s でこのコードを承認してください。</string>
+    <string name="connect_now_playing_here">%1$s から再生中</string>
+    <string name="connect_failed">%1$s に接続できませんでした</string>
 </resources>

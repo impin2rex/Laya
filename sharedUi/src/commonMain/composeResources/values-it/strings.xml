@@ -201,6 +201,7 @@
     <string name="shelf_trending_community_playlists">Playlist popolari della community</string>
     <string name="shelf_youtube_charts">Classifiche di YouTube</string>
     <string name="show_all">Mostra tutto</string>
+    <string name="play_all">Riproduci tutto</string>
     <string name="sign_in">Accedi</string>
     <string name="sign_in_youtube_music">Accedi a YouTube Music</string>
     <string name="subscriptions">Iscrizioni</string>
@@ -1145,4 +1146,11 @@
     <string name="folder_unavailable">Impossibile aprire questa cartella. Sceglila di nuovo.</string>
     <string name="stop_using_folder">Smetti di leggere questa cartella</string>
     <string name="stop_using_folder_subtitle">Musica locale torna alla sola cartella di Laya</string>
+    <!-- Laya Connect -->
+    <string name="connect_output_pair">Tocca per associare</string>
+    <string name="connect_output_playing_there">Riproduce %1$s</string>
+    <string name="connect_pair_title">Associare a %1$s?</string>
+    <string name="connect_pair_outgoing">Accetta questo codice su %1$s.</string>
+    <string name="connect_now_playing_here">In riproduzione da %1$s</string>
+    <string name="connect_failed">Impossibile raggiungere %1$s</string>
 </resources>

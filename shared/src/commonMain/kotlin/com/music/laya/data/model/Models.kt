@@ -497,6 +497,13 @@ data class HomeShelf(
 )
 
 /**
+ * What a shelf's "Play all" queues: its tracks in order, each once, leaving out the albums, playlists and
+ * artists mixed in with them. Empty with fewer than two, where the button would only repeat a tap on the card.
+ */
+fun HomeShelf.playAllTracks(): List<ShelfItem> =
+    items.filter { it.videoId != null }.distinctBy { it.videoId }.takeIf { it.size > 1 }.orEmpty()
+
+/**
  * These shelves minus any that mostly repeat one already on the page, or one earlier in this
  * batch. YouTube serves the same new releases from FEmusic_new_releases ("Albums & singles") and
  * FEmusic_explore ("New albums & singles"), lightly reordered under a different heading, so a

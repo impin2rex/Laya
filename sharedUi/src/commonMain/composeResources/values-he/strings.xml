@@ -201,6 +201,7 @@
     <string name="shelf_trending_community_playlists">פלייליסטים קהילתיים פופולריים</string>
     <string name="shelf_youtube_charts">מצעדי YouTube</string>
     <string name="show_all">הצג הכול</string>
+    <string name="play_all">הפעלת הכול</string>
     <string name="sign_in">התחברות</string>
     <string name="sign_in_youtube_music">התחברות ל-YouTube Music</string>
     <string name="subscriptions">מנויים</string>
@@ -1145,4 +1146,11 @@
     <string name="folder_unavailable">לא ניתן עוד לפתוח את התיקייה הזו. בחרו אותה שוב.</string>
     <string name="stop_using_folder">להפסיק לקרוא את התיקייה הזו</string>
     <string name="stop_using_folder_subtitle">מוזיקה מקומית חוזרת לתיקייה של Laya בלבד</string>
+    <!-- Laya Connect -->
+    <string name="connect_output_pair">הקישו לצימוד</string>
+    <string name="connect_output_playing_there">מנגן %1$s</string>
+    <string name="connect_pair_title">לצמד עם %1$s?</string>
+    <string name="connect_pair_outgoing">אשרו את הקוד הזה ב-%1$s.</string>
+    <string name="connect_now_playing_here">מתנגן עכשיו מ-%1$s</string>
+    <string name="connect_failed">לא ניתן להתחבר אל %1$s</string>
 </resources>

@@ -195,6 +195,7 @@
     <string name="shelf_trending_community_playlists">Playlists em alta da comunidade</string>
     <string name="shelf_youtube_charts">Paradas do YouTube</string>
     <string name="show_all">Ver tudo</string>
+    <string name="play_all">Tocar tudo</string>
     <string name="sign_in">Entrar</string>
     <string name="sign_in_youtube_music">Entrar no YouTube Music</string>
     <string name="subscriptions">Inscrições</string>
@@ -317,4 +318,6 @@
     <string name="home_source_spotify">Spotify</string>
     <string name="karaoke_model_first_use">Baixando o modelo de karaokê (%1$d MB) para o primeiro uso. O karaokê começa quando estiver pronto.</string>
     <string name="model_failed">Falha no download. Verifique sua conexão e tente novamente.</string>
+    <string name="connect_output_pair">Toque para parear</string>
+    <string name="connect_output_playing_there">Tocando %1$s</string>
 </resources>

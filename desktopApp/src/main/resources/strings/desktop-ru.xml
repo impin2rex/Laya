@@ -4,12 +4,13 @@
     <string name="d_about_artist">Об исполнителе</string>
     <string name="d_account">Аккаунт</string>
     <string name="network_options">Сеть</string>
-    <string name="network_connection">Прокси, WireGuard и проверка подключения</string>
+    <string name="network_connection">Прокси и проверка подключения</string>
     <string name="network_restart">Перезапустите Laya, чтобы применить настройки прокси.</string>
     <string name="network_proxy_help">HTTP-прокси для HTTPS-запросов к YouTube. Введите хост:порт без имени пользователя и пароля. Оставьте поле пустым для системных настроек.</string>
     <string name="network_proxy_error">Введите корректный хост и порт от 1 до 65535.</string>
     <string name="network_save_failed">Не удалось сохранить настройки прокси.</string>
     <string name="network_diagnostics">Проверить подключение к YouTube по этому маршруту без отправки данных аккаунта.</string>
+    <string name="network_connection_wireguard">Прокси, WireGuard и проверка подключения</string>
     <string name="network_wireguard">Подключиться через файл .conf</string>
     <string name="network_wireguard_help">Для новых подключений к YouTube и медиаресурсам WireGuard имеет приоритет над прокси. Профиль хранится в памяти только во время сеанса.</string>
     <string name="network_wireguard_invalid">Неверный профиль. Проверьте файл .conf и DNS. Отключитесь для обычного доступа.</string>
@@ -150,10 +151,6 @@
     <string name="d_downloading">Загрузка</string>
     <string name="d_repeat_one">Повтор одной песни</string>
     <string name="d_spotify_sign_out_subtitle">Выход из Spotify; Canvas не работает, пока вы снова не войдёте</string>
-    <string name="d_discord_token_warning">Вход по токену даёт полный доступ к аккаунту, а автоматизация аккаунтов нарушает условия Discord. Используйте его, только если принимаете этот риск.</string>
-    <string name="d_enter_token_instead">Ввести токен</string>
-    <string name="d_discord_not_running_hint">Используйте, если Discord не запущен на этом компьютере</string>
-    <string name="d_signed_in_as_user">Вы вошли как @%1$s</string>
     <string name="d_src_detail_addon">Сервер Addon, который вы разместили сами или ссылку на который вам дали. Поиск и потоковая передача по обычному HTTP — код не загружается и не выполняется.</string>
     <string name="d_src_detail_custom_module">Ваш собственный совместимый индекс модулей. Проверяется раньше встроенного.</string>
     <string name="d_src_detail_module">Модули JavaScript для FLAC, lossless, Hi-Res и не только.</string>
