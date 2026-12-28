@@ -43,9 +43,16 @@ class CanvasMatchTest {
     }
 
     @Test
-    fun `artist page lookups and artwork agree on Cyrillic spelling and full width names`() {
-        assertFalse(isExactArtistMatch("Ёлка", "Елка"))
+    fun `artist page lookups match ё with е and preserve other letters`() {
+        assertTrue(isExactArtistMatch("Ёлка", "Елка"))
+        assertTrue(isExactArtistMatch("елка", "ёлка"))
+        assertTrue(isExactArtistMatch("Е\u0308лка", "елка"))
         assertFalse(isExactArtistMatch("Май", "Маи"))
+        assertFalse(isExactArtistMatch("が", "か"))
+    }
+
+    @Test
+    fun `artist page lookups fold width and accents and preserve punctuation`() {
         assertTrue(isExactArtistMatch("Ｖ", "v"))
         assertTrue(isExactArtistMatch("Beyoncé", "Beyonce"))
         assertFalse(isExactArtistMatch("AC/DC", "AC DC"))

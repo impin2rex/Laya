@@ -14,6 +14,8 @@ import kotlinx.atomicfu.locks.synchronized
  */
 fun normalizedArtistName(raw: String): String =
     foldAccents(normalizeMusicText(raw))
+        // Russian credits often spell ё as е. Keep other distinctions such as й and и.
+        .replace('ё', 'е')
         .replace(REPEATED_SPACE, " ")
         .trim()
 
