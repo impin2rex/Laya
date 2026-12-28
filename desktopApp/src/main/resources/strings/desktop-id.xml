@@ -186,6 +186,9 @@
     <string name="direct_source_stream">Streaming langsung dari sumber</string>
     <string name="direct_source_stream_subtitle">Putar dari sumber di atas YouTube sejak nada pertama, tanpa beralih di tengah lagu</string>
     <string name="direct_source_stream_in_party">Nonaktif selama kamu di pesta Dengar bersama</string>
+    <string name="search_general_youtube_title">Telusuri YouTube biasa</string>
+    <string name="search_general_youtube_detail">Semua dan Video mencari video di YouTube. Filter lainnya tetap memakai katalog musik.</string>
+    <string name="youtube_search_failed">Penelusuran YouTube gagal. Coba lagi.</string>
     <string name="search_source_youtube">YouTube</string>
     <string name="search_source_addons">Addon</string>
     <string name="search_addons_none">Tidak ada addon yang aktif. Tambahkan satu di Pengaturan → Sumber.</string>

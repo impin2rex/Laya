@@ -186,6 +186,9 @@
     <string name="direct_source_stream">直接從音源播放</string>
     <string name="direct_source_stream_subtitle">從第一個音符起就用排在 YouTube 之上的音源播放，不會在歌曲中途切換</string>
     <string name="direct_source_stream_in_party">加入「一起聽」派對時關閉</string>
+    <string name="search_general_youtube_title">搜尋一般 YouTube 影片</string>
+    <string name="search_general_youtube_detail">「全部」和「影片」會搜尋 YouTube 影片，其他篩選條件仍使用音樂目錄。</string>
+    <string name="youtube_search_failed">YouTube 搜尋失敗，請重試。</string>
     <string name="search_source_youtube">YouTube</string>
     <string name="search_source_addons">外掛</string>
     <string name="search_addons_none">尚未啟用任何外掛。請在「設定 → 來源」中新增。</string>

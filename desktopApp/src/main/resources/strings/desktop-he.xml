@@ -190,6 +190,9 @@
     <string name="direct_source_stream">הזרמה ישירה מהמקור</string>
     <string name="direct_source_stream_subtitle">ניגון ממקורות שמעל YouTube מהצליל הראשון, בלי החלפה באמצע השיר</string>
     <string name="direct_source_stream_in_party">כבוי בזמן שאתה במסיבת להאזין ביחד</string>
+    <string name="search_general_youtube_title">חיפוש ב־YouTube הרגיל</string>
+    <string name="search_general_youtube_detail">המסננים ״הכול״ ו״סרטונים״ מחפשים סרטונים ב־YouTube. שאר המסננים ממשיכים להשתמש בקטלוג המוזיקה.</string>
+    <string name="youtube_search_failed">החיפוש ב־YouTube נכשל. יש לנסות שוב.</string>
     <string name="search_source_youtube">YouTube</string>
     <string name="search_source_addons">תוספים</string>
     <string name="search_addons_none">אין תוספים מופעלים. אפשר להוסיף אחד בהגדרות ← מקורות.</string>

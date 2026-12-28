@@ -188,6 +188,9 @@
     <string name="direct_source_stream">सीधे सोर्स से स्ट्रीम</string>
     <string name="direct_source_stream_subtitle">पहले सुर से ही YouTube से ऊपर के सोर्स से चलाएं, गाने के बीच में बदलाव नहीं</string>
     <string name="direct_source_stream_in_party">साथ में सुनें पार्टी में रहते समय बंद</string>
+    <string name="search_general_youtube_title">सामान्य YouTube पर खोजें</string>
+    <string name="search_general_youtube_detail">सभी और वीडियो फ़िल्टर YouTube पर वीडियो खोजते हैं। बाकी फ़िल्टर संगीत कैटलॉग का इस्तेमाल करते हैं।</string>
+    <string name="youtube_search_failed">YouTube पर खोज नहीं हो सकी। फिर से कोशिश करें।</string>
     <string name="search_source_youtube">YouTube</string>
     <string name="search_source_addons">ऐडऑन</string>
     <string name="search_addons_none">कोई ऐडऑन चालू नहीं है। सेटिंग → स्रोत में जाकर एक जोड़ें।</string>

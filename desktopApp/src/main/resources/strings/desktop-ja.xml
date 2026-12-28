@@ -186,6 +186,9 @@
     <string name="direct_source_stream">ソースから直接ストリーミング</string>
     <string name="direct_source_stream_subtitle">YouTube より上位のソースから最初の一音で再生し、曲の途中で切り替えません</string>
     <string name="direct_source_stream_in_party">「一緒に聴く」パーティー中はオフ</string>
+    <string name="search_general_youtube_title">通常の YouTube を検索</string>
+    <string name="search_general_youtube_detail">「すべて」と「動画」では YouTube の動画を検索します。ほかのフィルタでは引き続き音楽カタログを検索します。</string>
+    <string name="youtube_search_failed">YouTube 検索に失敗しました。もう一度お試しください。</string>
     <string name="search_source_youtube">YouTube</string>
     <string name="search_source_addons">アドオン</string>
     <string name="search_addons_none">有効なアドオンがありません。設定 → ソースで追加してください。</string>

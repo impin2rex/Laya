@@ -188,6 +188,9 @@
     <string name="direct_source_stream">Doğrudan kaynaktan akış</string>
     <string name="direct_source_stream_subtitle">YouTube\'un üstündeki kaynaklardan ilk notadan itibaren çal, şarkı ortasında geçiş yok</string>
     <string name="direct_source_stream_in_party">Birlikte dinle partisindeyken kapalı</string>
+    <string name="search_general_youtube_title">Standart YouTube araması</string>
+    <string name="search_general_youtube_detail">Tümü ve Videolar, YouTube videolarını arar. Diğer filtreler müzik kataloğunu kullanmaya devam eder.</string>
+    <string name="youtube_search_failed">YouTube araması başarısız oldu. Tekrar deneyin.</string>
     <string name="search_source_youtube">YouTube</string>
     <string name="search_source_addons">Eklentiler</string>
     <string name="search_addons_none">Etkin eklenti yok. Ayarlar → Kaynaklar bölümünden bir tane ekleyin.</string>

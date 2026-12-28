@@ -192,6 +192,9 @@
     <string name="direct_source_stream">Прямой поток из источника</string>
     <string name="direct_source_stream_subtitle">Воспроизводить из источников выше YouTube с первой ноты, без смены посреди трека</string>
     <string name="direct_source_stream_in_party">Выключено, пока вы в комнате «Слушать вместе»</string>
+    <string name="search_general_youtube_title">Искать на обычном YouTube</string>
+    <string name="search_general_youtube_detail">Фильтры «Все» и «Видео» ищут ролики на YouTube. Остальные фильтры используют музыкальный каталог.</string>
+    <string name="youtube_search_failed">Ошибка поиска на YouTube. Повторите попытку.</string>
     <string name="search_source_youtube">YouTube</string>
     <string name="search_source_addons">Аддоны</string>
     <string name="search_addons_none">Нет включённых аддонов. Добавьте аддон в Настройки → Источники.</string>

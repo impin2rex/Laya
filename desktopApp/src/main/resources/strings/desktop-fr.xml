@@ -188,6 +188,9 @@
     <string name="direct_source_stream">Lecture directe depuis la source</string>
     <string name="direct_source_stream_subtitle">Lit depuis les sources au-dessus de YouTube dès la première note, sans changement en cours de morceau</string>
     <string name="direct_source_stream_in_party">Désactivé pendant une session Écouter ensemble</string>
+    <string name="search_general_youtube_title">Rechercher sur YouTube</string>
+    <string name="search_general_youtube_detail">Les filtres « Tous » et « Vidéos » recherchent des vidéos sur YouTube. Les autres utilisent le catalogue musical.</string>
+    <string name="youtube_search_failed">La recherche YouTube a échoué. Réessayez.</string>
     <string name="search_source_youtube">YouTube</string>
     <string name="search_source_addons">Modules complémentaires</string>
     <string name="search_addons_none">Aucun addon n\'est activé. Ajoutez-en un dans Réglages → Sources.</string>
