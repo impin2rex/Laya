@@ -726,20 +726,26 @@ private fun nanosToMs(nanos: Long): Double = nanos / 1_000_000.0
 val LocalPlayerWindowVisible = androidx.compose.runtime.compositionLocalOf { true }
 
 /**
- * How the lyric clock is kept. Only a visible word sweep needs frames ([SWEEP]). Whole lines need the same
+ * How the lyric clock is kept. Only a focused word sweep needs frames ([SWEEP]). Whole lines need the same
  * interpolated time but no drawing between two of them, so they are stepped by a timer ([LINES]): the player
  * publishes a reading four times a second, and a line lit by the reading itself would land up to a quarter of
  * a second late. While paused, every reading is the truth, a seek included ([READINGS]).
  */
 internal enum class LyricUpdates { NONE, READINGS, LINES, SWEEP }
 
-internal fun lyricUpdates(visible: Boolean, timed: Boolean, words: Boolean, playing: Boolean, reduced: Boolean) =
-    when {
-        !visible || !timed -> LyricUpdates.NONE
-        !playing -> LyricUpdates.READINGS
-        !words || reduced -> LyricUpdates.LINES
-        else -> LyricUpdates.SWEEP
-    }
+internal fun lyricUpdates(
+    visible: Boolean,
+    timed: Boolean,
+    words: Boolean,
+    playing: Boolean,
+    reduced: Boolean,
+    focused: Boolean,
+) = when {
+    !visible || !timed -> LyricUpdates.NONE
+    !playing -> LyricUpdates.READINGS
+    !words || reduced || !focused -> LyricUpdates.LINES
+    else -> LyricUpdates.SWEEP
+}
 
 @Composable
 private fun rememberLyricClock(
@@ -754,10 +760,15 @@ private fun rememberLyricClock(
     val timed = remember(lines) { lines.any { it.timeMs > 0L || it.isWordSynced } }
     val words = remember(lines) { lines.any { it.isWordSynced || it.background?.isWordSynced == true } }
     val reduced by PlayerSettings.reduceAnimation.collectAsStateWithLifecycle()
-    // Foreground here means the window has focus. Readings cost nothing between seeks, so a paused song
-    // follows one made from the tray or a media key while another window is in front.
-    val visible = LocalPlayerWindowVisible.current && (rememberIsForeground() || !isPlaying)
-    val updates = lyricUpdates(visible, timed, words, isPlaying, reduced)
+    // Keep following lines while another window has focus, e.g. on a second monitor.
+    val updates = lyricUpdates(
+        visible = LocalPlayerWindowVisible.current,
+        timed = timed,
+        words = words,
+        playing = isPlaying,
+        reduced = reduced,
+        focused = rememberIsForeground(),
+    )
     // Preserve the hold timestamp across pause/resume, including a hidden window.
     val engine = remember(clock) { LyricClock(Snapshot.withoutReadObservation { clock.longValue }) }
     LaunchedEffect(clock, updates, isPlaying) {
@@ -798,8 +809,8 @@ internal suspend fun LyricClock.followLyrics(
             val now = if (abs(system - frameNanos) < SAME_CLOCK_NANOS) frameNanos else system
             clock.longValue = tick(playhead, now)
         }
-        // Wait before requesting the next frame. Skipping work inside a hot frame
-        // callback alone would still drive the window at the monitor refresh rate.
+        // Intentionally cap word sweeps at about 30 fps, even on high-refresh displays.
+        // Waiting before requesting the next frame also lets the renderer idle.
         delay(33L)
     }
 }

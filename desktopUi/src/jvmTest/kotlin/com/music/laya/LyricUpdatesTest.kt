@@ -18,20 +18,21 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class LyricUpdatesTest {
-    @Test fun onlyVisibleMovingWordsRequestFrames() {
-        for (bits in 0..31) {
+    @Test fun onlyFocusedMovingWordsRequestFrames() {
+        for (bits in 0..63) {
             val visible = bits and 1 != 0
             val timed = bits and 2 != 0
             val words = bits and 4 != 0
             val playing = bits and 8 != 0
             val reduced = bits and 16 != 0
+            val focused = bits and 32 != 0
             val expected = when {
                 !visible || !timed -> LyricUpdates.NONE
                 !playing -> LyricUpdates.READINGS
-                bits == 15 -> LyricUpdates.SWEEP
+                words && focused && !reduced -> LyricUpdates.SWEEP
                 else -> LyricUpdates.LINES
             }
-            assertEquals(expected, lyricUpdates(visible, timed, words, playing, reduced), "flags $bits")
+            assertEquals(expected, lyricUpdates(visible, timed, words, playing, reduced, focused), "flags $bits")
         }
     }
 
