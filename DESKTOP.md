@@ -52,7 +52,9 @@ controls because the OS would fetch them independently.
 
 The desktop app bundles wireguard-go and a userspace network stack. End users
 can select a WireGuard profile in Laya without installing Go or a separate VPN client.
-Keep personal profiles outside the source tree.
+Keep personal profiles outside the source tree. On first use, Laya extracts the
+helper under `laya/wireguard` in the user data directory. Its name includes the
+bundled binary’s SHA-256 digest. Laya checks its contents before each reuse.
 
 ### Connecting from Laya
 

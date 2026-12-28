@@ -254,6 +254,23 @@ class DesktopWireGuardTest {
     }
 
     @Test
+    fun helperIsReusedByContentAndAnAlteredCopyIsReplaced() {
+        val directory = Files.createTempDirectory("laya-test-helper-")
+        try {
+            val binary = byteArrayOf(1, 2, 3)
+            val first = installWireGuard(directory, binary)
+            assertEquals(first, installWireGuard(directory, binary))
+            Files.write(first, byteArrayOf(1, 2, 4))
+            assertEquals(first, installWireGuard(directory, binary))
+            assertTrue(Files.readAllBytes(first).contentEquals(binary))
+            assertTrue(installWireGuard(directory, byteArrayOf(4, 5)) != first)
+            assertEquals(2, directory.toFile().listFiles()!!.size)
+        } finally {
+            directory.toFile().deleteRecursively()
+        }
+    }
+
+    @Test
     fun bundledEngineRejectsAnInvalidProfileWithoutNeedingAnInstalledVpn() = runBlocking {
         if (!wireGuardBundled) {
             assertEquals("network_connection", connectionTitleKey)
@@ -262,14 +279,15 @@ class DesktopWireGuardTest {
         }
         assertEquals("network_connection_wireguard", connectionTitleKey)
         assertTrue(javaClass.getResource("/META-INF/laya-wireguard-NOTICES.txt") != null)
-        val file = Files.createTempFile("laya-invalid-", ".conf")
+        val directory = Files.createTempDirectory("laya-test-engine-")
+        val file = directory.resolve("invalid.conf")
         try {
             Files.writeString(file, "[Interface]\nPrivateKey = invalid\n")
             val states = mutableListOf<TunnelState>()
-            withContext(Dispatchers.IO) { runWireGuard(file) { states.add(it) } }
+            withContext(Dispatchers.IO) { runWireGuard(file, directory) { states.add(it) } }
             assertEquals(listOf<TunnelState>(TunnelState.InvalidProfile), states)
         } finally {
-            Files.deleteIfExists(file)
+            directory.toFile().deleteRecursively()
         }
     }
 }

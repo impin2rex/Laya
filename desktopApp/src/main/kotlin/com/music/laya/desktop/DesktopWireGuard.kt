@@ -5,7 +5,11 @@ import java.io.IOException
 import java.io.InputStream
 import java.net.InetSocketAddress
 import java.nio.file.Files
+import java.nio.file.LinkOption
 import java.nio.file.Path
+import java.nio.file.StandardCopyOption
+import java.security.MessageDigest
+import java.util.HexFormat
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -39,7 +43,7 @@ internal sealed interface TunnelState {
 
 /** The tunnel belongs to the desktop session. Closing its settings dialog leaves playback connected. */
 internal class DesktopWireGuard(
-    private val run: suspend (Path, (TunnelState) -> Unit) -> Unit = ::runWireGuard,
+    private val run: suspend (Path, (TunnelState) -> Unit) -> Unit = { profile, publish -> runWireGuard(profile, helperDirectory(), publish) },
     private val routeChanged: () -> Unit = {},
     requiredAtStartup: Boolean = false,
     private val saveRequired: (Boolean) -> Unit = {},
@@ -150,59 +154,83 @@ private fun readProfile(path: Path): ByteArray? = try {
     null
 }
 
-/** The executable contains wireguard-go and its userspace network stack. Only the executable is extracted. */
-internal suspend fun runWireGuard(profile: Path, publish: (TunnelState) -> Unit) {
-    val executable = Files.createTempFile("laya-wireguard-", if (DesktopPlatform.isWindows) ".exe" else "")
+private fun helperDirectory(): Path {
+    val home = Path.of(System.getProperty("user.home"))
+    val base = when {
+        DesktopPlatform.isWindows -> System.getenv("LOCALAPPDATA")?.takeIf(String::isNotBlank)?.let { Path.of(it) }
+            ?: home.resolve("AppData/Local")
+        DesktopPlatform.isMac -> home.resolve("Library/Application Support")
+        else -> System.getenv("XDG_DATA_HOME")?.takeIf(String::isNotBlank)?.let { Path.of(it) }
+            ?: home.resolve(".local/share")
+    }
+    return base.resolve("laya/wireguard")
+}
+
+/** Only the bundled executable is cached. Check the bytes again before trusting an existing file. */
+internal fun installWireGuard(directory: Path, binary: ByteArray): Path {
+    val digest = MessageDigest.getInstance("SHA-256").digest(binary)
+    val suffix = if (DesktopPlatform.isWindows) ".exe" else ""
+    val target = directory.resolve("laya-wireguard-${HexFormat.of().formatHex(digest)}$suffix")
+    if (Files.isRegularFile(target, LinkOption.NOFOLLOW_LINKS) && Files.isExecutable(target) &&
+        Files.size(target) == binary.size.toLong() && Files.readAllBytes(target).contentEquals(binary)
+    ) return target
+
+    Files.createDirectories(directory)
+    val staging = Files.createTempFile(directory, "install-", ".part")
     try {
-        checkNotNull(DesktopWireGuard::class.java.getResourceAsStream(helperResource)).use { resource ->
-            Files.newOutputStream(executable).use { resource.copyTo(it) }
-        }
-        check(DesktopPlatform.isWindows || executable.toFile().setExecutable(true, true))
-        currentCoroutineContext().ensureActive()
-        val bytes = readProfile(profile) ?: return publish(TunnelState.InvalidProfile)
-        val child = try {
-            currentCoroutineContext().ensureActive()
-            ProcessBuilder(executable.toAbsolutePath().toString())
-                .redirectError(ProcessBuilder.Redirect.DISCARD)
-                .start()
-        } catch (failure: Exception) {
-            bytes.fill(0)
-            throw failure
-        }
-        try {
-            val ready = coroutineScope {
-                val reply = async(Dispatchers.IO) {
-                    // The remaining pipe is a lifetime lease. EOF also ends the tunnel after a JVM crash.
-                    try {
-                        DataOutputStream(child.outputStream).apply {
-                            writeInt(bytes.size)
-                            write(bytes)
-                            flush()
-                        }
-                    } finally {
-                        bytes.fill(0)
-                    }
-                    tunnelReply(child.inputStream)
-                }
-                try {
-                    withTimeoutOrNull(20_000) { reply.await() } ?: TunnelState.Failed
-                } finally {
-                    // A blocked pipe read does not respond to coroutine cancellation.
-                    if (!reply.isCompleted) child.destroyForcibly()
-                }
-            }
-            publish(ready)
-            if (ready is TunnelState.Connected) runInterruptible { child.waitFor() }
-        } finally {
-            bytes.fill(0)
-            runCatching { child.outputStream.close() }
-            if (!child.waitFor(1, TimeUnit.SECONDS)) {
-                child.destroyForcibly()
-                child.waitFor(1, TimeUnit.SECONDS)
-            }
-            child.inputStream.close()
-        }
+        Files.write(staging, binary)
+        check(DesktopPlatform.isWindows || staging.toFile().setExecutable(true, true))
+        return Files.move(staging, target, StandardCopyOption.REPLACE_EXISTING)
     } finally {
-        runCatching { Files.deleteIfExists(executable) }.onFailure { executable.toFile().deleteOnExit() }
+        Files.deleteIfExists(staging)
+    }
+}
+
+internal suspend fun runWireGuard(profile: Path, directory: Path, publish: (TunnelState) -> Unit) {
+    val binary = checkNotNull(DesktopWireGuard::class.java.getResourceAsStream(helperResource)).use { it.readBytes() }
+    val executable = installWireGuard(directory, binary)
+    currentCoroutineContext().ensureActive()
+    val bytes = readProfile(profile) ?: return publish(TunnelState.InvalidProfile)
+    val child = try {
+        currentCoroutineContext().ensureActive()
+        ProcessBuilder(executable.toAbsolutePath().toString())
+            .redirectError(ProcessBuilder.Redirect.DISCARD)
+            .start()
+    } catch (failure: Exception) {
+        bytes.fill(0)
+        throw failure
+    }
+    try {
+        val ready = coroutineScope {
+            val reply = async(Dispatchers.IO) {
+                // The remaining pipe is a lifetime lease. EOF also ends the tunnel after a JVM crash.
+                try {
+                    DataOutputStream(child.outputStream).apply {
+                        writeInt(bytes.size)
+                        write(bytes)
+                        flush()
+                    }
+                } finally {
+                    bytes.fill(0)
+                }
+                tunnelReply(child.inputStream)
+            }
+            try {
+                withTimeoutOrNull(20_000) { reply.await() } ?: TunnelState.Failed
+            } finally {
+                // A blocked pipe read does not respond to coroutine cancellation.
+                if (!reply.isCompleted) child.destroyForcibly()
+            }
+        }
+        publish(ready)
+        if (ready is TunnelState.Connected) runInterruptible { child.waitFor() }
+    } finally {
+        bytes.fill(0)
+        runCatching { child.outputStream.close() }
+        if (!child.waitFor(1, TimeUnit.SECONDS)) {
+            child.destroyForcibly()
+            child.waitFor(1, TimeUnit.SECONDS)
+        }
+        child.inputStream.close()
     }
 }
