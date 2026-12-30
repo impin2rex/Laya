@@ -128,10 +128,7 @@ private fun desktopMain() = application {
         // No system title bar on Windows, where the application draws its own instead — see
         // [DesktopWindowChrome].
         undecorated = DesktopPlatform.drawsOwnWindowFrame,
-        // For Mica and Acrylic behind the sidebar and top bar: only a transparent window lets
-        // DWM's material show through the chrome. Fixed at creation, so it is on wherever the
-        // material is possible and the chosen one can be switched live — see [DesktopWindowBackdrop].
-        transparent = DesktopWindowBackdrop.available,
+        transparent = DesktopWindowBackdrop.transparent,
         resizable = true,
         // Every key, before the page and whether or not anything on it has focus — see [DesktopShortcuts].
         onPreviewKeyEvent = { DesktopShortcuts.handler?.invoke(it) == true },
@@ -144,7 +141,7 @@ private fun desktopMain() = application {
             // window takes to repaint: a white band along its edges.
             // Not over a transparent window, whose clear background is what the material shows
             // through; DWM moves that window, so there is no band to hide.
-            if (!DesktopWindowBackdrop.available) {
+            if (!DesktopWindowBackdrop.transparent) {
                 composeWindow.background = java.awt.Color.BLACK
                 composeWindow.contentPane.background = java.awt.Color.BLACK
             } else {
@@ -205,7 +202,9 @@ private fun desktopMain() = application {
                 close = { if (DesktopWindowVisibility.onCloseRequest()) exitApplication() },
             )
         }
+        val onScreen by DesktopWindowVisibility.onScreen.collectAsState()
         CompositionLocalProvider(
+            com.music.laya.ui.player.LocalPlayerWindowVisible provides onScreen,
             LocalDesktopWindowActions provides actions,
             LocalDesktopWindowScope provides this,
         ) {

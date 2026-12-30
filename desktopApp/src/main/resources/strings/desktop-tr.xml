@@ -62,6 +62,7 @@
     <string name="d_recents">Son kullanılanlar</string>
     <string name="d_remove_from_playlist">Çalma listesinden kaldır</string>
     <string name="d_repeat">Tekrarla</string>
+    <string name="d_restart_window_material">Pencere malzemesini etkinleştirmek için Laya’yı yeniden başlatın</string>
     <string name="d_scroll_left">Sola kaydır</string>
     <string name="d_scroll_right">Sağa kaydır</string>
     <string name="d_search_your_music">Müziğinde ara</string>

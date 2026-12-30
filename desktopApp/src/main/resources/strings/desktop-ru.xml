@@ -62,6 +62,7 @@
     <string name="d_recents">Недавние</string>
     <string name="d_remove_from_playlist">Удалить из плейлиста</string>
     <string name="d_repeat">Повтор</string>
+    <string name="d_restart_window_material">Перезапустите Laya, чтобы включить эффект материала окна</string>
     <string name="d_scroll_left">Прокрутить влево</string>
     <string name="d_scroll_right">Прокрутить вправо</string>
     <string name="d_search_your_music">Поиск по вашей музыке</string>

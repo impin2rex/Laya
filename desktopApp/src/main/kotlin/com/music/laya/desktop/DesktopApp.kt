@@ -7801,6 +7801,13 @@ private fun DesktopSettingsScreen(
             }
             if (section == DesktopSettingsSection.APPEARANCE) item {
                 SettingsGroup(DesktopStrings["appearance", "Appearance"]) {
+                    val reduceAnimation by DesktopAppearanceSettings.reduceAnimation.collectAsState()
+                    SettingsToggle(
+                        DesktopStrings["reduce_animation", "Reduce animation"],
+                        DesktopStrings["reduce_animation_subtitle", "Freeze the player background"],
+                        reduceAnimation,
+                        DesktopAppearanceSettings::setReduceAnimation,
+                    )
                     val reduceDynamicBlur by DesktopAppearanceSettings.reduceDynamicBlur.collectAsState()
                     SettingsToggle(
                         DesktopStrings["reduce_dynamic_blur", "Reduce dynamic blur"],
@@ -7849,6 +7856,8 @@ private fun DesktopSettingsScreen(
                                 Spacer(Modifier.height(8.dp))
                                 Text(
                                     when {
+                                        backdropChoice != DesktopBackdrop.OFF && !DesktopWindowBackdrop.transparent ->
+                                            DesktopStrings["d_restart_window_material", "Restart Laya to enable window material"]
                                         backdropChoice != DesktopBackdrop.OFF && backdropActive == DesktopBackdrop.OFF ->
                                             if (DesktopPlatform.isMac) "Native vibrancy could not be attached"
                                             else "Needs Windows 11 version 22H2 or later"

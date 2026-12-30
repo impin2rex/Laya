@@ -73,6 +73,7 @@
     <string name="d_recently_played_on_this_computer">Đã phát gần đây trên máy tính này</string>
     <string name="d_remove_from_playlist">Xóa khỏi danh sách phát</string>
     <string name="d_repeat">Lặp lại</string>
+    <string name="d_restart_window_material">Khởi động lại Laya để bật chất liệu cửa sổ</string>
     <string name="d_scroll_left">Cuộn sang trái</string>
     <string name="d_scroll_right">Cuộn sang phải</string>
     <string name="d_search_your_music">Tìm kiếm nhạc của bạn</string>

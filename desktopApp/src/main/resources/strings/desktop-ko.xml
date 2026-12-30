@@ -64,6 +64,7 @@
     <string name="d_recents">최근 항목</string>
     <string name="d_remove_from_playlist">재생목록에서 삭제</string>
     <string name="d_repeat">반복</string>
+    <string name="d_restart_window_material">창 재질을 적용하려면 Laya를 다시 시작하세요</string>
     <string name="d_scroll_left">왼쪽으로 스크롤</string>
     <string name="d_scroll_right">오른쪽으로 스크롤</string>
     <string name="d_search_your_music">내 음악 검색</string>

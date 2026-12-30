@@ -62,6 +62,7 @@
     <string name="d_recents">Zuletzt</string>
     <string name="d_remove_from_playlist">Aus Playlist entfernen</string>
     <string name="d_repeat">Wiederholen</string>
+    <string name="d_restart_window_material">Starte Laya neu, um das Fenstermaterial zu aktivieren</string>
     <string name="d_scroll_left">Nach links scrollen</string>
     <string name="d_scroll_right">Nach rechts scrollen</string>
     <string name="d_search_your_music">Deine Musik durchsuchen</string>

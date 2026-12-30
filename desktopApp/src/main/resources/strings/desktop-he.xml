@@ -62,6 +62,7 @@
     <string name="d_recents">אחרונים</string>
     <string name="d_remove_from_playlist">הסר מהפלייליסט</string>
     <string name="d_repeat">חזרה</string>
+    <string name="d_restart_window_material">כדי להפעיל את אפקט החומר של החלון, יש להפעיל מחדש את Laya</string>
     <string name="d_scroll_left">גלול שמאלה</string>
     <string name="d_scroll_right">גלול ימינה</string>
     <string name="d_search_your_music">חפש במוזיקה שלך</string>

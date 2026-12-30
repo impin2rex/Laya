@@ -62,6 +62,7 @@
     <string name="d_recents">最近</string>
     <string name="d_remove_from_playlist">プレイリストから削除</string>
     <string name="d_repeat">リピート</string>
+    <string name="d_restart_window_material">ウィンドウのマテリアルを有効にするには、Laya を再起動してください</string>
     <string name="d_scroll_left">左にスクロール</string>
     <string name="d_scroll_right">右にスクロール</string>
     <string name="d_search_your_music">自分の音楽を検索</string>
