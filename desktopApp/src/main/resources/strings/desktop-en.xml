@@ -197,6 +197,9 @@
     <string name="direct_source_stream">Direct Source Stream</string>
     <string name="direct_source_stream_subtitle">Play from sources above YouTube from the first note, no mid-song swap</string>
     <string name="direct_source_stream_in_party">Off while you\'re in a Listen Together party</string>
+    <string name="search_general_youtube_title">Search regular YouTube</string>
+    <string name="search_general_youtube_detail">All and Videos search YouTube for videos. Other filters keep using the music catalogue.</string>
+    <string name="youtube_search_failed">YouTube search failed. Try again.</string>
     <string name="search_source_youtube">YouTube</string>
     <string name="search_source_addons">Addons</string>
     <string name="search_addons_none">No addons are enabled. Add one in Settings → Sources.</string>

@@ -141,6 +141,8 @@ data class Song(
      * player looks for a track's music video, and not kept anywhere.
      */
     val videoType: String? = null,
+    /** An explicit regular YouTube result. Keep this exact upload when playing it in a music queue. */
+    val fromYouTubeSearch: Boolean = false,
 ) {
     /** Legacy derived property: true if and only if [queueTier] is [QueueTier.AUTOPLAY]. */
     val fromAutoplay: Boolean get() = queueTier == QueueTier.AUTOPLAY

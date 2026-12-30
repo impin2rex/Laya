@@ -195,6 +195,9 @@
     <string name="direct_source_stream">সরাসরি সোর্স স্ট্রিম</string>
     <string name="direct_source_stream_subtitle">প্রথম সুর থেকেই YouTube-এর উপরের সোর্স থেকে চালান, গানের মাঝে বদল ছাড়াই</string>
     <string name="direct_source_stream_in_party">একসাথে শুনুন পার্টিতে থাকার সময় বন্ধ</string>
+    <string name="search_general_youtube_title">সাধারণ YouTube-এ খুঁজুন</string>
+    <string name="search_general_youtube_detail">সব ও ভিডিও ফিল্টার YouTube-এ ভিডিও খোঁজে। অন্য ফিল্টারগুলি আগের মতোই সঙ্গীত ক্যাটালগ ব্যবহার করে।</string>
+    <string name="youtube_search_failed">YouTube-এ অনুসন্ধান করা যায়নি। আবার চেষ্টা করুন।</string>
     <string name="search_source_youtube">YouTube</string>
     <string name="search_source_addons">অ্যাডঅন</string>
     <string name="search_addons_none">কোনো অ্যাডঅন চালু নেই। সেটিংস → সোর্স থেকে একটি যোগ করুন।</string>

@@ -190,7 +190,11 @@ internal object DesktopJioSaavn {
 
 internal object DesktopMusicSources {
     suspend fun search(query: String, filter: SearchFilter): Result<List<SearchResult>> =
-        DesktopSourceRegistry.search(query, filter)
+        if (DesktopYouTubeSearch.applies(DesktopYouTubeSearch.enabled.value, filter)) {
+            DesktopYouTubeSearch.search(query)
+        } else {
+            DesktopSourceRegistry.search(query, filter)
+        }
 
     suspend fun resolve(
         song: Song,

@@ -193,6 +193,9 @@
     <string name="direct_source_stream">Phát trực tiếp từ nguồn</string>
     <string name="direct_source_stream_subtitle">Phát từ các nguồn xếp trên YouTube ngay từ nốt đầu, không đổi giữa bài</string>
     <string name="direct_source_stream_in_party">Tắt khi bạn đang trong phòng Nghe cùng nhau</string>
+    <string name="search_general_youtube_title">Tìm kiếm trên YouTube thông thường</string>
+    <string name="search_general_youtube_detail">Mục Tất cả và Video tìm video trên YouTube. Các bộ lọc khác vẫn dùng danh mục nhạc.</string>
+    <string name="youtube_search_failed">Tìm kiếm trên YouTube không thành công. Hãy thử lại.</string>
     <string name="search_source_youtube">YouTube</string>
     <string name="search_source_addons">Addon</string>
     <string name="search_addons_none">Chưa bật addon nào. Hãy thêm một addon trong Cài đặt → Nguồn.</string>

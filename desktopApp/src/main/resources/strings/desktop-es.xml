@@ -195,6 +195,9 @@
     <string name="direct_source_stream">Transmisión directa de la fuente</string>
     <string name="direct_source_stream_subtitle">Reproduce desde las fuentes por encima de YouTube desde la primera nota, sin cambios a mitad de canción</string>
     <string name="direct_source_stream_in_party">Desactivado mientras estés en una fiesta de Escuchar juntos</string>
+    <string name="search_general_youtube_title">Buscar en YouTube</string>
+    <string name="search_general_youtube_detail">«Todo» y «Vídeos» buscan vídeos de YouTube. Los demás filtros siguen usando el catálogo musical.</string>
+    <string name="youtube_search_failed">Error al buscar en YouTube. Inténtalo de nuevo.</string>
     <string name="search_source_youtube">YouTube</string>
     <string name="search_source_addons">Complementos</string>
     <string name="search_addons_none">No hay addons activados. Añade uno en Ajustes → Fuentes.</string>

@@ -128,3 +128,13 @@ gradlew.bat :desktopApp:createDistributable
 
 Pass `-Playa.version=1.2.3` to stamp a version other than the one in
 `desktopApp/build.gradle.kts`; a release build takes it from the tag.
+
+## Searching regular YouTube
+
+Turn on **Settings → Advanced options → Search regular YouTube** to look for
+videos on YouTube under **All** and **Videos**. The other filters still search
+YouTube Music. The option is off by default.
+
+Laya keeps the selected upload when you queue it or replay it from history.
+Even with **Prefer music-only version** enabled, these results skip the automatic
+swap to a music release. An open picture-in-picture window follows the video.
