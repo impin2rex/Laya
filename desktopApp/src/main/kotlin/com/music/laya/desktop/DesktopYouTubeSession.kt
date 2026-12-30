@@ -25,7 +25,7 @@ internal object DesktopYouTubeSession {
 
     private val visitorData = AtomicReference<String?>(null)
     private val visitorPattern = Regex("""Cg[A-Za-z0-9_%-]{40,}""")
-    // The shared client, which follows the proxy; Ktor's CIO engine never asks a ProxySelector.
+    // The shared client, which follows the tunnel or proxy; Ktor's CIO engine never asks a ProxySelector.
     private val client = ktorClient {}
 
     /**

@@ -4,7 +4,17 @@ Laya has a Kotlin Multiplatform shared module and a Compose Multiplatform
 desktop application for macOS, Linux, and Windows. Desktop uses the JVM target, which is
 the supported Compose Multiplatform desktop model.
 
-The desktop target uses Java 21.
+The desktop target uses Java 21. To run or test without Go, pass
+`-Playa.wireguard=false`, for example `./gradlew -Playa.wireguard=false :desktopApp:test`.
+The app then omits the helper, its notices and the profile picker. HTTP proxy
+settings and connection tests remain available.
+
+The default build bundles WireGuard. It requires Go 1.26.12 or newer. Set
+`-Playa.go=/absolute/path/to/go` or the `GO` environment variable to the executable,
+or set `GOROOT` to the installation directory. Gradle checks those in order before
+searching `PATH`. The first build needs the modules pinned in
+[go.mod](desktopApp/native/wireguard/go.mod) and [go.sum](desktopApp/native/wireguard/go.sum).
+With those dependencies cached, Gradle's `--offline` flag also disables Go module downloads.
 
 On macOS (Apple Silicon or Intel), run it with a Java 21 JDK available in your environment:
 
@@ -16,7 +26,7 @@ On Linux, run it with the JDK and native libraries available in the shell:
 
 On NixOS:
 ```bash
-nix-shell -p jdk21 libglvnd glib gtk3 pango atk cairo cmake gdk-pixbuf libXtst libXxf86vm alsa-lib ffmpeg_6 --run '\
+nix-shell -p jdk21 go libglvnd glib gtk3 pango atk cairo cmake gdk-pixbuf libXtst libXxf86vm alsa-lib ffmpeg_6 --run '\
   export LD_LIBRARY_PATH="$(nix eval --raw nixpkgs#libglvnd.outPath)/lib:$(nix eval --raw nixpkgs#glib.out)/lib:$(nix eval --raw nixpkgs#gtk3.outPath)/lib:$(nix eval --raw nixpkgs#pango.out)/lib:$(nix eval --raw nixpkgs#atk.outPath)/lib:$(nix eval --raw nixpkgs#cairo.outPath)/lib:$(nix eval --raw nixpkgs#gdk-pixbuf.outPath)/lib:$(nix eval --raw nixpkgs#libXtst.outPath)/lib:$(nix eval --raw nixpkgs#libXxf86vm.outPath)/lib:$(nix eval --raw nixpkgs#alsa-lib.outPath)/lib:$(nix eval --raw nixpkgs#ffmpeg_6.lib)/lib:$HOME/.openjfx/cache/21.0.6+3/amd64:/run/opengl-driver/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"; \
   bash ./gradlew :desktopApp:run
 '
@@ -27,7 +37,7 @@ running `gradlew.bat :desktopApp:run`.
 
 ## YouTube proxy
 
-Open **Settings → Advanced → Network → Proxy and connection tests**. Enter an
+Open the connection settings under **Settings → Advanced → Network**. Enter an
 HTTP CONNECT proxy as `host:port` or `[IPv6]:port` without credentials, or leave it
 blank to use the system settings. Test the draft route with **Test**, then save
 and restart Laya. The test sends account-free HEAD requests to the YouTube and
@@ -37,6 +47,78 @@ The proxy applies to HTTPS requests for `youtube.com`, `youtubei.googleapis.com`
 `googlevideo.com`, `ytimg.com` and their subdomains. When routing through the
 proxy, Laya withholds remote artwork URLs for these hosts from system media
 controls because the OS would fetch them independently.
+
+## Embedded WireGuard helper
+
+The desktop app bundles wireguard-go and a userspace network stack. End users
+can select a WireGuard profile in Laya without installing Go or a separate VPN client.
+Keep personal profiles outside the source tree. On first use, Laya extracts the
+helper under `laya/wireguard` in the user data directory. Its name includes the
+bundled binary’s SHA-256 digest. Laya checks its contents before each reuse.
+
+### Connecting from Laya
+
+1. In Settings, open **Advanced → Network** and choose **Proxy, WireGuard and connection tests**.
+2. Choose **Connect with a .conf file**. Use a WireGuard profile with an interface address,
+   an IP address for DNS, a private key and at least one peer with a public key, endpoint
+   and allowed IPs. The routes must cover the DNS server and the YouTube destinations.
+   Host-side commands such as `PostUp` and `PreDown` are rejected.
+3. Wait for **Connected**. Laya verifies a TCP connection to `music.youtube.com` through
+   the tunnel. The optional connection test checks the current route without account data.
+4. Use **Disconnect** to return to the startup proxy or system settings. Closing the dialog
+   keeps the session running. Quitting Laya stops the helper.
+
+Laya remembers only that the tunnel is required. After a restart, it blocks YouTube
+before creating the first HTTP client and opens the connection dialog. Select the
+profile again or choose **Disconnect** to restore the saved proxy or system route.
+Closing the prompt leaves YouTube blocked. **Disconnect** is also available in builds
+without the helper if a previous session required a tunnel.
+
+The tunnel takes priority over the saved HTTP proxy for new HTTPS connections to
+YouTube and its media hosts. An already open stream may continue on its original route.
+Startup and tunnel errors block new requests to those hosts until a successful reconnect
+or an explicit disconnect. Other apps and the system routing table are unchanged.
+
+Laya passes the profile through a private pipe and does not save a copy. The helper uses
+the host resolver to find a peer specified by hostname. It resolves media destinations
+through the profile DNS server. Its temporary loopback listener accepts HTTPS CONNECT
+only for port 443 on `youtube.com`, `youtubei.googleapis.com`, `googlevideo.com`,
+`ytimg.com` and their subdomains. Other local processes that know the port can also
+reach this restricted listener while the session is running.
+
+### Building and testing
+
+Run `go test ./...` from `desktopApp/native/wireguard` to exercise the parser,
+the local bridge and two in-memory WireGuard peers. The tests use synthetic keys.
+
+`:desktopApp:processResources` runs `:desktopApp:buildWireGuard` automatically.
+The task builds [the Go module](desktopApp/native/wireguard) with `CGO_ENABLED=0`,
+`-ldflags="-s -w"`, `-trimpath`, `-mod=readonly` and `-buildvcs=false`. Gradle tracks the toolchain
+executable, module contents and target platform. To check only this step, run
+`./gradlew :desktopApp:buildWireGuard`.
+
+| Desktop package | Go target | Resource in the application JAR |
+|---|---|---|
+| Linux x64 | `linux/amd64` | `native/laya-wireguard` |
+| Linux ARM64 | `linux/arm64` | `native/laya-wireguard` |
+| Intel Mac | `darwin/amd64` | `native/laya-wireguard` |
+| Apple Silicon Mac | `darwin/arm64` | `native/laya-wireguard` |
+| Windows x64 | `windows/amd64` | `native/laya-wireguard.exe` |
+| Windows ARM64 | `windows/arm64` | `native/laya-wireguard.exe` |
+
+The generated files are under `desktopApp/build/wireguard/<GOOS>-<GOARCH>/`.
+The application JAR also contains `META-INF/laya-wireguard-NOTICES.txt` with the
+Go runtime license and the target's linked modules, versions and third-party notices.
+Keep this file with the helper when redistributing the application. When updating
+Go modules, review the generated notices and the WireGuard copyright headers
+in `desktopApp/build.gradle.kts`.
+
+To cross-build the Windows helper on Linux or macOS, run
+`./gradlew -Playa.target=windows :desktopApp:buildWireGuard`. For the portable
+developer ZIP, run `./gradlew -Playa.target=windows :desktopApp:windowsPortable`.
+When enabled, the portable task checks for the helper and notices. Launch that
+ZIP's `Laya.bat` with Java 21 or newer installed. The native installers below
+use the target platform's packaging tools and bundle their own runtime.
 
 ## Installing a release
 

@@ -27,6 +27,12 @@
     <string name="network_proxy_error">Nhập máy chủ hợp lệ và cổng từ 1 đến 65535.</string>
     <string name="network_save_failed">Không thể lưu cài đặt proxy.</string>
     <string name="network_diagnostics">Kiểm tra đường kết nối này đến YouTube mà không gửi dữ liệu tài khoản.</string>
+    <string name="network_connection_wireguard">Proxy, WireGuard và kiểm tra kết nối</string>
+    <string name="network_wireguard">Kết nối bằng tệp .conf</string>
+    <string name="network_wireguard_help">WireGuard được ưu tiên hơn proxy cho các kết nối mới đến YouTube và nội dung đa phương tiện. Hồ sơ chỉ được lưu trong bộ nhớ trong phiên này.</string>
+    <string name="network_wireguard_invalid">Hồ sơ không hợp lệ. Kiểm tra tệp .conf và DNS. Ngắt kết nối để truy cập bình thường.</string>
+    <string name="network_wireguard_failed">Đường hầm không khả dụng. YouTube bị chặn cho đến khi bạn kết nối lại hoặc ngắt kết nối.</string>
+    <string name="network_wireguard_required">YouTube bị chặn sau khi khởi động lại. Hãy kết nối lại với WireGuard hoặc chọn “Ngắt kết nối” để dùng kết nối thông thường.</string>
     <string name="d_addon_url">URL tiện ích mở rộng</string>
     <string name="d_an_addon_server">Một máy chủ tiện ích mở rộng — Laya truy vấn qua HTTP thuần và không chạy mã nào từ đó. Một chỉ mục mô-đun tương thích cũng dùng được và được lưu như một tiện ích mở rộng.</string>
     <string name="d_animated_canvas">Canvas động</string>

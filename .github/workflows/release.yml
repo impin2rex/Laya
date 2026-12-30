@@ -28,6 +28,12 @@ jobs:
           java-version: '21'
           distribution: 'temurin'
 
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: desktopApp/native/wireguard/go.mod
+          cache-dependency-path: desktopApp/native/wireguard/go.sum
+
       - uses: gradle/actions/setup-gradle@v4
 
       - name: Work out the version
@@ -103,6 +109,12 @@ jobs:
         with:
           java-version: '21'
           distribution: 'temurin'
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: desktopApp/native/wireguard/go.mod
+          cache-dependency-path: desktopApp/native/wireguard/go.sum
 
       - uses: gradle/actions/setup-gradle@v4
 
@@ -188,6 +200,12 @@ jobs:
         with:
           java-version: '21'
           distribution: 'temurin'
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: desktopApp/native/wireguard/go.mod
+          cache-dependency-path: desktopApp/native/wireguard/go.sum
 
       - uses: gradle/actions/setup-gradle@v4
 

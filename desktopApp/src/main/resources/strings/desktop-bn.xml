@@ -10,6 +10,12 @@
     <string name="network_proxy_error">সঠিক হোস্ট ও ১ থেকে ৬৫৫৩৫-এর মধ্যে একটি পোর্ট লিখুন।</string>
     <string name="network_save_failed">প্রক্সি সেটিংস সংরক্ষণ করা যায়নি।</string>
     <string name="network_diagnostics">অ্যাকাউন্টের তথ্য না পাঠিয়ে এই পথে YouTube সংযোগ পরীক্ষা করুন।</string>
+    <string name="network_connection_wireguard">প্রক্সি, WireGuard ও সংযোগ পরীক্ষা</string>
+    <string name="network_wireguard">.conf ফাইল দিয়ে সংযোগ করুন</string>
+    <string name="network_wireguard_help">YouTube ও মিডিয়ার নতুন সংযোগে প্রক্সির আগে WireGuard ব্যবহার করা হয়। প্রোফাইলটি শুধু এই সেশনের জন্য মেমরিতে থাকে।</string>
+    <string name="network_wireguard_invalid">প্রোফাইলটি সঠিক নয়। .conf ফাইল ও DNS পরীক্ষা করুন। স্বাভাবিক সংযোগে ফিরতে সংযোগ বিচ্ছিন্ন করুন।</string>
+    <string name="network_wireguard_failed">টানেলটি উপলভ্য নয়। পুনরায় সংযোগ বা সংযোগ বিচ্ছিন্ন না করা পর্যন্ত YouTube বন্ধ থাকবে।</string>
+    <string name="network_wireguard_required">অ্যাপটি আবার চালুর পর YouTube ব্লক করা হয়েছে। WireGuard-এ আবার সংযোগ করুন অথবা স্বাভাবিক সংযোগ ব্যবহার করতে “সংযোগ বিচ্ছিন্ন করুন” বেছে নিন।</string>
     <string name="d_addon_url">অ্যাডঅন URL</string>
     <string name="d_an_addon_server">একটা অ্যাডঅন সার্ভার — Laya সাধারণ HTTP-তে এর কাছে অনুরোধ পাঠায়, এর থেকে কোনো কোড চালায় না। সামঞ্জস্যপূর্ণ মডিউল ইনডেক্সও চলবে, সেটা মডিউল ইনডেক্স হিসেবেই সেভ হবে।</string>
     <string name="d_animated_canvas">অ্যানিমেটেড ক্যানভাস</string>

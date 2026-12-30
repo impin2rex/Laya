@@ -10,6 +10,12 @@
     <string name="network_proxy_error">Gib einen gültigen Host und einen Port von 1 bis 65535 ein.</string>
     <string name="network_save_failed">Die Proxyeinstellungen konnten nicht gespeichert werden.</string>
     <string name="network_diagnostics">Teste diese Verbindung zu YouTube, ohne Kontodaten zu senden.</string>
+    <string name="network_connection_wireguard">Proxy, WireGuard und Verbindungstests</string>
+    <string name="network_wireguard">Mit .conf-Datei verbinden</string>
+    <string name="network_wireguard_help">Bei neuen YouTube- und Medienverbindungen hat WireGuard Vorrang vor dem Proxy. Das Profil bleibt nur für diese Sitzung im Arbeitsspeicher.</string>
+    <string name="network_wireguard_invalid">Ungültiges Profil. Prüfe die .conf-Datei und DNS. Trenne die Verbindung für den normalen Zugriff.</string>
+    <string name="network_wireguard_failed">Tunnel nicht verfügbar. YouTube bleibt gesperrt, bis du die Verbindung wiederherstellst oder trennst.</string>
+    <string name="network_wireguard_required">Nach dem Neustart ist YouTube gesperrt. Verbinde dich erneut mit WireGuard oder wähle „Trennen“, um die normale Verbindung zu nutzen.</string>
     <string name="d_addon_url">Addon-URL</string>
     <string name="d_an_addon_server">Ein Addon-Server – Laya fragt ihn über einfaches HTTP ab und führt keinen Code von ihm aus. Ein kompatibler Modulindex funktioniert ebenfalls und wird als solcher gespeichert.</string>
     <string name="d_animated_canvas">Animiertes Canvas</string>

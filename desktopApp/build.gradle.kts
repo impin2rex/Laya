@@ -1,7 +1,10 @@
+import java.io.ByteArrayOutputStream
 import java.net.URI
 import java.security.MessageDigest
 import java.util.concurrent.TimeUnit
 import java.util.zip.ZipFile
+import javax.inject.Inject
+import org.gradle.process.ExecOperations
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
@@ -257,7 +260,7 @@ val buildAnalysisNative by tasks.registering {
     val toolchain = project.file("native/mingw-w64.cmake")
     inputs.dir(rootProject.file("native/analyzer"))
     inputs.dir(rootProject.file("app/src/main/cpp/jni"))
-    inputs.dir(project.file("native"))
+    inputs.files(project.fileTree("native") { exclude("wireguard/**") })
     inputs.property("target", targetOs)
     outputs.dir(outputDir)
     onlyIf {
@@ -495,8 +498,118 @@ val prepareVosk by tasks.registering {
     }
 }
 
+/** A target-specific userspace helper. The Go executable identifies the local toolchain in the cache. */
+@CacheableTask
+abstract class BuildWireGuard @Inject constructor(private val runner: ExecOperations) : DefaultTask() {
+    @get:InputDirectory
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val moduleDir: DirectoryProperty
+
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.NONE)
+    abstract val goTool: RegularFileProperty
+
+    @get:Input abstract val goOs: Property<String>
+    @get:Input abstract val goArch: Property<String>
+    @get:Internal abstract val offline: Property<Boolean>
+    @get:OutputDirectory abstract val resourceDir: DirectoryProperty
+
+    private fun go(vararg arguments: String): String {
+        val output = ByteArrayOutputStream()
+        runner.exec {
+            workingDir(moduleDir.get().asFile)
+            commandLine(goTool.get().asFile.absolutePath, *arguments)
+            environment("GOWORK", "off")
+            environment("GOTOOLCHAIN", "local")
+            environment("GOFLAGS", "-trimpath")
+            environment("CGO_ENABLED", "0")
+            environment("GOOS", goOs.get())
+            environment("GOARCH", goArch.get())
+            // Keep the helper usable on every CPU supported by the corresponding desktop package.
+            environment("GOAMD64", "v1")
+            environment("GOARM64", "v8.0")
+            if (offline.get()) environment("GOPROXY", "off")
+            standardOutput = output
+        }
+        return output.toString(Charsets.UTF_8).trim()
+    }
+
+    @TaskAction
+    fun buildHelper() {
+        val resources = resourceDir.get().asFile
+        val suffix = if (goOs.get() == "windows") ".exe" else ""
+        val binary = File(resources, "native/laya-wireguard$suffix")
+        binary.parentFile.mkdirs()
+        go("build", "-ldflags=-s -w", "-trimpath", "-mod=readonly", "-buildvcs=false", "-o", binary.absolutePath, ".")
+
+        // Use the same target and build constraints as the executable, including Windows-only imports.
+        val module = "{{with .Module}}{{if not .Main}}{{.Path}} {{.Version}} {{.Dir}}{{end}}{{end}}"
+        val dependencies = go("list", "-deps", "-mod=readonly", "-buildvcs=false", "-f", module, ".")
+            .lineSequence().filter { it.isNotBlank() }.distinct().sorted().toList()
+        val notice = File(resources, "META-INF/laya-wireguard-NOTICES.txt")
+        notice.parentFile.mkdirs()
+        notice.writeText(buildString {
+            appendLine("Laya WireGuard helper — third-party notices")
+            appendLine()
+            appendLine("Go runtime and standard library ${go("env", "GOVERSION")}")
+            // Distributions such as Debian and NixOS package Go without its licence text.
+            val goLicense = File(go("env", "GOROOT"), "LICENSE").takeIf { it.isFile }
+                ?: moduleDir.get().file("GO-LICENSE").asFile
+            appendLine(goLicense.readText().trimEnd())
+            for (dependency in dependencies) {
+                // Module paths and versions cannot contain spaces. A cache directory can.
+                val (name, version, path) = dependency.split(' ', limit = 3)
+                val directory = File(path)
+                appendLine()
+                appendLine("$name $version")
+                // These modules put their copyright in source headers, outside the MIT license text.
+                when (name) {
+                    "golang.zx2c4.com/wireguard" -> appendLine("Copyright (C) 2017-2025 WireGuard LLC. All Rights Reserved.")
+                    "golang.zx2c4.com/wintun" -> appendLine("Copyright (C) 2017-2021 WireGuard LLC. All Rights Reserved.")
+                }
+                appendLine(File(directory, "LICENSE").readText().trimEnd())
+                File(directory, "NOTICE").takeIf { it.isFile }?.let { appendLine(it.readText().trimEnd()) }
+            }
+        })
+    }
+}
+
+val wireGuardEnabled = providers.gradleProperty("laya.wireguard")
+    .map { it.toBooleanStrict() }.getOrElse(true)
+
+val buildWireGuard by tasks.registering(BuildWireGuard::class) {
+    group = "build"
+    description = "Builds the embedded WireGuard helper and its third-party notices."
+    val platform = if (targetOs == "macos") "darwin" else targetOs
+    val architecture = if (isArm64) "arm64" else "amd64"
+    goOs.set(platform)
+    goArch.set(architecture)
+    moduleDir.set(layout.projectDirectory.dir("native/wireguard"))
+    resourceDir.set(layout.buildDirectory.dir("wireguard/$platform-$architecture"))
+    offline.set(gradle.startParameter.isOffline)
+    // Resolve lazily so that configuring another target never requires a desktop toolchain.
+    val windows = hostIsWindows
+    val executable = if (windows) "go.exe" else "go"
+    val configured = providers.gradleProperty("laya.go")
+        .orElse(providers.environmentVariable("GO"))
+        .orElse(providers.environmentVariable("GOROOT").map { File(it, "bin/$executable").path })
+    val tool = configured.map { file(it) }.orElse(providers.environmentVariable("PATH").orElse("").map { searchPath ->
+        searchPath.splitToSequence(File.pathSeparatorChar)
+            .filter(String::isNotBlank)
+            .map { File(it, executable) }
+            .firstOrNull { it.isFile && (windows || it.canExecute()) }
+            ?: error("Set GO to a Go 1.26.12+ executable, set GOROOT, or build without WireGuard (-Playa.wireguard=false).")
+    })
+    goTool.set(layout.file(tool))
+}
+
 tasks.named<ProcessResources>("processResources") {
     dependsOn(buildAnalysisNative, buildWindowNative, buildSpeechNative, prepareVosk)
+    if (wireGuardEnabled) {
+        from(buildWireGuard) {
+            include("native/laya-wireguard", "native/laya-wireguard.exe", "META-INF/laya-wireguard-NOTICES.txt")
+        }
+    }
     from(speechNativeDir) {
         include("*.dylib", "laya_speech.dll")
         into("native")
@@ -542,7 +655,9 @@ val windowsPortableAssemble by tasks.registering {
     val partyServer = listenTogetherServer
     val signatureUrl = signatureApiUrl
     val mainClass = composeMainClass
+    val bundleWireGuard = wireGuardEnabled
     // Declared, not implied.
+    inputs.property("wireGuard", bundleWireGuard)
     inputs.file(appJar)
     inputs.files(runtime)
     inputs.property("version", version)
@@ -598,6 +713,9 @@ val windowsPortableAssemble by tasks.registering {
         val problems = buildList {
             if (!holds("com/music/laya/desktop/MainKt.class")) {
                 add("the Laya desktop entry point is missing")
+            }
+            if (bundleWireGuard && (!holds("native/laya-wireguard.exe") || !holds("META-INF/laya-wireguard-NOTICES.txt"))) {
+                add("the Windows WireGuard helper or its notices are missing")
             }
             if (!holds("androidx/compose/runtime/Composer.class")) {
                 add("the Compose runtime is missing")

@@ -62,6 +62,8 @@ internal object DesktopLicenses {
                     "https://www.jetbrains.com/lp/compose-multiplatform/",
                     "The user interface, shared with the Android application.",
                 ),
+                DesktopLicense("wireguard-go", "MIT", "https://git.zx2c4.com/wireguard-go/"),
+                DesktopLicense("gVisor netstack", "Apache-2.0", "https://gvisor.dev/"),
                 DesktopLicense("Ktor", "Apache-2.0", "https://ktor.io"),
                 DesktopLicense(
                     "Haze",

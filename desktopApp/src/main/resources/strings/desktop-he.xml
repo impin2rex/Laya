@@ -10,6 +10,12 @@
     <string name="network_proxy_error">יש להזין שרת תקין ויציאה בין 1 ל־65535.</string>
     <string name="network_save_failed">לא ניתן לשמור את הגדרות הפרוקסי.</string>
     <string name="network_diagnostics">בדיקת החיבור ל־YouTube דרך נתיב זה ללא שליחת פרטי החשבון.</string>
+    <string name="network_connection_wireguard">פרוקסי, WireGuard ובדיקות חיבור</string>
+    <string name="network_wireguard">התחברות באמצעות קובץ ‎.conf</string>
+    <string name="network_wireguard_help">בחיבורים חדשים ל־YouTube ולמדיה, WireGuard מקבל עדיפות על פני שרת ה־Proxy. הפרופיל נשמר בזיכרון רק למשך ההפעלה הנוכחית.</string>
+    <string name="network_wireguard_invalid">פרופיל לא תקין. יש לבדוק את קובץ ה־‎.conf ואת ה־DNS. ניתוק יחזיר את הגישה הרגילה.</string>
+    <string name="network_wireguard_failed">המנהרה אינה זמינה. הגישה ל־YouTube חסומה עד לחיבור מחדש או לניתוק.</string>
+    <string name="network_wireguard_required">הגישה ל־YouTube חסומה לאחר ההפעלה מחדש. יש להתחבר שוב ל־WireGuard או לבחור באפשרות „התנתק” כדי להשתמש בחיבור הרגיל.</string>
     <string name="d_addon_url">כתובת התוסף</string>
     <string name="d_an_addon_server">שרת תוספים — Laya פונה אליו ב-HTTP רגיל ואינו מריץ ממנו שום קוד. גם אינדקס מודולים תואם עובד ונשמר באותה צורה.</string>
     <string name="d_animated_canvas">קנבס מונפש</string>

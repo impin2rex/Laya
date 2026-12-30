@@ -33,6 +33,12 @@ jobs:
         distribution: 'temurin'
         cache: gradle
 
+    - name: Set up Go
+      uses: actions/setup-go@v5
+      with:
+        go-version-file: desktopApp/native/wireguard/go.mod
+        cache-dependency-path: desktopApp/native/wireguard/go.sum
+
     # Same number the Android build ships, so both artifacts from one push match.
     - name: Work out the version
       id: version

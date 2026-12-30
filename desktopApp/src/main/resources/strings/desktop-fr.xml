@@ -10,6 +10,12 @@
     <string name="network_proxy_error">Saisissez un hôte valide et un port de 1 à 65535.</string>
     <string name="network_save_failed">Impossible d’enregistrer les paramètres du proxy.</string>
     <string name="network_diagnostics">Tester cette connexion à YouTube sans envoyer de données de compte.</string>
+    <string name="network_connection_wireguard">Proxy, WireGuard et tests de connexion</string>
+    <string name="network_wireguard">Se connecter avec un fichier .conf</string>
+    <string name="network_wireguard_help">WireGuard est prioritaire sur le proxy pour les nouvelles connexions à YouTube et aux médias. Le profil reste en mémoire uniquement pendant cette session.</string>
+    <string name="network_wireguard_invalid">Profil non valide. Vérifie le fichier .conf et le DNS. Déconnecte-toi pour rétablir l’accès normal.</string>
+    <string name="network_wireguard_failed">Tunnel indisponible. YouTube reste bloqué jusqu’à la reconnexion ou la déconnexion.</string>
+    <string name="network_wireguard_required">YouTube est bloqué après le redémarrage. Reconnectez-vous à WireGuard ou choisissez « Déconnecter » pour utiliser la connexion habituelle.</string>
     <string name="d_addon_url">URL du module</string>
     <string name="d_an_addon_server">Un serveur de modules — Laya l\'interroge en HTTP simple et n\'exécute aucun de son code. Un index de modules compatible fonctionne aussi et est enregistré comme tel.</string>
     <string name="d_animated_canvas">Canvas animé</string>

@@ -10,6 +10,12 @@
     <string name="network_proxy_error">請輸入有效的主機和 1 到 65535 之間的連接埠。</string>
     <string name="network_save_failed">無法儲存代理伺服器設定。</string>
     <string name="network_diagnostics">測試透過此路徑連線至 YouTube，不傳送帳號資訊。</string>
+    <string name="network_connection_wireguard">代理伺服器、WireGuard 和連線測試</string>
+    <string name="network_wireguard">使用 .conf 檔案連線</string>
+    <string name="network_wireguard_help">新的 YouTube 和媒體連線會優先使用 WireGuard。設定檔只在本次工作階段保留於記憶體中。</string>
+    <string name="network_wireguard_invalid">設定檔無效。請檢查 .conf 檔案和 DNS。中斷連線可恢復一般存取。</string>
+    <string name="network_wireguard_failed">通道無法使用。重新連線或中斷連線前，將封鎖 YouTube 存取。</string>
+    <string name="network_wireguard_required">重新啟動後，已封鎖 YouTube 存取。請重新連線至 WireGuard，或選擇「斷開連線」以使用一般網路連線。</string>
     <string name="d_addon_url">外掛 URL</string>
     <string name="d_an_addon_server">一個外掛伺服器——Laya 透過普通 HTTP 向它請求，不執行它的任何程式碼。 相容的模組索引同樣可用，並會以相同方式儲存。</string>
     <string name="d_animated_canvas">動態畫布</string>
