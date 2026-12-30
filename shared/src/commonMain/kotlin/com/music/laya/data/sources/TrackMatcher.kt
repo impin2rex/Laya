@@ -1,8 +1,9 @@
 package com.music.laya.data.sources
 
+import com.music.laya.data.foldAccents
 import com.music.laya.data.model.Song
+import com.music.laya.data.normalizeMusicText
 import kotlin.math.abs
-import com.music.laya.platform.normalizeNfkc
 
 /**
  * Decides whether one catalogue's track is the same recording as another's,
@@ -103,20 +104,27 @@ object TrackMatcher {
     }
 
     /** The title with the packaging taken off, version markers kept. */
-    internal fun searchableTitle(title: String, artist: String = ""): String =
+    fun searchableTitle(title: String, artist: String = ""): String =
         parseTitle(title, artist).let { (it.words + it.versions).joinToString(" ") }
 
     /** The first credited artist — who a catalogue is most likely to file the track under. */
-    internal fun primaryArtist(artist: String): String =
-        normalize(artist).split(ARTIST_SEPARATORS).firstOrNull()?.trim().orEmpty()
+    fun primaryArtist(artist: String): String =
+        normalize(artist).trim().split(ARTIST_SEPARATORS).firstOrNull()?.trim().orEmpty()
+
+    /** Desktop source fallback requires exact titles and takes, even for long titles. */
+    fun sameTitleAndVersion(first: Song, second: Song): Boolean {
+        val a = parseTitle(first.title, first.artist)
+        val b = parseTitle(second.title, second.artist)
+        return a.core.isNotEmpty() && foldAccents(a.core) == foldAccents(b.core) &&
+            a.versions == b.versions
+    }
 
     /** Whether both credits name at least one of the same artists. */
-    fun sharesArtist(wanted: String, got: String): Boolean {
-        val want = artistNames(wanted)
-        val have = artistNames(got)
-        return want.isNotEmpty() && have.isNotEmpty() &&
-                want.any { w -> have.any { h -> sameArtist(w, h) } }
-    }
+    fun sharesArtist(wanted: String, got: String): Boolean =
+        when (artistMatch(wanted, got)) {
+            ArtistMatch.EXACT, ArtistMatch.SHARED -> true
+            ArtistMatch.UNKNOWN, ArtistMatch.DIFFERENT -> false
+        }
 
     // ── Judging ─────────────────────────────────────────────────────────────
 
@@ -429,15 +437,6 @@ object TrackMatcher {
         // chooses to print it.
         text = text.replace(FEATURING, " ")
 
-        // CJK languages do not use spaces between
-        // words. Standard word splitting and non-alphanumeric filtering fragment
-        // these titles into empty or broken strings, so CJK titles keep their
-        // raw character sequence intact (stripping only punctuation and whitespace).
-        val containsCJK = text.any {
-            it in '\u3040'..'\u309F' || it in '\u30A0'..'\u30FF' || // Hiragana, Katakana
-                it in '\u4E00'..'\u9FFF' || it in '\uAC00'..'\uD7AF' // CJK ideographs, Hangul syllables
-        }
-
         var words = text.split(WORD_SPLIT)
             .map { it.replace(NON_ALNUM, "") }
             .filter { it.isNotEmpty() && it !in JOINING_WORDS }
@@ -459,15 +458,9 @@ object TrackMatcher {
             } else break
         }
 
-        val coreString = if (containsCJK) {
-            text.replace(Regex("""[\s\p{Punct}・～〜ー-]+"""), "")
-        } else {
-            words.joinToString("")
-        }
-
         return TitleParts(
             words = words,
-            core = coreString,
+            core = words.joinToString(""),
             versions = versions.sorted().toSet(),
             context = context,
         )
@@ -523,8 +516,7 @@ object TrackMatcher {
      * every non-Latin catalogue out of matching entirely.
      */
     internal fun normalize(text: String): String =
-        normalizeNfkc(text)
-            .lowercase()
+        normalizeMusicText(text)
             .replace("&", " and ")
             .replace(CJK_OPEN, "(")
             .replace(CJK_CLOSE, ")")
@@ -644,13 +636,26 @@ object TrackMatcher {
      * A side with no credit at all scores zero rather than failing: there is
      * nothing to disagree with, and the title has already had to match exactly.
      */
-    private fun artistScore(wanted: String, got: String): Int? {
+    private fun artistScore(wanted: String, got: String): Int? =
+        when (artistMatch(wanted, got)) {
+            ArtistMatch.EXACT -> ARTIST_EXACT
+            ArtistMatch.SHARED -> ARTIST_SHARED
+            ArtistMatch.UNKNOWN -> 0
+            ArtistMatch.DIFFERENT -> null
+        }
+
+    enum class ArtistMatch { EXACT, SHARED, UNKNOWN, DIFFERENT }
+
+    /** Keep missing credits distinct from conflicting ones when ranking catalogue results. */
+    fun artistMatch(wanted: String, got: String): ArtistMatch {
         val want = artistNames(wanted)
         val have = artistNames(got)
-        if (want.isEmpty() || have.isEmpty()) return 0
-        val shared = sharesArtist(wanted, got)
-        if (!shared) return null
-        return if (want == have) ARTIST_EXACT else ARTIST_SHARED
+        return when {
+            want.isEmpty() || have.isEmpty() -> ArtistMatch.UNKNOWN
+            want == have -> ArtistMatch.EXACT
+            want.any { w -> have.any { h -> sameArtist(w, h) } } -> ArtistMatch.SHARED
+            else -> ArtistMatch.DIFFERENT
+        }
     }
 
     /**
@@ -659,33 +664,43 @@ object TrackMatcher {
      * Words rather than one run-together string, so that containment is
      * checked on whole names: "Queen" is inside "Queensrÿche" as text and is
      * not one of its artists, while "Atif Aslam" is genuinely one of
-     * "Atif Aslam, Tulsi Kumar". Single letters go — an initialled
-     * "A. R. Rahman" and a plain "AR Rahman" are the same person.
+     * "Atif Aslam, Tulsi Kumar". Ignore Latin initials alongside a surname
+     * ("A. R. Rahman" vs "AR Rahman"), but keep credits like "V" and "林".
      */
-    internal fun artistNames(value: String): Set<List<String>> = normalize(value)
+    internal fun artistNames(value: String): Set<List<String>> = normalize(value).trim()
         .split(ARTIST_SEPARATORS)
         .map { name ->
-            name.split(WORD_SPLIT)
+            val words = name.split(WORD_SPLIT)
                 .map { foldAccents(it.replace(NON_ALNUM, "")) }
-                .filter { it.length > 1 }
+                .filter { it.isNotEmpty() }
+            if (words.size <= 1) words
+            else words.filterNot { it.length == 1 && it[0] in 'a'..'z' }
+                .ifEmpty { listOf(words.joinToString("")) }
         }
         .filter { it.isNotEmpty() }
         .toSet()
 
     /**
-     * Latin letters with their accents taken off: catalogues disagree on
-     * "Beyoncé"/"Beyonce" and "Mí"/"Mi". Kana and other scripts pass through
-     * untouched — decomposing them would strip dakuten and change the word.
+     * Whether one credit is in Latin letters and the other has none, as "米津玄師" and "Kenshi Yonezu": the
+     * names cannot agree, and say nothing against each other either.
      */
-    internal fun foldAccents(text: String): String =
-        if (text.none { it in ACCENTED }) text
-        else buildString(text.length) { text.forEach { append(ACCENTED[it] ?: it) } }
+    fun creditsInDifferentScripts(wanted: String, got: String): Boolean {
+        val want = normalize(wanted)
+        val have = normalize(got)
+        return want.any { it.isLetter() } && have.any { it.isLetter() } && hasLatin(want) != hasLatin(have)
+    }
+
+    private fun hasLatin(text: String) = foldAccents(text).any { it in 'a'..'z' }
 
     private fun sameArtist(a: List<String>, b: List<String>) = runOf(a, b) || runOf(b, a)
 
     /** Whether [outer] contains [inner] as a run of whole words. */
     private fun runOf(outer: List<String>, inner: List<String>): Boolean {
         if (inner.isEmpty() || inner.size > outer.size) return false
+        if (outer.size > 1 && inner.size == 1 && inner.first().length == 1) {
+            // "비 RAIN" is one artist in two scripts. "林 俊杰" and "Malcolm X" are not "林" and "X".
+            if (hasLatin(inner.first()) || outer.count { !hasLatin(it) } != 1) return false
+        }
         return (0..outer.size - inner.size).any { at ->
             outer.subList(at, at + inner.size) == inner
         }
@@ -830,11 +845,11 @@ object TrackMatcher {
     /** `~` and the wave dash `〜` join words in Japanese titles ("真夜中のドア〜stay"). */
     private val WORD_SPLIT = Regex("""[\s.·~〜]+""")
     /**
-     * What survives into identity: any language's letters and digits.
+     * What survives into identity: letters, digits and marks such as Indic vowel signs.
      * ASCII-only (`[^a-z0-9]`) is what emptied every CJK/Devanagari title to
      * `""` — and an empty core matches nothing and asks for nothing.
      */
-    private val NON_ALNUM = Regex("""[^\p{L}\p{N}]""")
+    private val NON_ALNUM = Regex("""[^\p{L}\p{M}\p{N}]""")
     private val LATIN = Regex("[a-z0-9]")
     private const val LATIN_QUERY_CHARS = "abcdefghijklmnopqrstuvwxyz0123456789 "
     private val KANA_ROMAJI: Map<Char, String> = run {
@@ -869,8 +884,9 @@ object TrackMatcher {
     private val CJK_CLOSE = Regex("[」』】〉》〕］｝]")
     // Not the katakana middle dot `・`: it sits *inside* a transliterated
     // name (ジョン・レノン), and splitting there makes two Johns one artist.
+    // Only split a spaced "x" between collaborators. "X" can itself be an artist.
     private val ARTIST_SEPARATORS =
-        Regex("""\s*(?:[,&/;·|、，×]|\band\b|\bx\b|\bvs\.?\b|\bfeat\.?\b|\bft\.?\b|\bfeaturing\b|\bwith\b)\s*""")
+        Regex("""\s*(?:[,&/;·|、，×]|\band\b|\bvs\.?\b|\bfeat\.?\b|\bft\.?\b|\bfeaturing\b|\bwith\b)\s*|\s+x\s+""")
 
     /**
      * What makes a listing a different recording rather than a different
@@ -950,11 +966,6 @@ object TrackMatcher {
         "song", "songs", "video", "audio", "lyrics", "lyric", "lyrical",
         "official", "full", "hd", "hq", "4k", "mp3", "ost", "soundtrack",
     )
-
-    private val ACCENTED: Map<Char, Char> =
-        "àáâãäåāăąçćĉċčďđèéêëēĕėęěĝğġģĥħìíîïĩīĭįıĵķĺļľŀłñńņňòóôõöøōŏőŕŗřśŝşšșţťŧțùúûüũūŭůűųŵýÿŷźżž"
-            .zip("aaaaaaaaacccccddeeeeeeeeegggghhiiiiiiiiijklllllnnnnooooooooorrrsssssttttuuuuuuuuuuwyyyzzz")
-            .toMap()
 
     /** Dropped from the core so that "Jack and Jill" and "Jack & Jill" are one title. */
     private val JOINING_WORDS = setOf("and")

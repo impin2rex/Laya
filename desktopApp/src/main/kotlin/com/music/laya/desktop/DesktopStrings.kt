@@ -1,9 +1,14 @@
 package com.music.laya.desktop
 
+import com.music.laya.data.LocaleTags
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import java.util.Locale
 import javax.xml.parsers.DocumentBuilderFactory
+
+private const val KEY_LANGUAGE = "app_language"
+
+internal val DesktopStrings = DesktopStringCatalogue(DesktopPersistence().string(KEY_LANGUAGE))
 
 /**
  * The app's own copy, in whichever language is in force.
@@ -15,7 +20,10 @@ import javax.xml.parsers.DocumentBuilderFactory
  * A key with no translation in the chosen language falls back to English rather than showing the
  * key: a half-translated locale should read as mostly-English, not as a debug build.
  */
-object DesktopStrings {
+internal class DesktopStringCatalogue(
+    initialLanguage: String,
+    private val systemLanguage: String = Locale.getDefault().toLanguageTag(),
+) {
 
     /** The languages there are catalogues for, by IETF tag. */
     val available: List<DesktopLanguage> = listOf(
@@ -41,33 +49,26 @@ object DesktopStrings {
         DesktopLanguage("zh-Hant", "繁體中文"),
     )
 
+    // Parsing the initial catalogue calls unescape() during construction.
+    private val unicodeEscape = Regex("""\\u([0-9a-fA-F]{4})""")
     private val english: Map<String, String> by lazy { catalogue("en") }
+    private val _language = MutableStateFlow(initialLanguage)
+    private val _resolvedLanguage = MutableStateFlow(resolve(initialLanguage))
 
     @Volatile
-    private var current: Map<String, String> = emptyMap()
-
-    private val _language = MutableStateFlow(DesktopPersistence().string(KEY_LANGUAGE))
+    private var current = catalogue(_resolvedLanguage.value)
 
     /** The stored choice: a tag, or blank for the system's own language. */
     val language: StateFlow<String> = _language
 
-    init {
-        current = catalogue(resolvedTag())
-    }
-
     /** Which catalogue is actually in use, after the system default is resolved. */
-    fun resolvedTag(): String {
-        val chosen = _language.value
-        // Migrate legacy single "zh" (Simplified) to explicit script tag.
-        if (chosen.isNotBlank()) {
-            if (chosen == "zh") return "zh-Hans"
-            if (available.any { it.tag.equals(chosen, ignoreCase = true) }) return chosen
-            return com.music.laya.data.LocaleTags.normalizeAppTag(chosen)
-        }
-        val system = com.music.laya.data.LocaleTags.normalizeAppTag(
-            Locale.getDefault().toLanguageTag(),
-        )
-        return if (available.any { it.tag.equals(system, ignoreCase = true) }) system else "en"
+    val resolvedLanguage: StateFlow<String> = _resolvedLanguage
+
+    fun resolvedTag(): String = resolvedLanguage.value
+
+    private fun resolve(chosen: String): String {
+        val tag = LocaleTags.normalizeAppTag(chosen.ifBlank { systemLanguage })
+        return if (available.any { it.tag == tag }) tag else "en"
     }
 
     /**
@@ -91,9 +92,11 @@ object DesktopStrings {
     }
 
     fun setLanguage(tag: String) {
+        val resolved = resolve(tag)
         DesktopPersistence().saveString(KEY_LANGUAGE, tag)
+        current = catalogue(resolved)
+        _resolvedLanguage.value = resolved
         _language.value = tag
-        current = catalogue(resolvedTag())
     }
 
     /** The label shown for the stored choice. */
@@ -152,7 +155,7 @@ object DesktopStrings {
     }
 
     private fun load(tag: String): Map<String, String> = runCatching {
-        val stream = DesktopStrings::class.java.getResourceAsStream("/strings/$tag.xml")
+        val stream = javaClass.getResourceAsStream("/strings/$tag.xml")
             ?: return@runCatching emptyMap()
         val document = stream.use {
             DocumentBuilderFactory.newInstance()
@@ -189,13 +192,9 @@ object DesktopStrings {
      * literally, which is how "Don't" once reached the screen as "Don\u2019t".
      */
     internal fun unescape(raw: String): String {
-        val decoded = UNICODE_ESCAPE.replace(raw) { it.groupValues[1].toInt(16).toChar().toString() }
+        val decoded = unicodeEscape.replace(raw) { it.groupValues[1].toInt(16).toChar().toString() }
         return decoded.replace("\\'", "'").replace("\\\"", "\"").replace("\\n", "\n")
     }
-
-    private val UNICODE_ESCAPE = Regex("""\\u([0-9a-fA-F]{4})""")
-
-    internal const val KEY_LANGUAGE = "app_language"
 }
 
 /** One entry in the language picker. */

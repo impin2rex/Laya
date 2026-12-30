@@ -1,5 +1,6 @@
 package com.music.laya.desktop
 
+import com.music.laya.data.canvas.canvasMatches
 import java.nio.charset.StandardCharsets
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -25,6 +26,15 @@ class DesktopCanvasTest {
     @Test
     fun `a different song by the same artist is refused`() {
         assertFalse(artwork("Halo", "Beyonce").matches("Crazy in Love", "Beyonce", null))
+    }
+
+    @Test
+    fun `non Latin titles and albums are distinct even with the same artist`() {
+        val clip = artwork("밤", "뷔", "겨울")
+        assertTrue(clip.matches("밤", "뷔", "겨울"))
+        assertFalse(clip.matches("별", "뷔", "겨울"))
+        assertFalse(clip.matches("밤", "뷔", "봄"))
+        assertFalse(artwork("夜", "V").matches("雨", "V", null))
     }
 
     @Test

@@ -92,4 +92,45 @@ class DesktopMatcherTest {
         assertEquals("mithoon", DesktopTrackMatcher.primaryArtist("Mithoon, Saaj Bhatt & Sayeed Quadri"))
         assertEquals("arijit singh", DesktopTrackMatcher.primaryArtist("Arijit Singh feat. Someone"))
     }
+
+    @Test
+    fun catalogueQueriesAndMatchesKeepNonLatinNames() {
+        for ((title, artist) in listOf("밤" to "뷔", "夜に駆ける" to "嵐", "稻香" to "周杰伦", "Группа крови" to "Кино")) {
+            val target = Song("v", "$title （Official Audio）", "$artist、Guest", null)
+            assertEquals(listOf("$title $artist".lowercase(), title.lowercase()), DesktopTrackMatcher.queries(target))
+            val copy = Song("copy", title, artist, null)
+            assertEquals(copy, DesktopTrackMatcher.best(listOf(copy), target))
+            assertNull(DesktopTrackMatcher.best(listOf(copy.copy(artist = "林")), target))
+        }
+    }
+
+    @Test
+    fun vowelSignsRemainPartOfTitlesAndCredits() {
+        val track = Song("v", "काला", "माता", null)
+        assertEquals(listOf("काला माता", "काला"), DesktopTrackMatcher.queries(track))
+        assertNull(DesktopTrackMatcher.best(listOf(track.copy(title = "किला")), track))
+        assertNull(DesktopTrackMatcher.best(listOf(track.copy(artist = "मेता")), track))
+    }
+
+    @Test
+    fun aCreditInAnotherScriptIsDecidedByTheRuntime() {
+        val target = Song("v", "Lemon", "米津玄師", null, durationText = "4:17")
+        val copy = Song("copy", "Lemon", "Kenshi Yonezu", null, durationText = "4:16")
+        assertEquals(copy, DesktopTrackMatcher.best(listOf(copy), target))
+        assertNull(DesktopTrackMatcher.best(listOf(copy.copy(durationText = "4:21")), target))
+        assertNull(DesktopTrackMatcher.best(listOf(copy.copy(durationText = null)), target))
+        // A copy whose credit does agree is still the better one.
+        val credited = copy.copy(videoId = "credited", artist = "米津玄師", durationText = "4:25")
+        assertEquals(credited, DesktopTrackMatcher.best(listOf(copy, credited), target))
+    }
+
+    @Test
+    fun normalizationKeepsTheDesktopFallbackStrict() {
+        val target = Song("v", "밤", "Ｖ", null, durationText = "3:00")
+        val copy = Song("copy", "밤", "V", null, durationText = "3:00")
+        assertEquals(copy, DesktopTrackMatcher.best(listOf(copy), target))
+        assertNull(DesktopTrackMatcher.best(listOf(copy.copy(artist = "X")), target))
+        assertNull(DesktopTrackMatcher.best(listOf(copy.copy(title = "밤 (리믹스)")), target))
+        assertNull(DesktopTrackMatcher.best(listOf(copy.copy(durationText = "3:31")), target))
+    }
 }

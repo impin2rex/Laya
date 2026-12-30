@@ -12,6 +12,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.toComposeImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import com.music.laya.data.canvas.matchesCanvasName
+import com.music.laya.data.canvas.splitArtists
 import com.music.laya.data.model.Song
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -63,13 +65,13 @@ data class DesktopCanvasArtwork(
      */
     fun matches(wantTitle: String, wantArtist: String, wantAlbum: String?): Boolean {
         val titleOk = title == null || wantTitle.isBlank() ||
-            title.normalizeForCanvasMatch() == wantTitle.normalizeForCanvasMatch()
-        val wanted = splitCanvasArtists(wantArtist)
-        val ours = splitCanvasArtists(artist.orEmpty())
+            title.matchesCanvasName(wantTitle)
+        val wanted = splitArtists(wantArtist)
+        val ours = splitArtists(artist.orEmpty())
         val artistOk = artist == null || wantArtist.isBlank() ||
             (wanted.isNotEmpty() && ours.isNotEmpty() && wanted.all { want -> ours.any { it == want } })
         val albumOk = album.isNullOrBlank() || wantAlbum.isNullOrBlank() ||
-            album.normalizeForCanvasMatch() == wantAlbum.normalizeForCanvasMatch()
+            album.matchesCanvasName(wantAlbum)
         return titleOk && artistOk && albumOk
     }
 }

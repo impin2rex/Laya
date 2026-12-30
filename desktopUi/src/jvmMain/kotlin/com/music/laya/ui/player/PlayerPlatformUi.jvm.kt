@@ -8,7 +8,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.nativeCanvas
-import java.util.Locale
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlin.math.floor
 import kotlin.math.round
 import org.jetbrains.skia.FilterMipmap
@@ -31,7 +31,7 @@ internal actual val renderEffectBlurSupported: Boolean = true
 internal actual fun KeepScreenOn(enabled: Boolean) = Unit
 
 @Composable
-internal actual fun appLanguageTag(): String = Locale.getDefault().toLanguageTag()
+internal actual fun appLanguageTag(): String = PlayerSettings.appLanguage.collectAsStateWithLifecycle().value
 
 @Composable
 internal actual fun PlayerBackHandler(enabled: Boolean, onBack: () -> Unit) {

@@ -1,5 +1,6 @@
 package com.music.laya.desktop
 
+import com.music.laya.data.canvas.canvasMatches
 import com.music.laya.data.canvas.SpotifyCanvasQuery
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
