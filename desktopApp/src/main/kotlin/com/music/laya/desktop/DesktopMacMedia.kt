@@ -74,7 +74,9 @@ internal object DesktopMacMedia {
             title = song.title,
             artist = song.artist,
             album = song.albumName.orEmpty(),
-            art = DesktopSystemArt.forUrl(song.thumbnailUrl)?.let { it.file ?: it.remote.artworkAt(ART_PX) }.orEmpty(),
+            art = DesktopSystemArt.forUrl(song.thumbnailUrl)?.let {
+                it.file ?: it.remote.artworkAt(ART_PX)?.let(DesktopNetwork::forSystem)
+            }.orEmpty(),
             playing = if (state.isPlaying) 1 else 0,
             position = state.positionMs / 1000.0,
             duration = state.durationMs / 1000.0,

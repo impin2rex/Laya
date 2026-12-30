@@ -21,6 +21,13 @@
     <string name="automix_mini_art_transition_subtitle">แสดงการเปลี่ยนภาพปกในมินิเพลเยอร์ระหว่าง Automix</string>
     <string name="d_a_slim_bar_above_the_toolbar">แถบบางเหนือแถบเครื่องมือที่มีปุ่มของหน้าต่างเอง เมื่อปิด หน้าต่างจะไม่มีแถบชื่อเรื่องเลย</string>
     <string name="d_about_artist">เกี่ยวกับศิลปิน</string>
+    <string name="network_options">เครือข่าย</string>
+    <string name="network_connection">พร็อกซีและการทดสอบการเชื่อมต่อ</string>
+    <string name="network_restart">เริ่ม Laya ใหม่เพื่อใช้การเปลี่ยนแปลงพร็อกซี</string>
+    <string name="network_proxy_help">พร็อกซี HTTP สำหรับคำขอ HTTPS ไปยัง YouTube ป้อนโฮสต์:พอร์ตโดยไม่ใส่ชื่อผู้ใช้หรือรหัสผ่าน เว้นว่างเพื่อใช้การตั้งค่าระบบ</string>
+    <string name="network_proxy_error">ป้อนโฮสต์ที่ถูกต้องและพอร์ตตั้งแต่ 1 ถึง 65535</string>
+    <string name="network_save_failed">บันทึกการตั้งค่าพร็อกซีไม่ได้</string>
+    <string name="network_diagnostics">ทดสอบเส้นทางนี้ไปยัง YouTube โดยไม่ส่งข้อมูลบัญชี</string>
     <string name="d_addon_url">URL ของแอดออน</string>
     <string name="d_an_addon_server">เซิร์ฟเวอร์แอดออน — Laya สอบถามผ่าน HTTP ธรรมดาและไม่รันโค้ดใด ๆ จากเซิร์ฟเวอร์นั้น ดัชนีโมดูลที่เข้ากันได้ก็ใช้ได้เช่นกัน และจะถูกเก็บเป็นแอดออนหนึ่งรายการ</string>
     <string name="d_animated_canvas">แคนวาสแบบเคลื่อนไหว</string>

@@ -3,6 +3,13 @@
     <string name="d_a_slim_bar_above_the_toolbar">Une fine barre au-dessus de la barre d\'outils, avec les boutons de la fenêtre. Désactivée, la fenêtre n'a aucune barre de titre.</string>
     <string name="d_about_artist">À propos de l\'artiste</string>
     <string name="d_account">Compte</string>
+    <string name="network_options">Réseau</string>
+    <string name="network_connection">Proxy et tests de connexion</string>
+    <string name="network_restart">Redémarrez Laya pour appliquer les changements de proxy.</string>
+    <string name="network_proxy_help">Proxy HTTP pour les requêtes HTTPS vers YouTube. Saisissez hôte:port sans identifiant ni mot de passe. Laissez vide pour utiliser les paramètres système.</string>
+    <string name="network_proxy_error">Saisissez un hôte valide et un port de 1 à 65535.</string>
+    <string name="network_save_failed">Impossible d’enregistrer les paramètres du proxy.</string>
+    <string name="network_diagnostics">Tester cette connexion à YouTube sans envoyer de données de compte.</string>
     <string name="d_addon_url">URL du module</string>
     <string name="d_an_addon_server">Un serveur de modules — Laya l\'interroge en HTTP simple et n\'exécute aucun de son code. Un index de modules compatible fonctionne aussi et est enregistré comme tel.</string>
     <string name="d_animated_canvas">Canvas animé</string>

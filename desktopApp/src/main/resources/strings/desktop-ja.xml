@@ -3,6 +3,13 @@
     <string name="d_a_slim_bar_above_the_toolbar">ツールバーの上にある、ウィンドウ操作ボタンを備えた細いバー。 オフにすると、ウィンドウにタイトルバーはまったく表示されません。</string>
     <string name="d_about_artist">アーティストについて</string>
     <string name="d_account">アカウント</string>
+    <string name="network_options">ネットワーク</string>
+    <string name="network_connection">プロキシと接続テスト</string>
+    <string name="network_restart">プロキシの変更を適用するには Laya を再起動してください。</string>
+    <string name="network_proxy_help">YouTube への HTTPS リクエスト用の HTTP プロキシです。ユーザー名とパスワードを含めずにホスト:ポートを入力します。空欄ではシステム設定を使用します。</string>
+    <string name="network_proxy_error">有効なホストと 1〜65535 のポートを入力してください。</string>
+    <string name="network_save_failed">プロキシ設定を保存できませんでした。</string>
+    <string name="network_diagnostics">アカウント情報を送信せずにこの経路で YouTube への接続をテストします。</string>
     <string name="d_addon_url">アドオンの URL</string>
     <string name="d_an_addon_server">アドオンサーバー。Laya は通常の HTTP で問い合わせるだけで、そのコードは実行しません。 互換のあるモジュールインデックスも使え、同じものとして保存されます。</string>
     <string name="d_animated_canvas">アニメーションキャンバス</string>

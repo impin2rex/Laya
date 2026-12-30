@@ -3,6 +3,13 @@
     <string name="d_a_slim_bar_above_the_toolbar">工具栏上方的一条窄栏，带有窗口自己的按钮。 关闭后，窗口将完全没有标题栏。</string>
     <string name="d_about_artist">关于艺人</string>
     <string name="d_account">账户</string>
+    <string name="network_options">网络</string>
+    <string name="network_connection">代理和连接测试</string>
+    <string name="network_restart">重启 Laya 以应用代理更改。</string>
+    <string name="network_proxy_help">用于 YouTube HTTPS 请求的 HTTP 代理。输入主机:端口，不要包含用户名或密码。留空则使用系统设置。</string>
+    <string name="network_proxy_error">请输入有效的主机和 1 到 65535 之间的端口。</string>
+    <string name="network_save_failed">无法保存代理设置。</string>
+    <string name="network_diagnostics">不发送账号信息，测试通过此路径连接 YouTube。</string>
     <string name="d_addon_url">插件 URL</string>
     <string name="d_an_addon_server">一个插件服务器——Laya 通过普通 HTTP 向它请求，不运行它的任何代码。 兼容的模块索引同样可用，并会以相同方式保存。</string>
     <string name="d_animated_canvas">动态画布</string>

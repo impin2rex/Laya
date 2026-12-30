@@ -3,6 +3,13 @@
     <string name="d_a_slim_bar_above_the_toolbar">Uma barra fina acima da barra de ferramentas, com os botões da janela. Desativada, a janela não tem barra de título nenhuma.</string>
     <string name="d_about_artist">Sobre o artista</string>
     <string name="d_account">Conta</string>
+    <string name="network_options">Rede</string>
+    <string name="network_connection">Proxy e testes de conexão</string>
+    <string name="network_restart">Reinicie o Laya para aplicar as alterações no proxy.</string>
+    <string name="network_proxy_help">Proxy HTTP para solicitações HTTPS ao YouTube. Digite host:porta sem nome de usuário ou senha. Deixe em branco para usar as configurações do sistema.</string>
+    <string name="network_proxy_error">Digite um host válido e uma porta de 1 a 65535.</string>
+    <string name="network_save_failed">Não foi possível salvar as configurações do proxy.</string>
+    <string name="network_diagnostics">Teste esta conexão ao YouTube sem enviar dados da conta.</string>
     <string name="d_addon_url">URL do addon</string>
     <string name="d_an_addon_server">Um servidor de addons — o Laya consulta-o por HTTP simples e não executa código dele. Um índice de módulos compatível também serve e é guardado como tal.</string>
     <string name="d_animated_canvas">Canvas animado</string>

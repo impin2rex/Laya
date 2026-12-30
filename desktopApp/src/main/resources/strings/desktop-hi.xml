@@ -3,6 +3,13 @@
     <string name="d_a_slim_bar_above_the_toolbar">टूलबार के ऊपर एक पतली पट्टी, जिसमें विंडो के अपने बटन होते हैं। बंद होने पर विंडो में कोई शीर्षक पट्टी नहीं होती।</string>
     <string name="d_about_artist">कलाकार के बारे में</string>
     <string name="d_account">खाता</string>
+    <string name="network_options">नेटवर्क</string>
+    <string name="network_connection">प्रॉक्सी और कनेक्शन जाँच</string>
+    <string name="network_restart">प्रॉक्सी में बदलाव लागू करने के लिए Laya फिर से शुरू करें।</string>
+    <string name="network_proxy_help">YouTube के HTTPS अनुरोधों के लिए HTTP प्रॉक्सी। उपयोगकर्ता नाम और पासवर्ड के बिना होस्ट:पोर्ट दर्ज करें। सिस्टम सेटिंग के लिए खाली छोड़ें।</string>
+    <string name="network_proxy_error">मान्य होस्ट और 1 से 65535 के बीच का पोर्ट दर्ज करें।</string>
+    <string name="network_save_failed">प्रॉक्सी सेटिंग सहेजी नहीं जा सकीं।</string>
+    <string name="network_diagnostics">खाते का डेटा भेजे बिना इस रास्ते से YouTube कनेक्शन की जाँच करें।</string>
     <string name="d_addon_url">ऐडऑन URL</string>
     <string name="d_an_addon_server">एक ऐडऑन सर्वर — Laya इससे सामान्य HTTP पर पूछता है और इसका कोई कोड नहीं चलाता। संगत मॉड्यूल इंडेक्स भी चलता है और उसी रूप में सहेजा जाता है।</string>
     <string name="d_animated_canvas">एनिमेटेड कैनवास</string>

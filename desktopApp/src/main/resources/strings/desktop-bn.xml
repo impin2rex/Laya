@@ -3,6 +3,13 @@
     <string name="d_a_slim_bar_above_the_toolbar">টুলবারের উপরে উইন্ডোর নিজস্ব বোতাম সহ একটা সরু বার। বন্ধ থাকলে উইন্ডোতে কোনো টাইটেল বার থাকে না।</string>
     <string name="d_about_artist">শিল্পী সম্পর্কে</string>
     <string name="d_account">অ্যাকাউন্ট</string>
+    <string name="network_options">নেটওয়ার্ক</string>
+    <string name="network_connection">প্রক্সি ও সংযোগ পরীক্ষা</string>
+    <string name="network_restart">প্রক্সির পরিবর্তন প্রয়োগ করতে Laya আবার চালু করুন।</string>
+    <string name="network_proxy_help">YouTube-এর HTTPS অনুরোধের জন্য HTTP প্রক্সি। ব্যবহারকারীর নাম ও পাসওয়ার্ড ছাড়া হোস্ট:পোর্ট লিখুন। সিস্টেম সেটিংস ব্যবহার করতে ফাঁকা রাখুন।</string>
+    <string name="network_proxy_error">সঠিক হোস্ট ও ১ থেকে ৬৫৫৩৫-এর মধ্যে একটি পোর্ট লিখুন।</string>
+    <string name="network_save_failed">প্রক্সি সেটিংস সংরক্ষণ করা যায়নি।</string>
+    <string name="network_diagnostics">অ্যাকাউন্টের তথ্য না পাঠিয়ে এই পথে YouTube সংযোগ পরীক্ষা করুন।</string>
     <string name="d_addon_url">অ্যাডঅন URL</string>
     <string name="d_an_addon_server">একটা অ্যাডঅন সার্ভার — Laya সাধারণ HTTP-তে এর কাছে অনুরোধ পাঠায়, এর থেকে কোনো কোড চালায় না। সামঞ্জস্যপূর্ণ মডিউল ইনডেক্সও চলবে, সেটা মডিউল ইনডেক্স হিসেবেই সেভ হবে।</string>
     <string name="d_animated_canvas">অ্যানিমেটেড ক্যানভাস</string>

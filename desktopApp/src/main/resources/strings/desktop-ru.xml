@@ -3,6 +3,13 @@
     <string name="d_a_slim_bar_above_the_toolbar">Узкая полоса над панелью инструментов с кнопками окна. Если выключено, у окна нет строки заголовка вовсе.</string>
     <string name="d_about_artist">Об исполнителе</string>
     <string name="d_account">Аккаунт</string>
+    <string name="network_options">Сеть</string>
+    <string name="network_connection">Прокси и проверка подключения</string>
+    <string name="network_restart">Перезапустите Laya, чтобы применить настройки прокси.</string>
+    <string name="network_proxy_help">HTTP-прокси для HTTPS-запросов к YouTube. Введите хост:порт без имени пользователя и пароля. Оставьте поле пустым для системных настроек.</string>
+    <string name="network_proxy_error">Введите корректный хост и порт от 1 до 65535.</string>
+    <string name="network_save_failed">Не удалось сохранить настройки прокси.</string>
+    <string name="network_diagnostics">Проверить подключение к YouTube по этому маршруту без отправки данных аккаунта.</string>
     <string name="d_addon_url">URL дополнения</string>
     <string name="d_an_addon_server">Сервер дополнений — Laya обращается к нему по обычному HTTP и не выполняет его код. Совместимый индекс модулей тоже подойдёт и сохраняется так же.</string>
     <string name="d_animated_canvas">Анимированный фон</string>
