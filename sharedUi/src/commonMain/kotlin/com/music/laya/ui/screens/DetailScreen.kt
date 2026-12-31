@@ -1,5 +1,8 @@
 package com.music.laya.ui.screens
 
+import androidx.compose.runtime.collectAsState
+import com.music.laya.data.spotify.spotifyFollowed
+import com.music.laya.data.spotify.SpotifyAccount
 import com.music.laya.ui.components.trackArtScale
 import com.music.laya.ui.keyboard.keyboardField
 import androidx.compose.runtime.DisposableEffect
@@ -999,7 +1002,13 @@ private fun ReleaseHeader(
         if (songs.isNotEmpty()) {
             // Only where YouTube said the release can be saved and the caller
             // is willing to take the write — see [onToggleLibrary].
-            val library = page.library?.takeIf { onToggleLibrary != null }
+            // A Spotify playlist's state is the Spotify library's own.
+            val spotifyPlaylists by SpotifyAccount.playlists.collectAsState()
+            val spotifyProfile by SpotifyAccount.profile.collectAsState()
+            val library = (
+                spotifyFollowed(page.browseId, spotifyPlaylists, spotifyProfile)?.let { LibraryState(page.browseId, it) }
+                    ?: page.library
+                )?.takeIf { onToggleLibrary != null }
             Spacer(Modifier.height(18.dp))
             Row(
                 modifier = Modifier

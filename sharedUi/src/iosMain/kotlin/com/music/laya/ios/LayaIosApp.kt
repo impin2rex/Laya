@@ -1,5 +1,7 @@
 package com.music.laya.ios
 
+import com.music.laya.data.spotify.spotifyFollowed
+import com.music.laya.data.spotify.asSpotifyPlaylist
 import com.music.laya.ui.keyboard.dismissKeyboardOnTouchOutside
 import com.music.laya.ui.addsongs.AddSongsDialog
 import com.music.laya.sharedui.resources.add_songs
@@ -1335,7 +1337,15 @@ fun LayaIosApp(engine: AudioEngine, onStatusBarLight: (Boolean) -> Unit = {}) {
                                                 else -> null
                                             },
                                             // Both are the account's, so a guest isn't shown the buttons.
-                                            onToggleLibrary = page.library?.takeIf { signedIn }?.let { lib ->
+                                            // A Spotify playlist's is the Spotify account's, and shows itself from there.
+                                            onToggleLibrary = if (page.browseId.startsWith(SPOTIFY_PAGE_PREFIX)) ({
+                                                spotifyFollowed(page.browseId, SpotifyAccount.playlists.value, SpotifyAccount.profile.value)?.let { followed ->
+                                                    scope.launch {
+                                                        SpotifyAccount.setFollowed(page.asSpotifyPlaylist(), !followed).onFailure { playlistEditFailed() }
+                                                    }
+                                                }
+                                                Unit
+                                            }) else page.library?.takeIf { signedIn }?.let { lib ->
                                                 { toggle(!lib.saved, { saved = it }) { YtMusicRepository.setSaved(lib.playlistId, !lib.saved) } }
                                             },
                                             onToggleSubscription = page.subscription?.takeIf { signedIn }?.let { sub ->

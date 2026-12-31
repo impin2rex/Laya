@@ -184,7 +184,7 @@ object SpotifyAccount {
     fun owns(playlist: SpotifyPlaylist): Boolean {
         if (playlist.id == SpotifyLibrary.LIKED_ID) return true
         val me = _profile.value ?: return false
-        return playlist.ownerId?.let { it == me.id } ?: (playlist.owner == me.displayName)
+        return playlist.ownedBy(me)
     }
 
     /** [owns] for a page id (`spotify:playlist:…`). */
@@ -251,6 +251,41 @@ object SpotifyAccount {
     }
 
     /**
+     * Adds someone else's [playlist] to the account's library, or takes it out, as the web player's plus does.
+     * [playlists] changes at once and is put back if Spotify refuses.
+     */
+    suspend fun setFollowed(playlist: SpotifyPlaylist, followed: Boolean): Result<Unit> = withContext(ioDispatcher) {
+        // After Liked Songs, as the library lists the newest first.
+        fun show(held: Boolean) = _playlists.update { all ->
+            val others = all.filterNot { it.id == playlist.id }
+            if (held) others.take(1) + playlist + others.drop(1) else others
+        }
+        show(followed)
+        runCatching {
+            if (followed) {
+                val me = _profile.value ?: me().also { _profile.value = it }
+                addToRootlist(me, SPOTIFY_PAGE_PREFIX + playlist.id, public = false)
+            } else {
+                delete(playlist.id)
+            }
+        }.onFailure { show(!followed) }
+    }
+
+    /** Puts the playlist [uri] at the top of the account's library. */
+    private suspend fun addToRootlist(me: SpotifyProfile, uri: String, public: Boolean) =
+        listChange("/user/${me.id.encodeURLPathPart()}/rootlist", op(ADD) {
+            putJsonObject("add") {
+                put("fromIndex", 0)
+                putJsonArray("items") {
+                    addJsonObject {
+                        put("uri", uri)
+                        putJsonObject("attributes") { put("timestamp", currentTimeMillis().toString()); put("public", public) }
+                    }
+                }
+            }
+        }, me.id)
+
+    /**
      * A new playlist named [name], public or private, with [songs] matched and added and [coverJpeg] (see
      * [setCover]) as its picture. Returns it. A cover Spotify refuses fails the call after the playlist exists, so
      * the caller can say the playlist was made without it.
@@ -269,18 +304,7 @@ object SpotifyAccount {
         // The service has been seen to ignore a name sent with the create; setting it again is harmless if it didn't.
         runCatching { playlistChange(id, nameOp(name)) }
         // A playlist belongs to the account once it's in the rootlist (the library), which is also where public lives.
-        val now = currentTimeMillis().toString()
-        listChange("/user/${me.id.encodeURLPathPart()}/rootlist", op(ADD) {
-            putJsonObject("add") {
-                put("fromIndex", 0)
-                putJsonArray("items") {
-                    addJsonObject {
-                        put("uri", uri)
-                        putJsonObject("attributes") { put("timestamp", now); put("public", public) }
-                    }
-                }
-            }
-        }, me.id)
+        addToRootlist(me, uri, public)
         val playlist = SpotifyPlaylist(
             id = id,
             name = name,
@@ -578,6 +602,26 @@ object SpotifyAccount {
         return response
     }
 }
+
+/**
+ * Whether the Spotify playlist page [browseId] is in the library's [playlists], or null where that isn't the listener's
+ * to change with one tap: not a Spotify playlist, Liked Songs, the library not loaded (or signed out), or [me]'s own
+ * playlist, which taking out of the library would delete.
+ */
+fun spotifyFollowed(browseId: String, playlists: List<SpotifyPlaylist>, me: SpotifyProfile?): Boolean? {
+    if (!browseId.startsWith(SPOTIFY_PAGE_PREFIX) || playlists.isEmpty() || me == null) return null
+    val id = browseId.removePrefix(SPOTIFY_PAGE_PREFIX)
+    if (id == SpotifyLibrary.LIKED_ID) return null
+    val held = playlists.firstOrNull { it.id == id } ?: return false
+    return if (held.ownedBy(me)) null else true
+}
+
+private fun SpotifyPlaylist.ownedBy(me: SpotifyProfile): Boolean =
+    ownerId?.let { it == me.id } ?: (owner == me.displayName)
+
+/** A Spotify playlist page as its library entry; the owner is filled in by the next [SpotifyAccount.refresh]. */
+fun com.music.laya.data.model.DetailPage.asSpotifyPlaylist() =
+    SpotifyPlaylist(browseId.removePrefix(SPOTIFY_PAGE_PREFIX), title, owner = null, imageUrl = thumbnailUrl)
 
 /** Where [uris] sit in [rows], last first: rows go one at a time, and each removal shifts the ones after it. */
 internal fun rowsToRemove(rows: List<String?>, uris: Set<String>): List<Int> =

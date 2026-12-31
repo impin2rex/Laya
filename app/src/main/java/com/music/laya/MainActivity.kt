@@ -3443,8 +3443,8 @@ private fun LayaApp(
                                     onAddSuggested = { song -> viewModel.addSuggestedSong(page.browseId, song) },
                                     // Saving is an account action, so it isn't offered to a
                                     // guest at all — same as the like and add-to-playlist rows
-                                    // in the track menu.
-                                    onToggleLibrary = if (signedIn) {
+                                    // in the track menu. A Spotify playlist is the Spotify account's.
+                                    onToggleLibrary = if (signedIn || page.browseId.startsWith(SPOTIFY_PAGE_PREFIX)) {
                                         { viewModel.toggleLibrary(page.browseId) }
                                     } else {
                                         null

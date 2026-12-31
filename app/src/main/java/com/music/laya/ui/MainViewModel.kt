@@ -25,6 +25,8 @@ import com.music.laya.data.spotify.SPOTIFY_PAGE_PREFIX
 import com.music.laya.data.spotify.SpotifyImporter
 import com.music.laya.data.spotify.SpotifyLibrary
 import com.music.laya.data.spotify.SpotifyAccount
+import com.music.laya.data.spotify.asSpotifyPlaylist
+import com.music.laya.data.spotify.spotifyFollowed
 import com.music.laya.data.spotify.SpotifyPlaylist
 import com.music.laya.data.spotify.SpotifyTrack
 import com.music.laya.data.spotify.asPendingSong
@@ -892,6 +894,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
      * control on it to have been tapped, so this is a no-op rather than a guess.
      */
     fun toggleLibrary(browseId: String) {
+        if (browseId.startsWith(SPOTIFY_PAGE_PREFIX)) return toggleSpotifyLibrary(browseId)
         if (!requireSignIn()) return
         val current = _detailStack.value.firstOrNull { it.browseId == browseId }?.library ?: return
         val target = !current.saved
@@ -902,6 +905,17 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 libraryStale = true
             } else {
                 setSavedOnPage(browseId, current.saved)
+            }
+        }
+    }
+
+    /** [toggleLibrary] for a Spotify playlist page: into the Spotify account's library, or out of it. */
+    private fun toggleSpotifyLibrary(browseId: String) {
+        val page = _detailStack.value.firstOrNull { it.browseId == browseId } ?: return
+        val followed = spotifyFollowed(browseId, SpotifyAccount.playlists.value, SpotifyAccount.profile.value) ?: return
+        viewModelScope.launch {
+            SpotifyAccount.setFollowed(page.asSpotifyPlaylist(), !followed).onFailure {
+                Toast.makeText(getApplication(), text(R.string.something_went_wrong), Toast.LENGTH_SHORT).show()
             }
         }
     }
