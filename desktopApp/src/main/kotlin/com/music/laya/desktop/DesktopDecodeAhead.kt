@@ -46,6 +46,8 @@ internal class DesktopDecodeAhead(
 
     private val queue = ArrayDeque<FloatArray>()
     private var queuedSamples = 0
+    /** What an empty queue refills to before it is played from again: half a second, not one block at a time. */
+    private val resumeSamples = minOf(aheadSamples, outputFormat.sampleRate * outputFormat.channels / 2)
     private var ended = false
     private var closed = false
     private var pendingSeekUs: Long? = null
@@ -69,7 +71,7 @@ internal class DesktopDecodeAhead(
     fun readSamples(): FloatArray? = lock.withLock {
         if (queue.isEmpty() && !ended && !closed) {
             val waitedFrom = System.nanoTime()
-            while (queue.isEmpty() && !ended && !closed) ready.await()
+            while (queuedSamples < resumeSamples && !ended && !closed) ready.await()
             val waitedMs = (System.nanoTime() - waitedFrom) / 1_000_000
             if (started && waitedMs >= STARVED_LOG_MS) {
                 DesktopTrackLog.log("decode-ahead ran dry: the audio thread waited ${waitedMs}ms for the decoder")
@@ -85,6 +87,12 @@ internal class DesktopDecodeAhead(
         wake.signal()
         sampleCount = block.size
         block
+    }
+
+    /** Waits up to [timeoutMs] for enough decoded audio to start on without a gap. */
+    fun awaitPrimed(timeoutMs: Long) = lock.withLock {
+        var left = timeoutMs * 1_000_000
+        while (queuedSamples < resumeSamples && !ended && !closed && left > 0) left = ready.awaitNanos(left)
     }
 
     /** Moves to [micros]; whatever was decoded ahead of the old position is thrown away. */

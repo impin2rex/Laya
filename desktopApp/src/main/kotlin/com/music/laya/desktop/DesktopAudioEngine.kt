@@ -465,7 +465,14 @@ class DesktopPlaybackEngine(
                         track.startUs = latest.positionMs * 1_000
                         track.seekKaraoke(track.startUs)
                     }
-                    commands += Command.ReplaceCurrent(track, playWhenReady = latest.isPlaying)
+                    // The old copy plays on meanwhile, so this is bounded: what it plays is heard again.
+                    withContext(Dispatchers.IO) { track.decoder.awaitPrimed(SWAP_PRIME_MS) }
+                    val primed = _state.value
+                    if (primed.song?.videoId != song.videoId) {
+                        track.decoder.close()
+                        return@fold
+                    }
+                    commands += Command.ReplaceCurrent(track, playWhenReady = primed.isPlaying)
                     com.music.laya.data.NerdStats.clearUpgradeMiss(song.videoId)
                 },
                 onFailure = { failure ->
@@ -2197,6 +2204,9 @@ class DesktopPlaybackEngine(
 
         /** Avoid a decoder seek for sub-tick drift while an upgraded rendition is opening. */
         private const val UPGRADE_RESEEK_THRESHOLD_MS = 250L
+
+        /** The longest a swap waits for the new copy to have audio ready. */
+        private const val SWAP_PRIME_MS = 1_000L
 
         /** Enough of a measurement on the incoming track to cue into it. */
         val MEASURED_ENOUGH_TO_ENTER_ON = setOf(
