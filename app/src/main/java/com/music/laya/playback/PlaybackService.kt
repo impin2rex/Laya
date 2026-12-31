@@ -5424,6 +5424,8 @@ class PlaybackService : MediaLibraryService() {
             return Audition.Rejected("copy ended immediately (cut short)")
         }
         if (audition.playbackState != Player.STATE_READY) return Audition.Waiting
+        // Swapped in, it is sent to the playhead; a copy that can't seek starts over from 0:00.
+        if (!audition.isCurrentMediaItemSeekable) return Audition.Rejected("copy can't be seeked")
         val length = audition.duration
         if (length <= 0) return Audition.Waiting
         if (previousDuration > 0 && abs(length - previousDuration) > upgradeLengthSlackMs) {
