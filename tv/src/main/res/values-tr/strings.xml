@@ -267,6 +267,8 @@
     <string name="tv_hide_ai_songs_subtitle">AiSList engel listesindeki kanalların şarkılarını (AiSList, aisloplist.com, CC BY-NC 4.0) Ana Sayfa, arama ve radyodan uzak tutar</string>
     <string name="tv_color_background">Renkli arka plan</string>
     <string name="tv_blurb_color_background">Çalan şarkıdan gelen yumuşak renk her sayfanın arkasında</string>
+    <string name="tv_artwork_page_colors">Sayfalarda kapak renkleri</string>
+    <string name="tv_blurb_artwork_page_colors">Albümler ve çalma listeleri arka planını kapaktan alır. Kapalıyken temanın düz arka planı kullanılır.</string>
     <string name="tv_splash_screen">Açılış ekranı</string>
     <string name="tv_blurb_splash_screen">Uygulama açılırken animasyonlu logo</string>
     <string name="tv_settings_section_look">Görünüm</string>

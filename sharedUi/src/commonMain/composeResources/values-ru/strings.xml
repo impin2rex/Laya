@@ -960,6 +960,8 @@
     <string name="settings_category_advanced_subtitle">Синхронизация, Best Part, статистика и значок</string>
     <string name="color_background">Цветной фон</string>
     <string name="color_background_subtitle">Мягкий цвет текущего трека за каждой страницей</string>
+    <string name="artwork_page_colors">Цвета обложки на страницах</string>
+    <string name="artwork_page_colors_subtitle">Фон альбомов и плейлистов берётся с обложки. Если выключено, остаётся обычный фон темы.</string>
     <string name="splash_screen">Заставка</string>
     <string name="splash_screen_subtitle">Анимированный логотип при запуске</string>
     <string name="clear_all_cache">Очистить весь кеш</string>

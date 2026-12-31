@@ -269,6 +269,8 @@
     <string name="tv_hide_ai_songs_subtitle">Keeps songs from channels on the AiSList blocklist (AiSList, aisloplist.com, CC BY-NC 4.0) out of Home, search and radio</string>
     <string name="tv_color_background">Colour background</string>
     <string name="tv_blurb_color_background">Soft colour from the playing song behind every page</string>
+    <string name="tv_artwork_page_colors">Cover colours on pages</string>
+    <string name="tv_blurb_artwork_page_colors">Albums and playlists take their background from the cover. Off keeps the plain theme background.</string>
     <string name="tv_splash_screen">Splash screen</string>
     <string name="tv_blurb_splash_screen">The animated logo when the app starts</string>
     <string name="tv_settings_section_look">Look</string>

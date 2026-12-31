@@ -785,6 +785,9 @@ object AppSettings {
     /** Melo's colour background: a soft colour from the playing song's artwork behind every page. */
     val colorBackground = MutableStateFlow(true)
 
+    /** Album and playlist pages take their colours from the cover; off, they keep the theme's own. */
+    val artworkPageColors = MutableStateFlow(true)
+
     /**
      * Direct Source Stream: a YouTube-queued track plays straight from a source ranked
      * above YouTube (an addon, Tidal, Qobuz…) from its first note, rather than starting
@@ -1159,6 +1162,7 @@ object AppSettings {
         navExplore.value = prefs.getBoolean(KEY_NAV_EXPLORE, true)
         navRadio.value = prefs.getBoolean(KEY_NAV_RADIO, true)
         colorBackground.value = prefs.getBoolean(KEY_COLOR_BACKGROUND, true)
+        artworkPageColors.value = prefs.getBoolean(KEY_ARTWORK_PAGE_COLORS, true)
         directSourceStream.value = prefs.getBoolean(KEY_DIRECT_SOURCE_STREAM, false)
         splashScreen.value = prefs.getBoolean(KEY_SPLASH_SCREEN, true)
         homeArtistDial.value = prefs.getBoolean(KEY_HOME_ARTIST_DIAL, true)
@@ -2154,6 +2158,7 @@ object AppSettings {
 
     fun setSplashScreen(value: Boolean) { splashScreen.value = value; prefs.edit().putBoolean(KEY_SPLASH_SCREEN, value).apply() }
     fun setColorBackground(value: Boolean) { colorBackground.value = value; prefs.edit().putBoolean(KEY_COLOR_BACKGROUND, value).apply() }
+    fun setArtworkPageColors(value: Boolean) { artworkPageColors.value = value; prefs.edit().putBoolean(KEY_ARTWORK_PAGE_COLORS, value).apply() }
     fun setDirectSourceStream(value: Boolean) { directSourceStream.value = value; prefs.edit().putBoolean(KEY_DIRECT_SOURCE_STREAM, value).apply() }
     fun setNavPreview(value: Boolean) { navPreview.value = value; prefs.edit().putBoolean(KEY_NAV_PREVIEW, value).apply() }
     fun setNavExplore(value: Boolean) { navExplore.value = value; prefs.edit().putBoolean(KEY_NAV_EXPLORE, value).apply() }
@@ -2410,6 +2415,7 @@ object AppSettings {
     private const val KEY_NAV_EXPLORE = "nav_explore"
     private const val KEY_NAV_RADIO = "nav_radio"
     private const val KEY_COLOR_BACKGROUND = "color_background"
+    private const val KEY_ARTWORK_PAGE_COLORS = "artwork_page_colors"
     private const val KEY_DIRECT_SOURCE_STREAM = "direct_source_stream"
     private const val KEY_SPLASH_SCREEN = "splash_screen"
     private const val KEY_HOME_ARTIST_DIAL = "home_artist_dial"

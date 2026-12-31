@@ -267,6 +267,8 @@
     <string name="tv_hide_ai_songs_subtitle">Hält Songs von Kanälen auf der AiSList-Sperrliste (AiSList, aisloplist.com, CC BY-NC 4.0) aus Start, Suche und Radio fern</string>
     <string name="tv_color_background">Farbhintergrund</string>
     <string name="tv_blurb_color_background">Sanfte Farbe des laufenden Songs hinter jeder Seite</string>
+    <string name="tv_artwork_page_colors">Coverfarben auf Seiten</string>
+    <string name="tv_blurb_artwork_page_colors">Alben und Playlists übernehmen ihren Hintergrund vom Cover. Aus: schlichter Hintergrund des Designs.</string>
     <string name="tv_splash_screen">Startbildschirm</string>
     <string name="tv_blurb_splash_screen">Das animierte Logo beim App-Start</string>
     <string name="tv_settings_section_look">Aussehen</string>

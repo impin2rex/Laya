@@ -268,6 +268,8 @@
     <string name="tv_hide_ai_songs_subtitle">Écarte de l’accueil, de la recherche et de la radio les titres des chaînes de la liste de blocage AiSList (AiSList, aisloplist.com, CC BY-NC 4.0)</string>
     <string name="tv_color_background">Fond coloré</string>
     <string name="tv_blurb_color_background">Couleur douce du titre en cours derrière chaque page</string>
+    <string name="tv_artwork_page_colors">Couleurs de la pochette sur les pages</string>
+    <string name="tv_blurb_artwork_page_colors">Les albums et playlists tirent leur fond de la pochette. Désactivé, le fond uni du thème est conservé.</string>
     <string name="tv_splash_screen">Écran de démarrage</string>
     <string name="tv_blurb_splash_screen">Le logo animé au lancement de l\'app</string>
     <string name="tv_settings_section_look">Apparence</string>

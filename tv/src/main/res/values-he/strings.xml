@@ -268,6 +268,8 @@
     <string name="tv_hide_ai_songs_subtitle">מרחיק מהבית, מהחיפוש ומהרדיו שירים מערוצים שברשימת החסימה AiSList (AiSList, aisloplist.com, CC BY-NC 4.0)</string>
     <string name="tv_color_background">רקע צבעוני</string>
     <string name="tv_blurb_color_background">צבע רך מהשיר המתנגן מאחורי כל דף</string>
+    <string name="tv_artwork_page_colors">צבעי העטיפה בדפים</string>
+    <string name="tv_blurb_artwork_page_colors">הרקע של אלבומים ופלייליסטים נלקח מהעטיפה. כשהאפשרות כבויה נשאר הרקע הרגיל של ערכת הנושא.</string>
     <string name="tv_splash_screen">מסך פתיחה</string>
     <string name="tv_blurb_splash_screen">הלוגו המונפש בפתיחת האפליקציה</string>
     <string name="tv_settings_section_look">מראה</string>

@@ -962,6 +962,8 @@
     <string name="settings_category_advanced_subtitle">Wyrównanie, Best Part, statystyki i ikona</string>
     <string name="color_background">Kolorowe tło</string>
     <string name="color_background_subtitle">Delikatny kolor odtwarzanego utworu za każdą stroną</string>
+    <string name="artwork_page_colors">Kolory okładki na stronach</string>
+    <string name="artwork_page_colors_subtitle">Albumy i playlisty biorą tło z okładki. Po wyłączeniu zostaje zwykłe tło motywu.</string>
     <string name="splash_screen">Ekran powitalny</string>
     <string name="splash_screen_subtitle">Animowane logo przy uruchamianiu aplikacji</string>
     <string name="clear_all_cache">Wyczyść całą pamięć podręczną</string>

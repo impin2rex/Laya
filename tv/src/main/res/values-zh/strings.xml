@@ -266,6 +266,8 @@
     <string name="tv_hide_ai_songs_subtitle">将 AiSList 屏蔽列表 (AiSList, aisloplist.com, CC BY-NC 4.0) 中频道的歌曲排除在首页、搜索和电台之外</string>
     <string name="tv_color_background">彩色背景</string>
     <string name="tv_blurb_color_background">以正在播放歌曲的柔和色彩作为每个页面的背景</string>
+    <string name="tv_artwork_page_colors">页面使用封面颜色</string>
+    <string name="tv_blurb_artwork_page_colors">专辑和播放列表的背景取自封面。关闭后使用主题的纯色背景。</string>
     <string name="tv_splash_screen">启动画面</string>
     <string name="tv_blurb_splash_screen">应用启动时的动画标志</string>
     <string name="tv_settings_section_look">外观</string>

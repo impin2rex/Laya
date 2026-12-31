@@ -940,6 +940,8 @@
     <string name="settings_category_advanced_subtitle">对齐、Best Part、详细统计和应用图标</string>
     <string name="color_background">彩色背景</string>
     <string name="color_background_subtitle">以正在播放歌曲的柔和色彩作为每个页面的背景</string>
+    <string name="artwork_page_colors">页面使用封面颜色</string>
+    <string name="artwork_page_colors_subtitle">专辑和播放列表的背景取自封面。关闭后使用主题的纯色背景。</string>
     <string name="splash_screen">启动画面</string>
     <string name="splash_screen_subtitle">应用启动时的动画标志</string>
     <string name="clear_all_cache">清除全部缓存</string>

@@ -267,6 +267,8 @@
     <string name="tv_hide_ai_songs_subtitle">AiSList ব্লকলিস্টের চ্যানেলের গান (AiSList, aisloplist.com, CC BY-NC 4.0) হোম, সার্চ ও রেডিও থেকে বাদ রাখে</string>
     <string name="tv_color_background">রঙিন ব্যাকগ্রাউন্ড</string>
     <string name="tv_blurb_color_background">প্রতিটি পেজের পেছনে বাজতে থাকা গানের হালকা রঙ</string>
+    <string name="tv_artwork_page_colors">পেজে কভারের রঙ</string>
+    <string name="tv_blurb_artwork_page_colors">অ্যালবাম ও প্লেলিস্টের ব্যাকগ্রাউন্ড কভার থেকে নেওয়া হয়। বন্ধ থাকলে থিমের সাধারণ ব্যাকগ্রাউন্ড থাকে।</string>
     <string name="tv_splash_screen">স্প্ল্যাশ স্ক্রিন</string>
     <string name="tv_blurb_splash_screen">অ্যাপ চালু হলে অ্যানিমেটেড লোগো</string>
     <string name="tv_settings_section_look">চেহারা</string>

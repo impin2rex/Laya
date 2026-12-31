@@ -948,6 +948,8 @@
     <string name="settings_category_advanced_subtitle">Hizalama, Best Part, istatistikler ve simge</string>
     <string name="color_background">Renkli arka plan</string>
     <string name="color_background_subtitle">Çalan şarkıdan gelen yumuşak renk her sayfanın arkasında</string>
+    <string name="artwork_page_colors">Sayfalarda kapak renkleri</string>
+    <string name="artwork_page_colors_subtitle">Albümler ve çalma listeleri arka planını kapaktan alır. Kapalıyken temanın düz arka planı kullanılır.</string>
     <string name="splash_screen">Açılış ekranı</string>
     <string name="splash_screen_subtitle">Uygulama açılırken animasyonlu logo</string>
     <string name="clear_all_cache">Tüm önbelleği temizle</string>

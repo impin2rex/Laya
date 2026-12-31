@@ -266,6 +266,8 @@
     <string name="tv_hide_ai_songs_subtitle">Menjauhkan lagu dari channel di daftar blokir AiSList (AiSList, aisloplist.com, CC BY-NC 4.0) dari Beranda, penelusuran, dan radio</string>
     <string name="tv_color_background">Latar berwarna</string>
     <string name="tv_blurb_color_background">Warna lembut dari lagu yang diputar di balik setiap halaman</string>
+    <string name="tv_artwork_page_colors">Warna sampul di halaman</string>
+    <string name="tv_blurb_artwork_page_colors">Latar album dan playlist diambil dari sampulnya. Jika nonaktif, latar polos tema dipakai.</string>
     <string name="tv_splash_screen">Layar pembuka</string>
     <string name="tv_blurb_splash_screen">Logo animasi saat aplikasi dibuka</string>
     <string name="tv_settings_section_look">Tampilan</string>

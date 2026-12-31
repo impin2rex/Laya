@@ -948,6 +948,8 @@
     <string name="settings_category_advanced_subtitle">יישור, Best Part, נתונים טכניים וסמל</string>
     <string name="color_background">רקע צבעוני</string>
     <string name="color_background_subtitle">צבע רך מהשיר המתנגן מאחורי כל דף</string>
+    <string name="artwork_page_colors">צבעי העטיפה בדפים</string>
+    <string name="artwork_page_colors_subtitle">הרקע של אלבומים ופלייליסטים נלקח מהעטיפה. כשהאפשרות כבויה נשאר הרקע הרגיל של ערכת הנושא.</string>
     <string name="splash_screen">מסך פתיחה</string>
     <string name="splash_screen_subtitle">הלוגו המונפש בפתיחת האפליקציה</string>
     <string name="clear_all_cache">ניקוי כל המטמון</string>

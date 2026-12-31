@@ -948,6 +948,8 @@
     <string name="settings_category_advanced_subtitle">Alignement, Best Part, statistiques et icône</string>
     <string name="color_background">Fond coloré</string>
     <string name="color_background_subtitle">Couleur douce du titre en cours derrière chaque page</string>
+    <string name="artwork_page_colors">Couleurs de la pochette sur les pages</string>
+    <string name="artwork_page_colors_subtitle">Les albums et playlists tirent leur fond de la pochette. Désactivé, le fond uni du thème est conservé.</string>
     <string name="splash_screen">Écran de démarrage</string>
     <string name="splash_screen_subtitle">Le logo animé au lancement de l'app</string>
     <string name="clear_all_cache">Vider tout le cache</string>

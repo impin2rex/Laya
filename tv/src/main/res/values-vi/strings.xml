@@ -266,6 +266,8 @@
     <string name="tv_hide_ai_songs_subtitle">Loại bài hát từ các kênh trong danh sách chặn AiSList (AiSList, aisloplist.com, CC BY-NC 4.0) khỏi Trang chủ, tìm kiếm và radio</string>
     <string name="tv_color_background">Nền màu</string>
     <string name="tv_blurb_color_background">Màu dịu từ bài hát đang phát phía sau mọi trang</string>
+    <string name="tv_artwork_page_colors">Màu bìa trên trang</string>
+    <string name="tv_blurb_artwork_page_colors">Album và danh sách phát lấy nền từ ảnh bìa. Khi tắt, dùng nền trơn của giao diện.</string>
     <string name="tv_splash_screen">Màn hình khởi động</string>
     <string name="tv_blurb_splash_screen">Logo động khi mở ứng dụng</string>
     <string name="tv_settings_section_look">Giao diện</string>

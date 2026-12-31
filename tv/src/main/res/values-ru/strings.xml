@@ -269,6 +269,8 @@
     <string name="tv_hide_ai_songs_subtitle">Убирает из главной, поиска и радио песни каналов из чёрного списка AiSList (AiSList, aisloplist.com, CC BY-NC 4.0)</string>
     <string name="tv_color_background">Цветной фон</string>
     <string name="tv_blurb_color_background">Мягкий цвет текущего трека за каждой страницей</string>
+    <string name="tv_artwork_page_colors">Цвета обложки на страницах</string>
+    <string name="tv_blurb_artwork_page_colors">Фон альбомов и плейлистов берётся с обложки. Если выключено, остаётся обычный фон темы.</string>
     <string name="tv_splash_screen">Заставка</string>
     <string name="tv_blurb_splash_screen">Анимированный логотип при запуске</string>
     <string name="tv_settings_section_look">Внешний вид</string>

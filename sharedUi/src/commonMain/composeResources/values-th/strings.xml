@@ -940,6 +940,8 @@
     <string name="settings_category_advanced_subtitle">การจัดแนว Best Part สถิติ และไอคอนแอป</string>
     <string name="color_background">พื้นหลังสี</string>
     <string name="color_background_subtitle">สีอ่อนจากเพลงที่กำลังเล่นอยู่หลังทุกหน้า</string>
+    <string name="artwork_page_colors">สีจากปกบนหน้า</string>
+    <string name="artwork_page_colors_subtitle">อัลบั้มและเพลย์ลิสต์ใช้สีพื้นหลังจากปก เมื่อปิดจะใช้พื้นหลังปกติของธีม</string>
     <string name="splash_screen">หน้าจอเริ่มต้น</string>
     <string name="splash_screen_subtitle">โลโก้เคลื่อนไหวเมื่อเปิดแอป</string>
     <string name="clear_all_cache">ล้างแคชทั้งหมด</string>

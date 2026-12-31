@@ -940,6 +940,8 @@
     <string name="settings_category_advanced_subtitle">同期調整、Best Part、詳細情報、アプリアイコン</string>
     <string name="color_background">カラー背景</string>
     <string name="color_background_subtitle">再生中の曲の色を各ページの背景にやわらかく表示</string>
+    <string name="artwork_page_colors">ページにカバーの色を使う</string>
+    <string name="artwork_page_colors_subtitle">アルバムとプレイリストの背景にカバーの色を使います。オフにするとテーマの無地の背景になります。</string>
     <string name="splash_screen">スプラッシュ画面</string>
     <string name="splash_screen_subtitle">アプリ起動時のアニメーションロゴ</string>
     <string name="clear_all_cache">すべてのキャッシュを削除</string>

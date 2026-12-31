@@ -2579,8 +2579,10 @@ private fun LayaApp(
         topDetail?.takeIf { it.type == BrowseType.ARTIST }
             ?.let { AppleArtistArtRepository.cached(it.title) }
     }
+    val artworkPageColors by AppSettings.artworkPageColors.collectAsStateWithLifecycle()
     val detailPalette = rememberArtworkPalette(
-        imageUrl = detailApple?.heroUrl ?: topDetail?.thumbnailUrl,
+        imageUrl = (detailApple?.heroUrl ?: topDetail?.thumbnailUrl)
+            .takeIf { artworkPageColors || topDetail?.type == BrowseType.ARTIST },
         keyColors = detailApple?.keyColors(),
     )
 

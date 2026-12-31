@@ -940,6 +940,8 @@
     <string name="settings_category_advanced_subtitle">Căn chỉnh, Best Part, thống kê và biểu tượng</string>
     <string name="color_background">Nền màu</string>
     <string name="color_background_subtitle">Màu dịu từ bài hát đang phát phía sau mọi trang</string>
+    <string name="artwork_page_colors">Màu bìa trên trang</string>
+    <string name="artwork_page_colors_subtitle">Album và danh sách phát lấy nền từ ảnh bìa. Khi tắt, dùng nền trơn của giao diện.</string>
     <string name="splash_screen">Màn hình khởi động</string>
     <string name="splash_screen_subtitle">Logo động khi mở ứng dụng</string>
     <string name="clear_all_cache">Xóa toàn bộ bộ nhớ đệm</string>

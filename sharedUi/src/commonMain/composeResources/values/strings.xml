@@ -956,6 +956,8 @@
     <string name="settings_category_advanced_subtitle">Alignment, Best Part, nerd stats and app icon</string>
     <string name="color_background">Colour background</string>
     <string name="color_background_subtitle">Soft colour from the playing song behind every page</string>
+    <string name="artwork_page_colors">Cover colours on pages</string>
+    <string name="artwork_page_colors_subtitle">Albums and playlists take their background from the cover. Off keeps the plain theme background.</string>
     <string name="splash_screen">Splash screen</string>
     <string name="splash_screen_subtitle">The animated logo when the app starts</string>
     <string name="clear_all_cache">Clear all cache</string>

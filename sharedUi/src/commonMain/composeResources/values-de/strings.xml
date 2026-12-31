@@ -948,6 +948,8 @@
     <string name="settings_category_advanced_subtitle">Ausrichtung, Best Part, Statistiken und App-Symbol</string>
     <string name="color_background">Farbhintergrund</string>
     <string name="color_background_subtitle">Sanfte Farbe des laufenden Songs hinter jeder Seite</string>
+    <string name="artwork_page_colors">Coverfarben auf Seiten</string>
+    <string name="artwork_page_colors_subtitle">Alben und Playlists übernehmen ihren Hintergrund vom Cover. Aus: schlichter Hintergrund des Designs.</string>
     <string name="splash_screen">Startbildschirm</string>
     <string name="splash_screen_subtitle">Das animierte Logo beim App-Start</string>
     <string name="clear_all_cache">Gesamten Cache leeren</string>

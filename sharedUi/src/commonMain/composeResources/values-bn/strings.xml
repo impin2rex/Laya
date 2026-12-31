@@ -942,6 +942,8 @@
     <string name="settings_category_advanced_subtitle">অ্যালাইনমেন্ট, বেস্ট পার্ট, নার্ড স্ট্যাটস ও অ্যাপ আইকন</string>
     <string name="color_background">রঙিন ব্যাকগ্রাউন্ড</string>
     <string name="color_background_subtitle">প্রতিটি পেজের পেছনে বাজতে থাকা গানের হালকা রঙ</string>
+    <string name="artwork_page_colors">পেজে কভারের রঙ</string>
+    <string name="artwork_page_colors_subtitle">অ্যালবাম ও প্লেলিস্টের ব্যাকগ্রাউন্ড কভার থেকে নেওয়া হয়। বন্ধ থাকলে থিমের সাধারণ ব্যাকগ্রাউন্ড থাকে।</string>
     <string name="splash_screen">স্প্ল্যাশ স্ক্রিন</string>
     <string name="splash_screen_subtitle">অ্যাপ চালু হলে অ্যানিমেটেড লোগো</string>
     <string name="clear_all_cache">সব ক্যাশ মুছুন</string>

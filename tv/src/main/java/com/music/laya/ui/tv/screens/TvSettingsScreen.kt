@@ -143,6 +143,7 @@ fun TvSettingsScreen(
     val reduceMotion by AppSettings.reduceAnimation.collectAsState()
     val systemFont by AppSettings.systemFont.collectAsState()
     val colorBackground by AppSettings.colorBackground.collectAsState()
+    val artworkPageColors by AppSettings.artworkPageColors.collectAsState()
     val directSourceStream by AppSettings.directSourceStream.collectAsState()
     val party by com.music.laya.data.listentogether.ListenTogether.state.collectAsState()
     val splashScreen by AppSettings.splashScreen.collectAsState()
@@ -544,6 +545,14 @@ fun TvSettingsScreen(
                     value = onOff(colorBackground),
                     onFocused = { blurb = context.getString(R.string.tv_blurb_color_background) },
                     onClick = { AppSettings.setColorBackground(!colorBackground) },
+                )
+            }
+            item {
+                TvListRow(
+                    title = stringResource(R.string.tv_artwork_page_colors),
+                    value = onOff(artworkPageColors),
+                    onFocused = { blurb = context.getString(R.string.tv_blurb_artwork_page_colors) },
+                    onClick = { AppSettings.setArtworkPageColors(!artworkPageColors) },
                 )
             }
             item {

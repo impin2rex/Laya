@@ -948,6 +948,8 @@
     <string name="settings_category_advanced_subtitle">अलाइनमेंट, बेस्ट पार्ट, आँकड़े और ऐप आइकन</string>
     <string name="color_background">रंगीन बैकग्राउंड</string>
     <string name="color_background_subtitle">हर पेज के पीछे चल रहे गाने का हल्का रंग</string>
+    <string name="artwork_page_colors">पेज पर कवर के रंग</string>
+    <string name="artwork_page_colors_subtitle">एल्बम और प्लेलिस्ट का बैकग्राउंड कवर से लिया जाता है। बंद होने पर थीम का सादा बैकग्राउंड रहता है।</string>
     <string name="splash_screen">स्प्लैश स्क्रीन</string>
     <string name="splash_screen_subtitle">ऐप शुरू होने पर एनिमेटेड लोगो</string>
     <string name="clear_all_cache">सारा कैश साफ़ करें</string>

@@ -268,6 +268,8 @@
     <string name="tv_hide_ai_songs_subtitle">Mantém fora do Início, da busca e do rádio as músicas de canais da lista de bloqueio AiSList (AiSList, aisloplist.com, CC BY-NC 4.0)</string>
     <string name="tv_color_background">Fundo colorido</string>
     <string name="tv_blurb_color_background">Cor suave da música tocando atrás de cada página</string>
+    <string name="tv_artwork_page_colors">Cores da capa nas páginas</string>
+    <string name="tv_blurb_artwork_page_colors">Álbuns e playlists usam as cores da capa no fundo. Desativado, mantém o fundo simples do tema.</string>
     <string name="tv_splash_screen">Tela de abertura</string>
     <string name="tv_blurb_splash_screen">O logo animado ao abrir o app</string>
     <string name="tv_settings_section_look">Aparência</string>

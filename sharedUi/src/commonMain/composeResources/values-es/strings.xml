@@ -948,6 +948,8 @@
     <string name="settings_category_advanced_subtitle">Alineación, Best Part, estadísticas e icono</string>
     <string name="color_background">Fondo de color</string>
     <string name="color_background_subtitle">Color suave de la canción que suena detrás de cada página</string>
+    <string name="artwork_page_colors">Colores de la portada en las páginas</string>
+    <string name="artwork_page_colors_subtitle">Los álbumes y playlists toman el fondo de su portada. Desactivado, se usa el fondo liso del tema.</string>
     <string name="splash_screen">Pantalla de inicio</string>
     <string name="splash_screen_subtitle">El logo animado al abrir la app</string>
     <string name="clear_all_cache">Borrar toda la caché</string>

@@ -67,6 +67,7 @@ import androidx.compose.material.icons.rounded.FilterAlt
 import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.Fullscreen
 import androidx.compose.material.icons.rounded.Gradient
+import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material.icons.rounded.Restore
 import androidx.compose.material.icons.rounded.GraphicEq
@@ -1012,6 +1013,26 @@ fun SettingsScreen(
                         )
                     },
                     onClick = { AppSettings.setColorBackground(!colorBackground) },
+                )
+            }
+            val artworkPageColorsTitle = stringResource(Res.string.artwork_page_colors)
+            row(artworkPageColorsTitle, "gradient", "background", "artwork", "album", "playlist") {
+                val artworkPageColors by AppSettings.artworkPageColors.collectAsStateWithLifecycle()
+                SettingsRow(
+                    icon = Icons.Rounded.Palette,
+                    title = artworkPageColorsTitle,
+                    subtitle = stringResource(Res.string.artwork_page_colors_subtitle),
+                    trailing = {
+                        Switch(
+                            checked = artworkPageColors,
+                            onCheckedChange = AppSettings::setArtworkPageColors,
+                            colors = SwitchDefaults.colors(
+                                checkedTrackColor = MaterialTheme.colorScheme.primary,
+                                checkedBorderColor = MaterialTheme.colorScheme.primary,
+                            ),
+                        )
+                    },
+                    onClick = { AppSettings.setArtworkPageColors(!artworkPageColors) },
                 )
             }
             val splashScreenTitle = stringResource(Res.string.splash_screen)

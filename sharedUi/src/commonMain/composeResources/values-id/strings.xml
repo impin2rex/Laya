@@ -940,6 +940,8 @@
     <string name="settings_category_advanced_subtitle">Penyelarasan, Best Part, statistik dan ikon</string>
     <string name="color_background">Latar berwarna</string>
     <string name="color_background_subtitle">Warna lembut dari lagu yang diputar di balik setiap halaman</string>
+    <string name="artwork_page_colors">Warna sampul di halaman</string>
+    <string name="artwork_page_colors_subtitle">Latar album dan playlist diambil dari sampulnya. Jika nonaktif, latar polos tema dipakai.</string>
     <string name="splash_screen">Layar pembuka</string>
     <string name="splash_screen_subtitle">Logo animasi saat aplikasi dibuka</string>
     <string name="clear_all_cache">Bersihkan semua cache</string>

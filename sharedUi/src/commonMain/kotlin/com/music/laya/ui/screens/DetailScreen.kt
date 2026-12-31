@@ -413,9 +413,11 @@ fun DetailScreen(
             if (signature != null) return@LaunchedEffect
         }
     }
+    val artworkPageColors by AppSettings.artworkPageColors.collectAsStateWithLifecycle()
+    val coverColors = isArtist || artworkPageColors
     val palette = rememberArtworkPalette(
-        imageUrl = appleArt?.heroUrl ?: page.thumbnailUrl,
-        keyColors = appleArt?.keyColors(),
+        imageUrl = (appleArt?.heroUrl ?: page.thumbnailUrl).takeIf { coverColors },
+        keyColors = appleArt?.keyColors().takeIf { coverColors },
     )
 
     // Narrowing the running order in place — the release equivalent of the
