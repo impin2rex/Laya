@@ -10,6 +10,7 @@
     <locale android:name="hi" />
     <locale android:name="bn" />
     <locale android:name="ja" />
+    <locale android:name="ko" />
     <locale android:name="ru" />
     <locale android:name="zh" />
     <locale android:name="zh-CN" />
