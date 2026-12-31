@@ -12,6 +12,9 @@ import androidx.compose.runtime.Composable
 interface ScreenOrientation {
     fun landscape()
     fun portrait()
+
+    /** Lets go of a turn asked for here, and hands the screen back; nothing when none was. */
+    fun release() = Unit
 }
 
 @Composable

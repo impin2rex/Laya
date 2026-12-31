@@ -260,8 +260,25 @@ object MusicVideoEngine {
         }
     }
 
+    /**
+     * The held quality, and what Auto opens at here. Read before the first stream is asked for,
+     * not at the first surface: one asked for at the wrong height is no use to the switch.
+     */
+    private fun loadQuality(app: Context) {
+        if (prefs != null) return
+        if (app.packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK)) {
+            autoHeight = decoderMaxHeight()
+            TrackLog.d(TAG, "video: Auto on this TV opens at ${autoHeight}p")
+        }
+        prefs = app.getSharedPreferences("music_video", Context.MODE_PRIVATE).also { stored ->
+            val held = stored.getInt(KEY_QUALITY, 0).takeIf { it > 0 }
+            _quality.value = _quality.value.copy(held = held)
+        }
+    }
+
     /** The app's MediaController, whose position the picture follows. Main thread. */
-    fun attach(controller: Player?) {
+    fun attach(context: Context, controller: Player?) {
+        loadQuality(context.applicationContext)
         if (this.controller === controller) return
         this.controller?.removeListener(controllerListener)
         this.controller = controller
@@ -281,16 +298,7 @@ object MusicVideoEngine {
         surfaces += Surface(view, priority)
         val app = view.context.applicationContext
         appContext = app
-        if (prefs == null) {
-            if (app.packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK)) {
-                autoHeight = decoderMaxHeight()
-                TrackLog.d(TAG, "video: Auto on this TV opens at ${autoHeight}p")
-            }
-            prefs = app.getSharedPreferences("music_video", Context.MODE_PRIVATE).also { stored ->
-                val held = stored.getInt(KEY_QUALITY, 0).takeIf { it > 0 }
-                _quality.value = _quality.value.copy(held = held)
-            }
-        }
+        loadQuality(app)
         val exo = ensurePlayer(app)
         if (top() === view) {
             _frameOn.value = null

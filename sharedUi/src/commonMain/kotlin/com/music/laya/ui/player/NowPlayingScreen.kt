@@ -893,6 +893,9 @@ fun NowPlayingScreen(
     // is the whole screen. The full-screen buttons turn the phone's screen
     // rather than switching a layout.
     val screenOrientation = rememberScreenOrientation()
+    // The turn was for the picture: switched to audio, or on to a track with none, the phone's own
+    // orientation has the screen again rather than the landscape player keeping it.
+    LaunchedEffect(videoMode) { if (!videoMode) screenOrientation.release() }
     var canvasAspect by remember(canvas) { mutableFloatStateOf(promotedCanvas?.incomingAspect ?: 0f) }
     SideEffect { pair?.outgoingAspect = canvasAspect }
     // Whether the clip actually has a frame on screen right now, and one of

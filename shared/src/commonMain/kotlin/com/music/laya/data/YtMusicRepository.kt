@@ -2,6 +2,7 @@ package com.music.laya.data
 
 import com.music.laya.data.DebugLog as Log
 import com.music.laya.data.aifilter.AiSongs
+import com.music.laya.data.innertube.InnerTubeXResolver
 import com.music.laya.data.innertube.Innertube
 import com.music.laya.data.innertube.InnertubeParser
 import com.music.laya.data.model.Account
@@ -582,6 +583,10 @@ object YtMusicRepository {
     suspend fun resolveVideo(song: Song): Song? {
         if (song.isVideo) return null
         videoVersionCache[song.videoId]?.let { return it }
+        InnerTubeXResolver.videoLinks?.match(song.videoId)?.let {
+            videoVersionCache[song.videoId] = it
+            return it
+        }
         val target = TrackMatcher.targetOf(song)
         for (query in TrackMatcher.queries(target)) {
             val candidates = search(query, SearchFilter.VIDEOS)
@@ -604,6 +609,7 @@ object YtMusicRepository {
                 ?: TrackMatcher.best(official(lyric), target) ?: TrackMatcher.best(uploads(lyric), target))?.let { match ->
                 Log.d(TAG, "video switch: '${song.title}' -> '${match.title}' ($query)")
                 videoVersionCache[song.videoId] = match
+                InnerTubeXResolver.videoLinks?.rememberMatch(song.videoId, match)
                 return match
             }
         }

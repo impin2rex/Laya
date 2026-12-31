@@ -776,6 +776,8 @@ fun LayaIosApp(engine: AudioEngine, onStatusBarLight: (Boolean) -> Unit = {}) {
         }
         if (other != null && player.song?.videoId == song.videoId) {
             alternateVersion = song.videoId to other
+            // A remembered pair skipped the lookup above, and with it the video's playlist.
+            if (other.isVideo) launch { IosMusicVideo.manifest(other.videoId) }
             // "Prefer music-only version" plays every video as its audio release; without it, only a
             // video the listener switched to earlier goes back to music when it comes round again.
             val toMusic = AppSettings.preferMusicOnly.value || song.videoId in switchedToVideo

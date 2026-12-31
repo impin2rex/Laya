@@ -19,7 +19,10 @@ import com.metrolist.innertubex.extraction.YtConfigParserImpl
 import com.metrolist.innertubex.extraction.generateClientPlaybackNonce
 import com.metrolist.innertubex.models.YouTubeClient
 import com.metrolist.innertubex.models.YouTubeLocale
+import io.ktor.client.request.header
+import io.ktor.client.request.prepareGet
 import io.ktor.client.statement.bodyAsText
+import io.ktor.http.isSuccess
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import com.music.laya.data.TrackLog
@@ -81,6 +84,11 @@ object InnerTubeXResolver {
     private val fs get() = FileSystem.SYSTEM
     private var warmup: Job? = null
 
+    /** Music videos and their streams found on earlier runs; null until [init]. */
+    @Volatile
+    internal var videoLinks: VideoLinks? = null
+        private set
+
     /**
      * @param filesDir where the preprocessed EJS players are kept.
      * @param poTokenProvider the platform's BotGuard minter — the phone's
@@ -90,6 +98,7 @@ object InnerTubeXResolver {
     fun init(filesDir: Path, store: ConfigStore, poTokenProvider: TokenProvider?) {
         prefs = store
         poTokens = poTokenProvider
+        videoLinks = VideoLinks(filesDir / "video_links.json")
         playerDir = (filesDir / "innertubex_players").also { fs.createDirectories(it) }
         scope.launch {
             cipherService.setPreprocessedPlayerCache(::readPlayer, ::writePlayer)
@@ -305,6 +314,13 @@ object InnerTubeXResolver {
      *   catalogue track (a still image as its "video") is the normal answer.
      */
     suspend fun extractVideo(videoId: String, maxHeight: Int): VideoStream? {
+        // One from before the app was closed needs neither the warm-up nor an extraction.
+        videoLinks?.stream(videoId, maxHeight)?.let { kept ->
+            if (stillServed(kept.url, kept.headers)) {
+                TrackLog.d(TAG, "video: reusing the ${kept.height}p stream found earlier", about = videoId)
+                return kept
+            }
+        }
         // Asked early (a prefetch as the app opens), a video extraction raced the warm-up's
         // player config and both failed, leaving every later one without it: wait it out.
         warmup?.join()
@@ -354,7 +370,25 @@ object InnerTubeXResolver {
                 .filter { it > 0 }
                 .distinct()
                 .sortedDescending(),
-        )
+        ).also { videoLinks?.rememberStream(it, maxHeight) }
+    }
+
+    /**
+     * Whether YouTube still answers for a kept [url]. It is tied to the address it was asked from,
+     * so one kept from another network is refused however long it has left. Two bytes, to find out
+     * as the song starts rather than when the switch is pressed.
+     */
+    private suspend fun stillServed(url: String, headers: Map<String, String>): Boolean = try {
+        val served = http.prepareGet(url) {
+            headers.forEach { (name, value) -> header(name, value) }
+            header("Range", "bytes=0-1")
+        }.execute { it.status.isSuccess() }
+        if (!served) videoLinks?.forget(url)
+        served
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        false // Offline, or too slow: kept for when it isn't.
     }
 
     /**
@@ -363,12 +397,14 @@ object InnerTubeXResolver {
      * from the variants. Null when the client offers none.
      */
     suspend fun videoHlsManifest(videoId: String): String? {
+        videoLinks?.manifest(videoId)?.let { if (stillServed(it, emptyMap())) return it }
         warmup?.join()
         innerTube.cookie = Innertube.cookie
         innerTube.visitorData = Innertube.ensureVisitorData()
         innerTube.locale = YouTubeLocale(gl = Innertube.currentRegion, hl = Innertube.currentLanguage)
         val root = Json.parseToJsonElement(innerTube.player(YouTubeClient.VISIONOS_0_1, videoId).bodyAsText()).jsonObject
         return root["streamingData"]?.jsonObject?.get("hlsManifestUrl")?.jsonPrimitive?.content
+            ?.also { videoLinks?.rememberManifest(videoId, it) }
     }
 
     /** Headers the media fetch for [url] must carry, when InnerTubeX minted it. */

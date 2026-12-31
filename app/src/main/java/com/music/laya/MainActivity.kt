@@ -1082,8 +1082,8 @@ private fun LayaApp(
     }
     // A music video's picture follows this controller's clock — see [MusicVideoEngine].
     DisposableEffect(controller) {
-        MusicVideoEngine.attach(controller)
-        onDispose { MusicVideoEngine.attach(null) }
+        MusicVideoEngine.attach(context, controller)
+        onDispose { MusicVideoEngine.attach(context, null) }
     }
     // A resume in a party is performed on the instant the server schedules, not
     // when it was pressed, and nothing about the player moves in between — so
@@ -1793,6 +1793,8 @@ private fun LayaApp(
         if ((convertedFromVideo != null && convertedAudioId == song.videoId) ||
             (convertedFromAudio != null && convertedVideoId == song.videoId)) {
             hasAlternateVersion = true
+            // Playing as its audio: the video it came from is one press away.
+            convertedFromVideo?.takeIf { convertedAudioId == song.videoId }?.let { MusicVideoEngine.prefetch(it.videoId) }
             return@LaunchedEffect
         }
         hasAlternateVersion = false
