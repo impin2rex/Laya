@@ -1379,7 +1379,7 @@ object InnertubeParser {
             .a("buttons")
             .orEmpty()
         val save = buttons.firstNotNullOfOrNull { it.o("toggleButtonRenderer")?.takeIf { b -> b.isSaveToggle } }
-            ?: return null
+            ?: return likedPlaylistState(root)
         if (save.s("isDisabled") == "true") return null
         // A play button states the release as a playlist, which is the one
         // thing on the page that names what saving would act on.
@@ -1393,6 +1393,47 @@ object InnertubeParser {
             // *shown* toggled is one whose release is already saved.
             saved = save.s("isToggled") == "true",
         )
+    }
+
+    /**
+     * [parseLibraryState] for a header whose save control isn't the bookmark
+     * button: told by what it does, a like aimed at a playlist, whatever it is
+     * drawn as and whether it sits in the buttons or the header's menu.
+     */
+    private fun likedPlaylistState(root: JsonElement): LibraryState? {
+        val header = collectRenderers(root, "musicResponsiveHeaderRenderer").firstOrNull() ?: return null
+        fun JsonObject.like(prefix: String) =
+            (o("${prefix}ServiceEndpoint") ?: o("${prefix}NavigationEndpoint")).o("likeEndpoint")
+        collectRenderers(header, "likeButtonRenderer").forEach { button ->
+            button.o("target").s("playlistId")?.let { return LibraryState(it, saved = button.s("likeStatus") == "LIKE") }
+        }
+        (collectRenderers(header, "toggleButtonRenderer") + collectRenderers(header, "toggleMenuServiceItemRenderer")).forEach { toggle ->
+            val shown = toggle.like("default")
+            val id = (shown ?: toggle.like("toggled")).o("target").s("playlistId") ?: return@forEach
+            // A menu row has no isToggled: it states what tapping it would do, so an offer to like is one not yet saved.
+            val saved = toggle.s("isToggled")?.let { it == "true" } ?: (shown.s("status") != "LIKE")
+            return LibraryState(id, saved)
+        }
+        return null
+    }
+
+    /**
+     * Whether the playlist page [browseId] leaves both questions open: a header
+     * with no save control in any form and nothing that marks it the account's.
+     * Then only the account's own list can say — see YtMusicRepository.browseSongs.
+     */
+    fun playlistUnstated(browseId: String, root: JsonElement): Boolean {
+        if (!browseId.startsWith("VL") || NOT_EDITABLE.any { browseId.startsWith("VL$it") }) return false
+        val header = collectRenderers(root, "musicResponsiveHeaderRenderer").firstOrNull() ?: return false
+        return !hasOwnerMark(root, header) && likedPlaylistState(root) == null &&
+            header.a("buttons").orEmpty().none { it.o("toggleButtonRenderer").isSaveToggle }
+    }
+
+    /** The kinds and icons of a header's controls, for the log: no titles, ids or names. */
+    fun headerControls(root: JsonElement): String {
+        val header = collectRenderers(root, "musicResponsiveHeaderRenderer").firstOrNull() ?: return "none"
+        val icons = Regex("\"iconType\":\"([A-Z_]+)\"").findAll(header["buttons"].toString()).map { it.groupValues[1] }
+        return header.a("buttons").orEmpty().flatMap { (it as? JsonObject)?.keys.orEmpty() }.toString() + " " + icons.toList()
     }
 
     /**
@@ -1437,21 +1478,21 @@ object InnertubeParser {
      * and no owner in this sense at all, and a continuation has no header.
      */
     fun parsePlaylistOwned(root: JsonElement): Boolean? {
-        if (collectRenderers(root, "musicEditablePlaylistDetailHeaderRenderer").isNotEmpty()) {
-            return true
-        }
         // Scoped to the header, not walked for: every track row on the page
         // carries its own menu, and a row's "Remove from playlist" would
         // answer for the row rather than for the playlist.
         val header = collectRenderers(root, "musicResponsiveHeaderRenderer").firstOrNull()
-            ?: return null
-        if (collectRenderers(header, "menuNavigationItemRenderer")
-                .any { it.o("icon").s("iconType") in OWNER_ICONS }
-        ) {
-            return true
-        }
-        return header.a("buttons").orEmpty().none { it.o("toggleButtonRenderer").isSaveToggle }
+        if (hasOwnerMark(root, header)) return true
+        if (header == null) return null
+        return likedPlaylistState(root) == null &&
+            header.a("buttons").orEmpty().none { it.o("toggleButtonRenderer").isSaveToggle }
     }
+
+    /** The two readings of [parsePlaylistOwned] that state it outright: the editable header, or Edit / Delete in its menu. */
+    private fun hasOwnerMark(root: JsonElement, header: JsonObject?): Boolean =
+        collectRenderers(root, "musicEditablePlaylistDetailHeaderRenderer").isNotEmpty() ||
+            header != null && collectRenderers(header, "menuNavigationItemRenderer")
+                .any { it.o("icon").s("iconType") in OWNER_ICONS }
 
     /** Header menu icons only the playlist's owner is offered. */
     private val OWNER_ICONS = setOf("DELETE", "EDIT")
