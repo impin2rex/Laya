@@ -43,6 +43,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.music.laya.data.arrangedForHome
 import com.music.laya.data.spotify.SpotifyAccount
 import com.music.laya.data.spotify.SpotifyHomeFeed
+import com.music.laya.ui.rememberIsForeground
 import com.music.laya.data.spotify.withLayaSections
 import com.music.laya.sharedui.resources.home_spotify_charts
 import com.music.laya.sharedui.resources.home_your_playlists
@@ -212,7 +213,11 @@ fun HomeScreen(
     val spotifyConnected by SpotifyAccount.connected.collectAsStateWithLifecycle()
     val spotifyCharts by SpotifyHomeFeed.charts.collectAsStateWithLifecycle()
     val spotifyHome by SpotifyHomeFeed.sections.collectAsStateWithLifecycle()
-    if (customizable) LaunchedEffect(spotifyConnected) { SpotifyHomeFeed.refresh(spotifyConnected) }
+    if (customizable) {
+        // Coming back to the app asks too: it can sit in the background for days without Home being made again.
+        val foreground = rememberIsForeground()
+        LaunchedEffect(spotifyConnected, foreground) { if (foreground) SpotifyHomeFeed.refresh(spotifyConnected) }
+    }
     // Preview's reel is found while Home is read, so a tap on it opens on a video at once.
     if (onPreview != null) LaunchedEffect(state) { PreviewFeed.warm((state as? UiState.Success)?.data.orEmpty()) }
     val yourPlaylistsTitle = stringResource(Res.string.home_your_playlists)
@@ -273,7 +278,7 @@ fun HomeScreen(
             if (dials != null) HomeDialRounds.nextRound()
             onRefresh()
             // Spotify's rows aren't part of YouTube's feed: they are asked again with it.
-            if (customizable) scope.launch { SpotifyHomeFeed.refresh(spotifyConnected) }
+            if (customizable) scope.launch { SpotifyHomeFeed.refresh(spotifyConnected, force = true) }
         },
         state = pullState,
         modifier = modifier,

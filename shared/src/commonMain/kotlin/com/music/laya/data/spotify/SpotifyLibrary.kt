@@ -335,7 +335,8 @@ internal fun parseTrackPage(root: JsonObject): Triple<List<SpotifyTrack>, Int, I
 }
 
 /**
- * The `home` query's sections, each its title and the playlists in it. Read loosely — every playlist found
+ * The `home` query's sections, each its title and the playlists in it, but for Recents: that is what was played
+ * in Spotify's own apps, which stands still for someone who listens in Laya. Read loosely — every playlist found
  * anywhere under a section counts — since only the persisted hash pins the shape, and Spotify rebuilds often.
  */
 internal fun parseHome(root: JsonObject): List<Pair<String, List<SpotifyPlaylist>>> {
@@ -345,6 +346,8 @@ internal fun parseHome(root: JsonObject): List<Pair<String, List<SpotifyPlaylist
         val heading = section.obj("data")?.obj("title")
         val title = (heading?.str("transformedLabel") ?: heading?.str("text"))?.takeIf { it.isNotBlank() }
             ?: return@mapNotNull null
+        // By type, since the title is in the account's language; by title too, should the type be renamed.
+        if (section.obj("data")?.str("__typename").orEmpty().contains("RecentlyPlayed") || title in RECENTS_TITLES) return@mapNotNull null
         val playlists = mutableListOf<SpotifyPlaylist>()
         fun walk(node: kotlinx.serialization.json.JsonElement) {
             when (node) {
@@ -370,6 +373,8 @@ internal fun parseHome(root: JsonObject): List<Pair<String, List<SpotifyPlaylist
         playlists.distinctBy { it.id }.takeIf { it.isNotEmpty() }?.let { title to it }
     }
 }
+
+private val RECENTS_TITLES = setOf("Recents", "Recently played")
 
 /** The Liked Songs page: `me.library.tracks`, each entry wrapping the track under `track`. */
 internal fun parseLikedPage(root: JsonObject): Triple<List<SpotifyTrack>, Int, Int> {

@@ -50,6 +50,7 @@ import androidx.compose.runtime.setValue
 import com.music.laya.data.arrangedForHome
 import com.music.laya.data.spotify.SpotifyAccount
 import com.music.laya.data.spotify.SpotifyHomeFeed
+import com.music.laya.ui.rememberIsForeground
 import com.music.laya.data.spotify.withLayaSections
 import com.music.laya.sharedui.resources.home_spotify_charts
 import com.music.laya.sharedui.resources.home_your_playlists
@@ -177,7 +178,11 @@ fun HomeScreen(
     val spotifyScope = androidx.compose.runtime.rememberCoroutineScope()
     val spotifyCharts by SpotifyHomeFeed.charts.collectAsStateWithLifecycle()
     val spotifyHome by SpotifyHomeFeed.sections.collectAsStateWithLifecycle()
-    if (customizable) LaunchedEffect(spotifyConnected) { SpotifyHomeFeed.refresh(spotifyConnected) }
+    if (customizable) {
+        // Coming back to the window asks too: it can stay open for days without Home being made again.
+        val foreground = rememberIsForeground()
+        LaunchedEffect(spotifyConnected, foreground) { if (foreground) SpotifyHomeFeed.refresh(spotifyConnected) }
+    }
     val yourPlaylistsTitle = stringResource(Res.string.home_your_playlists)
     val chartsTitle = stringResource(Res.string.home_spotify_charts)
     val fullFeed = (state as? UiState.Success)?.data?.let { shelves ->
@@ -194,7 +199,7 @@ fun HomeScreen(
         onRefresh = {
             onRefresh()
             // Spotify's rows aren't part of YouTube's feed: they are asked again with it.
-            if (customizable) spotifyScope.launch { SpotifyHomeFeed.refresh(spotifyConnected) }
+            if (customizable) spotifyScope.launch { SpotifyHomeFeed.refresh(spotifyConnected, force = true) }
         },
         state = pullState,
         modifier = modifier,

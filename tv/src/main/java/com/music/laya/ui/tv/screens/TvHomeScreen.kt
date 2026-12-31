@@ -39,6 +39,7 @@ import com.music.laya.data.model.playAllTracks
 import com.music.laya.data.arrangedForHome
 import com.music.laya.data.spotify.SpotifyAccount
 import com.music.laya.data.spotify.SpotifyHomeFeed
+import com.music.laya.ui.rememberIsForeground
 import com.music.laya.data.spotify.libraryPlaylists
 import com.music.laya.data.spotify.withLayaSections
 import com.music.laya.ui.components.playlistSourceLogo
@@ -103,10 +104,18 @@ fun TvHomeScreen(
     val spotifyCharts by SpotifyHomeFeed.charts.collectAsState()
     val spotifyHome by SpotifyHomeFeed.sections.collectAsState()
     val libraryForPlaylists by viewModel.library.collectAsState()
-    // Asked again each time Home's feed finishes loading: the TV has no pull to refresh, so a
-    // reload of the feed is the refresh, and Spotify's rows aren't part of YouTube's feed.
+    // Asked at once when Home's feed finishes loading: the TV has no pull to refresh, so a reload of the
+    // feed is the refresh, and these rows aren't part of YouTube's feed. Coming back to the app asks too.
     val homeLoading = homeState is UiState.Loading
-    LaunchedEffect(spotifyConnected, homeLoading) { if (!homeLoading) SpotifyHomeFeed.refresh(spotifyConnected) }
+    val foreground = rememberIsForeground()
+    var reloaded by remember { mutableStateOf(false) }
+    LaunchedEffect(spotifyConnected, homeLoading, foreground) {
+        if (homeLoading) reloaded = true
+        if (homeLoading || !foreground) return@LaunchedEffect
+        val force = reloaded
+        reloaded = false
+        SpotifyHomeFeed.refresh(spotifyConnected, force)
+    }
     val yourPlaylistsTitle = stringResource(R.string.home_your_playlists)
     val chartsTitle = stringResource(R.string.home_spotify_charts)
     val fullFeed = (homeState as? UiState.Success)?.data?.withLayaSections(
