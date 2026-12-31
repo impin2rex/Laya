@@ -1144,4 +1144,6 @@
     <string name="connect_pair_outgoing">請在 %1$s 上接受此代碼。</string>
     <string name="connect_now_playing_here">正在從 %1$s 播放</string>
     <string name="connect_failed">無法連線到 %1$s</string>
+    <string name="playlist_from_folder">從資料夾建立</string>
+    <string name="no_audio_in_folder">此資料夾中沒有音訊檔案</string>
 </resources>

@@ -329,14 +329,20 @@ internal object IosLocalMusic {
         else -> folder()?.name ?: lost
     }
 
-    /** The Files folder picker; the folder picked is kept and read alongside Laya's own. */
-    fun pickFolder() {
+    /** The chosen folder's songs, freshly read; empty when there is no folder or it can't be opened. */
+    suspend fun folderSongs(): List<Song> {
+        val root = folder() ?: return emptyList()
+        return refresh().filter { it.localPath?.startsWith("$root/") == true }
+    }
+
+    /** The Files folder picker; the folder picked is kept and read alongside Laya's own, [then] once it has been read. */
+    fun pickFolder(then: suspend () -> Unit = {}) {
         present(UIDocumentPickerViewController(forOpeningContentTypes = listOf(UTTypeFolder))) { urls ->
             val url = urls.firstOrNull() ?: return@present
             url.startAccessingSecurityScopedResource()
             bookmarkOf(url)?.let(AppSettings::setLocalMusicFolderUri)
             url.stopAccessingSecurityScopedResource()
-            MainScope().launch { refresh() }
+            MainScope().launch { refresh(); then() }
         }
     }
 

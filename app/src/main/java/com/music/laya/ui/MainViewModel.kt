@@ -1266,6 +1266,19 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         openDetail(made.browseId, made.title, type = BrowseType.PLAYLIST)
     }
 
+    /** A device playlist of the audio files in the picked folder, named after it; says [emptyNotice] when there are none. */
+    fun createPlaylistFromFolder(treeUri: String, emptyNotice: String) {
+        val app = getApplication<Application>()
+        viewModelScope.launch {
+            val songs = LocalMediaRepository.getLocalMusic(app, treeUri)
+            if (songs.isEmpty()) {
+                Toast.makeText(app, emptyNotice, Toast.LENGTH_SHORT).show()
+            } else {
+                createDevicePlaylist(LocalMediaRepository.selectedFolderLabel(treeUri).orEmpty().substringAfterLast('/'), songs)
+            }
+        }
+    }
+
     /**
      * A playlist on the signed-in Spotify account, seeded with [songs] (matched to Spotify's tracks) and given
      * [cover] as its photo. Says how it went, since nothing on screen changes until the Library shows it.

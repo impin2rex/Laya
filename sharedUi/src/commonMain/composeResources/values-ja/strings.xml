@@ -1144,4 +1144,6 @@
     <string name="connect_pair_outgoing">%1$s でこのコードを承認してください。</string>
     <string name="connect_now_playing_here">%1$s から再生中</string>
     <string name="connect_failed">%1$s に接続できませんでした</string>
+    <string name="playlist_from_folder">フォルダから作成</string>
+    <string name="no_audio_in_folder">このフォルダに音声ファイルが見つかりません</string>
 </resources>

@@ -1721,6 +1721,26 @@ fun LayaDesktopApp() {
     }
 
 
+    /** A playlist kept here of the audio files in a folder the listener picks, named after it. */
+    fun createPlaylistFromFolder() {
+        val folder = DesktopLocalMusic.chooseFolder(DesktopStrings["d_playlist_from_folder", "Create from folder"]) ?: return
+        playlistBusy = true
+        playlistError = null
+        scope.launch {
+            val songs = withContext(Dispatchers.IO) { DesktopLocalMusic.scan(listOf(folder)) }
+            if (songs.isEmpty()) {
+                playlistBusy = false
+                playlistError = DesktopStrings["d_no_audio_in_folder", "No audio files found in this folder"]
+                return@launch
+            }
+            val made = DesktopPlaylist(title = folder.fileName?.toString() ?: folder.toString(), songs = songs)
+            playlists = playlists + made
+            persistence.savePlaylists(playlists)
+            closePlaylistDialogs()
+            openPlaylist(made)
+        }
+    }
+
     /**
      * Keeps an imported Spotify playlist where the phone does: on the account when signed in,
      * otherwise on this computer, which is also the fallback if the account refuses it. Returns a
@@ -4711,6 +4731,7 @@ fun LayaDesktopApp() {
                             onPickSpotify = ::addToSpotifyPlaylist,
                             onCreate = ::createPlaylist,
                             onCreateSpotify = if (spotifySignedIn) ::createSpotifyPlaylist else null,
+                            onCreateFromFolder = ::createPlaylistFromFolder,
                             onDismiss = ::closePlaylistDialogs,
                         )
                     }

@@ -1175,4 +1175,6 @@
     <string name="connect_pair_outgoing">Подтвердите этот код на %1$s.</string>
     <string name="connect_now_playing_here">Сейчас играет с %1$s</string>
     <string name="connect_failed">Не удалось подключиться к %1$s</string>
+    <string name="playlist_from_folder">Создать из папки</string>
+    <string name="no_audio_in_folder">В этой папке нет аудиофайлов</string>
 </resources>

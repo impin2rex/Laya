@@ -1181,4 +1181,6 @@
     <string name="connect_pair_outgoing">Zaakceptuj ten kod na %1$s.</string>
     <string name="connect_now_playing_here">Odtwarzane z %1$s</string>
     <string name="connect_failed">Nie udało się połączyć z %1$s</string>
+    <string name="playlist_from_folder">Utwórz z folderu</string>
+    <string name="no_audio_in_folder">Nie znaleziono plików audio w tym folderze</string>
 </resources>

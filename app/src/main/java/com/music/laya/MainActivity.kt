@@ -285,6 +285,7 @@ import com.music.laya.ui.components.TopBarAccountButton
 import com.music.laya.ui.screens.SegmentedControl
 import com.music.laya.ui.components.SearchField
 import com.music.laya.sharedui.resources.Res as SharedRes
+import com.music.laya.sharedui.resources.no_audio_in_folder
 import com.music.laya.sharedui.resources.search_hint
 import com.music.laya.sharedui.resources.this_device
 import com.music.laya.sharedui.resources.preview
@@ -2361,6 +2362,18 @@ private fun LayaApp(
         Manifest.permission.READ_MEDIA_AUDIO
     } else {
         Manifest.permission.READ_EXTERNAL_STORAGE
+    }
+    // New playlist › Create from folder: the storage permission first if it's missing, then the folder.
+    val emptyFolderNotice = org.jetbrains.compose.resources.stringResource(SharedRes.string.no_audio_in_folder)
+    val playlistFolderPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { folder ->
+        if (folder != null) {
+            creatingPlaylist = false
+            viewModel.createPlaylistFromFolder(folder.toString(), emptyFolderNotice)
+        }
+    }
+    val playlistFolderPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) playlistFolderPicker.launch(null)
+        else Toast.makeText(context, context.getString(R.string.storage_required_read), Toast.LENGTH_SHORT).show()
     }
     // The Search tab's Library source reads the Local Music folder, so it asks
     // for the same permission opening that folder does.
@@ -4986,6 +4999,10 @@ private fun LayaApp(
                         viewModel.createDevicePlaylist(title, listOfNotNull(target))
                         dismiss()
                     },
+                    onCreateFromFolder = if (target == null) ({
+                        if (LocalMediaRepository.hasStoragePermission(context)) playlistFolderPicker.launch(null)
+                        else playlistFolderPermission.launch(mediaPermission)
+                    }) else null,
                     youtube = signedIn,
                 )
             }

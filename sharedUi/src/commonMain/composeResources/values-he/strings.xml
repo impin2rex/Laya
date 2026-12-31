@@ -1157,4 +1157,6 @@
     <string name="connect_pair_outgoing">אשרו את הקוד הזה ב-%1$s.</string>
     <string name="connect_now_playing_here">מתנגן עכשיו מ-%1$s</string>
     <string name="connect_failed">לא ניתן להתחבר אל %1$s</string>
+    <string name="playlist_from_folder">יצירה מתיקייה</string>
+    <string name="no_audio_in_folder">לא נמצאו קובצי שמע בתיקייה הזו</string>
 </resources>

@@ -226,4 +226,6 @@
     <string name="d_model_failed">Download non riuscito. Controlla la connessione e riprova.</string>
     <string name="youtube_premium_audio">Audio YouTube Premium</string>
     <string name="youtube_premium_audio_subtitle">Per gli account YouTube Premium: riproduci l\'audio a 256 kbps. Lascialo disattivato con un account gratuito, altrimenti i brani partono più lentamente.</string>
+    <string name="d_playlist_from_folder">Crea da cartella</string>
+    <string name="d_no_audio_in_folder">Nessun file audio trovato in questa cartella</string>
 </resources>

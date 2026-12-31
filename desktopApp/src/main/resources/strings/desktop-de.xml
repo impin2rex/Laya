@@ -226,4 +226,6 @@
     <string name="d_model_failed">Download fehlgeschlagen. Prüfe deine Verbindung und versuche es erneut.</string>
     <string name="youtube_premium_audio">YouTube Premium-Audio</string>
     <string name="youtube_premium_audio_subtitle">Für YouTube Premium-Konten: Audio mit 256 kbit/s streamen. Bei einem kostenlosen Konto aus lassen, sonst starten Songs langsamer.</string>
+    <string name="d_playlist_from_folder">Aus Ordner erstellen</string>
+    <string name="d_no_audio_in_folder">Keine Audiodateien in diesem Ordner gefunden</string>
 </resources>

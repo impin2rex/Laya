@@ -228,4 +228,6 @@
     <string name="d_model_failed">ההורדה נכשלה. בדקו את החיבור ונסו שוב.</string>
     <string name="youtube_premium_audio">אודיו של YouTube Premium</string>
     <string name="youtube_premium_audio_subtitle">לחשבונות YouTube Premium: הזרמת אודיו ב-256 kbps. השאירו כבוי בחשבון חינמי, אחרת השירים יתחילו לאט יותר.</string>
+    <string name="d_playlist_from_folder">יצירה מתיקייה</string>
+    <string name="d_no_audio_in_folder">לא נמצאו קובצי שמע בתיקייה הזו</string>
 </resources>

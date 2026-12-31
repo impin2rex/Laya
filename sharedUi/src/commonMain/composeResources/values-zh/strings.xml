@@ -1144,4 +1144,6 @@
     <string name="connect_pair_outgoing">请在 %1$s 上接受此代码。</string>
     <string name="connect_now_playing_here">正在从 %1$s 播放</string>
     <string name="connect_failed">无法连接到 %1$s</string>
+    <string name="playlist_from_folder">从文件夹创建</string>
+    <string name="no_audio_in_folder">此文件夹中没有音频文件</string>
 </resources>

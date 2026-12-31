@@ -226,4 +226,6 @@
     <string name="d_model_downloading">Downloading… %1$d%%</string>
     <string name="d_model_ready">Downloaded · %1$d MB on this device</string>
     <string name="d_model_failed">Download failed. Check your connection and try again.</string>
+    <string name="d_playlist_from_folder">Create from folder</string>
+    <string name="d_no_audio_in_folder">No audio files found in this folder</string>
 </resources>

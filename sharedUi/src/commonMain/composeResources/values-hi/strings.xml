@@ -1157,4 +1157,6 @@
     <string name="connect_pair_outgoing">%1$s पर यह कोड स्वीकार करें।</string>
     <string name="connect_now_playing_here">%1$s से अभी चल रहा है</string>
     <string name="connect_failed">%1$s से कनेक्ट नहीं हो सका</string>
+    <string name="playlist_from_folder">फ़ोल्डर से बनाएँ</string>
+    <string name="no_audio_in_folder">इस फ़ोल्डर में कोई ऑडियो फ़ाइल नहीं मिली</string>
 </resources>

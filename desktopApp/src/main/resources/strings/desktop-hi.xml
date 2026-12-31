@@ -226,4 +226,6 @@
     <string name="d_model_failed">डाउनलोड नहीं हो सका। अपना कनेक्शन जाँचें और फिर से कोशिश करें।</string>
     <string name="youtube_premium_audio">YouTube Premium ऑडियो</string>
     <string name="youtube_premium_audio_subtitle">YouTube Premium खातों के लिए: 256 kbps ऑडियो स्ट्रीम करें। मुफ़्त खाते पर इसे बंद रखें, वरना गाने धीमे शुरू होंगे।</string>
+    <string name="d_playlist_from_folder">फ़ोल्डर से बनाएँ</string>
+    <string name="d_no_audio_in_folder">इस फ़ोल्डर में कोई ऑडियो फ़ाइल नहीं मिली</string>
 </resources>

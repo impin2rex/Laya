@@ -224,4 +224,6 @@
     <string name="d_model_failed">ダウンロードできませんでした。接続を確認してもう一度お試しください。</string>
     <string name="youtube_premium_audio">YouTube Premium オーディオ</string>
     <string name="youtube_premium_audio_subtitle">YouTube Premium アカウント向け：256 kbps の音声をストリーミングします。無料アカウントではオフのままにしてください。オンにすると再生開始が遅くなります。</string>
+    <string name="d_playlist_from_folder">フォルダから作成</string>
+    <string name="d_no_audio_in_folder">このフォルダに音声ファイルが見つかりません</string>
 </resources>

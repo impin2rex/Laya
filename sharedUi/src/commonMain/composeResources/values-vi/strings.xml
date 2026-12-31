@@ -1144,4 +1144,6 @@
     <string name="connect_pair_outgoing">Chấp nhận mã này trên %1$s.</string>
     <string name="connect_now_playing_here">Đang phát từ %1$s</string>
     <string name="connect_failed">Không kết nối được với %1$s</string>
+    <string name="playlist_from_folder">Tạo từ thư mục</string>
+    <string name="no_audio_in_folder">Không tìm thấy tệp âm thanh nào trong thư mục này</string>
 </resources>

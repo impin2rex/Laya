@@ -38,6 +38,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.DragHandle
 import androidx.compose.material.icons.rounded.Link
 import androidx.compose.material.icons.rounded.Lock
@@ -111,6 +112,8 @@ internal fun DesktopPlaylistDialog(
     onPickSpotify: (SpotifyPlaylist) -> Unit = {},
     /** Makes it on Spotify instead: name, public, cover JPEG. Null (signed out of Spotify) hides the choice. */
     onCreateSpotify: ((String, Boolean, ByteArray?) -> Unit)? = null,
+    /** Picks a folder and makes a playlist of its audio files on this computer. */
+    onCreateFromFolder: () -> Unit,
 ) {
     var creating by remember { mutableStateOf(songs.isEmpty()) }
 
@@ -125,6 +128,7 @@ internal fun DesktopPlaylistDialog(
                 error = error,
                 onCreate = onCreate,
                 onCreateSpotify = onCreateSpotify,
+                onCreateFromFolder = onCreateFromFolder.takeIf { songs.isEmpty() },
             )
             return@DesktopDialogFrame
         }
@@ -227,6 +231,7 @@ private fun NewPlaylistForm(
     error: String?,
     onCreate: (String, PlaylistPrivacy) -> Unit,
     onCreateSpotify: ((String, Boolean, ByteArray?) -> Unit)?,
+    onCreateFromFolder: (() -> Unit)?,
 ) {
     var name by remember { mutableStateOf("") }
     var privacy by remember { mutableStateOf(PlaylistPrivacy.PRIVATE) }
@@ -308,6 +313,10 @@ private fun NewPlaylistForm(
                 Icon(Icons.Rounded.Close, DesktopStrings["clear_name", "Clear name"], tint = DesktopSecondary, modifier = Modifier.size(18.dp))
             }
         }
+    }
+
+    onCreateFromFolder?.let {
+        DialogAction(Icons.Rounded.Folder, DesktopStrings["d_playlist_from_folder", "Create from folder"], enabled = !busy, onClick = it)
     }
 
     if (onCreateSpotify != null) {

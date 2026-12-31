@@ -1160,4 +1160,6 @@
     <string name="connect_pair_outgoing">Accept this code on %1$s.</string>
     <string name="connect_now_playing_here">Now playing from %1$s</string>
     <string name="connect_failed">Couldn’t reach %1$s</string>
+    <string name="playlist_from_folder">Create from folder</string>
+    <string name="no_audio_in_folder">No audio files found in this folder</string>
 </resources>

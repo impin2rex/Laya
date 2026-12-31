@@ -18,6 +18,7 @@ import androidx.compose.ui.layout.ContentScale
 import com.music.laya.sharedui.resources.Res
 import com.music.laya.sharedui.resources.ic_logo
 import com.music.laya.sharedui.resources.ic_youtube_music
+import com.music.laya.sharedui.resources.playlist_from_folder
 import com.music.laya.sharedui.resources.saved_on_this_device
 import com.music.laya.sharedui.resources.this_device
 import com.music.laya.sharedui.resources.spotify_logo
@@ -48,6 +49,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.Link
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Public
@@ -123,6 +125,8 @@ fun PlaylistPickerSheet(
     onCreateSpotify: ((String, Boolean, ImageBitmap?) -> Unit)? = null,
     /** Keeps the playlist on this device instead, by name; it needs no account. */
     onCreateLocal: (String) -> Unit = {},
+    /** Picks a folder and makes a playlist of its audio files on this device. Null hides the row. */
+    onCreateFromFolder: (() -> Unit)? = null,
     /** Signed in to YouTube Music; when not, the form offers only Spotify and this device. */
     youtube: Boolean = true,
 ) {
@@ -139,6 +143,7 @@ fun PlaylistPickerSheet(
             onCreate = onCreate,
             onCreateSpotify = onCreateSpotify,
             onCreateLocal = onCreateLocal,
+            onCreateFromFolder = onCreateFromFolder,
             youtube = youtube,
             modifier = modifier,
         )
@@ -288,6 +293,7 @@ private fun NewPlaylistForm(
     onCreate: (String, PlaylistPrivacy) -> Unit,
     onCreateSpotify: ((String, Boolean, ImageBitmap?) -> Unit)?,
     onCreateLocal: (String) -> Unit,
+    onCreateFromFolder: (() -> Unit)?,
     youtube: Boolean,
     modifier: Modifier = Modifier,
 ) {
@@ -415,6 +421,14 @@ private fun NewPlaylistForm(
                     )
                 }
             }
+        }
+
+        onCreateFromFolder?.let {
+            ActionRow(
+                icon = Icons.Rounded.Folder,
+                label = org.jetbrains.compose.resources.stringResource(Res.string.playlist_from_folder),
+                onClick = it,
+            )
         }
 
         SheetHeading(stringResource(R.string.save_to).uppercase(Locale.getDefault()))

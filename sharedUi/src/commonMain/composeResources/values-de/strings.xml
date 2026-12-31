@@ -1157,4 +1157,6 @@
     <string name="connect_pair_outgoing">Bestätige diesen Code auf %1$s.</string>
     <string name="connect_now_playing_here">Jetzt von %1$s</string>
     <string name="connect_failed">%1$s nicht erreichbar</string>
+    <string name="playlist_from_folder">Aus Ordner erstellen</string>
+    <string name="no_audio_in_folder">Keine Audiodateien in diesem Ordner gefunden</string>
 </resources>

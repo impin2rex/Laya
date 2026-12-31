@@ -64,7 +64,7 @@ internal object IosSettingsHost : SettingsHost {
         val lost = stringResource(Res.string.folder_unavailable)
         return com.music.laya.ui.screens.LocalMusicFolder(
             label = androidx.compose.runtime.remember(uri, lost) { IosLocalMusic.folderLabel(lost) },
-            pick = IosLocalMusic::pickFolder,
+            pick = { IosLocalMusic.pickFolder() },
             unsetLabel = stringResource(Res.string.laya_folder_only),
             clearTitle = stringResource(Res.string.stop_using_folder),
             clearSubtitle = stringResource(Res.string.stop_using_folder_subtitle),

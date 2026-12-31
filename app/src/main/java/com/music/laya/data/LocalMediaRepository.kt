@@ -185,9 +185,13 @@ object LocalMediaRepository {
     var extraLocalMusic: (suspend (Context, List<Song>) -> List<Song>)? = null
 
     /**
-     * Queries MediaStore for all audio files available on the device.
+     * Queries MediaStore for the audio files under [folderUri], the Local music folder setting
+     * unless told otherwise; blank is the whole device.
      */
-    suspend fun getLocalMusic(context: Context): List<Song> = withContext(Dispatchers.IO) {
+    suspend fun getLocalMusic(
+        context: Context,
+        folderUri: String = AppSettings.localMusicFolderUri.value,
+    ): List<Song> = withContext(Dispatchers.IO) {
         if (!hasStoragePermission(context)) {
             return@withContext extraLocalMusic?.invoke(context, emptyList()) ?: emptyList()
         }
@@ -281,7 +285,7 @@ object LocalMediaRepository {
                     val path = cursor.getString(dataCol)
 
                     if (filterNonMusic && !isEligibleLocalMusic(durationMs, displayName, path)) continue
-                    if (!isInSelectedFolder(path, AppSettings.localMusicFolderUri.value)) continue
+                    if (!isInSelectedFolder(path, folderUri)) continue
 
                     val contentUri = ContentUris.withAppendedId(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, id).toString()
                     val title = rawTitle.cleanTag()?.removeAudioExtension()

@@ -224,4 +224,6 @@
     <string name="d_model_failed">Gagal mengunduh. Periksa koneksi Anda dan coba lagi.</string>
     <string name="youtube_premium_audio">Audio YouTube Premium</string>
     <string name="youtube_premium_audio_subtitle">Untuk akun YouTube Premium: streaming audio 256 kbps. Biarkan mati untuk akun gratis, atau lagu akan mulai lebih lambat.</string>
+    <string name="d_playlist_from_folder">Buat dari folder</string>
+    <string name="d_no_audio_in_folder">Tidak ada file audio di folder ini</string>
 </resources>
