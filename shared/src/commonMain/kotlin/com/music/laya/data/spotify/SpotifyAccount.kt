@@ -137,8 +137,8 @@ object SpotifyAccount {
     /** playlist4 `Op.Kind` values. */
     private const val ADD = 2
     private const val REM = 3
-    /** Rows of the library list read to find one to delete; ponytail: one read, page it if anyone has more. */
-    private const val ROOTLIST_READ = 5000
+    /** Rows of a list read to find the ones to delete; ponytail: one read, page it if anyone has more. */
+    private const val LIST_READ = 5000
     private const val UPDATE_LIST_ATTRIBUTES = 6
     private val json = Json { ignoreUnknownKeys = true; isLenient = true }
 
@@ -228,11 +228,8 @@ object SpotifyAccount {
         if (playlistId == SpotifyLibrary.LIKED_ID) {
             trackUris.map { it.substringAfterLast(':') }.chunked(50).forEach { setSaved(it, saved = false) }
         } else {
-            trackUris.chunked(100).forEach { chunk ->
-                call("DELETE", "$API/playlists/$playlistId/tracks", buildJsonObject {
-                    putJsonArray("tracks") { chunk.forEach { uri -> addJsonObject { put("uri", uri) } } }
-                })
-            }
+            // The web player's way, as every other edit here: the Web API is rate-limited for this token, see [create].
+            removeRows("/playlist/${playlistId.encodeURLPathPart()}", trackUris.toSet(), _profile.value?.id)
         }
     }
 
@@ -249,30 +246,7 @@ object SpotifyAccount {
         val me = _profile.value ?: me().also { _profile.value = it }
         val uri = "spotify:playlist:$playlistId"
         val path = "/user/${me.id.encodeURLPathPart()}/rootlist"
-        // A REM names its row by position, so the position and the revision come from the same read.
-        val page = playlistService("GET", "$path?decorate=revision&from=0&length=$ROOTLIST_READ", null)
-        val at = page["contents"]?.jsonObject?.get("items")?.jsonArray
-            ?.indexOfFirst { it.jsonObject.str("uri") == uri }
-            ?.takeIf { it >= 0 } ?: error("That playlist isn't in the Spotify library")
-        playlistService("POST", "$path/changes", buildJsonObject {
-            page.str("revision")?.let { put("baseRevision", it) }
-            putJsonArray("deltas") {
-                addJsonObject {
-                    putJsonArray("ops") {
-                        add(op(REM) {
-                            putJsonObject("rem") {
-                                put("fromIndex", at)
-                                put("length", 1)
-                                putJsonArray("items") { addJsonObject { put("uri", uri) } }
-                            }
-                        })
-                    }
-                    putJsonObject("info") { put("user", me.id); put("timestamp", currentTimeMillis().toString()) }
-                }
-            }
-            put("wantResultingRevisions", false)
-            put("wantSyncResult", false)
-        })
+        removeRows(path, setOf(uri), me.id)
         _playlists.value = _playlists.value.filterNot { it.id == playlistId }
     }
 
@@ -548,6 +522,38 @@ object SpotifyAccount {
         }
     }
 
+    /** Takes every row carrying one of [uris] out of the list at [path]. */
+    private suspend fun removeRows(path: String, uris: Set<String>, user: String?) {
+        // A REM names its row by position, so the positions and the revision come from the same read.
+        val page = playlistService("GET", "$path?decorate=revision&from=0&length=$LIST_READ", null)
+        val rows = page["contents"]?.jsonObject?.get("items")?.jsonArray?.map { it.jsonObject.str("uri") }.orEmpty()
+        val gone = rowsToRemove(rows, uris).ifEmpty { error("That isn't in the Spotify list any more") }
+        playlistService("POST", "$path/changes", buildJsonObject {
+            page.str("revision")?.let { put("baseRevision", it) }
+            putJsonArray("deltas") {
+                addJsonObject {
+                    putJsonArray("ops") {
+                        gone.forEach { at ->
+                            add(op(REM) {
+                                putJsonObject("rem") {
+                                    put("fromIndex", at)
+                                    put("length", 1)
+                                    putJsonArray("items") { addJsonObject { put("uri", rows[at]) } }
+                                }
+                            })
+                        }
+                    }
+                    putJsonObject("info") {
+                        user?.let { put("user", it) }
+                        put("timestamp", currentTimeMillis().toString())
+                    }
+                }
+            }
+            put("wantResultingRevisions", false)
+            put("wantSyncResult", false)
+        })
+    }
+
     private suspend fun playlistChange(playlistId: String, op: JsonObject) =
         listChange("/playlist/${playlistId.encodeURLPathPart()}", op, _profile.value?.id)
 
@@ -572,6 +578,10 @@ object SpotifyAccount {
         return response
     }
 }
+
+/** Where [uris] sit in [rows], last first: rows go one at a time, and each removal shifts the ones after it. */
+internal fun rowsToRemove(rows: List<String?>, uris: Set<String>): List<Int> =
+    rows.indices.filter { rows[it] in uris }.reversed()
 
 private fun JsonObject.str(key: String): String? =
     this[key]?.takeIf { it !is kotlinx.serialization.json.JsonNull }?.jsonPrimitive?.contentOrNull

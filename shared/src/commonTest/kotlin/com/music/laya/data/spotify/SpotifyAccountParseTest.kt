@@ -15,6 +15,12 @@ class SpotifyAccountParseTest {
         assertEquals(null, parseProfile(parse("""{"data":{"me":{"profile":{"uri":"spotify:user:x","name":"","avatar":null}}}}"""))!!.imageUrl)
     }
 
+    @Test fun removalTakesEveryMatchingRowLastFirst() {
+        val rows = listOf("a", "b", null, "a", "c")
+        assertEquals(listOf(3, 0), rowsToRemove(rows, setOf("a")))
+        assertEquals(emptyList(), rowsToRemove(rows, setOf("x")))
+    }
+
     @Test fun countryAndSaved() {
         assertEquals("IN", parseCountry(parse("""{"data":{"me":{"account":{"country":"in"}}}}""")))
         assertEquals(true, parseSaved(parse("""{"data":{"lookup":[{"__typename":"Track","data":{"saved":true}}]}}""")))

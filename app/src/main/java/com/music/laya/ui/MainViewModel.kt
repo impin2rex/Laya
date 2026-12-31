@@ -1384,7 +1384,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                         }
                     }
                 },
-                onFailure = {},
+                onFailure = {
+                    Toast.makeText(getApplication(), text(R.string.something_went_wrong), Toast.LENGTH_SHORT).show()
+                },
             )
         }
     }
