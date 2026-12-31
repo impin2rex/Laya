@@ -105,10 +105,10 @@ class LosslessReminderReceiver : BroadcastReceiver() {
 
 /** The failure notification, tapped: renew once more and say how it went. */
 object LosslessRenewLink {
-    fun consume(activity: MainActivity, intent: Intent?) {
+    fun consume(context: Context, intent: Intent?) {
         val provider = intent?.getStringExtra(LosslessReminderAlarms.EXTRA_PROVIDER)?.let(LosslessReminders::provider) ?: return
         intent.removeExtra(LosslessReminderAlarms.EXTRA_PROVIDER)
-        val app = activity.applicationContext
+        val app = context.applicationContext
         LosslessReminderAlarms.dismiss(app, provider)
         MainScope().launch {
             val message = when (val outcome = LosslessReminders.renew(provider)) {
