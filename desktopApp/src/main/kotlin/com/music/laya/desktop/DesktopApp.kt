@@ -2725,6 +2725,24 @@ fun LayaDesktopApp() {
         }
     }
 
+    /** Back to YouTube's own recording, for the playing song's menus while it plays from another source. */
+    fun revertToOriginal(song: Song): (() -> Unit)? = {
+        DesktopOriginalVersion.pin(song.videoId)
+        playbackEngine.reloadCurrent()
+    }.takeIf {
+        song.videoId == playback.song?.videoId &&
+            playback.streamSourceId != null &&
+            playback.streamSourceId != "youtube" &&
+            DesktopMusicSources.hasYouTubeOriginal(song) &&
+            !DesktopOriginalVersion.isPinned(song.videoId)
+    }
+
+    /** Undoes [revertToOriginal]. */
+    fun upgradeQuality(song: Song): (() -> Unit)? = {
+        DesktopOriginalVersion.clear(song.videoId)
+        playbackEngine.reloadCurrent(forceSourceRefresh = true)
+    }.takeIf { song.videoId == playback.song?.videoId && DesktopOriginalVersion.isPinned(song.videoId) }
+
     /** The account history page's menu: the usual one, plus Remove from history. */
     @Composable
     fun historySongMenu(song: Song) = DesktopSongMenuAnchor(
@@ -2735,8 +2753,8 @@ fun LayaDesktopApp() {
                 .takeIf { YtMusicRepository.canRemoveFromHistory(song.videoId) },
         ),
         onToggleLike = { toggleLike(song) },
-        onRevertToOriginal = null,
-        onUpgradeQuality = null,
+        onRevertToOriginal = revertToOriginal(song),
+        onUpgradeQuality = upgradeQuality(song),
     )
 
     /** The "…" a song row hangs off, built the same way on every page that offers one. */
@@ -2746,8 +2764,8 @@ fun LayaDesktopApp() {
         liked = song.videoId in likedIds,
         actions = songActionsFor(song),
         onToggleLike = { toggleLike(song) },
-        onRevertToOriginal = null,
-        onUpgradeQuality = null,
+        onRevertToOriginal = revertToOriginal(song),
+        onUpgradeQuality = upgradeQuality(song),
     )
 
     /** Replay counts artists by name, so the page has to be found from the name alone. */
@@ -4566,19 +4584,8 @@ fun LayaDesktopApp() {
                                     liked = current.videoId in likedIds,
                                     actions = playerSongActions(current),
                                     onToggleLike = { toggleLike(current) },
-                                    onRevertToOriginal = {
-                                        DesktopOriginalVersion.pin(current.videoId)
-                                        playbackEngine.reloadCurrent()
-                                    }.takeIf {
-                                        playback.streamSourceId != null &&
-                                            playback.streamSourceId != "youtube" &&
-                                            DesktopMusicSources.hasYouTubeOriginal(current) &&
-                                            !DesktopOriginalVersion.isPinned(current.videoId)
-                                    },
-                                    onUpgradeQuality = {
-                                        DesktopOriginalVersion.clear(current.videoId)
-                                        playbackEngine.reloadCurrent(forceSourceRefresh = true)
-                                    }.takeIf { DesktopOriginalVersion.isPinned(current.videoId) },
+                                    onRevertToOriginal = revertToOriginal(current),
+                                    onUpgradeQuality = upgradeQuality(current),
                                     onMore = {
                                         playerMenuOpen = false
                                         playerOverflowOpen.value = true
@@ -4804,8 +4811,8 @@ fun LayaDesktopApp() {
                                     liked = song.videoId in likedIds,
                                     actions = songActionsFor(song),
                                     onToggleLike = { toggleLike(song) },
-                                    onRevertToOriginal = null,
-                                    onUpgradeQuality = null,
+                                    onRevertToOriginal = revertToOriginal(song),
+                                    onUpgradeQuality = upgradeQuality(song),
                                     onDismiss = onDismiss,
                                 )
                             },
@@ -4856,8 +4863,8 @@ fun LayaDesktopApp() {
                             liked = song.videoId in likedIds,
                             actions = songActionsFor(song),
                             onToggleLike = { toggleLike(song) },
-                            onRevertToOriginal = null,
-                            onUpgradeQuality = null,
+                            onRevertToOriginal = revertToOriginal(song),
+                            onUpgradeQuality = upgradeQuality(song),
                             onDismiss = onDismiss,
                         )
                     },
