@@ -54,7 +54,7 @@ sealed class LosslessProvider(val id: String, val label: String, appVersion: Str
     /** One-use ticket the broker wants before a stream call, bound to the track being asked for. */
     protected suspend fun ticket(provider: String, resource: String): String {
         val payload = session.post(
-            "/tickets",
+            ZarzSession.TICKETS,
             buildJsonObject {
                 put("capability", "download_ticket")
                 put("provider", provider)

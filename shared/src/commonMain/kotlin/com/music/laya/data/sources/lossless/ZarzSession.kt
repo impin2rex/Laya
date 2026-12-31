@@ -28,6 +28,9 @@ import kotlinx.serialization.json.put
 import okio.ByteString.Companion.encodeUtf8
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
@@ -73,11 +76,18 @@ class ZarzSession(
         @SerialName("session_id") val sessionId: String = "",
         @SerialName("session_secret") val sessionSecret: String = "",
         @SerialName("expires_at") val expiresAt: String = "",
+        /** When the broker wants the session renewed from; blank when it doesn't say. */
+        @SerialName("refresh_after") val refreshAfter: String = "",
     ) {
         fun expiry(): Instant? = expiresAt.takeIf { it.isNotBlank() }?.let { runCatching { Instant.parse(it) }.getOrNull() }
         fun usable(now: Instant) = held() && (expiry()?.let { now < it } ?: true)
         fun held() = sessionId.isNotBlank() && sessionSecret.isNotBlank()
-        fun cleared() = copy(sessionId = "", sessionSecret = "", expiresAt = "")
+        fun cleared() = copy(sessionId = "", sessionSecret = "", expiresAt = "", refreshAfter = "")
+        /** As in Mornye: from the time the broker named, else in the last hour before the end. */
+        fun refreshDue(now: Instant): Boolean {
+            val from = runCatching { Instant.parse(refreshAfter) }.getOrNull() ?: expiry()?.minus(1.hours)
+            return from != null && now >= from
+        }
     }
 
     private val key = "zarz_session_" + appVersion.substringBefore('@')
@@ -88,6 +98,10 @@ class ZarzSession(
     // Held, not usable: a session that ran out while the app was closed is asked to be granted again (as Mornye
     // does) by the first [renewOrCheck] or request, and only reported lost when the broker wants its captcha.
     private val _verified = MutableStateFlow(record.held())
+    /** When a renewal was last tried or a session last granted. Not stored: the first check of a run renews. */
+    private var renewTriedAt = Instant.DISTANT_PAST
+    /** Until when no ticket is asked for: the broker blocked this client (see [TICKETS]). */
+    private var ticketsBlockedUntil = Instant.DISTANT_PAST
 
     /** Whether a usable session is held, for the sources screens. */
     val verified: StateFlow<Boolean> get() = _verified
@@ -95,7 +109,7 @@ class ZarzSession(
     private val _expiresAt = MutableStateFlow(record.expiry()?.takeIf { record.usable(Clock.System.now()) }?.toEpochMilliseconds())
     /**
      * When the session held ends, as the broker stated it (epoch ms), or null when none is held or it states no end.
-     * Moves later when the session is renewed, which happens by itself during its last hour of use.
+     * Moves later when the session is renewed, which happens by itself every hour while the app runs.
      */
     val expiresAtMs: StateFlow<Long?> get() = _expiresAt
 
@@ -122,11 +136,12 @@ class ZarzSession(
     }
 
     /**
-     * Renews a session in its last hour (no captcha), then [check]s it. Called by the expiry watcher, so a session
-     * is extended even when nothing streams through it; requests alone would leave an idle one to run out.
+     * Renews a session (no captcha) once an hour, then [check]s it. Called by the expiry watcher, so a session is
+     * extended even when nothing streams through it, and has most of its life left when the app is closed. Once it
+     * is due ([Record.refreshDue]) every call tries, as a failed renewal can't wait for the next hour then.
      */
     suspend fun renewOrCheck() {
-        refresh(onlyIfDue = true)
+        refresh(onlyIfDue = Clock.System.now() - renewTriedAt < 1.hours)
         regrantIfPastEnd()
         check()
     }
@@ -174,6 +189,7 @@ class ZarzSession(
 
     private fun save(next: Record) {
         record = next
+        renewTriedAt = Clock.System.now()
         LosslessStore.write(key, json.encodeToString(Record.serializer(), next))
         _verified.value = next.usable(Clock.System.now())
         _expiresAt.value = next.expiry()?.takeIf { _verified.value }?.toEpochMilliseconds()
@@ -213,21 +229,30 @@ class ZarzSession(
 
     /** Asks [base] for a session for this install: one outright, or a challenge (see [verificationUrl]). */
     private suspend fun bootstrap(): JsonObject {
-        val response = send(
-            "GET",
-            "$base/bootstrap?app_version=${appVersion.encodeURLParameter()}&install_id=${record.installId}",
-            null,
-            emptyMap(),
-        )
+        val response = admitted {
+            send(
+                "GET",
+                "$base/bootstrap?app_version=${appVersion.encodeURLParameter()}&install_id=${record.installId}",
+                null,
+                emptyMap(),
+            )
+        }
         if (response.code !in 200..299) throw ZarzException("Verification service returned HTTP ${response.code}")
         return parse(response)
     }
 
-    /** Keeps the session a bootstrap [body] granted outright; false when it holds a challenge instead. */
+    /** Keeps the session [body] granted; false when it holds none (a bootstrap's challenge). */
     private fun granted(body: JsonObject): Boolean {
         val session = body.str("session_id")
         if (session.isBlank() || body.str("session_secret").isBlank()) return false
-        save(record.copy(sessionId = session, sessionSecret = body.str("session_secret"), expiresAt = body.str("expires_at")))
+        save(
+            record.copy(
+                sessionId = session,
+                sessionSecret = body.str("session_secret"),
+                expiresAt = body.str("expires_at"),
+                refreshAfter = body.str("refresh_after"),
+            ),
+        )
         return true
     }
 
@@ -249,13 +274,10 @@ class ZarzSession(
             put("app_version", appVersion)
             put("platform", PLATFORM)
         }.toString()
-        val response = send("POST", "$base/session/exchange", body, mapOf("Content-Type" to "application/json"))
+        val response = admitted { send("POST", "$base/session/exchange", body, mapOf("Content-Type" to "application/json")) }
         if (response.code !in 200..299) throw ZarzException("Verification was not accepted (HTTP ${response.code})")
         val fields = parse(response)
-        if (fields.str("session_id").isBlank() || fields.str("session_secret").isBlank()) {
-            throw ZarzException("Verification response held no session")
-        }
-        save(record.copy(sessionId = fields.str("session_id"), sessionSecret = fields.str("session_secret"), expiresAt = fields.str("expires_at")))
+        if (!granted(fields)) throw ZarzException("Verification response held no session")
         TrackLog.d(TAG, "$appVersion: verified")
     }
 
@@ -271,12 +293,16 @@ class ZarzSession(
     suspend fun get(path: String): JsonObject = call("GET", path, null) { emptyMap() }
 
     private suspend fun call(method: String, path: String, text: String?, headers: suspend () -> Map<String, String>): JsonObject {
+        if (path == TICKETS && Clock.System.now() < ticketsBlockedUntil) {
+            throw ZarzException("The broker blocked this client until $ticketsBlockedUntil; no ticket asked for")
+        }
         refresh(onlyIfDue = true)
         var providerRetries = 0
+        var ticketReplaced = false
         var renewed = false
         var bootstrapped = false
         while (true) {
-            val current = record
+            var current = record
             if (!current.usable(Clock.System.now())) {
                 if (!bootstrapped) {
                     bootstrapped = true
@@ -285,12 +311,17 @@ class ZarzSession(
                 mutex.withLock { lose(current, "past its end (${current.expiresAt}, clock ${Clock.System.now()})") }
                 throw VerificationRequired()
             }
-            val signed = signedHeaders(
-                current, method, "/v2" + path.substringBefore('?'), text.orEmpty(),
-                Clock.System.now().toEpochMilliseconds(), randomHex(12),
-            )
+            // First, as asking for a ticket may renew the session: a request signed before that is refused.
+            val extra = headers()
+            if (record != current && record.usable(Clock.System.now())) current = record
             val json = if (text != null) mapOf("Content-Type" to "application/json") else emptyMap()
-            val response = send(method, base + path, text, signed + json + headers())
+            val response = admitted {
+                val signed = signedHeaders(
+                    current, method, "/v2" + path.substringBefore('?'), text.orEmpty(),
+                    Clock.System.now().toEpochMilliseconds(), randomHex(12),
+                )
+                send(method, base + path, text, signed + json + extra)
+            }
             val error = runCatching { parse(response) }.getOrNull()
             val code = error?.str("code")?.uppercase().orEmpty()
             val origin = error?.str("origin")?.lowercase().orEmpty()
@@ -300,6 +331,10 @@ class ZarzSession(
                     providerRetries++
                     delay(PROVIDER_RETRY_MS)
                 }
+                // The ticket was spent or belonged to the session a renewal just replaced: once more, with a new one.
+                response.code == 403 && !ticketReplaced && extra.isNotEmpty() && code == "TICKET_INVALID" -> ticketReplaced = true
+                // Signed with a secret a renewal replaced while the request was in flight.
+                response.code == 403 && code == "REQUEST_AUTH_INVALID" && record != current -> Unit
                 (response.code == 401 && code == "SESSION_INVALID") || (response.code == 428 && code == "VERIFY_REQUIRED") -> {
                     val why = "HTTP ${response.code} $code for ${path.substringBefore('?')}" +
                         (error?.str("error")?.takeIf { it.isNotBlank() }?.let { ": $it" }.orEmpty())
@@ -328,18 +363,24 @@ class ZarzSession(
                     mutex.withLock { lose(current, why) }
                     throw VerificationRequired()
                 }
-                else -> throw ZarzException(
-                    "HTTP ${response.code} for $path" + (error?.str("error")?.takeIf { it.isNotBlank() }?.let { ": $it" }.orEmpty()),
-                )
+                else -> {
+                    val wait = retryAfterSeconds(response, error)
+                    if (path == TICKETS && response.code == 429 && code != BUSY && wait >= 60) {
+                        ticketsBlockedUntil = Clock.System.now() + wait.seconds.coerceAtMost(15.minutes)
+                    }
+                    throw ZarzException(
+                        "HTTP ${response.code} for $path" + (error?.str("error")?.takeIf { it.isNotBlank() }?.let { ": $it" }.orEmpty()),
+                    )
+                }
             }
         }
     }
 
-    /** Mornye refreshes within the last hour of a session's life; a failure leaves the old one in use. */
+    /** [onlyIfDue]: only when [Record.refreshDue]. A failure leaves the old one in use. */
     private suspend fun refresh(onlyIfDue: Boolean): Boolean = mutex.withLock {
         val now = Clock.System.now()
-        val expiry = record.expiry() ?: return@withLock false
-        if (!record.usable(now) || (onlyIfDue && expiry - now > 1.hours)) return@withLock false
+        if (record.expiry() == null || !record.usable(now) || (onlyIfDue && !record.refreshDue(now))) return@withLock false
+        renewTriedAt = now
         val text = buildJsonObject { put("install_id", record.installId) }.toString()
         runCatching {
             val signed = signedHeaders(record, "POST", "/v2/session/refresh", text, now.toEpochMilliseconds(), randomHex(12))
@@ -351,6 +392,7 @@ class ZarzSession(
                         sessionId = fields.str("session_id").ifBlank { record.sessionId },
                         sessionSecret = fields.str("session_secret").ifBlank { record.sessionSecret },
                         expiresAt = fields.str("expires_at").ifBlank { record.expiresAt },
+                        refreshAfter = fields.str("refresh_after"), // blank too: a time already passed would renew on every call
                     ),
                 )
                 TrackLog.d(TAG, "$appVersion: session renewed until ${record.expiresAt}")
@@ -361,6 +403,29 @@ class ZarzSession(
             }
         }.onFailure { TrackLog.w(TAG, "$appVersion: session refresh failed: ${it.message}") }.getOrDefault(false)
     }
+
+    /**
+     * [ask]s again while the broker is too busy to take the request (429 V2_BUSY, sent before any ticket or grant is
+     * spent), as Mornye does; for [BUSY_BUDGET] at most, as a song may be waiting. The last answer is returned as is.
+     */
+    private suspend fun admitted(ask: suspend () -> HttpResponse): HttpResponse {
+        val giveUpAt = Clock.System.now() + BUSY_BUDGET
+        var attempt = 0
+        while (true) {
+            val response = ask()
+            if (response.code != 429) return response
+            val error = runCatching { parse(response) }.getOrNull()
+            if (error?.str("code")?.uppercase() != BUSY || error.str("retryable") == "false") return response
+            val wait = maxOf(retryAfterSeconds(response, error).seconds, (250L shl attempt).milliseconds)
+            if (attempt++ >= 4 || Clock.System.now() + wait >= giveUpAt) return response
+            delay(wait)
+        }
+    }
+
+    /** The broker's stated wait, from the header or the error body; 0 when it states none. */
+    private fun retryAfterSeconds(response: HttpResponse, error: JsonObject?): Long =
+        listOf(response.header("Retry-After"), error?.str("retry_after_seconds"), error?.str("retry_after"))
+            .firstNotNullOfOrNull { it?.trim()?.toLongOrNull() }?.coerceAtLeast(0) ?: 0
 
     private suspend fun send(method: String, url: String, body: String?, headers: Map<String, String>): HttpResponse =
         withContext(ioDispatcher) {
@@ -393,6 +458,13 @@ class ZarzSession(
         private const val WINDOW_SECONDS = 300L
         private const val CALL_TIMEOUT_MS = 30_000L
         private const val PROVIDER_RETRY_MS = 1_500L
+        /**
+         * Where tickets come from. A long 429 there blocks the whole client, not one track, so no more are asked for
+         * until it ends; 15 minutes at most, as the block is by IP and the network may have changed.
+         */
+        const val TICKETS = "/tickets"
+        private const val BUSY = "V2_BUSY"
+        private val BUSY_BUDGET = 10.seconds
         private const val TAG = "Laya"
         private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
 
