@@ -513,12 +513,16 @@ object InnertubeParser {
         val out = LinkedHashMap<String, Song>()
         // A release's own rows are credited by its header, not one by one.
         val pageCredit = pageCredit(root)
+        val show = showName(root)
         fun walk(node: JsonElement) {
             when (node) {
                 is JsonObject -> {
                     node["musicResponsiveListItemRenderer"]?.let { renderer ->
                         parseResponsiveListItem(renderer as? JsonObject, pageCredit)
                             ?.let { out[it.videoId] = it }
+                    }
+                    node["musicMultiRowListItemRenderer"]?.let { renderer ->
+                        parseEpisodeRow(renderer as? JsonObject, show)?.let { out[it.videoId] = it }
                     }
                     node.values.forEach(::walk)
                 }
@@ -529,6 +533,28 @@ object InnertubeParser {
         walk(root)
         return out.values.toList()
     }
+
+    /**
+     * A podcast episode's row, which show pages use in place of a track's. Left [Song.isVideo] false though its
+     * picture is 16:9: a video is matched to a song's audio, and an episode has none.
+     */
+    private fun parseEpisodeRow(renderer: JsonObject?, show: String): Song? {
+        val videoId = renderer.o("onTap").o("watchEndpoint").s("videoId") ?: return null
+        val title = renderer.o("title").runs().ifBlank { return null }
+        return Song(
+            videoId = videoId,
+            title = title,
+            // Named by the row on a list of several shows, by the page's header on a show's own. A show's later pages
+            // carry neither.
+            artist = renderer.o("secondTitle").runs().ifBlank { show }.ifBlank { "Podcast" },
+            thumbnailUrl = renderer.o("thumbnail").o("musicThumbnailRenderer").o("thumbnail").a("thumbnails").best(),
+            videoType = "PODCAST_EPISODE",
+        )
+    }
+
+    /** Who a podcast show's page is by. */
+    private fun showName(root: JsonElement): String =
+        collectRenderers(root, "musicResponsiveHeaderRenderer").firstOrNull().o("straplineTextOne").runs()
 
     /**
      * The history page's "Remove from history" token for each of its rows, by track: a track played
@@ -607,9 +633,12 @@ object InnertubeParser {
 
         val pageCredit = pageCredit(root)
         val songs = playlistScope?.let { playlist ->
-            collectRenderers(playlist, "musicResponsiveListItemRenderer")
-                .mapNotNull { parseResponsiveListItem(it, pageCredit) }
-                .distinctBy { it.videoId }
+            val show = showName(root)
+            (
+                collectRenderers(playlist, "musicResponsiveListItemRenderer")
+                    .mapNotNull { parseResponsiveListItem(it, pageCredit) } +
+                    collectRenderers(playlist, "musicMultiRowListItemRenderer").mapNotNull { parseEpisodeRow(it, show) }
+                ).distinctBy { it.videoId }
         }.orEmpty()
         val knownSongs = songs.mapTo(HashSet()) { it.videoId }
         val suggested = suggestionShelves

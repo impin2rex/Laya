@@ -839,7 +839,7 @@ object YtMusicRepository {
         // Only a playlist has an owner in the sense that matters — see
         // parsePlaylistOwned — and only its own first response can be asked.
         if (!browseId.startsWith("VL")) page
-        else page.copy(owned = InnertubeParser.parsePlaylistOwned(response))
+        else page.copy(owned = ownedOf(browseId, response))
     }
 
     /**
@@ -915,8 +915,12 @@ object YtMusicRepository {
      * a menu that would otherwise have to guess.
      */
     suspend fun playlistOwned(browseId: String): Result<Boolean?> = call("owner:$browseId") {
-        InnertubeParser.parsePlaylistOwned(Innertube.browse(browseId))
+        ownedOf(browseId, Innertube.browse(browseId))
     }
+
+    /** YouTube's own lists (New episodes, Episodes for later, mixes) have no save button either, but are nobody's to edit. */
+    private fun ownedOf(browseId: String, response: JsonObject): Boolean? =
+        if (browseId.startsWith("VLRD") || browseId == "VLSE") false else InnertubeParser.parsePlaylistOwned(response)
 
     private fun pageOf(response: JsonObject): SongPage {
         val library = InnertubeParser.parseLibraryState(response)
