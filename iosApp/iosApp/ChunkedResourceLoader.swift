@@ -220,7 +220,11 @@ final class ChunkedResourceLoader: NSObject, AVAssetResourceLoaderDelegate {
                 let next = start + Int64(data.count)
                 let finalEnd = min(end, (self.knownLength ?? Int64.max) - 1)
                 if let length = self.knownLength, next >= length { self.deliveredEnd = true }
-                if data.isEmpty || next > finalEnd {
+                if data.isEmpty, self.knownLength != nil, next <= finalEnd {
+                    // Short of the end, so not the end: an error is retried, a finish would be silence.
+                    loadingRequest.finishLoading(with: URLError(.networkConnectionLost))
+                    self.tasks.removeValue(forKey: key)
+                } else if data.isEmpty || next > finalEnd {
                     loadingRequest.finishLoading()
                     self.tasks.removeValue(forKey: key)
                 } else {
