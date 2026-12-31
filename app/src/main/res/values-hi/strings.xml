@@ -1423,6 +1423,10 @@
     <string name="lock_screen_lyrics_interactive_subtitle">लिरिक्स स्क्रॉल करें और किसी लाइन पर टैप करके वहाँ जाएँ</string>
     <string name="lock_screen_progress">प्रोग्रेस बार</string>
     <string name="lock_screen_progress_subtitle">बीता हुआ और कुल समय के साथ सीक बार दिखाएँ</string>
+    <string name="lock_screen_stay_awake">स्क्रीन चालू रखें</string>
+    <string name="lock_screen_stay_awake_subtitle">संगीत चलने के दौरान स्क्रीन बंद नहीं होगी। बैटरी ज़्यादा खर्च होती है</string>
+    <string name="lock_screen_spotify_canvas">Spotify Canvas</string>
+    <string name="lock_screen_spotify_canvas_subtitle">गाने का Canvas वीडियो होने पर उसे पूरी स्क्रीन पर चलाएँ। Spotify में साइन इन ज़रूरी है</string>
     <string name="remove_from_history">इतिहास से हटाएँ</string>
     <string name="history_removed">इतिहास से हटाया गया</string>
     <string name="history_remove_failed">इतिहास से हटाया नहीं जा सका</string>

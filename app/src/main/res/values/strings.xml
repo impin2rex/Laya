@@ -1276,6 +1276,10 @@
     <string name="lock_screen_lyrics_interactive_subtitle">Scroll the lyrics and tap a line to jump to it</string>
     <string name="lock_screen_progress">Progress bar</string>
     <string name="lock_screen_progress_subtitle">Show a seek bar with elapsed and total time</string>
+    <string name="lock_screen_stay_awake">Keep screen on</string>
+    <string name="lock_screen_stay_awake_subtitle">The screen stays on while music plays. Uses more battery</string>
+    <string name="lock_screen_spotify_canvas">Spotify Canvas</string>
+    <string name="lock_screen_spotify_canvas_subtitle">Play a song’s Canvas video full screen when it has one. Needs Spotify sign-in</string>
     <string name="remove_from_history">Remove from history</string>
     <string name="history_removed">Removed from history</string>
     <string name="history_remove_failed">Couldn\'t remove from history</string>

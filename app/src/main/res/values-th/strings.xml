@@ -1406,6 +1406,10 @@
     <string name="lock_screen_lyrics_interactive_subtitle">เลื่อนเนื้อเพลงและแตะบรรทัดเพื่อข้ามไปยังบรรทัดนั้น</string>
     <string name="lock_screen_progress">แถบความคืบหน้า</string>
     <string name="lock_screen_progress_subtitle">แสดงแถบเลื่อนพร้อมเวลาที่ผ่านไปและเวลาทั้งหมด</string>
+    <string name="lock_screen_stay_awake">เปิดหน้าจอค้างไว้</string>
+    <string name="lock_screen_stay_awake_subtitle">หน้าจอจะไม่ดับขณะเล่นเพลง ใช้แบตเตอรี่มากขึ้น</string>
+    <string name="lock_screen_spotify_canvas">Spotify Canvas</string>
+    <string name="lock_screen_spotify_canvas_subtitle">เล่นวิดีโอ Canvas ของเพลงแบบเต็มหน้าจอเมื่อมี ต้องลงชื่อเข้าใช้ Spotify</string>
     <string name="remove_from_history">ลบออกจากประวัติ</string>
     <string name="history_removed">ลบออกจากประวัติแล้ว</string>
     <string name="history_remove_failed">ไม่สามารถลบออกจากประวัติได้</string>

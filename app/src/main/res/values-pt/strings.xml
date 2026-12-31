@@ -1425,6 +1425,10 @@
     <string name="lock_screen_lyrics_interactive_subtitle">Role a letra e toque em uma linha para ir até ela</string>
     <string name="lock_screen_progress">Barra de progresso</string>
     <string name="lock_screen_progress_subtitle">Mostra uma barra de busca com o tempo decorrido e o total</string>
+    <string name="lock_screen_stay_awake">Manter a tela ligada</string>
+    <string name="lock_screen_stay_awake_subtitle">A tela fica ligada enquanto a música toca. Gasta mais bateria</string>
+    <string name="lock_screen_spotify_canvas">Spotify Canvas</string>
+    <string name="lock_screen_spotify_canvas_subtitle">Reproduz em tela cheia o vídeo Canvas da música, quando houver. Requer login no Spotify</string>
     <string name="remove_from_history">Remover do histórico</string>
     <string name="history_removed">Removido do histórico</string>
     <string name="history_remove_failed">Não foi possível remover do histórico</string>

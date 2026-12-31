@@ -1400,6 +1400,10 @@
     <string name="lock_screen_lyrics_interactive_subtitle">滚动歌词，点按某一行即可跳转</string>
     <string name="lock_screen_progress">进度条</string>
     <string name="lock_screen_progress_subtitle">显示带有已播放时间和总时长的进度条</string>
+    <string name="lock_screen_stay_awake">保持屏幕常亮</string>
+    <string name="lock_screen_stay_awake_subtitle">播放音乐时屏幕不会熄灭,更耗电</string>
+    <string name="lock_screen_spotify_canvas">Spotify Canvas</string>
+    <string name="lock_screen_spotify_canvas_subtitle">歌曲有 Canvas 视频时全屏播放。需要登录 Spotify</string>
     <string name="remove_from_history">从历史记录中移除</string>
     <string name="history_removed">已从历史记录中移除</string>
     <string name="history_remove_failed">无法从历史记录中移除</string>

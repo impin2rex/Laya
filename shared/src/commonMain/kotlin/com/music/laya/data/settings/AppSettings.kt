@@ -450,6 +450,10 @@ object AppSettings {
 
     /** A seek bar with elapsed and total time on the lock-screen player. */
     val lockScreenProgress = MutableStateFlow(false)
+    /** The lock-screen player keeps the screen on while music plays. Off by default: it costs battery. */
+    val lockScreenStayAwake = MutableStateFlow(false)
+    /** The lock-screen player shows a track's Spotify Canvas over the whole screen. Off by default: it decodes video. */
+    val lockScreenSpotifyCanvas = MutableStateFlow(false)
 
     /** Freezes the main player's mesh gradient instead of letting it drift/crossfade. */
     val reduceAnimation = MutableStateFlow(false)
@@ -1046,6 +1050,8 @@ object AppSettings {
         lockScreenPlayer.value = prefs.getBoolean(KEY_LOCK_SCREEN_PLAYER, false)
         lockScreenLyricsInteractive.value = prefs.getBoolean(KEY_LOCK_SCREEN_LYRICS_INTERACTIVE, false)
         lockScreenProgress.value = prefs.getBoolean(KEY_LOCK_SCREEN_PROGRESS, false)
+        lockScreenStayAwake.value = prefs.getBoolean(KEY_LOCK_SCREEN_STAY_AWAKE, false)
+        lockScreenSpotifyCanvas.value = prefs.getBoolean(KEY_LOCK_SCREEN_SPOTIFY_CANVAS, false)
         reduceAnimation.value = prefs.getBoolean(KEY_REDUCE_ANIMATION, false)
         systemFont.value = prefs.getBoolean(KEY_SYSTEM_FONT, false)
         onboardingComplete.value = prefs.getBoolean(KEY_ONBOARDING_COMPLETE, false)
@@ -1442,6 +1448,16 @@ object AppSettings {
     fun setLockScreenProgress(value: Boolean) {
         lockScreenProgress.value = value
         prefs.edit().putBoolean(KEY_LOCK_SCREEN_PROGRESS, value).apply()
+    }
+
+    fun setLockScreenStayAwake(value: Boolean) {
+        lockScreenStayAwake.value = value
+        prefs.edit().putBoolean(KEY_LOCK_SCREEN_STAY_AWAKE, value).apply()
+    }
+
+    fun setLockScreenSpotifyCanvas(value: Boolean) {
+        lockScreenSpotifyCanvas.value = value
+        prefs.edit().putBoolean(KEY_LOCK_SCREEN_SPOTIFY_CANVAS, value).apply()
     }
 
     fun setThemeMode(value: ThemeMode) {
@@ -2347,6 +2363,8 @@ object AppSettings {
     private const val KEY_LOCK_SCREEN_PLAYER = "lock_screen_player"
     private const val KEY_LOCK_SCREEN_LYRICS_INTERACTIVE = "lock_screen_lyrics_interactive"
     private const val KEY_LOCK_SCREEN_PROGRESS = "lock_screen_progress"
+    private const val KEY_LOCK_SCREEN_STAY_AWAKE = "lock_screen_stay_awake"
+    private const val KEY_LOCK_SCREEN_SPOTIFY_CANVAS = "lock_screen_spotify_canvas"
     private const val KEY_CACHE_LIMIT = "audio_cache_limit_bytes"
     private const val KEY_REDUCE_ANIMATION = "reduce_animation"
     private const val KEY_SYSTEM_FONT = "system_font"

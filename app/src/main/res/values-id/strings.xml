@@ -1400,6 +1400,10 @@
     <string name="lock_screen_lyrics_interactive_subtitle">Gulir lirik dan ketuk baris untuk melompat ke sana</string>
     <string name="lock_screen_progress">Bilah progres</string>
     <string name="lock_screen_progress_subtitle">Tampilkan bilah geser dengan waktu berjalan dan total</string>
+    <string name="lock_screen_stay_awake">Biarkan layar menyala</string>
+    <string name="lock_screen_stay_awake_subtitle">Layar tetap menyala saat musik diputar. Lebih boros baterai</string>
+    <string name="lock_screen_spotify_canvas">Spotify Canvas</string>
+    <string name="lock_screen_spotify_canvas_subtitle">Putar video Canvas lagu dalam layar penuh jika tersedia. Perlu masuk ke Spotify</string>
     <string name="remove_from_history">Hapus dari riwayat</string>
     <string name="history_removed">Dihapus dari riwayat</string>
     <string name="history_remove_failed">Tidak dapat menghapus dari riwayat</string>

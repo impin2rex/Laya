@@ -1362,6 +1362,10 @@
     <string name="lock_screen_lyrics_interactive_subtitle">Scorri il testo e tocca una riga per saltarci</string>
     <string name="lock_screen_progress">Barra di avanzamento</string>
     <string name="lock_screen_progress_subtitle">Mostra una barra di scorrimento con tempo trascorso e totale</string>
+    <string name="lock_screen_stay_awake">Mantieni schermo acceso</string>
+    <string name="lock_screen_stay_awake_subtitle">Lo schermo resta acceso durante la riproduzione. Consuma più batteria</string>
+    <string name="lock_screen_spotify_canvas">Spotify Canvas</string>
+    <string name="lock_screen_spotify_canvas_subtitle">Riproduci a schermo intero il video Canvas del brano, se disponibile. Richiede l’accesso a Spotify</string>
     <string name="remove_from_history">Rimuovi dalla cronologia</string>
     <string name="history_removed">Rimosso dalla cronologia</string>
     <string name="history_remove_failed">Impossibile rimuovere dalla cronologia</string>

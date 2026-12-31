@@ -1,5 +1,9 @@
 package com.music.laya
 
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.mutableFloatStateOf
+import com.music.laya.data.canvas.CanvasSource
 import androidx.compose.animation.core.tween
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -207,7 +211,20 @@ private fun LockScreen(onClose: () -> Unit) {
     val signedIn by SignedIn.state(context).collectAsState()
     val lyricsInteractive by AppSettings.lockScreenLyricsInteractive.collectAsState()
     val showProgress by AppSettings.lockScreenProgress.collectAsState()
-    val lockCanvas = rememberLockScreenCanvas(song)
+    val canvas = rememberLockScreenCanvas(song)
+    // Spotify's is tall and takes the whole screen; any other sits on the square cover.
+    val tallCanvas = canvas?.takeIf { it.source == CanvasSource.SPOTIFY }
+    val lockCanvas = canvas?.takeIf { it.source != CanvasSource.SPOTIFY }
+    // How much of the still artwork the tall clip hides, 0..1.
+    var tallCover by remember(tallCanvas) { mutableFloatStateOf(0f) }
+
+    // Only while music plays: paused, the phone sleeps on its own timeout as usual.
+    val stayAwake by AppSettings.lockScreenStayAwake.collectAsState()
+    val view = LocalView.current
+    DisposableEffect(view, stayAwake && state.isPlaying) {
+        view.keepScreenOn = stayAwake && state.isPlaying
+        onDispose { view.keepScreenOn = false }
+    }
 
     Box(
         Modifier
@@ -237,7 +254,8 @@ private fun LockScreen(onClose: () -> Unit) {
         )
         // The cover itself, square and sharp, just above the controls, with a blurred mirror image of
         // it above and below — as a reflection in glass — and its own top and bottom feathered into them.
-        BoxWithConstraints(Modifier.fillMaxSize()) {
+        // Not drawn at all once a tall clip covers it, so the blur isn't paid for behind the video.
+        BoxWithConstraints(Modifier.fillMaxSize().graphicsLayer { alpha = if (tallCover >= 1f) 0f else 1f }) {
             val side = minOf(maxWidth, maxHeight)
             val top = (maxHeight * COVER_BOTTOM - side).coerceAtLeast(0.dp)
             val cover = song?.thumbnailUrl.artworkAt(COVER_PX)
@@ -302,6 +320,21 @@ private fun LockScreen(onClose: () -> Unit) {
                     }
                 }
             }
+        }
+        tallCanvas?.let { clip ->
+            CanvasArtworkPlayer(
+                canvas = clip,
+                isPlaying = state.isPlaying,
+                modifier = Modifier.fillMaxSize(),
+                onCoverChanged = { tallCover = it },
+            )
+            // The clip can be any colour behind the clock, lyrics and controls.
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .graphicsLayer { alpha = tallCover }
+                    .background(TALL_CANVAS_SCRIM),
+            )
         }
         // A soft shadow under every word, lyrics included, so white text stays readable on a white cover;
         // on a dark one it can't be seen. The backdrop itself is left as it is.
@@ -411,19 +444,30 @@ private fun LockScreen(onClose: () -> Unit) {
     }
 }
 
+/** Over a full-screen Canvas: darkest under the controls, light in the middle where the clip is. */
+private val TALL_CANVAS_SCRIM = Brush.verticalGradient(
+    0f to Color.Black.copy(alpha = 0.45f),
+    0.5f to Color.Black.copy(alpha = 0.2f),
+    1f to Color.Black.copy(alpha = 0.65f),
+)
+
 /**
- * The square motion art for [song] (see [CanvasRepository.lockScreenCanvasFor]), under the player's own rules: the
- * Animated cover art setting on, and not on mobile data unless that is allowed too. Null while there is none.
+ * The clip for [song]: its Spotify Canvas where the lock screen's own setting asks for one, else the square motion art
+ * (see [CanvasRepository.lockScreenCanvasFor]) where Animated cover art is on. Neither on mobile data unless that is
+ * allowed too. Null while there is none.
  */
 @Composable
 private fun rememberLockScreenCanvas(song: com.music.laya.data.model.Song?): CanvasArtwork? {
     val enabled by AppSettings.animatedCanvas.collectAsState()
     val overCellular by AppSettings.canvasOverCellular.collectAsState()
     val metered by AppSettings.meteredConnection.collectAsState()
-    val allowed = enabled && (metered != true || overCellular)
-    val found by produceState<CanvasArtwork?>(null, song?.videoId, allowed) {
+    val spotify by AppSettings.lockScreenSpotifyCanvas.collectAsState()
+    val allowed = metered != true || overCellular
+    val found by produceState<CanvasArtwork?>(null, song?.videoId, allowed, enabled, spotify) {
         value = null
-        if (allowed && song != null) value = CanvasRepository.lockScreenCanvasFor(song)
+        if (!allowed || song == null) return@produceState
+        value = (if (spotify) CanvasRepository.spotifyCanvasFor(song) else null)
+            ?: if (enabled) CanvasRepository.lockScreenCanvasFor(song) else null
     }
     return found
 }

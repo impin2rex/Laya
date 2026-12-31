@@ -1424,6 +1424,10 @@
     <string name="lock_screen_lyrics_interactive_subtitle">Faites défiler les paroles et touchez une ligne pour y aller</string>
     <string name="lock_screen_progress">Barre de progression</string>
     <string name="lock_screen_progress_subtitle">Affiche une barre de lecture avec le temps écoulé et la durée totale</string>
+    <string name="lock_screen_stay_awake">Garder l’écran allumé</string>
+    <string name="lock_screen_stay_awake_subtitle">L’écran reste allumé pendant la lecture. Consomme plus de batterie</string>
+    <string name="lock_screen_spotify_canvas">Spotify Canvas</string>
+    <string name="lock_screen_spotify_canvas_subtitle">Lire en plein écran la vidéo Canvas du titre, s’il en a une. Connexion à Spotify requise</string>
     <string name="remove_from_history">Retirer de l\'historique</string>
     <string name="history_removed">Retiré de l\'historique</string>
     <string name="history_remove_failed">Impossible de retirer de l\'historique</string>

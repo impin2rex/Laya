@@ -1455,6 +1455,10 @@
     <string name="lock_screen_lyrics_interactive_subtitle">Прокручивайте текст и нажимайте на строку, чтобы перейти к ней</string>
     <string name="lock_screen_progress">Полоса прогресса</string>
     <string name="lock_screen_progress_subtitle">Показывать полосу перемотки с прошедшим и общим временем</string>
+    <string name="lock_screen_stay_awake">Не выключать экран</string>
+    <string name="lock_screen_stay_awake_subtitle">Экран не гаснет, пока играет музыка. Расходует больше заряда</string>
+    <string name="lock_screen_spotify_canvas">Spotify Canvas</string>
+    <string name="lock_screen_spotify_canvas_subtitle">Показывать видео Canvas на весь экран, если оно есть у песни. Нужен вход в Spotify</string>
     <string name="remove_from_history">Удалить из истории</string>
     <string name="history_removed">Удалено из истории</string>
     <string name="history_remove_failed">Не удалось удалить из истории</string>

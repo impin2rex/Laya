@@ -1425,6 +1425,10 @@
     <string name="lock_screen_lyrics_interactive_subtitle">גלילה במילים והקשה על שורה כדי לקפוץ אליה</string>
     <string name="lock_screen_progress">סרגל התקדמות</string>
     <string name="lock_screen_progress_subtitle">הצגת סרגל דילוג עם הזמן שחלף והזמן הכולל</string>
+    <string name="lock_screen_stay_awake">השארת המסך דולק</string>
+    <string name="lock_screen_stay_awake_subtitle">המסך נשאר דולק בזמן השמעת מוזיקה. צורך יותר סוללה</string>
+    <string name="lock_screen_spotify_canvas">Spotify Canvas</string>
+    <string name="lock_screen_spotify_canvas_subtitle">הצגת סרטון ה-Canvas של השיר במסך מלא, אם יש כזה. נדרשת התחברות ל-Spotify</string>
     <string name="remove_from_history">הסר מההיסטוריה</string>
     <string name="history_removed">הוסר מההיסטוריה</string>
     <string name="history_remove_failed">לא ניתן להסיר מההיסטוריה</string>
