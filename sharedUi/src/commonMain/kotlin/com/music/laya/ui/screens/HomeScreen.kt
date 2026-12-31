@@ -89,7 +89,6 @@ import com.music.laya.ui.components.PlayingAccent
 import com.music.laya.ui.components.PullToRefresh
 import com.music.laya.ui.components.LayaMark
 import com.music.laya.ui.home.HomeDialInputs
-import com.music.laya.ui.home.HOME_CHIPS_KEY
 import com.music.laya.ui.components.TopBarContentGap
 import com.music.laya.ui.components.TopBarContentHeight
 import com.music.laya.ui.home.SPEED_DIAL_KEY
@@ -97,14 +96,26 @@ import com.music.laya.ui.home.ARTIST_DIAL_KEY
 import com.music.laya.ui.home.showsArtistPage
 import com.music.laya.ui.home.rememberDialFling
 import com.music.laya.sharedui.resources.home_for_you
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.rememberGraphicsLayer
+import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntSize
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import com.music.laya.ui.home.homeDialItems
 import com.music.laya.ui.home.rememberHomeDials
@@ -186,6 +197,8 @@ fun HomeScreen(
     onPlayAll: ((List<ShelfItem>, String) -> Unit)? = null,
     /** Opens Preview, the feed of previews; null leaves its card off Home. */
     onPreview: (() -> Unit)? = null,
+    /** Whether what is under the status bar is light, for its icons' colour; null once Home has left the screen. */
+    onTopIsLight: ((Boolean?) -> Unit)? = null,
 ) {
     val recentsViewType by AppUi.host.homeRecentsViewType.collectAsStateWithLifecycle()
     val speedDialOn by AppSettings.homeSpeedDial.collectAsStateWithLifecycle()
@@ -223,29 +236,36 @@ fun HomeScreen(
         )
     } else null
 
-    // With the dials, Home's title is pinned as Melo's is: the logo over the Speed Dial,
-    // "Artists" over the Artists page, "For you" once the feed takes over.
-    val pinnedTitle = dials != null && title != null
+    // With the dials, each page carries its own title as it starts: the logo over the Speed Dial,
+    // "Artists" over the Artists page, "For you" over the feed. They scroll away with the page.
+    val pageTitles = dials != null && title != null
     val withArtists by AppSettings.homeArtistDial.collectAsStateWithLifecycle()
     val showArtists = dials != null && dealt != null && showsArtistPage(dials, dealt, withArtists)
     val hasChips = dials != null && dials.chips.isNotEmpty()
-    val page by remember(listState) { derivedStateOf { homeTitlePage(listState) } }
-    val chipsPx = { listState.layoutInfo.visibleItemsInfo.firstOrNull { it.key == HOME_CHIPS_KEY }?.size ?: 0 }
-    val fold = {
-        if (listState.firstVisibleItemIndex > 0) 1f
-        else (listState.firstVisibleItemScrollOffset / chipsPx().coerceAtLeast(1).toFloat()).coerceIn(0f, 1f)
+    val showDial = dealt != null && (dealt.speedDial.isNotEmpty() || feed is UiState.Loading || refreshing)
+    // Where the Speed Dial sits with the list at its top, under the title and the chips. Remembered,
+    // as those aren't laid out while the pages below settle back onto it.
+    var dialTop by rememberSaveable { mutableIntStateOf(0) }
+    LaunchedEffect(listState) {
+        snapshotFlow {
+            val items = listState.layoutInfo.visibleItemsInfo
+            val first = items.firstOrNull()?.takeIf { it.index == 0 }
+            val dial = items.firstOrNull { it.key == SPEED_DIAL_KEY }
+            if (first != null && dial != null) dial.offset - first.offset else null
+        }.collect { if (it != null) dialTop = it }
     }
     val scope = rememberCoroutineScope()
     val density = LocalDensity.current
-    val pageKeys = buildList { if (dealt != null) add(SPEED_DIAL_KEY); if (showArtists) add(ARTIST_DIAL_KEY) }
+    val pageKeys = buildList { if (showDial) add(SPEED_DIAL_KEY); if (showArtists) add(ARTIST_DIAL_KEY) }
     val dialFling = rememberDialFling(
         listState = listState,
         pageKeys = pageKeys,
-        restOffsetPx = { key -> listState.layoutInfo.mainAxisItemSpacing + if (key == SPEED_DIAL_KEY) chipsPx() else 0 },
-        nextOffsetPx = { with(density) { 8.dp.roundToPx() } },
+        restOffsetPx = { key -> if (key == SPEED_DIAL_KEY) dialTop else 0 },
+        // The titles bring their own space above them; without them the feed keeps a little.
+        nextOffsetPx = { if (pageTitles) 0 else with(density) { 8.dp.roundToPx() } },
     )
-    // The feed's first item: what follows the banner, the chips and the dial pages.
-    val feedIndex = listOf(!signedIn && onSignIn != null, hasChips, dealt != null, showArtists).count { it }
+    // The feed's first item: what follows the title, the banner, the chips and the dial pages.
+    val feedIndex = listOf(pageTitles, !signedIn && onSignIn != null, hasChips, dealt != null, showArtists).count { it }
 
     PullToRefresh(
         refreshing = refreshing,
@@ -258,33 +278,20 @@ fun HomeScreen(
         state = pullState,
         modifier = modifier,
     ) {
-      BoxWithConstraints(Modifier.fillMaxSize()) {
-        // Pinned, the title sits in the top bar's own row (level with the profile picture), as
-        // Melo's does: the content padding is the bar's inset + height + gap, so the row starts at the inset.
-        val titleTop = if (pinnedTitle) {
-            (contentPadding.calculateTopPadding() - TopBarContentGap - TopBarContentHeight).coerceAtLeast(0.dp)
-        } else {
-            (contentPadding.calculateTopPadding() - HOME_TITLE_LIFT).coerceAtLeast(0.dp)
-        }
-      Column(Modifier.fillMaxSize()) {
-        if (pinnedTitle) {
-            HomePinnedTitle(
-                page = page,
-                homeTitle = title,
-                refreshing = refreshing,
-                pullFraction = { pullState.distanceFraction },
-                fold = fold,
-                modifier = Modifier.padding(top = titleTop),
-            )
-        }
+        // A page's title sits in the top bar's own row, level with the profile picture: the content
+        // padding is the bar's inset + height + gap, so the row starts at the inset.
+        val titleTop = (contentPadding.calculateTopPadding() - if (pageTitles) TopBarContentGap + TopBarContentHeight else HOME_TITLE_LIFT)
+            .coerceAtLeast(0.dp)
         LazyColumn(
             state = listState,
-            modifier = Modifier.fillMaxWidth().weight(1f),
+            modifier = Modifier.fillMaxSize()
+                .then(if (onTopIsLight != null) Modifier.reportTopTone(listState, titleTop, onTopIsLight) else Modifier),
             flingBehavior = if (pageKeys.isNotEmpty()) dialFling else androidx.compose.foundation.gestures.ScrollableDefaults.flingBehavior(),
-            // The heading sits higher than the other tabs' first row: pull the
-            // whole feed up by [HOME_TITLE_LIFT] with it.
             contentPadding = when {
-                pinnedTitle -> PaddingValues(top = 4.dp, bottom = contentPadding.calculateBottomPadding())
+                // Up to the top edge: the titles hold the bar's space, and artwork runs under it.
+                pageTitles -> PaddingValues(bottom = contentPadding.calculateBottomPadding())
+                // The heading sits higher than the other tabs' first row: pull the
+                // whole feed up by [HOME_TITLE_LIFT] with it.
                 title != null -> PaddingValues(
                     top = titleTop,
                     bottom = contentPadding.calculateBottomPadding(),
@@ -292,7 +299,20 @@ fun HomeScreen(
                 else -> contentPadding
             },
         ) {
-            if (title != null && !pinnedTitle) {
+            val startsOnFeed = !showDial && !showArtists
+            if (pageTitles) {
+                item(key = HOME_TITLE_KEY) {
+                    HomePageTitle(
+                        // With no dial page over it the feed is what Home opens on.
+                        name = if (startsOnFeed) stringResource(Res.string.home_for_you) else null,
+                        homeTitle = title.orEmpty(),
+                        refreshing = refreshing,
+                        pullFraction = { pullState.distanceFraction },
+                        top = titleTop,
+                    )
+                }
+            }
+            if (title != null && !pageTitles) {
                 item { HomeTitle(title, refreshing, { pullState.distanceFraction }) }
             }
             if (!signedIn && onSignIn != null) {
@@ -312,7 +332,17 @@ fun HomeScreen(
                     maxGridHeight = null,
                     onScrollToFeed = { scope.launch { listState.animateScrollToItem(feedIndex) } },
                     withArtists = withArtists,
+                    artistsTitle = {
+                        if (pageTitles) {
+                            HomePageTitle(stringResource(Res.string.artists), title.orEmpty(), refreshing, { pullState.distanceFraction }, titleTop)
+                        }
+                    },
                 )
+            }
+            if (pageTitles && !startsOnFeed) {
+                item(key = HOME_FEED_TITLE_KEY) {
+                    HomePageTitle(stringResource(Res.string.home_for_you), title.orEmpty(), refreshing, { pullState.distanceFraction }, titleTop)
+                }
             }
             when (val state = feed) {
                 is UiState.Loading -> {
@@ -366,8 +396,6 @@ fun HomeScreen(
                 }
             }
         }
-      }
-      }
     }
     if (customizing) {
         HomeCustomizeSheet(
@@ -687,86 +715,105 @@ private fun HomeTitle(title: String, refreshing: Boolean, pullFraction: () -> Fl
     }
 }
 
-private enum class HomeTitlePage { HOME, ARTISTS, FOR_YOU }
+private const val HOME_TITLE_KEY = "home_title"
+private const val HOME_FEED_TITLE_KEY = "home_feed_title"
 
-/** The page under the middle of the list: Home over the chips and Speed Dial, Artists over its page, else the feed. */
-private fun homeTitlePage(state: LazyListState): HomeTitlePage {
-    val info = state.layoutInfo
-    val middle = (info.viewportStartOffset + info.viewportEndOffset) / 2
-    val under = info.visibleItemsInfo.firstOrNull { it.offset <= middle && it.offset + it.size > middle }?.key
-    return when {
-        under == ARTIST_DIAL_KEY -> HomeTitlePage.ARTISTS
-        under == SPEED_DIAL_KEY || under == HOME_CHIPS_KEY -> HomeTitlePage.HOME
-        state.firstVisibleItemIndex == 0 && state.firstVisibleItemScrollOffset == 0 -> HomeTitlePage.HOME
-        else -> HomeTitlePage.FOR_YOU
+/**
+ * The title one of Home's pages starts with, in the top bar's row under [top]: the logo alone
+ * over the Speed Dial (null [name]), the page's name with the logo small beside it elsewhere.
+ * The logo is the pull-to-refresh indicator in either.
+ */
+@Composable
+private fun HomePageTitle(
+    name: String?,
+    homeTitle: String,
+    refreshing: Boolean,
+    pullFraction: () -> Float,
+    top: Dp,
+) {
+    val color = MaterialTheme.colorScheme.onBackground
+    val shine = MaterialTheme.colorScheme.background.copy(alpha = 0.55f)
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .padding(top = top, bottom = 4.dp)
+            .height(TopBarContentHeight)
+            .padding(horizontal = PAGE_GUTTER),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        if (name == null) {
+            LayaMark(
+                refreshing, pullFraction, 40.dp, color, shine,
+                Modifier.semantics { heading(); contentDescription = homeTitle },
+            )
+        } else {
+            Text(
+                text = name,
+                style = MaterialTheme.typography.headlineLarge,
+                fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                color = color,
+                maxLines = 1,
+                modifier = Modifier.semantics { heading() },
+            )
+            LayaMark(refreshing, pullFraction, 20.dp, color.copy(alpha = 0.6f), shine)
+        }
     }
 }
 
 /**
- * Home's pinned title, as Melo's top bar draws it: the logo alone over the Speed Dial, the
- * page's name with the logo small beside it elsewhere. The logo is the pull-to-refresh
- * indicator in either. It shrinks a little into the bar as the chips scroll away ([fold]).
+ * Tells [onTone] whether the [height] strip at the top of the list is light, so the status bar's
+ * icons can stand out from the artwork passing under them. The strip is redrawn a few pixels wide
+ * and averaged: four times a second while the list scrolls, twice once it stops, then not at all.
  */
+// ponytail: only the vertical scroll is watched; a shelf swiped sideways under the status bar keeps the last answer.
 @Composable
-private fun HomePinnedTitle(
-    page: HomeTitlePage,
-    homeTitle: String,
-    refreshing: Boolean,
-    pullFraction: () -> Float,
-    fold: () -> Float,
-    modifier: Modifier = Modifier,
-) {
-    val color = MaterialTheme.colorScheme.onBackground
-    val shine = MaterialTheme.colorScheme.background.copy(alpha = 0.55f)
-    val forYou = stringResource(Res.string.home_for_you)
-    val artists = stringResource(Res.string.artists)
-    Box(
-        modifier
-            .fillMaxWidth()
-            .height(PINNED_TITLE_HEIGHT)
-            .padding(horizontal = PAGE_GUTTER)
-            .graphicsLayer {
-                val scale = 1f - 0.22f * fold()
-                scaleX = scale
-                scaleY = scale
-                transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0f, 0.5f)
-            },
-        contentAlignment = Alignment.CenterStart,
-    ) {
-        androidx.compose.animation.AnimatedContent(
-            targetState = page,
-            transitionSpec = {
-                (androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(220, delayMillis = 60)) +
-                    androidx.compose.animation.slideInVertically(androidx.compose.animation.core.tween(280)) { it / 3 }) togetherWith
-                    (androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(160)) +
-                        androidx.compose.animation.slideOutVertically(androidx.compose.animation.core.tween(220)) { -it / 3 })
-            },
-            label = "homePageTitle",
-        ) { shown ->
-            if (shown == HomeTitlePage.HOME) {
-                LayaMark(
-                    refreshing, pullFraction, 40.dp, color, shine,
-                    Modifier.semantics { heading(); contentDescription = homeTitle },
-                )
-            } else {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(
-                        text = if (shown == HomeTitlePage.ARTISTS) artists else forYou,
-                        style = MaterialTheme.typography.headlineLarge,
-                        fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
-                        color = color,
-                        maxLines = 1,
-                        modifier = Modifier.semantics { heading() },
-                    )
-                    LayaMark(refreshing, pullFraction, 28.dp, color, shine)
-                }
+private fun Modifier.reportTopTone(listState: LazyListState, height: Dp, onTone: (Boolean?) -> Unit): Modifier {
+    val strip = rememberGraphicsLayer()
+    var wanted by remember { mutableIntStateOf(0) }
+    val drawn = remember { intArrayOf(0) }
+    val background = MaterialTheme.colorScheme.background
+    val report by rememberUpdatedState(onTone)
+    LaunchedEffect(listState, background) {
+        suspend fun measure() {
+            wanted++
+            // One frame to draw the strip, one for it to be done.
+            repeat(2) { withFrameNanos { } }
+            if (drawn[0] != wanted) return
+            val pixels = runCatching { strip.toImageBitmap().toPixelMap() }.getOrNull() ?: return
+            var sum = 0f
+            for (y in 0 until pixels.height) for (x in 0 until pixels.width) {
+                sum += pixels[x, y].compositeOver(background).luminance()
+            }
+            // Where black and white text contrast equally, by WCAG's formula.
+            report(sum / (pixels.width * pixels.height) > 0.18f)
+        }
+        snapshotFlow { listState.isScrollInProgress }.collectLatest { scrolling ->
+            measure()
+            while (scrolling) {
+                delay(250)
+                measure()
+            }
+            // Covers still loading when it stopped.
+            delay(800)
+            measure()
+        }
+    }
+    DisposableEffect(Unit) { onDispose { report(null) } }
+    return drawWithContent {
+        drawContent()
+        val stripPx = height.toPx()
+        if (wanted != drawn[0] && stripPx > 0f && size.width > 0f) {
+            drawn[0] = wanted
+            val toStrip = Offset(TONE_STRIP.width / size.width, TONE_STRIP.height / stripPx)
+            strip.record(TONE_STRIP) {
+                scale(toStrip.x, toStrip.y, Offset.Zero) { this@drawWithContent.drawContent() }
             }
         }
     }
 }
 
-/** The top bar's row, which the pinned title shares. */
-private val PINNED_TITLE_HEIGHT = TopBarContentHeight
+private val TONE_STRIP = IntSize(24, 4)
 
 /** The wordmark's height against the heading's font size. */
 private const val LOGO_TO_FONT = 0.9f

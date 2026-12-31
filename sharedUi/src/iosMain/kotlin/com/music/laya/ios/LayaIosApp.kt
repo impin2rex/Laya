@@ -325,7 +325,9 @@ fun LayaIosApp(engine: AudioEngine, onStatusBarLight: (Boolean) -> Unit = {}) {
         if (previewReturnDepth >= 0 && stack.size <= previewReturnDepth) previewReturnDepth = -1
     }
     // MainActivity's SystemBarIcons rule: dark glyphs only on the light theme, never over the player or the onboarding.
-    val lightStatusIcons = darkTheme || nowPlayingOpen || previewOpen || !onboardingComplete
+    // On Home, whose artwork runs up under the status bar, they follow what is behind them.
+    var homeTopIsLight by remember { mutableStateOf<Boolean?>(null) }
+    val lightStatusIcons = !(homeTopIsLight ?: !darkTheme) || nowPlayingOpen || previewOpen || !onboardingComplete
     LaunchedEffect(lightStatusIcons) { onStatusBarLight(lightStatusIcons) }
     val focusManager = LocalFocusManager.current
     val playerDock = remember { PlayerDock() }
@@ -1283,7 +1285,9 @@ fun LayaIosApp(engine: AudioEngine, onStatusBarLight: (Boolean) -> Unit = {}) {
                         // A detail page draws its own header up under the status bar (as Android's edge to edge does), so only the other pages are inset here.
                         // Pages that draw behind the status bar themselves (Android's edge-to-edge detail and Replay).
                         val onDetail = stack.lastOrNull() is IosPage.Detail || stack.lastOrNull() === IosPage.Replay
-                        Box(Modifier.fillMaxSize().then(if (onDetail) Modifier else Modifier.windowInsetsPadding(WindowInsets.statusBars))) {
+                        // Home too: its titles scroll away and its artwork runs up to the top edge.
+                        val onHome = stack.isEmpty() && tab == 0
+                        Box(Modifier.fillMaxSize().then(if (onDetail || onHome) Modifier else Modifier.windowInsetsPadding(WindowInsets.statusBars))) {
                             val top = stack.lastOrNull()
                             // Each page and tab keeps its saved state — a scroll offset, a shelf row's,
                             // Settings' — while something covers it, so Back finds it as it was left (#106).
@@ -1532,7 +1536,13 @@ fun LayaIosApp(engine: AudioEngine, onStatusBarLight: (Boolean) -> Unit = {}) {
                                 refreshing = homeRefreshing,
                                 onRefresh = { scope.launch { homeRefreshing = true; loadHome(); homeRefreshing = false } },
                                 pullState = homePull,
-                                contentPadding = noPadding,
+                                contentPadding = PaddingValues(
+                                    // The titles' row, centred on the account photo's: that sits 8dp under the inset, 48dp tall.
+                                    top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 6.dp +
+                                        com.music.laya.ui.components.TopBarContentHeight + com.music.laya.ui.components.TopBarContentGap,
+                                    bottom = barHeight,
+                                ),
+                                onTopIsLight = { homeTopIsLight = it },
                                 title = stringResource(Res.string.listen_now),
                                 signedIn = signedIn,
                                 onSignIn = { showLogin = true },
@@ -1760,7 +1770,8 @@ fun LayaIosApp(engine: AudioEngine, onStatusBarLight: (Boolean) -> Unit = {}) {
                             SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).padding(bottom = barHeight))
                             if (stack.isEmpty()) {
                                 Row(
-                                    Modifier.align(Alignment.TopStart).fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 8.dp),
+                                    Modifier.align(Alignment.TopStart).then(if (onHome) Modifier.windowInsetsPadding(WindowInsets.statusBars) else Modifier)
+                                        .fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 8.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
                                     if (tab == 4) {

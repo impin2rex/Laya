@@ -844,8 +844,13 @@ private fun LayaApp(
         if (reorderTarget?.browseId != detail?.browseId) reorderTarget = null
     }
 
+    // Home runs its artwork up under the status bar, whose icons then follow what is behind them.
+    val onHomeRoot = route == null && detail == null && selectedTab == TAB_HOME
+    var homeTopIsLight by remember { mutableStateOf<Boolean?>(null) }
+    val onThemedPage = !showNowPlaying && route != AppRoute.Replay && replayStory == null && !previewOpen && !onboardingVisible
     SystemBarIcons(
-        dark = !darkTheme && !showNowPlaying && route != AppRoute.Replay && replayStory == null && !previewOpen && !onboardingVisible,
+        dark = !darkTheme && onThemedPage,
+        statusDark = (homeTopIsLight?.takeIf { onHomeRoot } ?: !darkTheme) && onThemedPage,
     )
 
     val homeState by viewModel.home.collectAsStateWithLifecycle()
@@ -3537,6 +3542,7 @@ private fun LayaApp(
                                     onLoadMore = viewModel::loadMoreHome,
                                     loadingMore = homeLoadingMore,
                                     recentlyPlayedLoading = homeRecentlyPlayedLoading,
+                                    onTopIsLight = { homeTopIsLight = it },
                                     dials = com.music.laya.ui.home.HomeDialInputs(
                                         chips = homeChips,
                                         selectedChip = homeChip,
@@ -3878,12 +3884,14 @@ private fun LayaApp(
                             (header * TOP_FADE_RAMP)).coerceIn(0f, 1f)
                     }
                 }
+                // None on Home: its titles scroll away with the page, so nothing there needs the cover.
+                val homeFade by animateFloatAsState(if (onHomeRoot) 0f else 1f, label = "homeTopFade")
                 BottomFadeScrim(
                     pageColor = chromePageColor,
                     modifier = Modifier
                         .align(Alignment.TopCenter)
                         .rotate(180f)
-                        .graphicsLayer { alpha = topFadeAlpha },
+                        .graphicsLayer { alpha = topFadeAlpha * homeFade },
                 )
 
                 FrostedTopBar(
