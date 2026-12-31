@@ -133,9 +133,9 @@ fun <T : Any> HeldContextMenu(
     val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
     // Plain white or black at half strength, so the blur shows through as
     // frost rather than the surface greys reading as a flat slab over it. With
-    // no blur behind there is nothing for that to frost, so the plate firms up
-    // to stay legible over the bare scrim.
-    val plate = (if (dark) Color.Black else Color.White).copy(alpha = if (reduceDynamicBlur) 0.85f else 0.5f)
+    // no blur behind there is nothing for that to frost, so the plate goes
+    // solid: any see-through leaves the page's text running under the menu's.
+    val plate = (if (dark) Color.Black else Color.White).copy(alpha = if (reduceDynamicBlur) 1f else 0.5f)
     val hairline = if (dark) Color.White.copy(alpha = 0.10f) else Color.Black.copy(alpha = 0.06f)
     // The scrim does less work when the blur is there to push the page back,
     // and more when it is the only thing doing it.

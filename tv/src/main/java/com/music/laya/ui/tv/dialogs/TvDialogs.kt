@@ -109,6 +109,7 @@ import com.music.laya.ui.tv.components.TvDialogButton
 import com.music.laya.ui.tv.components.TvListRow
 import com.music.laya.ui.tv.components.TvTextField
 import com.music.laya.ui.tv.components.tvClick
+import com.music.laya.ui.tv.components.tvDialogBackdrop
 import com.music.laya.ui.tv.components.tvInitialFocus
 import com.music.laya.ui.tv.components.tvLift
 import com.music.laya.ui.tv.components.tvPlatter
@@ -364,7 +365,7 @@ private fun TvProfileSwitcher(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(Color(0xF2111113)),
+                .background(tvDialogBackdrop()),
             contentAlignment = Alignment.Center,
         ) {
             Column(
@@ -868,7 +869,7 @@ private fun TvPinDialog(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(Color(0xF2111113))
+                .background(tvDialogBackdrop())
                 .onPreviewKeyEvent { event ->
                     if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
 

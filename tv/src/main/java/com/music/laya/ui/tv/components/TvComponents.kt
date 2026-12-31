@@ -31,6 +31,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -60,6 +61,7 @@ import coil3.request.SuccessResult
 import coil3.request.allowHardware
 import coil3.toBitmap
 import com.music.laya.data.model.artworkAt
+import com.music.laya.data.settings.AppSettings
 import com.music.laya.ui.tv.theme.TvGlass
 import com.music.laya.ui.tv.theme.TvType
 import kotlinx.coroutines.Dispatchers
@@ -375,6 +377,13 @@ fun TvEmptyState(
 // Alerts
 // ─────────────────────────────────────────────────────────────────────────────
 
+/** What a full-screen dialog sits on: a hint of the page behind, or none of it under Reduce Transparency. */
+@Composable
+internal fun tvDialogBackdrop(): Color {
+    val reduceTransparency by AppSettings.reduceDynamicBlur.collectAsState()
+    return if (reduceTransparency) Color(0xFF111113) else Color(0xF2111113)
+}
+
 /**
  * The tvOS alert: the app dims away and the alert's content floats centred
  * over it — title, an optional message, then its controls. No card, no border.
@@ -410,7 +419,7 @@ fun TvDialog(
             modifier = Modifier
                 .fillMaxSize()
                 .graphicsLayer { alpha = progress }
-                .background(Color(0xF2111113)),
+                .background(tvDialogBackdrop()),
             contentAlignment = Alignment.Center,
         ) {
             Column(
