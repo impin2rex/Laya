@@ -1,5 +1,6 @@
 package com.music.laya.ui.screens
 
+import com.music.laya.ui.components.trackArtScale
 import com.music.laya.ui.keyboard.keyboardField
 import androidx.compose.runtime.DisposableEffect
 import com.music.laya.data.DetailFilter
@@ -1938,6 +1939,7 @@ private fun CompactSongRow(
         Box(Modifier.size(48.dp)) {
             AsyncImage(
                 model = song.artworkAt(ROW_ART_PX),
+                contentScale = trackArtScale(),
                 contentDescription = null,
                 modifier = Modifier
                     .size(48.dp)
@@ -1997,6 +1999,7 @@ private fun SuggestedSongRow(
         Box(Modifier.size(52.dp)) {
             AsyncImage(
                 model = song.artworkAt(ROW_ART_PX),
+                contentScale = trackArtScale(),
                 contentDescription = null,
                 modifier = Modifier
                     .size(52.dp)

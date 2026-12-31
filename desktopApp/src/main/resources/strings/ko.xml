@@ -297,6 +297,8 @@
     <string name="reduce_animation_subtitle">메인 플레이어의 그라데이션이 움직이지 않도록 고정합니다</string>
     <string name="reduce_dynamic_blur">동적 블러 줄이기</string>
     <string name="reduce_dynamic_blur_subtitle">앱 전체에서 반투명 유리 효과를 단색 배경으로 바꿉니다</string>
+    <string name="square_video_thumbnails">정사각형 동영상 썸네일</string>
+    <string name="square_video_thumbnails_subtitle">재생목록과 다른 곡 목록에서 동영상 썸네일을 정사각형으로 자릅니다</string>
     <string name="liquid_glass">Liquid Glass</string>
     <string name="liquid_glass_subtitle">플로팅 내비게이션 바에 실제 굴절 유리 효과를 적용합니다. Android 12 이상 전용이며 GPU를 더 사용합니다.</string>
     <string name="liquid_glass_unavailable">Android 12 이상 필요</string>

@@ -196,6 +196,8 @@
     <string name="reduce_animation_subtitle">Congela o gradiente do player principal em vez de mover</string>
     <string name="reduce_dynamic_blur">Reduzir desfoque dinâmico</string>
     <string name="reduce_dynamic_blur_subtitle">Troca o vidro fosco por preenchimentos sólidos em todo o app</string>
+    <string name="square_video_thumbnails">Miniaturas de vídeo quadradas</string>
+    <string name="square_video_thumbnails_subtitle">Corta as miniaturas de vídeo em quadrado nas playlists e em outras listas de músicas</string>
     <string name="full_screen_cover_art">Capa em tela cheia</string>
     <string name="animated_cover_art">Capa animada</string>
     <string name="synced_lyrics">Letras sincronizadas</string>

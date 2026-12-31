@@ -321,6 +321,7 @@ private fun ReorderRow(
     ) {
         AsyncImage(
             model = song.artworkAt(ROW_ART_PX),
+            contentScale = trackArtScale(),
             contentDescription = null,
             modifier = Modifier
                 .size(44.dp)

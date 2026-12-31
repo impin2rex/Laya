@@ -211,6 +211,8 @@
     <string name="reduce_animation_subtitle">หยุดเกรเดียนต์ของเครื่องเล่นหลักแทนการเคลื่อนไหว</string>
     <string name="reduce_dynamic_blur">ลดเบลอแบบไดนามิก</string>
     <string name="reduce_dynamic_blur_subtitle">เปลี่ยนกระจกฝ้าเป็นพื้นทึบทั่วทั้งแอป</string>
+    <string name="square_video_thumbnails">ภาพขนาดย่อวิดีโอแบบสี่เหลี่ยมจัตุรัส</string>
+    <string name="square_video_thumbnails_subtitle">ครอบตัดภาพขนาดย่อของวิดีโอเป็นสี่เหลี่ยมจัตุรัสในเพลย์ลิสต์และรายการเพลงอื่นๆ</string>
     <string name="liquid_glass">Liquid Glass</string>
     <string name="liquid_glass_subtitle">กระจกหักเหแสงจริงบนแถบนำทางแบบลอย ใช้ได้เฉพาะ Android 12 ขึ้นไป และใช้ GPU มากขึ้น</string>
     <string name="liquid_glass_unavailable">ต้องใช้ Android 12 ขึ้นไป</string>

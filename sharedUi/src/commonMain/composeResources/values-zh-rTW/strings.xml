@@ -394,6 +394,8 @@
     <string name="reduce_animation_subtitle">讓主播放器的漸變保持靜止，而不是流動</string>
     <string name="reduce_dynamic_blur">減少動態模糊</string>
     <string name="reduce_dynamic_blur_subtitle">在整個應用中用純色填充替代磨砂玻璃效果</string>
+    <string name="square_video_thumbnails">方形影片縮圖</string>
+    <string name="square_video_thumbnails_subtitle">在播放清單和其他歌曲清單中將影片縮圖裁切為方形</string>
     <string name="refresh_rate">重新整理率</string>
     <string name="replay">Replay</string>
     <string name="replay_genres_disabled_subtitle">關閉此項時，Replay 的流派圖表將保持隱藏</string>

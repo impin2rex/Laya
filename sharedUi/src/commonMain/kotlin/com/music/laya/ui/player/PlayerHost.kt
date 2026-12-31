@@ -311,6 +311,7 @@ interface PlayerSettingsSource {
     val prioritizeSpotifyCanvas: StateFlow<Boolean>
     val reduceAnimation: StateFlow<Boolean>
     val reduceDynamicBlur: StateFlow<Boolean>
+    val squareVideoThumbnails: StateFlow<Boolean>
 
     /**
      * The reverb's master switch — the same setting as the one on the

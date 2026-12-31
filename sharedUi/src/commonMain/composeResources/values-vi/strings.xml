@@ -394,6 +394,8 @@
     <string name="reduce_animation_subtitle">Cố định dải màu của trình phát thay vì chuyển động</string>
     <string name="reduce_dynamic_blur">Giảm độ mờ động</string>
     <string name="reduce_dynamic_blur_subtitle">Dùng màu nền đặc thay cho hiệu ứng kính mờ trong toàn bộ ứng dụng</string>
+    <string name="square_video_thumbnails">Hình thu nhỏ video vuông</string>
+    <string name="square_video_thumbnails_subtitle">Cắt hình thu nhỏ của video thành hình vuông trong danh sách phát và các danh sách bài hát khác</string>
     <string name="refresh_rate">Tần số quét</string>
     <string name="replay">Replay</string>
     <string name="replay_genres_disabled_subtitle">Biểu đồ thể loại Replay sẽ ẩn khi tắt tùy chọn này</string>

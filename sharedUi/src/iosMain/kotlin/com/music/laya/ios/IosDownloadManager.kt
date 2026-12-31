@@ -57,6 +57,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import com.music.laya.ui.components.trackArtScale
 import com.music.laya.data.model.ROW_ART_PX
 import com.music.laya.data.model.Song
 import com.music.laya.data.model.artworkAt
@@ -312,6 +313,7 @@ private fun DownloadRow(song: Song, state: IosDownloadState?) {
         Box(Modifier.size(44.dp), contentAlignment = Alignment.Center) {
             AsyncImage(
                 model = song.thumbnailUrl.artworkAt(ROW_ART_PX),
+                contentScale = trackArtScale(),
                 contentDescription = null,
                 modifier = Modifier.size(44.dp).clip(shape).thumbnailBorder(shape).background(MaterialTheme.colorScheme.surfaceVariant),
             )

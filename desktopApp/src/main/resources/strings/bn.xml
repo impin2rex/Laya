@@ -296,6 +296,8 @@
     <string name="reduce_animation_subtitle">মেন প্লেয়ারের গ্রেডিয়েন্ট না সরে স্থির থাকে</string>
     <string name="reduce_dynamic_blur">ডায়নামিক ব্লার কমান</string>
     <string name="reduce_dynamic_blur_subtitle">পুরো অ্যাপে ঝাপসা কাচের বদলে সলিড রং ব্যবহার করে</string>
+    <string name="square_video_thumbnails">বর্গাকার ভিডিও থাম্বনেইল</string>
+    <string name="square_video_thumbnails_subtitle">প্লেলিস্ট ও অন্যান্য গানের তালিকায় ভিডিওর থাম্বনেইল বর্গাকারে ছাঁটে</string>
     <string name="liquid_glass">Liquid Glass</string>
     <string name="liquid_glass_subtitle">ভাসমান নেভ বারে আসল প্রতিসরণকারী কাচ। শুধু Android 12+; GPU বেশি খরচ হয়।</string>
     <string name="liquid_glass_unavailable">Android 12 বা তার পরের ভার্সন লাগবে</string>

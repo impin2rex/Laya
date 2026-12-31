@@ -272,6 +272,7 @@ internal object DesktopPlayerSettings : PlayerSettingsSource {
     override val prioritizeSpotifyCanvas = MutableStateFlow(false)
     override val reduceAnimation get() = DesktopAppearanceSettings.reduceAnimation
     override val reduceDynamicBlur get() = DesktopAppearanceSettings.reduceDynamicBlur
+    override val squareVideoThumbnails get() = DesktopAppearanceSettings.squareVideoThumbnails
     override val reverbEnabled get() = DesktopReverbSettings.enabled
     override val showNerdStats = MutableStateFlow(false)
     override val showBestPart = MutableStateFlow(false)

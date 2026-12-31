@@ -203,6 +203,8 @@
     <string name="reduce_animation_subtitle">Останавливает градиент главного плеера вместо плавного движения</string>
     <string name="reduce_dynamic_blur">Уменьшить динамическое размытие</string>
     <string name="reduce_dynamic_blur_subtitle">Заменяет матовое стекло сплошной заливкой во всём приложении</string>
+    <string name="square_video_thumbnails">Квадратные миниатюры видео</string>
+    <string name="square_video_thumbnails_subtitle">Обрезает миниатюры видео до квадрата в плейлистах и других списках треков</string>
     <string name="full_screen_cover_art">Обложка на весь экран</string>
     <string name="animated_cover_art">Анимированная обложка</string>
     <string name="synced_lyrics">Синхронизированный текст</string>

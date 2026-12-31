@@ -395,6 +395,8 @@
     <string name="reduce_animation_subtitle">Fige le dégradé du lecteur principal au lieu de le faire dériver</string>
     <string name="reduce_dynamic_blur">Réduire le flou dynamique</string>
     <string name="reduce_dynamic_blur_subtitle">Remplace le verre dépoli par des couleurs unies dans toute l'application</string>
+    <string name="square_video_thumbnails">Miniatures vidéo carrées</string>
+    <string name="square_video_thumbnails_subtitle">Recadre les miniatures des vidéos en carré dans les playlists et autres listes de titres</string>
     <string name="refresh_rate">Taux de rafraîchissement</string>
     <string name="replay">Replay</string>
     <string name="replay_genres_disabled_subtitle">Le graphique des genres de Replay reste masqué tant que cette option est désactivée</string>

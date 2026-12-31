@@ -13,6 +13,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import com.music.laya.ui.player.MESH_CYCLE_MILLIS
@@ -160,10 +161,20 @@ val SHELF_CARD_WIDTH = 150.dp
 /**
  * A track's thumbnail box at [height]: square for a song, 16:9 at the same
  * height for a music video — its picture's own shape, as YouTube Music lists
- * one, rather than a still cropped into a square.
+ * one, rather than a still cropped into a square, unless the listener asked for
+ * squares.
  */
+@Composable
 fun Modifier.trackArtSize(height: Dp, isVideo: Boolean): Modifier =
-    if (isVideo) size(width = height * (16f / 9f), height = height) else size(height)
+    if (isVideo && !squareVideoThumbnails()) size(width = height * (16f / 9f), height = height) else size(height)
+
+/** How a track's picture sits in a square box: whole, or filling it when the listener asked for squares. */
+@Composable
+fun trackArtScale(): ContentScale = if (squareVideoThumbnails()) ContentScale.Crop else ContentScale.Fit
+
+@Composable
+private fun squareVideoThumbnails(): Boolean =
+    com.music.laya.ui.player.PlayerSettings.squareVideoThumbnails.collectAsStateWithLifecycle().value
 
 /** Share of the row a lead-shelf card takes, so the next one peeks in past it. */
 private const val HERO_CARD_FRACTION = 0.70f
@@ -573,6 +584,7 @@ private fun SongRowContent(
             Box(Modifier.size(52.dp)) {
                 AsyncImage(
                     model = com.music.laya.ui.player.rememberRemoteArtworkUrl(song)?.artworkAt(ROW_ART_PX),
+                    contentScale = trackArtScale(),
                     contentDescription = null,
                     modifier = Modifier
                         .matchParentSize()

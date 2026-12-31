@@ -395,6 +395,8 @@
     <string name="reduce_animation_subtitle">מקפיא את הגרדיאנט של הנגן הראשי במקום לתת לו לנוע</string>
     <string name="reduce_dynamic_blur">הפחתת טשטוש דינמי</string>
     <string name="reduce_dynamic_blur_subtitle">מחליף אפקט זכוכית מטושטשת במילוי אחיד בכל האפליקציה</string>
+    <string name="square_video_thumbnails">תמונות וידאו ממוזערות מרובעות</string>
+    <string name="square_video_thumbnails_subtitle">חותך תמונות ממוזערות של סרטונים לריבוע בפלייליסטים וברשימות שירים אחרות</string>
     <string name="refresh_rate">קצב רענון</string>
     <string name="replay">Replay</string>
     <string name="replay_genres_disabled_subtitle">תרשים הז'אנרים של Replay נשאר מוסתר כל עוד זה כבוי</string>

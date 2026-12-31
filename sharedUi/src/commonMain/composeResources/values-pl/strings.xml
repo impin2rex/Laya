@@ -397,6 +397,8 @@
     <string name="reduce_animation_subtitle">Zatrzymuje gradient głównego odtwarzacza zamiast dryfowania</string>
     <string name="reduce_dynamic_blur">Zmniejsz rozmycie dynamiczne</string>
     <string name="reduce_dynamic_blur_subtitle">Zastępuje matowe szkło jednolitymi wypełnieniami w całej aplikacji</string>
+    <string name="square_video_thumbnails">Kwadratowe miniatury wideo</string>
+    <string name="square_video_thumbnails_subtitle">Przycina miniatury wideo do kwadratu na playlistach i innych listach utworów</string>
     <string name="refresh_rate">Częstotliwość odświeżania</string>
     <string name="replay">Replay</string>
     <string name="replay_genres_disabled_subtitle">Wykres gatunków Replay pozostaje ukryty z powodu wyłączonej funkcji</string>

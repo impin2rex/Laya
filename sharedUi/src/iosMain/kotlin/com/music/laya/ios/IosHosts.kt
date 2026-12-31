@@ -230,6 +230,7 @@ private object IosPlayerSettings : PlayerSettingsSource {
     override val prioritizeSpotifyCanvas get() = AppSettings.prioritizeSpotifyCanvas
     override val reduceAnimation get() = AppSettings.reduceAnimation
     override val reduceDynamicBlur get() = AppSettings.reduceDynamicBlur
+    override val squareVideoThumbnails get() = AppSettings.squareVideoThumbnails
     override val reverbEnabled get() = AppSettings.reverbEnabled
     override val showNerdStats get() = AppSettings.showNerdStats
     override val showBestPart get() = AppSettings.showBestPart

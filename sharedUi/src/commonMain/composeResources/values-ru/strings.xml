@@ -397,6 +397,8 @@
     <string name="reduce_animation_subtitle">Останавливает градиент главного плеера вместо плавного движения</string>
     <string name="reduce_dynamic_blur">Уменьшить динамическое размытие</string>
     <string name="reduce_dynamic_blur_subtitle">Заменяет матовое стекло сплошной заливкой во всём приложении</string>
+    <string name="square_video_thumbnails">Квадратные миниатюры видео</string>
+    <string name="square_video_thumbnails_subtitle">Обрезает миниатюры видео до квадрата в плейлистах и других списках треков</string>
     <string name="refresh_rate">Частота обновления</string>
     <string name="replay">Replay</string>
     <string name="replay_genres_disabled_subtitle">Пока это отключено, график жанров в Replay остаётся скрытым</string>

@@ -394,6 +394,8 @@
     <string name="reduce_animation_subtitle">Membekukan gradien pemutar utama alih-alih bergerak</string>
     <string name="reduce_dynamic_blur">Kurangi blur dinamis</string>
     <string name="reduce_dynamic_blur_subtitle">Mengganti kaca buram dengan warna solid di seluruh aplikasi</string>
+    <string name="square_video_thumbnails">Thumbnail video persegi</string>
+    <string name="square_video_thumbnails_subtitle">Memotong thumbnail video menjadi persegi di playlist dan daftar lagu lainnya</string>
     <string name="refresh_rate">Kecepatan refresh</string>
     <string name="replay">Replay</string>
     <string name="replay_genres_disabled_subtitle">Grafik genre Replay tetap tersembunyi selama ini nonaktif</string>

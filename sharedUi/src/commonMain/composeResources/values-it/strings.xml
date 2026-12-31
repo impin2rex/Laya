@@ -395,6 +395,8 @@
     <string name="reduce_animation_subtitle">Blocca la sfumatura del player principale invece di farla muovere</string>
     <string name="reduce_dynamic_blur">Riduci sfocatura dinamica</string>
     <string name="reduce_dynamic_blur_subtitle">Sostituisce il vetro smerigliato con riempimenti pieni in tutta l'app</string>
+    <string name="square_video_thumbnails">Miniature video quadrate</string>
+    <string name="square_video_thumbnails_subtitle">Ritaglia le miniature dei video in un quadrato nelle playlist e negli altri elenchi di brani</string>
     <string name="refresh_rate">Frequenza di aggiornamento</string>
     <string name="replay">Replay</string>
     <string name="replay_genres_disabled_subtitle">Il grafico dei generi del Replay resta nascosto finché questa opzione è disattivata</string>

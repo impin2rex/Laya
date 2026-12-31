@@ -300,6 +300,7 @@ private fun DownloadManagerRow(
         Box(Modifier.size(ART_SIZE), contentAlignment = Alignment.Center) {
             AsyncImage(
                 model = item.song.artworkAt(ROW_ART_PX),
+                contentScale = trackArtScale(),
                 contentDescription = null,
                 modifier = Modifier
                     .size(ART_SIZE)

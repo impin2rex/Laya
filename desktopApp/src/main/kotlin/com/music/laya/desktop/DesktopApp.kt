@@ -7817,6 +7817,13 @@ private fun DesktopSettingsScreen(
                         reduceDynamicBlur,
                         DesktopAppearanceSettings::setReduceDynamicBlur,
                     )
+                    val squareVideoThumbnails by DesktopAppearanceSettings.squareVideoThumbnails.collectAsState()
+                    SettingsToggle(
+                        DesktopStrings["square_video_thumbnails", "Square video thumbnails"],
+                        DesktopStrings["square_video_thumbnails_subtitle", "Crops video thumbnails to a square in playlists and other song lists"],
+                        squareVideoThumbnails,
+                        DesktopAppearanceSettings::setSquareVideoThumbnails,
+                    )
                     // Window furniture belongs beside the visual settings it changes, rather than
                     // interrupting playback controls. These rows remain Windows-only.
                     if (DesktopPlatform.drawsOwnWindowFrame) {

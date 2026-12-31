@@ -395,6 +395,8 @@
     <string name="reduce_animation_subtitle">Congela o gradiente do player principal em vez de mover</string>
     <string name="reduce_dynamic_blur">Reduzir desfoque dinâmico</string>
     <string name="reduce_dynamic_blur_subtitle">Troca o vidro fosco por preenchimentos sólidos em todo o app</string>
+    <string name="square_video_thumbnails">Miniaturas de vídeo quadradas</string>
+    <string name="square_video_thumbnails_subtitle">Corta as miniaturas de vídeo em quadrado nas playlists e em outras listas de músicas</string>
     <string name="refresh_rate">Taxa de atualização</string>
     <string name="replay">Replay</string>
     <string name="replay_genres_disabled_subtitle">O gráfico de gêneros do Replay ficará oculto</string>

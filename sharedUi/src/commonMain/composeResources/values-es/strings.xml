@@ -395,6 +395,8 @@
     <string name="reduce_animation_subtitle">Detiene el degradado del reproductor principal</string>
     <string name="reduce_dynamic_blur">Reducir desenfoque dinámico</string>
     <string name="reduce_dynamic_blur_subtitle">Cambia el cristal esmerilado por fondos sólidos</string>
+    <string name="square_video_thumbnails">Miniaturas de vídeo cuadradas</string>
+    <string name="square_video_thumbnails_subtitle">Recorta las miniaturas de vídeo en un cuadrado en las playlists y otras listas de canciones</string>
     <string name="refresh_rate">Frecuencia de actualización</string>
     <string name="replay">Resumen anual</string>
     <string name="replay_genres_disabled_subtitle">El gráfico de géneros de Replay permanece oculto mientras esta opción está desactivada</string>

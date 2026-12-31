@@ -395,6 +395,8 @@
     <string name="reduce_animation_subtitle">मुख्य प्लेयर के ग्रेडिएंट को बहने के बजाय स्थिर रखता है</string>
     <string name="reduce_dynamic_blur">डायनामिक ब्लर कम करें</string>
     <string name="reduce_dynamic_blur_subtitle">पूरे ऐप में फ्रॉस्टेड ग्लास की जगह ठोस रंग लगाता है</string>
+    <string name="square_video_thumbnails">चौकोर वीडियो थंबनेल</string>
+    <string name="square_video_thumbnails_subtitle">प्लेलिस्ट और गानों की अन्य सूचियों में वीडियो थंबनेल को चौकोर काटता है</string>
     <string name="refresh_rate">रिफ़्रेश रेट</string>
     <string name="replay">Replay</string>
     <string name="replay_genres_disabled_subtitle">यह बंद रहने पर Replay शैली चार्ट छिपा रहता है</string>
