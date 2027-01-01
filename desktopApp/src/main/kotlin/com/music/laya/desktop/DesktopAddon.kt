@@ -723,9 +723,27 @@ internal object DesktopAddonSource {
         for (query in DesktopTrackMatcher.queries(song)) {
             val candidates = search(config, query, 25).getOrDefault(emptyList())
                 .mapNotNull { (it as? SearchResult.Track)?.song }
+                .map { withMeasuredLength(config, it, song) }
             DesktopTrackMatcher.ranked(candidates, song).ifEmpty { null }?.let { return it }
         }
         return emptyList()
+    }
+
+    /**
+     * [row] with its length read off the FLAC when it is filed under [song]'s own YouTube id but
+     * lists another length, as Muzo's can. See the phone's `AddonSource.withMeasuredLength`.
+     */
+    private suspend fun withMeasuredLength(config: DesktopSourceConfig, row: Song, song: Song): Song {
+        val wanted = song.durationText.durationSeconds().toInt()
+        if (wanted <= 0 || !YOUTUBE_ID.matches(song.videoId) || row.videoId != trackKey(config.id, song.videoId)) return row
+        val listed = row.durationText.durationSeconds().toInt()
+        if (com.music.laya.data.sources.SourceResolver.sameRecordingAs(listed, wanted)) return row
+        val stream = stream(config, row, "LOSSLESS").getOrNull()?.takeIf { it.format.isLossless } ?: return row
+        val seconds = client(config).flacInfo(stream.url, stream.headers)?.first ?: return row
+        DesktopTrackLog.log("${config.displayName}: '${row.title}' lists ${row.durationText ?: "no length"}, its file runs ${seconds}s")
+        // The stream takes its length from the remembered row, and the upgrade checks that one.
+        rows.computeIfPresent(rowKey(config.id, song.videoId)) { _, track -> track.copy(duration = seconds.toDouble()) }
+        return row.copy(durationText = "${seconds / 60}:${(seconds % 60).toString().padStart(2, '0')}")
     }
 
     /**

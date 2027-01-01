@@ -1142,7 +1142,7 @@ object SourceResolver {
             return stream.copy(sourceConfigId = source.configId)
         }
         for (query in TrackMatcher.queries(target)) {
-            val candidates = attempt(source) {
+            val found = attempt(source) {
                 source.search(
                     query,
                     limit = MATCH_CANDIDATES,
@@ -1153,6 +1153,9 @@ object SourceResolver {
                     request = request,
                 )
             } ?: return null
+            val candidates = (source as? AddonSource)
+                ?.let { addon -> attempt(addon) { addon.withMeasuredLength(found, target, request) } }
+                ?: found
             var matches = TrackMatcher.ranked(candidates, target)
             if (requireSharedArtist) {
                 matches = matches.filter { TrackMatcher.sharesArtist(target.artist, it.artist) }

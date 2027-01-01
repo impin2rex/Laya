@@ -229,9 +229,7 @@ class AddonSource(
                         artist = track.artist,
                         albumName = track.album.ifBlank { null },
                         thumbnailUrl = track.artwork,
-                        durationText = track.durationSec?.let {
-                            "${it / 60}:${(it % 60).toString().padStart(2, '0')}"
-                        },
+                        durationText = track.durationSec?.let(::clock),
                         // Atmos is read before the tier label and not from it.
                         // Tidal publishes its immersive rows as
                         // `audioQuality: LOW`, so a row scored on that label
@@ -329,6 +327,36 @@ class AddonSource(
             format = stream.format.copy(kbps = stream.format.kbps ?: kbps, kbpsInferred = false),
         )
     }
+
+    /**
+     * [rows] with the wrong length corrected on one filed under [target]'s own YouTube id.
+     *
+     * Muzo files songs by YouTube id, so that row is the very recording, yet it can list another
+     * length and be refused for it. The FLAC's own header is believed instead, and every length
+     * check then runs on that: a file that really is another cut is still refused. A row whose
+     * file tells nothing keeps what it listed.
+     */
+    suspend fun withMeasuredLength(
+        rows: List<Song>,
+        target: TrackMatcher.Target,
+        request: StreamRequest,
+    ): List<Song> {
+        val id = target.videoId ?: return rows
+        if (target.durationSec == null) return rows
+        val key = SourceRegistry.trackKey(config.id, id)
+        return rows.map { row ->
+            // Only a row the length would cost its place is worth the extra request.
+            if (row.videoId != key || SourceResolver.sameRecordingAs(TrackMatcher.secondsOf(row.durationText), target.durationSec)) {
+                return@map row
+            }
+            val stream = stream(id, request)?.takeIf { it.format.isLossless != false } ?: return@map row
+            val seconds = client.flacInfo(stream.url, stream.headers)?.first ?: return@map row
+            TrackLog.d(TAG, "${config.displayName}: '${row.title}' lists ${row.durationText ?: "no length"}, its file runs ${seconds}s")
+            row.copy(durationText = clock(seconds))
+        }
+    }
+
+    private fun clock(seconds: Int) = "${seconds / 60}:${(seconds % 60).toString().padStart(2, '0')}"
 
     /**
      * The stream the search row carried, when the `/stream` call had nothing.
