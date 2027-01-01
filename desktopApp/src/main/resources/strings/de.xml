@@ -817,6 +817,13 @@
     <string name="pipeline_dsp">DSP</string>
     <string name="pipeline_output_device">Ausgabegerät</string>
     <string name="pipeline_source">Quelle</string>
+    <string name="lossless_status_searching">Suche nach verlustfreier Version…</string>
+    <string name="lossless_status_no_match">Keine passende Aufnahme gefunden</string>
+    <string name="lossless_status_unplayable">Kein verlustfreier Stream abspielbar</string>
+    <string name="lossless_status_source_error">Quellenfehler. Versuche es später erneut.</string>
+    <string name="lossless_status_network_error">Prüfe deine Verbindung und versuche es erneut.</string>
+    <string name="lossless_status_rate_limited">Zu viele Anfragen (429). Versuche es später.</string>
+    <string name="lossless_status_verify_again">Verifizierung abgelaufen. Unter Quellen neu aktivieren.</string>
     <string name="pipeline_upgrade">Upgrade</string>
     <string name="pipeline_upgrade_not_used">Nicht verwendet: %1$s</string>
     <string name="pipeline_format">Format</string>

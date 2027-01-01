@@ -1195,6 +1195,13 @@
     <string name="pipeline_output_device">Устройство вывода</string>
 
     <string name="pipeline_source">Источник</string>
+    <string name="lossless_status_searching">Поиск версии без потерь…</string>
+    <string name="lossless_status_no_match">Подходящая запись не найдена</string>
+    <string name="lossless_status_unplayable">Нет доступного потока без потерь</string>
+    <string name="lossless_status_source_error">Ошибка источника. Повторите попытку позже.</string>
+    <string name="lossless_status_network_error">Проверьте подключение и повторите попытку.</string>
+    <string name="lossless_status_rate_limited">Слишком много запросов (429). Повторите позже.</string>
+    <string name="lossless_status_verify_again">Срок подтверждения истёк. Включите снова в «Источниках».</string>
     <string name="pipeline_upgrade">Улучшение</string>
     <string name="pipeline_upgrade_not_used">Не использовано: %1$s</string>
 

@@ -1147,6 +1147,13 @@
     <string name="pipeline_output_device">出力デバイス</string>
 
     <string name="pipeline_source">ソース</string>
+    <string name="lossless_status_searching">ロスレス音源を検索中…</string>
+    <string name="lossless_status_no_match">一致する音源が見つかりません</string>
+    <string name="lossless_status_unplayable">再生できるロスレスストリームがありません</string>
+    <string name="lossless_status_source_error">ソースでエラーが発生しました。しばらくしてから再試行してください。</string>
+    <string name="lossless_status_network_error">インターネット接続を確認して、もう一度お試しください。</string>
+    <string name="lossless_status_rate_limited">リクエスト数が上限に達しました（429）。しばらくしてから再試行してください。</string>
+    <string name="lossless_status_verify_again">確認の有効期限が切れました。「ソース」で再度オンにしてください。</string>
     <string name="pipeline_upgrade">アップグレード</string>
     <string name="pipeline_upgrade_not_used">未使用: %1$s</string>
 

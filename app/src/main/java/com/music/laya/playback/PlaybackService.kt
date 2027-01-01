@@ -1,5 +1,6 @@
 package com.music.laya.playback
 
+import com.music.laya.data.LosslessLookup
 import com.music.laya.data.SongInfoRepository
 import com.music.laya.data.spotify.SpotifyAccount
 import com.music.laya.data.settings.MusicVideoChoice
@@ -1551,8 +1552,9 @@ class PlaybackService : MediaLibraryService() {
                 } else {
                     null
                 }
+                val diagnostics = LosslessLookup()
                 val resolved = try {
-                    runBlocking(about) {
+                    runBlocking(about + diagnostics) {
                         withTimeout(RESOLVE_TIMEOUT_MS) {
                             if (directYouTube) {
                                 SourceResolver.youtubeFallback(
@@ -1592,6 +1594,7 @@ class PlaybackService : MediaLibraryService() {
                         inFlight = late,
                         playing = lossy.format,
                         servedBy = lossy.sourceConfigId,
+                        diagnostics = diagnostics,
                     )
                     if (!handed) late.cancel()
                 }
@@ -2715,6 +2718,8 @@ class PlaybackService : MediaLibraryService() {
         // Drops a lossless search still running behind a source row, and any
         // stream already found for it — the listener just said "not that".
         QualityUpgrade.forget(song.videoId)
+        // YouTube's audio is what was asked for now, so what the search came to no longer explains it.
+        NerdStats.observeLossless(song.videoId, LosslessLookup())
         // "Upgrade quality" straight after a revert is a fresh request, not a
         // repeat: the cooldown silently swallowed it, and the track stayed on
         // Opus with nothing on screen to say why.
@@ -5623,9 +5628,11 @@ class PlaybackService : MediaLibraryService() {
      * one case handed to [QualityUpgrade].
      */
     private suspend fun resolveDirect(videoId: String, target: TrackMatcher.Target): Resolved {
-        val direct = runCatching { DirectSourceGate.lookup(videoId, target) }
+        var diagnostics = LosslessLookup()
+        val direct = runCatching { DirectSourceGate.lookup(videoId, target) { diagnostics = it } }
             .onFailure { if (it is CancellationException) throw it }
             .getOrNull()
+        NerdStats.observeLossless(videoId, diagnostics)
         if (direct != null) return Resolved.Module(direct)
         val running = DirectSourceGate.stillLooking(videoId)
         TrackLog.d(
@@ -5645,7 +5652,7 @@ class PlaybackService : MediaLibraryService() {
             // YouTube can't serve it either: a lookup still running is all that's left.
             return Resolved.Module(running?.await() ?: throw e)
         }
-        DirectSourceGate.startedOnYouTube(videoId, target)
+        DirectSourceGate.startedOnYouTube(videoId, target, diagnostics)
         return Resolved.YouTube(url)
     }
 
@@ -5721,7 +5728,9 @@ class PlaybackService : MediaLibraryService() {
         // [SourceResolver.bestAcross]. Handed to [QualityUpgrade] so the FLAC
         // swaps in the moment it lands, with no wait before the first note.
         val late = CompletableDeferred<SourceStream?>()
-        val lookup = scope.async(Dispatchers.IO + TrackLog.about(videoId)) {
+        val diagnostics = LosslessLookup()
+        NerdStats.observeLossless(videoId, diagnostics)
+        val lookup = scope.async(Dispatchers.IO + TrackLog.about(videoId) + diagnostics) {
             withTimeoutOrNull(SUBSTITUTE_TIMEOUT_MS) { SourceResolver.substituteForYouTube(target, late) }
         }
         // Started now rather than after the modules have had their say, and
@@ -5782,6 +5791,7 @@ class PlaybackService : MediaLibraryService() {
                     about = videoId,
                 )
                 val handed = QualityUpgrade.settledForLess(
+                    diagnostics = diagnostics,
                     mediaId = videoId,
                     target = target,
                     inFlight = CompletableDeferred(quick),
@@ -5822,6 +5832,7 @@ class PlaybackService : MediaLibraryService() {
             // beats going back to YouTube for one. Worth a second look, and
             // with this lookup already finished that look starts from scratch.
             val settled = QualityUpgrade.settledForLess(
+                diagnostics = diagnostics,
                 mediaId = videoId,
                 target = target,
                 inFlight = late,
@@ -5840,6 +5851,7 @@ class PlaybackService : MediaLibraryService() {
         // be waited on rather than repeated; one that already finished with
         // nothing leaves the second look to find its own candidates.
         val pending = QualityUpgrade.settledForLess(
+            diagnostics = diagnostics,
             mediaId = videoId,
             target = target,
             inFlight = lookup.takeIf { lookup.isActive },

@@ -817,6 +817,13 @@
     <string name="pipeline_dsp">DSP</string>
     <string name="pipeline_output_device">Appareil de sortie</string>
     <string name="pipeline_source">Source</string>
+    <string name="lossless_status_searching">Recherche d’une version sans perte…</string>
+    <string name="lossless_status_no_match">Aucun enregistrement correspondant</string>
+    <string name="lossless_status_unplayable">Aucun flux sans perte lisible</string>
+    <string name="lossless_status_source_error">Erreur de la source. Réessayez plus tard.</string>
+    <string name="lossless_status_network_error">Vérifiez votre connexion et réessayez.</string>
+    <string name="lossless_status_rate_limited">Trop de requêtes (429). Réessayez plus tard.</string>
+    <string name="lossless_status_verify_again">Vérification expirée. Réactivez la source dans Sources.</string>
     <string name="pipeline_upgrade">Mise à niveau</string>
     <string name="pipeline_upgrade_not_used">Non utilisée : %1$s</string>
     <string name="pipeline_format">Format</string>

@@ -841,6 +841,13 @@
     <string name="pipeline_dsp">DSP</string>
     <string name="pipeline_output_device">Dispositivo di uscita</string>
     <string name="pipeline_source">Sorgente</string>
+    <string name="lossless_status_searching">Ricerca di una versione lossless…</string>
+    <string name="lossless_status_no_match">Nessuna registrazione corrispondente</string>
+    <string name="lossless_status_unplayable">Nessun flusso lossless riproducibile</string>
+    <string name="lossless_status_source_error">Errore della sorgente. Riprova più tardi.</string>
+    <string name="lossless_status_network_error">Controlla la connessione e riprova.</string>
+    <string name="lossless_status_rate_limited">Troppe richieste (429). Riprova più tardi.</string>
+    <string name="lossless_status_verify_again">Verifica scaduta. Riattiva la sorgente in Sorgenti.</string>
     <string name="pipeline_upgrade">Miglioramento</string>
     <string name="pipeline_upgrade_not_used">Non usata: %1$s</string>
     <string name="pipeline_format">Formato</string>

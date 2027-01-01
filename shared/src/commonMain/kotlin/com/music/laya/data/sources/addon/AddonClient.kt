@@ -1,5 +1,6 @@
 package com.music.laya.data.sources.addon
 
+import com.music.laya.data.SourceHttpFailure
 import com.music.laya.data.TrackLog
 import com.music.laya.data.settings.AppSettings
 import com.music.laya.platform.HttpRequest
@@ -187,7 +188,7 @@ class AddonClient(rawBaseUrl: String, userAgent: String = "", apiKey: String = "
         )
         when {
             response.code == 401 || response.code == 403 -> throw AddonException("The addon refused its key (HTTP ${response.code})")
-            response.code >= 500 -> throw AddonUnavailable("HTTP ${response.code}")
+            response.code >= 500 -> throw AddonUnavailable("HTTP ${response.code}", response.code)
         }
     }
 
@@ -446,10 +447,10 @@ class AddonClient(rawBaseUrl: String, userAgent: String = "", apiKey: String = "
                     response.code == 404 -> throw AddonNotFound()
                     else -> addonRetryDelayMs(response.code, response.header("Retry-After"), attempt)
                         ?: when {
-                            response.code == 429 -> throw AddonUnavailable("This addon is rate limiting Laya")
+                            response.code == 429 -> throw AddonUnavailable("This addon is rate limiting Laya", 429)
                             response.code >= 500 -> {
                                 failingUntilMs = currentTimeMillis() + ADDON_FAILING_MS
-                                throw AddonUnavailable("HTTP ${response.code}")
+                                throw AddonUnavailable("HTTP ${response.code}", response.code)
                             }
                             else -> throw AddonException("HTTP ${response.code}")
                         }
@@ -625,7 +626,8 @@ class AddonException(message: String) : Exception(message)
  * the whole distinction
  * [SourceHealth][com.music.laya.data.sources.SourceHealth] draws.
  */
-class AddonUnavailable(message: String) : Exception(message)
+class AddonUnavailable(message: String, override val statusCode: Int? = null) :
+    Exception(message), SourceHttpFailure
 
 /** The addon answered, and does not have what was asked for. A miss, not a fault. */
 class AddonNotFound : Exception("Not held by this addon")

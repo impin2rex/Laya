@@ -818,6 +818,13 @@
     <string name="pipeline_dsp">DSP</string>
     <string name="pipeline_output_device">Dispositivo de saída</string>
     <string name="pipeline_source">Origem</string>
+    <string name="lossless_status_searching">Buscando versão sem perdas…</string>
+    <string name="lossless_status_no_match">Nenhuma gravação correspondente</string>
+    <string name="lossless_status_unplayable">Nenhum áudio sem perdas disponível</string>
+    <string name="lossless_status_source_error">Erro na fonte. Tente mais tarde.</string>
+    <string name="lossless_status_network_error">Verifique a conexão e tente de novo.</string>
+    <string name="lossless_status_rate_limited">Muitas solicitações (429). Tente mais tarde.</string>
+    <string name="lossless_status_verify_again">Verificação expirada. Reative a fonte em Fontes.</string>
     <string name="pipeline_upgrade">Melhoria</string>
     <string name="pipeline_upgrade_not_used">Não usada: %1$s</string>
     <string name="pipeline_format">Formato</string>

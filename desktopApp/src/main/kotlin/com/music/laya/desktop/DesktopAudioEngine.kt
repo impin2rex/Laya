@@ -1,5 +1,6 @@
 package com.music.laya.desktop
 
+import com.music.laya.data.NerdStats
 import com.music.laya.data.SongInfoRepository
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -526,7 +527,7 @@ class DesktopPlaybackEngine(
                     )
                     com.music.laya.data.NerdStats.noteUpgradeMiss(
                         song.videoId,
-                        "${DesktopMusicSources.sourceNameFor(stream)}: copy would not open (${failure.message ?: "error"})",
+                        "Copy would not open",
                     )
                     _state.update { it.copy(
                         error = "Could not switch version: ${failure.message ?: "that copy would not open"}",
@@ -558,7 +559,8 @@ class DesktopPlaybackEngine(
         current?.takeIf { it.song.videoId == from.videoId }?.let { versionStreams[from.videoId] = it.stream }
         val kept = versionStreams[target.videoId]
         val t0 = System.currentTimeMillis()
-        val request = shownRequest()
+        // Ends with the track's own request, and keeps its lossless result apart: the other cut may never play.
+        val request = DesktopResolution(shownRequest())
         val reported = AtomicBoolean()
         fun finish(swapped: Boolean) {
             if (!reported.compareAndSet(false, true)) return
@@ -1873,6 +1875,7 @@ class DesktopPlaybackEngine(
 
     private fun publishTrack(track: Track, isPlaying: Boolean, positionUs: Long = track.startUs) {
         // Karaoke is for one song: the next starts with it off.
+        NerdStats.observeLossless(track.song.videoId, track.request.lossless)
         Karaoke.trackChanged(track.song.videoId)
         _state.value = DesktopPlaybackState(
             song = track.song,

@@ -470,6 +470,13 @@
     <string name="pipeline_dsp">DSP</string>
     <string name="pipeline_output_device">출력 장치</string>
     <string name="pipeline_source">소스</string>
+    <string name="lossless_status_searching">무손실 음원을 찾는 중…</string>
+    <string name="lossless_status_no_match">일치하는 음원이 없습니다</string>
+    <string name="lossless_status_unplayable">재생 가능한 무손실 스트림이 없습니다</string>
+    <string name="lossless_status_source_error">음원 제공자 오류입니다. 나중에 다시 시도하세요.</string>
+    <string name="lossless_status_network_error">네트워크 연결을 확인하고 다시 시도하세요.</string>
+    <string name="lossless_status_rate_limited">요청 한도에 도달했습니다(429). 나중에 다시 시도하세요.</string>
+    <string name="lossless_status_verify_again">인증이 만료되었습니다. 소스에서 다시 켜세요.</string>
     <string name="pipeline_upgrade">업그레이드</string>
     <string name="pipeline_upgrade_not_used">사용 안 함: %1$s</string>
     <string name="pipeline_format">포맷</string>

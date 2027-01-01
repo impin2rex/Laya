@@ -1,5 +1,7 @@
 package com.music.laya.desktop
 
+import com.music.laya.data.LosslessLookup
+import com.music.laya.data.LosslessStatus
 import com.music.laya.data.model.SearchFilter
 import com.music.laya.data.model.SearchResult
 import com.music.laya.data.model.Song
@@ -722,6 +724,9 @@ internal object DesktopSourceRegistry {
         quality: String?,
         request: DesktopResolution? = null,
     ): DesktopStream? {
+        val wantsLossless = ceiling(quality) == DesktopAudioQuality.LOSSLESS
+        val diagnostics = currentCoroutineContext()[LosslessLookup]?.takeIf { wantsLossless && source.descriptor.supportsLossless }
+        diagnostics?.note(LosslessStatus.NO_MATCH)
         val matches = request?.matches(song.videoId, source.config) { source.matches(song) }?.await() ?: source.matches(song)
         currentCoroutineContext().ensureActive()
         if (matches.isEmpty()) {
@@ -731,12 +736,15 @@ internal object DesktopSourceRegistry {
             }
             return null
         }
-        val wantsLossless = ceiling(quality) == DesktopAudioQuality.LOSSLESS
         var settleFor: DesktopStream? = null
         for (match in preferred(matches, song, wantsLossless).take(STREAM_ATTEMPTS)) {
             currentCoroutineContext().ensureActive()
+            diagnostics?.note(LosslessStatus.UNPLAYABLE)
             val stream = source.resolve(match, quality)
-                .onFailure { if (it !is kotlinx.coroutines.CancellationException) noteSourceFailure() }
+                .onFailure {
+                    diagnostics?.failed(it)
+                    if (it !is kotlinx.coroutines.CancellationException) noteSourceFailure()
+                }
                 .getOrNull() ?: continue
             if (!playableHere(source, stream)) continue
             val served = stream.format

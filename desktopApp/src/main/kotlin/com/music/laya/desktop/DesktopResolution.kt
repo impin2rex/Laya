@@ -1,5 +1,7 @@
 package com.music.laya.desktop
 
+import com.music.laya.data.LosslessLookup
+import com.music.laya.data.LosslessStatus
 import com.music.laya.data.model.Song
 import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.CoroutineScope
@@ -17,7 +19,8 @@ import kotlinx.coroutines.withTimeoutOrNull
  * A prepared deck owns another instance. Promoting that deck transfers its running work too.
  */
 internal class DesktopResolution(parent: CoroutineScope) : CoroutineScope {
-    override val coroutineContext = parent.coroutineContext + SupervisorJob(parent.coroutineContext[Job])
+    val lossless = LosslessLookup()
+    override val coroutineContext = parent.coroutineContext + SupervisorJob(parent.coroutineContext[Job]) + lossless
 
     // A slower source can lose the first race and immediately be asked again for a better copy.
     // The identical catalogue lookup belongs to this request, independent of either waiter.
@@ -28,6 +31,13 @@ internal class DesktopResolution(parent: CoroutineScope) : CoroutineScope {
             async {
                 val result = runCatching { withTimeoutOrNull(SEARCH_TIMEOUT_MS) { search() } }
                 coroutineContext.ensureActive()
+                if (source.kind.supportsLossless) {
+                    val error = result.exceptionOrNull()
+                    when {
+                        error != null -> lossless.failed(error)
+                        result.getOrNull() == null -> lossless.note(LosslessStatus.NETWORK_ERROR)
+                    }
+                }
                 result.getOrNull().orEmpty()
             }
         }

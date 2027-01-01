@@ -1,5 +1,7 @@
 package com.music.laya.data.sources
 
+import com.music.laya.data.LosslessLookup
+import kotlinx.coroutines.currentCoroutineContext
 import com.music.laya.data.TrackLog
 import com.music.laya.data.model.Song
 import com.music.laya.data.sources.lossless.LosslessProvider
@@ -54,11 +56,12 @@ class LosslessSource(
         val stream = try {
             provider.stream(trackId)
         } catch (e: VerificationRequired) {
+            currentCoroutineContext()[LosslessLookup]?.failed(e)
             TrackLog.w(TAG, "${provider.label}: verification ended (run out or broker wants its captcha); verify again on the Sources screen")
             return null
         } ?: return null
         if (stream.transport != null && !SourceRegistry.host.acceptTransport(stream.url, stream.transport)) return null
-        TrackLog.d(TAG, "  ✓ ${provider.label} ${stream.format.summary} ${stream.url.take(96)}")
+        TrackLog.d(TAG, "  ✓ ${provider.label} ${stream.format.summary}")
         return SourceStream(url = stream.url, format = stream.format)
     }
 

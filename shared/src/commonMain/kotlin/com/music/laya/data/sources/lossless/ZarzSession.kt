@@ -1,5 +1,6 @@
 package com.music.laya.data.sources.lossless
 
+import com.music.laya.data.SourceHttpFailure
 import com.music.laya.data.TrackLog
 import com.music.laya.platform.HttpRequest
 import com.music.laya.platform.HttpResponse
@@ -52,7 +53,7 @@ object LosslessStore {
 /** The broker wants its one-time browser check (a captcha) before it will answer. */
 class VerificationRequired(val url: String = "") : Exception("Verification required")
 
-class ZarzException(message: String) : Exception(message)
+class ZarzException(message: String, override val statusCode: Int? = null) : Exception(message), SourceHttpFailure
 
 /**
  * A signed session with the `api.zarz.moe` broker the SpotiFLAC / Mornye Tidal and Qobuz
@@ -237,7 +238,7 @@ class ZarzSession(
                 emptyMap(),
             )
         }
-        if (response.code !in 200..299) throw ZarzException("Verification service returned HTTP ${response.code}")
+        if (response.code !in 200..299) throw ZarzException("Verification service returned HTTP ${response.code}", response.code)
         return parse(response)
     }
 
@@ -275,7 +276,7 @@ class ZarzSession(
             put("platform", PLATFORM)
         }.toString()
         val response = admitted { send("POST", "$base/session/exchange", body, mapOf("Content-Type" to "application/json")) }
-        if (response.code !in 200..299) throw ZarzException("Verification was not accepted (HTTP ${response.code})")
+        if (response.code !in 200..299) throw ZarzException("Verification was not accepted (HTTP ${response.code})", response.code)
         val fields = parse(response)
         if (!granted(fields)) throw ZarzException("Verification response held no session")
         TrackLog.d(TAG, "$appVersion: verified")
@@ -294,7 +295,7 @@ class ZarzSession(
 
     private suspend fun call(method: String, path: String, text: String?, headers: suspend () -> Map<String, String>): JsonObject {
         if (path == TICKETS && Clock.System.now() < ticketsBlockedUntil) {
-            throw ZarzException("The broker blocked this client until $ticketsBlockedUntil; no ticket asked for")
+            throw ZarzException("The broker blocked this client until $ticketsBlockedUntil; no ticket asked for", 429)
         }
         refresh(onlyIfDue = true)
         var providerRetries = 0
@@ -369,7 +370,8 @@ class ZarzSession(
                         ticketsBlockedUntil = Clock.System.now() + wait.seconds.coerceAtMost(15.minutes)
                     }
                     throw ZarzException(
-                        "HTTP ${response.code} for $path" + (error?.str("error")?.takeIf { it.isNotBlank() }?.let { ": $it" }.orEmpty()),
+                        "HTTP ${response.code} for ${path.substringBefore('?')}",
+                        response.code,
                     )
                 }
             }

@@ -1,5 +1,7 @@
 package com.music.laya.data.sources
 
+import com.music.laya.data.LosslessLookup
+import kotlinx.coroutines.currentCoroutineContext
 import com.music.laya.data.TrackLog
 import com.music.laya.data.model.Song
 import com.music.laya.data.settings.AppSettings
@@ -215,7 +217,8 @@ class AddonSource(
             if (!admitted("a search")) return@withContext emptyList()
             val tier = request?.tier ?: AddonClient.TIER_LOSSLESS
             val tracks = client.search(query, tier).getOrElse { failure ->
-                TrackLog.w(TAG, "${config.displayName}: search failed — ${failure.message}")
+                if (failure !is AddonNotFound) currentCoroutineContext()[LosslessLookup]?.failed(failure)
+                TrackLog.w(TAG, "${config.displayName}: search failed — ${failure::class.simpleName}")
                 return@withContext emptyList()
             }
             tracks.asSequence()
@@ -274,8 +277,9 @@ class AddonSource(
                 // fault worth a line, and both end the same way: whatever the
                 // search row had, else null so [SourceResolver] moves on.
                 val failure = result.exceptionOrNull()
-                if (failure !is AddonNotFound) {
-                    TrackLog.w(TAG, "${config.displayName}: stream failed for $trackId — ${failure?.message}")
+                if (failure != null && failure !is AddonNotFound) {
+                    currentCoroutineContext()[LosslessLookup]?.failed(failure)
+                    TrackLog.w(TAG, "${config.displayName}: stream failed — ${failure::class.simpleName}")
                 }
                 return@withContext fromRow(trackId, tier)
             }

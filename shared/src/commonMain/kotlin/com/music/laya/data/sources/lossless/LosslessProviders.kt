@@ -1,5 +1,6 @@
 package com.music.laya.data.sources.lossless
 
+import kotlinx.coroutines.CancellationException
 import com.music.laya.data.TrackLog
 import com.music.laya.data.sources.StreamFormat
 import com.music.laya.platform.HttpRequest
@@ -7,6 +8,8 @@ import com.music.laya.platform.NetHttp
 import com.music.laya.platform.ioDispatcher
 import io.ktor.http.encodeURLParameter
 import kotlin.io.encoding.Base64
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -83,7 +86,7 @@ sealed class LosslessProvider(val id: String, val label: String, appVersion: Str
                 body = "client_id=$CLIENT_ID&client_secret=${CLIENT_KEY.encodeURLParameter()}&grant_type=client_credentials",
                 contentType = "application/x-www-form-urlencoded",
             )
-            val body = response.second?.jsonObject ?: throw ZarzException("Tidal token request failed (HTTP ${response.first})")
+            val body = response.second?.jsonObject ?: throw ZarzException("Tidal token request failed (HTTP ${response.first})", response.first)
             token = body.str("access_token").ifBlank { throw ZarzException("Tidal gave no access token") }
             val lifetime = body["expires_in"]?.jsonPrimitive?.intOrNull ?: 3600
             tokenExpires = Clock.System.now() + (lifetime - 60).coerceAtLeast(60).seconds
@@ -95,7 +98,7 @@ sealed class LosslessProvider(val id: String, val label: String, appVersion: Str
                 "&countryCode=US&locale=en_US&deviceType=BROWSER"
             val (code, body) = http(url, headers = mapOf("Authorization" to "Bearer ${accessToken()}"))
             if (code == 401) token = ""
-            val items = body?.jsonObject?.get("items")?.jsonArray ?: throw ZarzException("Tidal search failed (HTTP $code)")
+            val items = body?.jsonObject?.get("items")?.jsonArray ?: throw ZarzException("Tidal search failed (HTTP $code)", code)
             return items.mapNotNull { element ->
                 val track = element.jsonObject
                 if (track["streamReady"]?.jsonPrimitive?.contentOrNull == "false") return@mapNotNull null
@@ -168,9 +171,16 @@ sealed class LosslessProvider(val id: String, val label: String, appVersion: Str
         override suspend fun search(query: String, limit: Int): List<LosslessTrack> {
             val params = "query=${query.encodeURLParameter()}&limit=$limit&offset=0"
             val body = runCatching { session.get("/qbz/track/search?$params&app_id=$APP_ID") }
-                .onFailure { if (it is VerificationRequired) throw it; TrackLog.w(TAG, "Qobuz: signed search failed: ${it.message}") }
-                .getOrNull()
-                ?: http("https://www.qobuz.com/api.json/0.2/track/search?$params", headers = mapOf("X-App-Id" to WIDGET_APP_ID)).second?.jsonObject
+                .getOrElse { failure ->
+                    if (failure is VerificationRequired || failure is CancellationException) throw failure
+                    TrackLog.w(TAG, "Qobuz: signed search failed, trying public catalogue")
+                    val (code, answer) = http(
+                        "https://www.qobuz.com/api.json/0.2/track/search?$params",
+                        headers = mapOf("X-App-Id" to WIDGET_APP_ID),
+                    )
+                    if (code == 429) throw ZarzException("Qobuz rate limited", code)
+                    answer?.jsonObject ?: throw failure
+                }
             val items = body?.get("tracks")?.jsonObject?.get("items")?.jsonArray
                 ?: throw ZarzException("Qobuz search returned no track list")
             return items.mapNotNull { element ->
@@ -235,6 +245,9 @@ sealed class LosslessProvider(val id: String, val label: String, appVersion: Str
         const val userAgent: String = LOSSLESS_USER_AGENT
 
         val all: List<LosslessProvider> get() = listOf(Tidal, Qobuz)
+
+        /** Whether any provider's session ran out and waits to be verified again. */
+        val anyExpired: Flow<Boolean> get() = combine(all.map { it.session.expired }) { expired -> expired.any { it } }
 
         fun byId(id: String): LosslessProvider? = all.firstOrNull { it.id == id }
 

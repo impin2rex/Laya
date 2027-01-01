@@ -972,6 +972,13 @@
     <string name="pipeline_output_device">อุปกรณ์เอาต์พุต</string>
 
     <string name="pipeline_source">แหล่งที่มา</string>
+    <string name="lossless_status_searching">กำลังค้นหาเพลงเวอร์ชันไม่สูญเสียคุณภาพ…</string>
+    <string name="lossless_status_no_match">ไม่พบเสียงบันทึกที่ตรงกัน</string>
+    <string name="lossless_status_unplayable">ไม่พบสตรีมแบบไม่สูญเสียคุณภาพที่เล่นได้</string>
+    <string name="lossless_status_source_error">เกิดข้อผิดพลาดที่แหล่งที่มา โปรดลองอีกครั้งภายหลัง</string>
+    <string name="lossless_status_network_error">ตรวจสอบการเชื่อมต่ออินเทอร์เน็ตแล้วลองอีกครั้ง</string>
+    <string name="lossless_status_rate_limited">ส่งคำขอถึงขีดจำกัดแล้ว (429) โปรดลองอีกครั้งภายหลัง</string>
+    <string name="lossless_status_verify_again">การยืนยันหมดอายุแล้ว โปรดเปิดใช้อีกครั้งในแหล่งข้อมูล</string>
     <string name="pipeline_upgrade">อัปเกรด</string>
     <string name="pipeline_upgrade_not_used">ไม่ได้ใช้: %1$s</string>
 

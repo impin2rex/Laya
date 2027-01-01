@@ -1,5 +1,11 @@
 package com.music.laya.ui.components
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.staticCompositionLocalOf
+import com.music.laya.data.LosslessStatus
+import com.music.laya.data.sources.lossless.LosslessProvider
 import android.media.AudioFormat
 import android.provider.Settings
 import androidx.compose.animation.core.Animatable
@@ -77,6 +83,8 @@ import kotlin.math.roundToInt
 import com.music.laya.playback.audio.bitperfect.BitPerfectOutput
 import com.music.laya.sharedui.resources.Res as SharedRes
 import com.music.laya.sharedui.resources.reverb
+
+internal val LocalOpenLosslessSources = staticCompositionLocalOf<(() -> Unit)?> { null }
 
 private val PIPELINE_ICON_TINT = Color.White.copy(alpha = 0.6f)
 
@@ -316,6 +324,7 @@ fun AudioPipelineDialog(
                 PipelineRow(stringResource(R.string.pipeline_bitrate), bitrate)
                 PipelineRow(stringResource(R.string.pipeline_pcm_data_rate), pcmDataRate)
                 PipelineRow(stringResource(R.string.pipeline_channels), channels)
+                nerdStats?.let { snapshot -> LosslessDetails(snapshot, onDismiss) }
                 nerdStats?.mediaId?.let { upgradeMisses[it] }?.let { why ->
                     PipelineRow(stringResource(R.string.pipeline_upgrade), stringResource(R.string.pipeline_upgrade_not_used, why))
                 }
@@ -838,6 +847,45 @@ private fun calculateStageActivation(
     } else 1f
 
     return (raw * absorption * flowAlpha).coerceIn(0f, 1f)
+}
+
+@Composable
+private fun LosslessDetails(snapshot: NerdStats.Snapshot, onDismiss: () -> Unit) {
+    val id = snapshot.mediaId ?: return
+    val lookups by NerdStats.losslessLookups.collectAsStateWithLifecycle()
+    val lookup = lookups[id] ?: return
+    val fallback by lookup.fallback.collectAsStateWithLifecycle()
+    val racing by NerdStats.racingLossless.collectAsStateWithLifecycle()
+    val verifyAgain by remember { LosslessProvider.anyExpired }.collectAsStateWithLifecycle(false)
+    val status = fallback?.visible(id in racing, snapshot.isLossless || snapshot.isDolbyAtmos, verifyAgain) ?: return
+    val label = when (status) {
+        LosslessStatus.SEARCHING -> R.string.lossless_status_searching
+        LosslessStatus.NO_MATCH -> R.string.lossless_status_no_match
+        LosslessStatus.UNPLAYABLE -> R.string.lossless_status_unplayable
+        LosslessStatus.SOURCE_ERROR -> R.string.lossless_status_source_error
+        LosslessStatus.NETWORK_ERROR -> R.string.lossless_status_network_error
+        LosslessStatus.RATE_LIMITED -> R.string.lossless_status_rate_limited
+        LosslessStatus.VERIFY_AGAIN -> R.string.lossless_status_verify_again
+    }
+    PipelineRow(stringResource(R.string.lossless), stringResource(label))
+    val context = LocalContext.current
+    val openSources = LocalOpenLosslessSources.current
+    Row {
+        if (status == LosslessStatus.VERIFY_AGAIN && openSources != null) {
+            TextButton(onClick = {
+                onDismiss()
+                openSources()
+            }) {
+                Text(stringResource(R.string.sources), color = Color.White)
+            }
+        }
+        TextButton(onClick = {
+            context.getSystemService(ClipboardManager::class.java)
+                ?.setPrimaryClip(ClipData.newPlainText("Laya", status.diagnostic))
+        }) {
+            Text(stringResource(R.string.copy_code), color = Color.White)
+        }
+    }
 }
 
 /** One pipeline stage: an icon, its title, and the label/value rows under it. */
