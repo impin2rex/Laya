@@ -946,14 +946,16 @@ class IosPlayer(private val engine: AudioEngine, private val scope: CoroutineSco
         upgradeJob?.cancel()
         upgradeJob = scope.launch {
             var playing = o
-            o.pending?.let { pending ->
-                NerdStats.onLosslessRaceStart(song.videoId) // the player's "Upgrading quality" label, as on Android
-                val better = try { runCatching { pending.await() }.getOrNull() } finally { NerdStats.onLosslessRaceEnd(song.videoId) }
+            if (o.pending == null && !wantsSecondLook(song, o)) return@launch
+            // The player's "Upgrading quality" label, as on Android: up across both looks and the swap itself.
+            NerdStats.onLosslessRaceStart(song.videoId)
+            try {
+                val better = o.pending?.let { runCatching { it.await() }.getOrNull() }
                 if (better != null) swapIn(song, better, o.format)?.let { playing = it }
-            }
-            if (this@IosPlayer.song?.videoId != song.videoId || !wantsSecondLook(song, playing)) return@launch
-            val found = lookAgain(song, playing, byHand = false) ?: return@launch
-            swapIn(song, found, playing.format)
+                if (this@IosPlayer.song?.videoId != song.videoId || !wantsSecondLook(song, playing)) return@launch
+                val found = lookAgain(song, playing, byHand = false) ?: return@launch
+                swapIn(song, found, playing.format)
+            } finally { NerdStats.onLosslessRaceEnd(song.videoId) }
         }
     }
 
@@ -975,16 +977,13 @@ class IosPlayer(private val engine: AudioEngine, private val scope: CoroutineSco
         val target = TrackMatcher.targetOf(song)
         val expected = target.durationSec
         val sec = if (expected != null && TrackMatcher.isSevereMismatch(expected, playingSec)) expected else playingSec
-        NerdStats.onLosslessRaceStart(song.videoId)
-        return try {
-            withContext(ioDispatcher) {
-                withTimeoutOrNull(SUBSTITUTE_TIMEOUT_MS * 2) {
-                    runCatching {
-                        SourceResolver.upgradeFor(target.copy(durationSec = sec), playing = playing.format, servedBy = playing.sourceConfigId, byHand = byHand)
-                    }.getOrNull()
-                }
+        return withContext(ioDispatcher) {
+            withTimeoutOrNull(SUBSTITUTE_TIMEOUT_MS * 2) {
+                runCatching {
+                    SourceResolver.upgradeFor(target.copy(durationSec = sec), playing = playing.format, servedBy = playing.sourceConfigId, byHand = byHand)
+                }.getOrNull()
             }
-        } finally { NerdStats.onLosslessRaceEnd(song.videoId) }
+        }
     }
 
     /** Swaps [better] in under [song] if it beats [current] and is the same recording; the copy handed, or null. */
@@ -1131,7 +1130,6 @@ class IosPlayer(private val engine: AudioEngine, private val scope: CoroutineSco
                     current?.let { lookAgain(s, it, byHand = true) }
                 } else null
                 val better = patient ?: quick
-                NerdStats.onLosslessRaceEnd(s.videoId)
                 if (song?.videoId != s.videoId) return@launch
                 if (durationMs - position.positionMs < UPGRADE_MIN_REMAINING_MS) return@launch
                 val playingSec = durationMs.takeIf { it > 0 }?.let { (it / 1000).toInt() }

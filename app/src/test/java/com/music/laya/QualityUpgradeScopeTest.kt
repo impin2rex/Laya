@@ -1,6 +1,13 @@
 package com.music.laya
 
+import com.music.laya.data.NerdStats
+import com.music.laya.data.sources.TrackMatcher
 import com.music.laya.playback.QualityUpgrade
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -65,6 +72,21 @@ class QualityUpgradeScopeTest {
         QualityUpgrade.onPlaybackStarted(mediaId, rendition = "original")
 
         assertTrue(QualityUpgrade.hasAnsweredFor(mediaId))
+    }
+
+    /** "Upgrading quality" is up for as long as a look runs, including one resumed after a skip cancelled it. */
+    @Test
+    fun `a resumed look lights the badge again until it stops`() = runBlocking {
+        val id = "resumed-look"
+        QualityUpgrade.markPendingForTest(id, TrackMatcher.Target("Title", "Artist"), CompletableDeferred())
+        repeat(2) {
+            val look = launch(start = CoroutineStart.UNDISPATCHED) { QualityUpgrade.lookAgain(id, 200) }
+            assertTrue(id in NerdStats.racingLossless.value)
+            look.cancelAndJoin()
+            assertFalse(id in NerdStats.racingLossless.value)
+            assertTrue(QualityUpgrade.isPending(id))
+        }
+        QualityUpgrade.forget(id)
     }
 
     /** One track's replay says nothing about another's. */

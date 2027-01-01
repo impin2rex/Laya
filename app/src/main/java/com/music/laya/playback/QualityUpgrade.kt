@@ -460,6 +460,8 @@ object QualityUpgrade {
 
     suspend fun lookAgain(mediaId: String, playingDurationSec: Int?): SourceStream? {
         val waiting = pending[mediaId] ?: return null
+        // Lit again here: a look cancelled by a skip put it out, and the track can come back still pending.
+        NerdStats.onLosslessRaceStart(mediaId)
         var found: SourceStream? = null
         /**
          * Whether the search got as far as an answer, as opposed to being
@@ -685,6 +687,11 @@ object QualityUpgrade {
     /** Test seam: puts [mediaId] in the state a completed second look leaves it. */
     internal fun markAnsweredForTest(mediaId: String) {
         asked += mediaId
+    }
+
+    /** Test seam: a track waiting on [inFlight], without the source list [settledForLess] asks for. */
+    internal fun markPendingForTest(mediaId: String, target: TrackMatcher.Target, inFlight: Deferred<SourceStream?>) {
+        pending[mediaId] = Pending(target, inFlight)
     }
 
     /** Abandons the second look for [mediaId] — the queue has moved on. */

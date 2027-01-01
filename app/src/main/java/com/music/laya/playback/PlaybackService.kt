@@ -4727,7 +4727,7 @@ class PlaybackService : MediaLibraryService() {
                 try {
                     swapIn(mediaId, shelved)
                 } finally {
-                    NerdStats.onLosslessRaceEnd(mediaId)
+                    if (!QualityUpgrade.isPending(mediaId)) NerdStats.onLosslessRaceEnd(mediaId)
                 }
                 return@launch
             }
@@ -4783,7 +4783,9 @@ class PlaybackService : MediaLibraryService() {
                 // [QualityUpgrade.lookAgain]. In `finally` because a queue
                 // that moves on cancels this job, and a cancelled swap has to
                 // put the badge out as surely as a completed one.
-                NerdStats.onLosslessRaceEnd(mediaId)
+                // Not after a lossy swap that left the lossless search going:
+                // see [QualityUpgrade.continueAfterLossySwap].
+                if (!QualityUpgrade.isPending(mediaId)) NerdStats.onLosslessRaceEnd(mediaId)
             }
         }
     }

@@ -462,7 +462,7 @@ class DesktopPlaybackEngine(
     }
 
     /** Swaps [better] in when it is worth the break, and says whether the question is settled. */
-    private fun take(request: DesktopResolution, song: Song, better: DesktopStream?): Boolean {
+    private suspend fun take(request: DesktopResolution, song: Song, better: DesktopStream?): Boolean {
         if (!request.isActive) return true
         if (better == null) return false
         val current = _state.value
@@ -487,12 +487,13 @@ class DesktopPlaybackEngine(
             "upgrading '${song.title}' to ${better.format.summary.ifBlank { "another rendition" }}" +
                 " from ${DesktopMusicSources.sourceNameFor(better)}",
         )
-        swapStream(request, song, better, current.positionMs)
+        // Joined: opening and filling the better copy takes seconds, and the player says "upgrading" until it is in.
+        swapStream(request, song, better, current.positionMs).join()
         return true
     }
 
     /** Re-opens the current track on a different stream, carrying the playhead over. */
-    private fun swapStream(request: DesktopResolution, song: Song, stream: DesktopStream, positionMs: Long) {
+    private fun swapStream(request: DesktopResolution, song: Song, stream: DesktopStream, positionMs: Long): Job =
         request.launch {
             openTrack(request, song, stream, positionMs).fold(
                 onSuccess = { track ->
@@ -535,7 +536,6 @@ class DesktopPlaybackEngine(
                 },
             )
         }
-    }
 
     /** Whether [swapVersion] is finding and opening the other cut. */
     val versionSwitching = MutableStateFlow(false)
@@ -906,9 +906,13 @@ class DesktopPlaybackEngine(
 
     /** The incoming track's search is over without anything for the playing-track upgrade. */
     private fun settleIncomingSearch(song: Song) {
-        if (incomingSearchingFor != song.videoId) return
-        incomingSearchingFor = null
-        _state.update { if (it.song?.videoId == song.videoId) it.copy(searchingBetter = false) else it }
+        when (song.videoId) {
+            incomingSearchingFor -> incomingSearchingFor = null
+            // Promoted while it was still looking; see [promoteUpcoming].
+            searchingBetterFor -> searchingBetterFor = null
+            else -> return
+        }
+        _state.update { if (it.song?.videoId == song.videoId) it.copy(searchingBetter = isSearching(song)) else it }
     }
 
     /**
@@ -1478,6 +1482,9 @@ class DesktopPlaybackEngine(
         equalizerIncoming.reset()
         upcoming = null
         nextSong = null
+        // Its search is the playing track's now, so preparing the next one does not clear it.
+        searchingBetterFor = incomingSearchingFor?.takeIf { it == incoming.song.videoId }
+        if (searchingBetterFor != null) incomingSearchingFor = null
         fadeRemaining = 0
         speedProcessor?.reset()
         // Where the incoming track really is, not where it starts. Published as
@@ -1869,6 +1876,9 @@ class DesktopPlaybackEngine(
     @Volatile
     private var incomingSearchingFor: String? = null
 
+    private fun isSearching(song: Song): Boolean =
+        song.videoId == searchingBetterFor || song.videoId == incomingSearchingFor
+
     /** How much of the incoming track the blend has already played, in source time. */
     private fun incomingElapsedUs(): Long =
         (incomingSourceFrames * 1_000_000.0 / sink.format.sampleRate.coerceAtLeast(1)).toLong()
@@ -1894,7 +1904,7 @@ class DesktopPlaybackEngine(
                 ?.let { if (it.kbps == null) it.copy(kbps = track.stream.format.kbps) else it }
                 ?: track.stream.format,
             streamSourceId = track.stream.sourceId,
-            searchingBetter = track.song.videoId.let { it == searchingBetterFor || it == incomingSearchingFor },
+            searchingBetter = isSearching(track.song),
             smartAnalysis = analysisStatus(track),
         )
     }
