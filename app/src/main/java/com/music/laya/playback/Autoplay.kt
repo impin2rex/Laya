@@ -85,7 +85,7 @@ suspend fun loadAutoplayTracks(
     // A music video plays on with music videos, as YouTube Music does.
     val videos = seedSong.isVideo && seed == seedSong.videoId
     val related = YtMusicRepository.radio(seed).getOrElse { return Result.failure(it) }
-    val extra = QueueBuilder.extend(existing, related, limit, preferVideos = videos)
+    val extra = QueueBuilder.extend(existing, related, limit, preferVideos = videos, seed = seedSong)
     if (extra.isEmpty()) return Result.success(emptyList())
 
     return Result.success(extra.map {

@@ -1260,6 +1260,7 @@ object InnertubeParser {
             // Those same runs link out to the artist and album pages, which is
             // how a track started from the queue knows where it came from.
             val credits = creditsOf(bylineRuns)
+            val videoType = renderer.findString("musicVideoType")?.removePrefix("MUSIC_VIDEO_TYPE_")
             out[videoId] = Song(
                 videoId = videoId,
                 title = title,
@@ -1270,9 +1271,13 @@ object InnertubeParser {
                 artists = completeArtistCredits(artist.orEmpty(), credits.artists),
                 albumId = credits.albumId,
                 albumName = credits.albumName,
-                // A catalogue track is credited "Artist • Album • Year"; the
-                // matching music video is "Artist • 417M views • 2.4M likes".
-                isVideo = byline.any { it.contains("views", ignoreCase = true) },
+                // The type survives localization, unlike a byline such as "417M views".
+                videoType = videoType,
+                isVideo = when (videoType) {
+                    "OMV", "UGC", "OFFICIAL_SOURCE_MUSIC" -> true
+                    "ATV" -> false
+                    else -> byline.any { it.contains("views", ignoreCase = true) }
+                },
                 isExplicit = renderer.hasExplicitBadge(),
             )
         }

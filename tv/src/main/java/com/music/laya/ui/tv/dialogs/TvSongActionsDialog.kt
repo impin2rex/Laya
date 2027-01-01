@@ -2,6 +2,7 @@ package com.music.laya.ui.tv.dialogs
 
 import com.music.laya.ui.components.label
 import com.music.laya.data.rows
+import com.music.laya.playback.QueueBuilder
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -373,9 +374,9 @@ private fun TvSongInfoDialog(song: Song, onDismiss: () -> Unit) {
  * playing and only the rest of the queue is replaced.
  */
 private suspend fun MediaController.startStation(song: Song) {
-    val related = YtMusicRepository.radio(song.videoId).getOrNull()
-        ?.filterNot { it.videoId == song.videoId }
-        ?: return
+    val station = YtMusicRepository.radio(song.videoId).getOrNull() ?: return
+    val related = QueueBuilder.extend(listOf(song), station, station.size, preferVideos = song.isVideo)
+    if (related.isEmpty()) return
     beginRadioQueue()
     val index = currentMediaItemIndex
     if (index >= 0 && currentMediaItem?.mediaId == song.videoId) {

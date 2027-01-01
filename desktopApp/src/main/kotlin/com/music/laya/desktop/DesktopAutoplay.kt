@@ -70,7 +70,9 @@ internal object DesktopAutoplay {
         }
         val related = DesktopSearchClient.radio(seed).getOrElse { return Result.failure(it) }
         DesktopTrackLog.log("autoplay: station for '${seedSong.title}' offered ${related.size} tracks")
-        val extra = QueueBuilder.extend(existing, related, limit)
+        val extra = QueueBuilder.extend(
+            existing, related, limit, preferVideos = seedSong.isVideo && seed == seedSong.videoId, seed = seedSong,
+        )
         if (extra.isEmpty()) return Result.success(emptyList())
         return Result.success(extra.map { it.copy(queueTier = QueueTier.AUTOPLAY, radioName = seedSong.radioName) })
     }
