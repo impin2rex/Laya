@@ -37,7 +37,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.isActive
 import java.util.concurrent.ConcurrentLinkedQueue
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.math.ceil
@@ -123,16 +123,17 @@ class DesktopPlaybackEngine(
         }
     }
 
-    private var resolveJob: Job? = null
+    private val resolutions = DesktopDeckResolutions(scope)
+    @Volatile private var playOnOpen = false
     private var upgradeJob: Job? = null
-    private var nextResolveJob: Job? = null
 
     @Volatile private var playbackSpeed = 1f
     @Volatile private var volume = 1f
     @Volatile private var paused = true
     // Volatile, every one of them: these are set from the UI thread when a setting changes and read
     // from the audio thread on the next block.
-    @Volatile private var audioQuality = "HIGH"
+    @Volatile private var audioQuality = DesktopPersistence().audioQuality().name
+    private var sources = DesktopPersistence().sourceConfigs()
     @Volatile private var crossfadeSeconds = 0
     @Volatile private var automixEnabled = false
     /**
@@ -171,6 +172,7 @@ class DesktopPlaybackEngine(
 
     /** Owned by the audio thread once handed over; never touched from outside. */
     private class Track(
+        val request: DesktopResolution,
         val song: Song,
         val decoder: DesktopDecodeAhead,
         val stream: DesktopStream,
@@ -225,7 +227,7 @@ class DesktopPlaybackEngine(
     }
 
     private sealed interface Command {
-        class Start(val track: Track, val playWhenReady: Boolean) : Command
+        class Start(val track: Track) : Command
         /** Replaces only the playing deck; a quality upgrade must not discard the prepared next deck. */
         class ReplaceCurrent(val track: Track, val playWhenReady: Boolean) : Command
         class Upcoming(val track: Track) : Command
@@ -247,8 +249,12 @@ class DesktopPlaybackEngine(
 
     // ---- the surface the application uses -------------------------------
 
+    @Synchronized
     fun load(song: Song, playWhenReady: Boolean = true, startAtMs: Long = 0L) {
         retryingSongId = null
+        clearUpcoming()
+        // Flush once per load. A retry inside loadInternal may already have a prepared next deck.
+        commands += Command.Flush
         // A new track: what its predecessor's versions were playing is no longer wanted.
         versionStreams.clear()
         loadInternal(
@@ -258,6 +264,20 @@ class DesktopPlaybackEngine(
             startAtMs = startAtMs.coerceAtLeast(0L),
         )
     }
+
+    /** [load] for the track already chosen, which leaves the one after it chosen too. */
+    private fun reload(song: Song, playWhenReady: Boolean, startAtMs: Long) {
+        val next = nextSong
+        load(song, playWhenReady, startAtMs)
+        if (next != null) prepareNext(next)
+    }
+
+    /**
+     * The request behind the track on screen. From a blend's midpoint that is the incoming deck's: the
+     * outgoing one is about to be retired, along with anything asked for under it.
+     */
+    private fun shownRequest(): DesktopResolution =
+        (if (displaySwitched) resolutions.next else null) ?: resolutions.current
 
     /**
      * Sources that handed over a URL they could not actually serve, by track.
@@ -275,15 +295,13 @@ class DesktopPlaybackEngine(
         /** Why the first attempt failed, when this call is the retry. */
         priorFailure: Throwable? = null,
     ) {
-        resolveJob?.cancel()
-        nextResolveJob?.cancel()
-        upgradeJob?.cancel()
-        commands += Command.Flush
+        val request = resolutions.replaceCurrent()
+        upgradeJob = null
+        playOnOpen = playWhenReady
         seekWhileLoading = null
         searchingBetterFor = null
-        incomingSearchingFor = null
-        _state.value = DesktopPlaybackState(song = song, volume = volume, isLoading = true)
-        resolveJob = scope.launch {
+        _state.value = DesktopPlaybackState(song = song, volume = volume, isLoading = true, positionMs = startAtMs)
+        request.launch {
             // Only when the file is really there: a download record can outlive the file it names,
             // and handing the decoder a path that is not there fails as "could not open stream"
             // with nothing to say why. A missing one falls through to the sources instead.
@@ -293,94 +311,115 @@ class DesktopPlaybackEngine(
             // sitting right there.
             val localUrl = DesktopDownloadManager.savedFile(song)?.toAbsolutePath()?.toString()
             val resolved = localUrl?.let { Result.success(DesktopLiveResolution(DesktopStream(it))) }
-                ?: DesktopMusicSources.resolveLive(song, audioQuality, excludedSourceId)
+                ?: DesktopMusicSources.resolveLive(request, song, audioQuality, excludedSourceId)
+            if (!isActive) return@launch
             resolved.fold(
                 onSuccess = { live ->
-                    val opened = openTrack(song, live.stream, seekWhileLoading ?: startAtMs)
+                    val opened = openTrack(request, song, live.stream, seekWhileLoading ?: startAtMs)
                     opened.fold(
                         onSuccess = { track ->
-                            // A seek that came in while it was opening.
-                            seekWhileLoading?.let { at ->
-                                seekWhileLoading = null
-                                if (at * 1_000 != track.startUs) {
-                                    track.decoder.seek(at * 1_000)
-                                    track.startUs = at * 1_000
-                                    track.seekKaraoke(track.startUs)
+                            synchronized(this@DesktopPlaybackEngine) {
+                                if (!isActive) {
+                                    track.decoder.close()
+                                    return@launch
                                 }
+                                // A seek that came in while it was opening.
+                                seekWhileLoading?.let { at ->
+                                    seekWhileLoading = null
+                                    if (at * 1_000 != track.startUs) {
+                                        track.decoder.seek(at * 1_000)
+                                        track.startUs = at * 1_000
+                                        track.seekKaraoke(track.startUs)
+                                    }
+                                }
+                                searchingBetterFor = song.videoId.takeIf { live.pendingSubstitute != null }
+                                commands += Command.Start(track)
+                                live.pendingSubstitute?.let { watchForUpgrade(request, song, it) }
                             }
-                            searchingBetterFor = song.videoId.takeIf { live.pendingSubstitute != null }
-                            commands += Command.Start(track, playWhenReady)
-                            live.pendingSubstitute?.let { watchForUpgrade(song, it) }
                         },
                         onFailure = { failure ->
-                            retryAfterFailure(song, playWhenReady, live.stream, failure, seekWhileLoading ?: startAtMs)
+                            synchronized(this@DesktopPlaybackEngine) {
+                                if (isActive) retryAfterFailure(song, seekWhileLoading ?: startAtMs, live.stream, failure)
+                            }
                         },
                     )
                 },
                 onFailure = { failure ->
-                    val reported = priorFailure ?: failure
-                    _state.value = DesktopPlaybackState(
-                        song = song,
-                        volume = volume,
-                        error = reported.message ?: "Playback failed",
-                    )
+                    synchronized(this@DesktopPlaybackEngine) {
+                        if (!isActive) return@launch
+                        // Play pressed while the paused startup restore was still connecting.
+                        // Give that explicit intent one fresh attempt, retaining the saved seek.
+                        if (!playWhenReady && playOnOpen && priorFailure == null) {
+                            loadInternal(song, true, startAtMs = seekWhileLoading ?: startAtMs)
+                            return@launch
+                        }
+                        val reported = priorFailure ?: failure
+                        _state.value = DesktopPlaybackState(
+                            song = song,
+                            volume = volume,
+                            positionMs = seekWhileLoading ?: startAtMs,
+                            error = reported.message ?: "Playback failed",
+                        )
+                    }
                 },
             )
         }
     }
 
     /** Opens a decoder on [stream], off the audio thread. */
-    private suspend fun openTrack(song: Song, stream: DesktopStream, startAtMs: Long): Result<Track> {
+    private fun openTrack(request: DesktopResolution, song: Song, stream: DesktopStream, startAtMs: Long): Result<Track> {
         val mirrors = com.music.laya.data.sources.StreamMirrors.of(stream.url)
-        var outcome = openOn(song, stream, startAtMs)
+        var outcome = openOn(request, song, stream, startAtMs)
         for (mirror in mirrors) {
-            if (outcome.isSuccess) break
+            if (outcome.isSuccess || !request.isActive) break
             DesktopTrackLog.log("${java.net.URI(stream.url).host} refused '${song.title}'; trying ${java.net.URI(mirror).host}")
-            outcome = openOn(song, stream.copy(url = mirror), startAtMs)
+            outcome = openOn(request, song, stream.copy(url = mirror), startAtMs)
         }
         return outcome
     }
 
-    private suspend fun openOn(song: Song, stream: DesktopStream, startAtMs: Long): Result<Track> =
-        withContext(Dispatchers.IO) {
-            val decoder = DesktopAudioDecoder()
-            decoder.open(
-                url = stream.url,
-                headers = stream.headers,
-                // Float throughout: the processors work in it and the sink converts once, at the
-                // end.
-                requested = DesktopPcmFormat(44_100, 2, bytesPerSample = 4, isFloat = true),
-                windowed = stream.windowedReads,
-                transport = stream.transport,
-            ).map {
-                if (startAtMs > 0) decoder.seek(startAtMs * 1_000)
-                // From here the decoder belongs to its own read-ahead thread: the audio thread only
-                // ever takes what has already been decoded, so a slow network read is not a gap.
-                val ahead = DesktopDecodeAhead(
-                    source = decoder,
-                    outputFormat = decoder.outputFormat,
-                    durationUs = decoder.durationUs,
-                    measuredFormat = decoder.measuredFormat,
-                    name = "Laya-Decode ${song.title.take(24)}",
-                )
-                Track(song, ahead, stream, startAtMs * 1_000).also(::bindKaraoke)
-            }.onFailure { decoder.close() }
-        }
+    // Every request runs on Dispatchers.IO. Return the native decoder directly to its owner:
+    // a cancellable dispatcher hop here can discard a successfully opened decoder without closing it.
+    private fun openOn(request: DesktopResolution, song: Song, stream: DesktopStream, startAtMs: Long): Result<Track> {
+        val decoder = DesktopAudioDecoder()
+        return decoder.open(
+            url = stream.url,
+            headers = stream.headers,
+            // Float throughout: the processors work in it and the sink converts once, at the
+            // end.
+            requested = DesktopPcmFormat(44_100, 2, bytesPerSample = 4, isFloat = true),
+            windowed = stream.windowedReads,
+            transport = stream.transport,
+        ).map {
+            if (startAtMs > 0) decoder.seek(startAtMs * 1_000)
+            // From here the decoder belongs to its own read-ahead thread: the audio thread only
+            // ever takes what has already been decoded, so a slow network read is not a gap.
+            val ahead = DesktopDecodeAhead(
+                source = decoder,
+                outputFormat = decoder.outputFormat,
+                durationUs = decoder.durationUs,
+                measuredFormat = decoder.measuredFormat,
+                name = "Laya-Decode ${song.title.take(24)}",
+            )
+            Track(request, song, ahead, stream, startAtMs * 1_000).also(::bindKaraoke)
+        }.onFailure { decoder.close() }
+    }
 
     /**
      * A source that cannot actually be decoded is struck off and the track asked for again, once.
      */
-    private fun retryAfterFailure(song: Song, playWhenReady: Boolean, stream: DesktopStream, failure: Throwable, startAtMs: Long) {
+    private fun retryAfterFailure(song: Song, startAtMs: Long, stream: DesktopStream, failure: Throwable) {
         if (retryingSongId != song.videoId) {
             retryingSongId = song.videoId
             DesktopTrackLog.log("could not decode '${song.title}' from ${DesktopMusicSources.sourceNameFor(stream)}: ${failure.message}")
             stream.sourceId?.let { refusedSources[song.videoId] = it }
-            // At the same place: a mid-song start (a seek, a Connect handover) stays mid-song.
-            loadInternal(song, playWhenReady, excludedSourceId = stream.sourceId, startAtMs = startAtMs, priorFailure = failure)
+            // A mid-song start (a seek, a Connect handover) stays mid-song.
+            loadInternal(song, playOnOpen, excludedSourceId = stream.sourceId, startAtMs = startAtMs, priorFailure = failure)
         } else {
             _state.value = DesktopPlaybackState(
                 song = song,
                 volume = volume,
+                positionMs = startAtMs,
                 error = "Could not play this track: ${failure.message}",
             )
         }
@@ -390,21 +429,22 @@ class DesktopPlaybackEngine(
      * The second look: a track that started on YouTube because the other sources were still
      * searching gets swapped once one of them answers.
      */
-    private fun watchForUpgrade(song: Song, pending: Deferred<DesktopStream?>) {
-        upgradeJob = scope.launch {
+    private fun watchForUpgrade(request: DesktopResolution, song: Song, pending: Deferred<DesktopStream?>) {
+        upgradeJob = request.launch {
             try {
-                if (take(song, runCatching { pending.await() }.getOrNull())) return@launch
+                if (take(request, song, runCatching { pending.await() }.getOrNull())) return@launch
                 // The live race takes the first copy that beats YouTube, so a slower lossless
                 // source can still be searching when a lossy one wins — and a source that failed
                 // that minute may answer properly now. Android asks again; so does this.
                 repeat(LOSSLESS_FOLLOW_UPS) {
+                    if (!isActive) return@launch
                     val current = _state.value
                     if (current.song?.videoId != song.videoId) return@launch
                     if (current.streamFormat?.isLossless == true) return@launch
                     if (current.streamFormat?.isDolbyAtmos == true) return@launch
                     if (DesktopMusicSources.ceiling(null) != DesktopAudioQuality.LOSSLESS) return@launch
                     val playing = DesktopStream(url = "", format = current.streamFormat ?: DesktopStreamFormat(), sourceId = current.streamSourceId)
-                    if (take(song, DesktopMusicSources.upgradeFor(song, playing))) return@launch
+                    if (take(request, song, DesktopMusicSources.upgradeFor(song, playing))) return@launch
                 }
                 DesktopTrackLog.log("no better copy of '${song.title}' was found")
             } finally {
@@ -412,14 +452,17 @@ class DesktopPlaybackEngine(
                 // stops, never on a timer.
                 // Only this song's: by now the queue may have blended on to another whose own
                 // search is still running.
-                if (searchingBetterFor == song.videoId) searchingBetterFor = null
-                _state.update { if (it.song?.videoId == song.videoId) it.copy(searchingBetter = false) else it }
+                if (request.isActive && searchingBetterFor == song.videoId) {
+                    searchingBetterFor = null
+                    _state.update { if (it.song?.videoId == song.videoId) it.copy(searchingBetter = false) else it }
+                }
             }
         }
     }
 
     /** Swaps [better] in when it is worth the break, and says whether the question is settled. */
-    private suspend fun take(song: Song, better: DesktopStream?): Boolean {
+    private fun take(request: DesktopResolution, song: Song, better: DesktopStream?): Boolean {
+        if (!request.isActive) return true
         if (better == null) return false
         val current = _state.value
         if (current.song?.videoId != song.videoId) return true
@@ -443,17 +486,17 @@ class DesktopPlaybackEngine(
             "upgrading '${song.title}' to ${better.format.summary.ifBlank { "another rendition" }}" +
                 " from ${DesktopMusicSources.sourceNameFor(better)}",
         )
-        swapStream(song, better, current.positionMs)
+        swapStream(request, song, better, current.positionMs)
         return true
     }
 
     /** Re-opens the current track on a different stream, carrying the playhead over. */
-    private fun swapStream(song: Song, stream: DesktopStream, positionMs: Long) {
-        scope.launch {
-            openTrack(song, stream, positionMs).fold(
+    private fun swapStream(request: DesktopResolution, song: Song, stream: DesktopStream, positionMs: Long) {
+        request.launch {
+            openTrack(request, song, stream, positionMs).fold(
                 onSuccess = { track ->
                     val latest = _state.value
-                    if (latest.song?.videoId != song.videoId) {
+                    if (!isActive || latest.song?.videoId != song.videoId) {
                         track.decoder.close()
                         return@fold
                     }
@@ -466,9 +509,9 @@ class DesktopPlaybackEngine(
                         track.seekKaraoke(track.startUs)
                     }
                     // The old copy plays on meanwhile, so this is bounded: what it plays is heard again.
-                    withContext(Dispatchers.IO) { track.decoder.awaitPrimed(SWAP_PRIME_MS) }
+                    track.decoder.awaitPrimed(SWAP_PRIME_MS)
                     val primed = _state.value
-                    if (primed.song?.videoId != song.videoId) {
+                    if (!isActive || primed.song?.videoId != song.videoId) {
                         track.decoder.close()
                         return@fold
                     }
@@ -476,6 +519,7 @@ class DesktopPlaybackEngine(
                     com.music.laya.data.NerdStats.clearUpgradeMiss(song.videoId)
                 },
                 onFailure = { failure ->
+                    if (!isActive) return@launch
                     DesktopTrackLog.log(
                         "could not open the copy of '${song.title}' from " +
                             "${DesktopMusicSources.sourceNameFor(stream)}: ${failure.message}",
@@ -514,13 +558,25 @@ class DesktopPlaybackEngine(
         current?.takeIf { it.song.videoId == from.videoId }?.let { versionStreams[from.videoId] = it.stream }
         val kept = versionStreams[target.videoId]
         val t0 = System.currentTimeMillis()
-        scope.launch {
-            val live = if (kept == null && !target.isVideo) DesktopMusicSources.resolveLive(target, audioQuality) else null
+        val request = shownRequest()
+        val reported = AtomicBoolean()
+        fun finish(swapped: Boolean) {
+            if (!reported.compareAndSet(false, true)) return
+            versionSwitching.value = false
+            onDone(swapped)
+        }
+        request.launch {
+            val live = if (kept == null && !target.isVideo) DesktopMusicSources.resolveLive(request, target, audioQuality) else null
             val pending = live?.getOrNull()?.pendingSubstitute
             val stream = kept?.let { Result.success(it) } ?: live?.map { it.stream } ?: DesktopMusicSources.resolve(target, audioQuality)
             if (kept != null) DesktopTrackLog.log("version switch: '${target.title}' back on the ${kept.format.summary.ifBlank { "copy" }} it was playing")
+            if (!isActive) return@launch
             val opened = stream.mapCatching { stream ->
-                openTrack(target, stream, if (fromStart) 0L else _state.value.positionMs).getOrThrow()
+                openTrack(request, target, stream, if (fromStart) 0L else _state.value.positionMs).getOrThrow()
+            }
+            if (!isActive) {
+                opened.getOrNull()?.decoder?.close()
+                return@launch
             }
             val latest = _state.value
             opened.fold(
@@ -528,8 +584,7 @@ class DesktopPlaybackEngine(
                     if (latest.song?.videoId != from.videoId) {
                         track.decoder.close()
                         pending?.cancel()
-                        versionSwitching.value = false
-                        return@fold onDone(false)
+                        return@fold finish(false)
                     }
                     if (!fromStart && kotlin.math.abs(latest.positionMs - track.startUs / 1_000) >= UPGRADE_RESEEK_THRESHOLD_MS) {
                         track.decoder.seek(latest.positionMs * 1_000)
@@ -540,37 +595,47 @@ class DesktopPlaybackEngine(
                     commands += Command.ReplaceCurrent(track, playWhenReady = latest.isPlaying)
                     if (live != null) {
                         searchingBetterFor = target.videoId
-                        watchForUpgrade(target, pending ?: kotlinx.coroutines.CompletableDeferred(null))
+                        watchForUpgrade(request, target, pending ?: kotlinx.coroutines.CompletableDeferred(null))
                     }
-                    versionSwitching.value = false
-                    onDone(true)
+                    finish(true)
                 },
                 onFailure = { failure ->
                     DesktopTrackLog.log("version switch failed for '${from.title}': ${failure.message}")
                     _state.update { it.copy(error = "Could not switch version: ${failure.message ?: "that copy would not open"}") }
-                    versionSwitching.value = false
-                    onDone(false)
+                    finish(false)
                 },
             )
+        }.invokeOnCompletion { failure ->
+            if (failure != null) finish(false)
         }
     }
 
     /** Re-opens the current track, keeping the playhead. */
+    @Synchronized
     fun reloadCurrent(forceSourceRefresh: Boolean = false) {
         val current = _state.value
         val song = current.song ?: return
         if (forceSourceRefresh) DesktopAddonSource.clearCompletedTrackCalls()
+        if (current.isLoading || current.canRetry) {
+            reload(song, current.canRetry || playOnOpen, current.positionMs)
+            return
+        }
         upgradeJob?.cancel()
+        val request = if (displaySwitched) shownRequest() else resolutions.replaceCurrent()
+        searchingBetterFor = null
+        _state.update { it.copy(searchingBetter = false) }
         DesktopTrackLog.log(
             "re-opening '${song.title}' — pinned to the original: " +
                 "${DesktopOriginalVersion.isPinned(song.videoId)}",
         )
-        scope.launch {
-            DesktopMusicSources.resolve(song, audioQuality).fold(
+        request.launch {
+            val resolved = DesktopMusicSources.resolve(song, audioQuality)
+            if (!isActive) return@launch
+            resolved.fold(
                 onSuccess = { stream ->
                     if (_state.value.song?.videoId != song.videoId) return@fold
                     DesktopTrackLog.log("re-opened from ${DesktopMusicSources.sourceNameFor(stream)}")
-                    swapStream(song, stream, current.positionMs)
+                    swapStream(request, song, stream, current.positionMs)
                 },
                 onFailure = { failure ->
                     DesktopTrackLog.log("could not re-open '${song.title}': ${failure.message}")
@@ -582,20 +647,42 @@ class DesktopPlaybackEngine(
         }
     }
 
+    @Synchronized
     fun togglePlayPause() {
-        if (paused) play() else pause()
+        val state = _state.value
+        val shouldPlay = when {
+            state.canRetry -> true
+            state.isLoading -> !playOnOpen
+            else -> paused
+        }
+        if (shouldPlay) play() else pause()
     }
 
+    @Synchronized
     fun play() {
+        val state = _state.value
+        if (state.canRetry) {
+            val song = state.song ?: return
+            refusedSources.remove(song.videoId)
+            DesktopSourceRegistry.forgetDirectMisses(song.videoId)
+            DesktopAddonSource.clearCompletedTrackCalls()
+            reload(song, playWhenReady = true, startAtMs = state.positionMs)
+            return
+        }
+        playOnOpen = true
+        if (state.isLoading) return
         paused = false
         _state.update { it.copy(isPlaying = true) }
     }
 
+    @Synchronized
     fun pause() {
+        playOnOpen = false
         paused = true
         _state.update { it.copy(isPlaying = false) }
     }
 
+    @Synchronized
     fun seekTo(positionMs: Long) {
         // TEMP seek diagnostics: who asked, so a seek undone by a second one shows up.
         DesktopTrackLog.log(
@@ -603,8 +690,13 @@ class DesktopPlaybackEngine(
                 Throwable().stackTrace.drop(1).take(6).joinToString(" < ") { "${it.fileName}:${it.lineNumber}" },
         )
         // A track still resolving has no decoder to seek: the seek is kept and the track opens there.
-        if (_state.value.isLoading) seekWhileLoading = positionMs.coerceAtLeast(0)
-        commands += Command.SeekTo(positionMs.coerceAtLeast(0))
+        val target = positionMs.coerceAtLeast(0)
+        if (_state.value.isLoading) {
+            seekWhileLoading = target
+            // A source change can restart this load before the decoder opens.
+            _state.update { if (it.isLoading) it.copy(positionMs = target) else it }
+        }
+        commands += Command.SeekTo(target)
     }
 
     /** A seek asked for while the track was still being resolved and opened; see [seekTo]. */
@@ -621,9 +713,32 @@ class DesktopPlaybackEngine(
         _state.update { it.copy(volume = volume) }
     }
 
-    /** Sets the source quality ceiling used the next time a track is resolved. */
-    fun setAudioQuality(quality: String) {
-        audioQuality = quality.uppercase()
+    /** Retire old lookups without interrupting a working decoder. */
+    @Synchronized
+    internal fun setPlaybackSources(quality: String, configs: List<DesktopSourceConfig>) {
+        if (quality == audioQuality && configs == sources) return
+        audioQuality = quality
+        sources = configs
+        refusedSources.clear()
+        versionStreams.clear()
+        DesktopSourceRegistry.forgetDirectMisses()
+        val state = _state.value
+        if (state.isLoading && state.song != null) {
+            reload(state.song, playOnOpen, state.positionMs)
+            return
+        }
+        val wanted = searchingBetterFor
+        val request = resolutions.replaceCurrent()
+        searchingBetterFor = null
+        // Past a blend's midpoint the track on screen belongs to the next deck, whose search goes on.
+        if (displaySwitched) return
+        if (state.song != null && state.song.videoId == wanted) {
+            // Still playing a stand-in: carry on looking, now among the sources there are.
+            searchingBetterFor = wanted
+            watchForUpgrade(request, state.song, kotlinx.coroutines.CompletableDeferred(null))
+        } else {
+            _state.update { it.copy(searchingBetter = false) }
+        }
     }
 
     fun setCrossfadeSeconds(seconds: Int) {
@@ -667,6 +782,7 @@ class DesktopPlaybackEngine(
     }
 
     /** Resolves and prepares the next queue item without starting it. */
+    @Synchronized
     fun prepareNext(song: Song?) {
         // Past the midpoint of a blend the player already shows the incoming song, and the app
         // answers that by asking for the track *after* it — which would clear the upcoming track
@@ -678,9 +794,9 @@ class DesktopPlaybackEngine(
                 return
             }
         }
-        nextResolveJob?.cancel()
         clearUpcoming()
         if (song == null || transitionSecondsFor(song) == 0) return
+        val request = resolutions.prepareNext()
         nextSong = song
         // A download plays from its file, here as in [loadInternal] — never from whichever source
         // would have answered for it.
@@ -698,11 +814,11 @@ class DesktopPlaybackEngine(
             DesktopTrackLog.log("'${song.title}' may come from an addon, so its stream is not read ahead")
             // The search is, though: a slow addon's search used to start at arm time and run past
             // it, so the track began on a quick copy and reached the FLAC only mid-song.
-            DesktopMusicSources.warmMatches(song, audioQuality)
+            DesktopMusicSources.warmMatches(request, song, audioQuality)
             awaitingArm.set(song)
             return
         }
-        resolveUpcoming(song, local)
+        resolveUpcoming(request, song, local)
     }
 
     /**
@@ -713,23 +829,24 @@ class DesktopPlaybackEngine(
      * outlasted the arming lead and left the marker on the scrubber with no transition behind it.
      * Whatever the race was still waiting on is swapped in when it answers; see [upgradeIncoming].
      */
-    private fun resolveUpcoming(song: Song, local: DesktopStream? = null) {
-        nextResolveJob = scope.launch {
+    private fun resolveUpcoming(request: DesktopResolution, song: Song, local: DesktopStream? = null) {
+        request.launch {
             val askedAt = System.nanoTime()
             val resolved: Result<DesktopLiveResolution> = when {
                 local != null -> Result.success(DesktopLiveResolution(local))
                 // Raced whether armed late or read ahead: the deck is ready on the first copy to
                 // answer, and a better one replaces it through [upgradeIncoming] before it is
                 // heard — so Automix blends into the FLAC without the deck waiting on a slow source.
-                else -> DesktopMusicSources.resolveLive(song, audioQuality)
+                else -> DesktopMusicSources.resolveLive(request, song, audioQuality)
             }
+            if (!isActive) return@launch
             resolved.fold(
                 onSuccess = { live ->
-                    openTrack(song, live.stream, startAtMs = 0).fold(
+                    openTrack(request, song, live.stream, startAtMs = 0).fold(
                         onSuccess = { track ->
                             // A newer [prepareNext] may have asked for another track while this one
                             // was resolving.
-                            if (nextSong?.videoId != song.videoId) {
+                            if (!isActive || nextSong?.videoId != song.videoId) {
                                 track.decoder.close()
                                 live.pendingSubstitute?.cancel()
                                 return@fold
@@ -739,18 +856,18 @@ class DesktopPlaybackEngine(
                                     " in ${(System.nanoTime() - askedAt) / 1_000_000}ms",
                             )
                             commands += Command.Upcoming(track)
-                            live.pendingSubstitute?.let { upgradeIncoming(song, track.stream, it) }
+                            live.pendingSubstitute?.let { upgradeIncoming(request, song, track.stream, it) }
                         },
                         onFailure = { failure ->
                             DesktopTrackLog.log("could not open incoming '${song.title}': ${failure.message}")
                             live.pendingSubstitute?.cancel()
-                            if (nextSong?.videoId == song.videoId) nextSong = null
+                            if (isActive && nextSong?.videoId == song.videoId) nextSong = null
                         },
                     )
                 },
                 onFailure = { failure ->
                     DesktopTrackLog.log("could not resolve incoming '${song.title}': ${failure.message}")
-                    if (nextSong?.videoId == song.videoId) nextSong = null
+                    if (isActive && nextSong?.videoId == song.videoId) nextSong = null
                 },
             )
         }
@@ -759,28 +876,29 @@ class DesktopPlaybackEngine(
     /**
      * Swaps in the better copy a raced resolve of the incoming track was still waiting on.
      *
-     * Not a child of [nextResolveJob]: the next [prepareNext] cancels that the moment the blend
-     * moves the queue on, and by then this answer belongs to the track now playing.
+     * The deck keeps its request through promotion, so preparing its successor does not
+     * cancel the upgrade that now belongs to the playing track.
      */
-    private fun upgradeIncoming(song: Song, opened: DesktopStream, pending: Deferred<DesktopStream?>) {
+    private fun upgradeIncoming(request: DesktopResolution, song: Song, opened: DesktopStream, pending: Deferred<DesktopStream?>) {
         // The player says "upgrading" for this track from the moment it is shown, mid-blend.
         incomingSearchingFor = song.videoId
-        scope.launch {
+        request.launch {
             val better = runCatching { pending.await() }.getOrNull()
                 ?.takeIf { DesktopMusicSources.worthSwapping(it.format, opened.format) }
+            if (!isActive) return@launch
             if (better == null) {
                 settleIncomingSearch(song)
                 return@launch
             }
             // Not heard yet: the incoming deck itself is replaced, with nothing to interrupt.
             if (upcoming?.song?.videoId == song.videoId && fadeRemaining <= 0 && !displaySwitched) {
-                openTrack(song, better, startAtMs = 0).fold(
-                    onSuccess = { commands += Command.ReplaceUpcoming(it) },
-                    onFailure = { settleIncomingSearch(song) },
+                openTrack(request, song, better, startAtMs = 0).fold(
+                    onSuccess = { if (isActive) commands += Command.ReplaceUpcoming(it) else it.decoder.close() },
+                    onFailure = { if (isActive) settleIncomingSearch(song) },
                 )
                 return@launch
             }
-            playingUpgrade(song, better)
+            playingUpgrade(request, song, better)
         }
     }
 
@@ -795,15 +913,15 @@ class DesktopPlaybackEngine(
      * Hands a better copy of [song] to the ordinary playing-track upgrade, once the blend into it
      * has finished — [replaceCurrent] refuses anything mid-blend.
      */
-    private fun playingUpgrade(song: Song, better: DesktopStream) {
-        scope.launch {
+    private fun playingUpgrade(request: DesktopResolution, song: Song, better: DesktopStream) {
+        request.launch {
             repeat(BLEND_WAIT_POLLS) {
                 val playing = _state.value.song?.videoId == song.videoId
                 if (playing && !displaySwitched && fadeRemaining <= 0) {
                     // Handed over: from here the search is the playing track's, and ends with it.
                     searchingBetterFor = song.videoId
                     if (incomingSearchingFor == song.videoId) incomingSearchingFor = null
-                    watchForUpgrade(song, kotlinx.coroutines.CompletableDeferred(better))
+                    watchForUpgrade(request, song, kotlinx.coroutines.CompletableDeferred(better))
                     return@launch
                 }
                 // Skipped past, or never reached.
@@ -820,9 +938,6 @@ class DesktopPlaybackEngine(
     fun release() {
         analyzer.release()
         running.set(false)
-        resolveJob?.cancel()
-        nextResolveJob?.cancel()
-        upgradeJob?.cancel()
         thread.interrupt()
         scope.cancel()
     }
@@ -839,7 +954,10 @@ class DesktopPlaybackEngine(
         runCatching { thread.join(timeoutMs) }
     }
 
+    @Synchronized
     private fun clearUpcoming() {
+        resolutions.clearNext()
+        incomingSearchingFor = null
         nextSong = null
         nextLocalStream = null
         awaitingArm.set(null)
@@ -1319,8 +1437,12 @@ class DesktopPlaybackEngine(
         onEnded()
     }
 
+    @Synchronized
     private fun promoteUpcoming() {
         val incoming = upcoming ?: return
+        // A queue edit retires the request immediately. ClearUpcoming closes its decoder
+        // on the next audio-thread pass, so the old deck can still be here at handoff.
+        if (!resolutions.promote(incoming.request)) return
         val plan = activePlan
         activePlan = null
         transitionEcho = null
@@ -1384,7 +1506,9 @@ class DesktopPlaybackEngine(
      * untouched and keeps blending to the end; [promoteUpcoming] then only retires the
      * outgoing decoder.
      */
+    @Synchronized
     private fun switchDisplay(incoming: Track) {
+        if (incoming.request !== resolutions.next || !incoming.request.isActive) return
         synchronized(blendLock) { displaySwitched = true }
         DesktopTrackLog.log("blend midpoint: showing '${incoming.song.title}'")
         publishTrack(incoming, isPlaying = !paused, positionUs = incomingHeardUs(incoming))
@@ -1470,8 +1594,21 @@ class DesktopPlaybackEngine(
 
     private fun drainCommands() {
         while (true) {
-            when (val command = commands.poll() ?: return) {
-                is Command.Start -> startTrack(command.track, command.playWhenReady)
+            val command = commands.poll() ?: return
+            // A skip, retry or settings edit may have retired a decoder after it was queued.
+            val opened = when (command) {
+                is Command.Start -> command.track
+                is Command.ReplaceCurrent -> command.track
+                is Command.Upcoming -> command.track
+                is Command.ReplaceUpcoming -> command.track
+                else -> null
+            }
+            if (opened != null && !opened.request.isActive) {
+                opened.decoder.close()
+                continue
+            }
+            when (command) {
+                is Command.Start -> startTrack(command.track, playOnOpen)
                 is Command.ReplaceCurrent -> replaceCurrent(command.track, command.playWhenReady)
                 is Command.Upcoming -> {
                     upcoming?.decoder?.close()
@@ -1491,7 +1628,7 @@ class DesktopPlaybackEngine(
                     } else {
                         // The blend began while it was opening: it is heard on the playing deck instead.
                         track.decoder.close()
-                        playingUpgrade(track.song, track.stream)
+                        playingUpgrade(track.request, track.song, track.stream)
                     }
                 }
                 is Command.SeekTo -> performSeek(command.millis)
@@ -1604,7 +1741,7 @@ class DesktopPlaybackEngine(
         output.onFailure { failure ->
             paused = true
             DesktopTrackLog.log("audio output failed: ${failure.message}")
-            _state.update { it.copy(isPlaying = false, error = "No audio output: ${failure.message}") }
+            _state.update { it.copy(isLoading = false, isPlaying = false, error = "No audio output: ${failure.message}") }
             return
         }
         sink.gain = volume
@@ -2001,12 +2138,13 @@ class DesktopPlaybackEngine(
         val lead = if (DesktopSourceRegistry.directActive()) DIRECT_ARM_LEAD_MS else ADDON_ARM_LEAD_MS
         if (startMs - positionMs > lead) return
         // Whichever of this thread and a newer [prepareNext] gets there first owns it.
+        val request = resolutions.next ?: return
         if (!awaitingArm.compareAndSet(song, null)) return
         DesktopTrackLog.log(
             "arming '${song.title}' ${"%.1f".format((startMs - positionMs).coerceAtLeast(0) / 1_000.0)}s " +
                 "before its transition",
         )
-        resolveUpcoming(song)
+        resolveUpcoming(request, song)
     }
 
     /** What the shared planner makes of this pair. */
