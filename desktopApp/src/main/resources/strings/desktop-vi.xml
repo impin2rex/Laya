@@ -14,6 +14,7 @@
     <string name="d_voice_search">Tìm kiếm bằng giọng nói</string>
     <string name="d_voice_search_language">Ngôn ngữ tìm kiếm bằng giọng nói</string>
     <string name="d_voice_search_language_auto">Tự động</string>
+    <string name="d_display_scale">Tỷ lệ giao diện</string>
     <string name="automix_art_transition">Chuyển ảnh bìa</string>
     <string name="automix_art_transition_subtitle">Hòa trộn mượt ảnh bìa giữa các bài hát khi dùng Automix.</string>
     <string name="automix_mini_art_transition">Chuyển ảnh bìa trình phát nhỏ</string>

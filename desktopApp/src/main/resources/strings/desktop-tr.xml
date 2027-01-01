@@ -107,6 +107,7 @@
     <string name="d_voice_search">Sesli arama</string>
     <string name="d_voice_search_language">Sesli arama dili</string>
     <string name="d_voice_search_language_auto">Otomatik</string>
+    <string name="d_display_scale">Arayüz ölçeği</string>
     <string name="d_voice_download">İndir (%1$s MB)</string>
     <string name="d_voice_downloading">İndiriliyor %%%1$s</string>
     <string name="d_voice_download_failed">İndirilemedi, tekrar deneyin</string>

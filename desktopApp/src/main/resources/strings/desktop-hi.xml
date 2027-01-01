@@ -107,6 +107,7 @@
     <string name="d_voice_search">वॉइस सर्च</string>
     <string name="d_voice_search_language">वॉइस सर्च की भाषा</string>
     <string name="d_voice_search_language_auto">अपने आप</string>
+    <string name="d_display_scale">इंटरफ़ेस का आकार</string>
     <string name="d_voice_download">डाउनलोड करें (%1$s MB)</string>
     <string name="d_voice_downloading">डाउनलोड हो रहा है %1$s%%</string>
     <string name="d_voice_download_failed">डाउनलोड नहीं हुआ, फिर कोशिश करें</string>

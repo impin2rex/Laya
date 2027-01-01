@@ -10,11 +10,13 @@ import com.music.laya.data.innertube.StreamResolver
 import com.music.laya.data.innertube.potoken.PoTokenGenerator
 import com.music.laya.data.lyrics.LyricsTranslation
 import com.music.laya.data.spotify.SpotifyLibrary
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.window.Window
@@ -25,6 +27,7 @@ import laya.desktopapp.generated.resources.logo
 import java.awt.Dimension
 import java.awt.Rectangle
 import java.awt.Toolkit
+import java.beans.PropertyChangeListener
 import okio.Path.Companion.toOkioPath
 import kotlin.math.roundToInt
 import okio.Path.Companion.toOkioPath
@@ -119,6 +122,7 @@ private fun desktopMain() = application {
             DesktopMacFrame.updateCornerRadius(maximized)
         }
     }
+    val zoomKeys = remember { DesktopZoomKeys(DesktopPlatform.isMac) }
     Window(
         onCloseRequest = { if (DesktopWindowVisibility.onCloseRequest()) exitApplication() },
         visible = visible,
@@ -131,10 +135,29 @@ private fun desktopMain() = application {
         transparent = DesktopWindowBackdrop.transparent,
         resizable = true,
         // Every key, before the page and whether or not anything on it has focus — see [DesktopShortcuts].
-        onPreviewKeyEvent = { DesktopShortcuts.handler?.invoke(it) == true },
+        onPreviewKeyEvent = {
+            zoomKeys.handle(it, DesktopScale.percent.value, DesktopScale::set) ||
+                DesktopShortcuts.handler?.invoke(it) == true
+        },
     ) {
         val composeWindow = window
         val openingSize = remember { state.size }
+        val scale by DesktopScale.percent.collectAsState()
+        DisposableEffect(composeWindow, scale) {
+            fun updateMinimum() {
+                val screen = composeWindow.graphicsConfiguration
+                val insets = Toolkit.getDefaultToolkit().getScreenInsets(screen)
+                composeWindow.minimumSize = DesktopScale.minimumSize(
+                    scale,
+                    screen.bounds.width - insets.left - insets.right,
+                    screen.bounds.height - insets.top - insets.bottom,
+                )
+            }
+            updateMinimum()
+            val listener = PropertyChangeListener { updateMinimum() }
+            composeWindow.addPropertyChangeListener("graphicsConfiguration", listener)
+            onDispose { composeWindow.removePropertyChangeListener("graphicsConfiguration", listener) }
+        }
         LaunchedEffect(composeWindow) {
             DesktopWindowVisibility.attachWindow(composeWindow)
             // AWT's default is white, and it is what shows for the frame or two a moved or resized
@@ -150,13 +173,6 @@ private fun desktopMain() = application {
                 (composeWindow.contentPane as? javax.swing.JComponent)?.isOpaque = false
                 composeWindow.rootPane.isOpaque = false
             }
-            // AWT window sizes are logical points, the same unit as Compose's dp — the display
-            // scale is already applied. Multiplying by it doubled both sizes on a Retina screen,
-            // which pushed the window past a 13-inch MacBook's display.
-            composeWindow.minimumSize = Dimension(
-                MIN_WINDOW_WIDTH_DP.roundToInt(),
-                MIN_WINDOW_HEIGHT_DP.roundToInt(),
-            )
             // Setting AWT's minimum during the first composition can resize the native peer to
             // that minimum without updating Compose's state. Compose would then keep laying out a
             // 1220dp surface inside a 900dp window, cropping the right edge and putting its resize
@@ -207,6 +223,7 @@ private fun desktopMain() = application {
             com.music.laya.ui.player.LocalPlayerWindowVisible provides onScreen,
             LocalDesktopWindowActions provides actions,
             LocalDesktopWindowScope provides this,
+            LocalDensity provides DesktopScale.apply(LocalDensity.current, scale),
         ) {
             androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize()) {
                 LayaDesktopApp()
@@ -217,11 +234,6 @@ private fun desktopMain() = application {
     DesktopPictureInPictureWindow()
     DesktopMiniPlayerWindow()
 }
-
-// The now-playing screen's two-column layout starts at 560dp wide (LANDSCAPE_PLAYER_MIN_WIDTH in
-// NowPlayingScreen). Narrower and short, it falls back to the portrait player, which needs height.
-private const val MIN_WINDOW_WIDTH_DP = 560.0
-private const val MIN_WINDOW_HEIGHT_DP = 400.0
 
 /** Desktop's own key for [AiSongs.hide], which the phone keeps in AppSettings. */
 internal const val KEY_HIDE_AI_SONGS = "hide_ai_songs"

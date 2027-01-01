@@ -199,8 +199,8 @@ internal fun DesktopHomeDialsSection(
             DialPage.ARTISTS -> dials.artists
         }
         BoxWithConstraints(Modifier.fillMaxWidth()) {
-            val columns = ((maxWidth + DIAL_GAP) / (DIAL_TILE + DIAL_GAP)).toInt().coerceAtLeast(SpeedDial.COLUMNS)
-            val side = (maxWidth - DIAL_GAP * (columns - 1)) / columns
+            val columns = ((scaledMaxWidth + DIAL_GAP) / (DIAL_TILE + DIAL_GAP)).toInt().coerceAtLeast(SpeedDial.COLUMNS)
+            val side = (scaledMaxWidth - DIAL_GAP * (columns - 1)) / columns
             val pageSize = columns * rows
             val lucky = page == DialPage.SPEED && luckyOn && dials.luckyPool.isNotEmpty()
             val history = page == DialPage.SPEED && onHistory != null
@@ -443,8 +443,8 @@ private fun Modifier.dialRim(style: HomeDialTileStyle): Modifier = when (style) 
 @Composable
 private fun DialSkeleton(rows: Int) {
     BoxWithConstraints(Modifier.fillMaxWidth().padding(top = 44.dp)) {
-        val columns = ((maxWidth + DIAL_GAP) / (DIAL_TILE + DIAL_GAP)).toInt().coerceAtLeast(SpeedDial.COLUMNS)
-        val side = (maxWidth - DIAL_GAP * (columns - 1)) / columns
+        val columns = ((scaledMaxWidth + DIAL_GAP) / (DIAL_TILE + DIAL_GAP)).toInt().coerceAtLeast(SpeedDial.COLUMNS)
+        val side = (scaledMaxWidth - DIAL_GAP * (columns - 1)) / columns
         Column(verticalArrangement = Arrangement.spacedBy(DIAL_GAP)) {
             repeat(rows) {
                 Row(horizontalArrangement = Arrangement.spacedBy(DIAL_GAP)) {

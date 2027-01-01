@@ -107,6 +107,7 @@
     <string name="d_voice_search">ভয়েস সার্চ</string>
     <string name="d_voice_search_language">ভয়েস সার্চের ভাষা</string>
     <string name="d_voice_search_language_auto">স্বয়ংক্রিয়</string>
+    <string name="d_display_scale">ইন্টারফেসের আকার</string>
     <string name="d_voice_download">ডাউনলোড (%1$s MB)</string>
     <string name="d_voice_downloading">ডাউনলোড হচ্ছে %1$s%%</string>
     <string name="d_voice_download_failed">ডাউনলোড হয়নি, আবার চেষ্টা করুন</string>

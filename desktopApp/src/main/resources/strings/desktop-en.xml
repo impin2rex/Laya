@@ -109,6 +109,7 @@
     <string name="d_voice_search">Voice search</string>
     <string name="d_voice_search_language">Voice search language</string>
     <string name="d_voice_search_language_auto">Auto</string>
+    <string name="d_display_scale">Interface scale</string>
     <string name="d_voice_download">Download (%1$s MB)</string>
     <string name="d_voice_downloading">Downloading %1$s%%</string>
     <string name="d_voice_download_failed">Download failed, try again</string>

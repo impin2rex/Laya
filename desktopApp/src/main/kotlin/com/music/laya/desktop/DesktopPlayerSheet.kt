@@ -53,9 +53,9 @@ internal fun DesktopPlayerSheet(
     if (!mounted) return
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        val windowWidth = maxWidth
-        val windowHeight = maxHeight
-        val heightPx = with(LocalDensity.current) { maxHeight.toPx() }
+        val windowWidth = scaledMaxWidth
+        val heightPx = constraints.maxHeight.toFloat()
+        val windowHeight = with(LocalDensity.current) { heightPx.toDp() }
         val offset = remember { Animatable(heightPx) }
         val scope = rememberCoroutineScope()
 
