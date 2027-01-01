@@ -44,7 +44,12 @@ internal suspend fun <T> awaitVerification(
         null
     }
     try {
-        if (window == null || withTimeoutOrNull(15_000L) { window.ready.await() } != true) {
+        // If startup times out, claim the result before opening the browser. A late native
+        // callback must not show a second window. If it already won, keep that window.
+        if (window != null && withTimeoutOrNull(15_000L) { window.ready.await() } == null) {
+            window.ready.complete(false)
+        }
+        if (window == null || !window.ready.await()) {
             window?.stop?.complete(Unit)
             currentCoroutineContext().ensureActive()
             openBrowser()

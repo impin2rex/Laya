@@ -1,80 +1,59 @@
 package com.music.laya.desktop
 
+import com.sun.jna.Callback
+import com.sun.jna.Library
+import com.sun.jna.Native
+import com.sun.jna.WString
 import java.nio.file.Files
 import kotlin.concurrent.thread
-import org.eclipse.swt.SWT
-import org.eclipse.swt.SWTError
-import org.eclipse.swt.browser.Browser
-import org.eclipse.swt.layout.FillLayout
-import org.eclipse.swt.widgets.Display
-import org.eclipse.swt.widgets.Shell
 
-/** Loaded only when the Windows WebView2 option is selected. SWT owns its own UI thread. */
+private interface WebView2Host : Library {
+    fun interface Signal : Callback {
+        fun invoke(): Int
+    }
+
+    fun laya_webview2_show(
+        loader: WString,
+        title: WString,
+        url: WString,
+        profile: WString,
+        ready: Signal,
+        stopped: Signal,
+    )
+}
+
+// Resolve both libraries once, even if two providers start at the same time.
+private val host by lazy {
+    Native.load(DesktopAnalysisRuntime.nativePath("laya_webview2"), WebView2Host::class.java)
+}
+private val loader by lazy { WString(DesktopAnalysisRuntime.nativePath("WebView2Loader")) }
+
 internal fun openEdgeWindow(title: String, url: String): VerificationWindow {
     val window = VerificationWindow()
     thread(name = "Laya verification", isDaemon = true) {
+        var profile: java.io.File? = null
         try {
-            displayVerification(window, title, url)
+            profile = Files.createTempDirectory("laya-verification-").toFile()
+            host.laya_webview2_show(
+                loader, WString(title), WString(url), WString(profile.absolutePath),
+                ready = { if (!window.stop.isCompleted && window.ready.complete(true)) 1 else 0 },
+                stopped = { if (window.stop.isCompleted) 1 else 0 },
+            )
         } catch (_: LinkageError) {
-            // Missing Windows native loader.
-        } catch (_: SWTError) {
-            // WebView2 is optional even on Windows.
+            // A developer build can lack the optional native bridge.
         } catch (_: Exception) {
             // A startup error can contain the verification URL. Keep it out of diagnostics.
         } finally {
             window.ready.complete(false)
             window.closed.complete(Unit)
+            // WebView2 may hold the profile briefly while its processes exit.
+            if (profile != null) {
+                for (attempt in 0..10) {
+                    if (profile.deleteRecursively()) break
+                    Thread.sleep(200L)
+                }
+            }
         }
     }
     return window
-}
-
-private fun displayVerification(window: VerificationWindow, title: String, url: String) {
-    // Never open a preconfigured browser profile. Each verification has its own short-lived data.
-    if (System.getProperty("org.eclipse.swt.browser.EdgeDataDir") != null) return
-    val directory = Files.createTempDirectory("laya-verification-").toFile()
-    try {
-        val display = Display()
-        try {
-            // SWT 3.135 reads this per-display key when creating the Edge environment. Leave the
-            // process-wide EdgeDataDir property untouched, including during overlapping attempts.
-            display.setData("org.eclipse.swt.internal.win32.Edge.userDataFolder", directory.absolutePath)
-            val shell = Shell(display).apply {
-                text = title
-                layout = FillLayout()
-                setSize(560, 540)
-            }
-            val browser = Browser(shell, SWT.EDGE)
-            check(browser.browserType == "edge")
-            // The provider's existing popup must share the opener so the normal callback works.
-            browser.addOpenWindowListener { event ->
-                val popup = Shell(shell, SWT.SHELL_TRIM).apply {
-                    text = title
-                    layout = FillLayout()
-                    setSize(560, 800)
-                }
-                event.browser = Browser(popup, SWT.EDGE).apply {
-                    addCloseWindowListener { popup.close() }
-                }
-                popup.open()
-            }
-            if (window.stop.isCompleted || !browser.setUrl(url)) return
-            shell.open()
-            window.stop.invokeOnCompletion { runCatching { display.wake() } }
-            window.ready.complete(true)
-            while (!window.stop.isCompleted && !shell.isDisposed) {
-                if (!display.readAndDispatch()) display.sleep()
-            }
-        } finally {
-            display.dispose()
-        }
-    } finally {
-        window.closed.complete(Unit)
-        window.ready.complete(false)
-        // WebView2 may hold the profile open briefly while the renderer exits.
-        for (attempt in 0..10) {
-            if (directory.deleteRecursively()) break
-            Thread.sleep(200L)
-        }
-    }
 }

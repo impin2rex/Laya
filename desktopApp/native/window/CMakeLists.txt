@@ -48,3 +48,19 @@ target_link_libraries(laya_notify PRIVATE ole32 shell32 shlwapi propsys uuid run
 if(MINGW)
     target_link_options(laya_notify PRIVATE -static -static-libgcc -static-libstdc++)
 endif()
+
+# An independent bridge, so the window frame never depends on WebView2.
+if(WEBVIEW2_INCLUDE_DIR)
+    add_library(laya_webview2 SHARED webview2.cpp)
+    set_target_properties(laya_webview2 PROPERTIES PREFIX "")
+    target_include_directories(laya_webview2 PRIVATE "${WEBVIEW2_INCLUDE_DIR}")
+    target_link_libraries(laya_webview2 PRIVATE user32 ole32 uuid)
+    if(MINGW)
+        target_link_options(laya_webview2 PRIVATE -static -static-libgcc -static-libstdc++)
+        if(NOT CMAKE_HOST_WIN32)
+            # The SDK spells this EventToken.h. MinGW installs it in lower case.
+            file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/EventToken.h" "#include <eventtoken.h>\n")
+            target_include_directories(laya_webview2 PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
+        endif()
+    endif()
+endif()
