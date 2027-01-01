@@ -163,6 +163,43 @@ Laya starts but Automix never analyses anything, install the
 and restart it — that is the one dependency the bundled runtime cannot carry
 itself, because Windows expects it to be a system component.
 
+## Verifying lossless sources on Windows
+
+By default, Tidal and Qobuz verification opens in your browser. To use a separate
+window in Laya, turn on **Settings → Playback → Sources → Verify lossless sources
+in WebView2** before enabling the source. Laya uses the system browser if the
+embedded window cannot start. Closing the window cancels that attempt.
+
+The x64 Windows build uses the installed Microsoft Edge WebView2 Runtime. Each
+attempt opens a fresh, temporary profile. If a policy redirects that profile,
+Laya falls back to the browser. The bridge lets WebView2 open the provider's
+popup and leaves verification to you.
+
+The Windows window build needs CMake, Ninja and MinGW. Gradle checks the
+SHA-256 of the pinned [Microsoft WebView2 SDK](https://www.nuget.org/packages/Microsoft.Web.WebView2/1.0.3800.47)
+and packages its x64 loader and BSD-3-Clause notice alongside Laya's native
+bridge. Other platforms skip the SDK. For an offline Windows build, first
+run `./gradlew :desktopApp:prepareWebView2 -Playa.target=windows` online.
+
+### Checking the Windows verification window
+
+With the runtime installed, run the following in PowerShell. The test opens
+a local popup, checks its reply to the opener, closes a second window
+midway and simulates an unavailable runtime using an empty runtime directory.
+It uses no provider account. It also runs in the Windows GitHub Actions job.
+
+```powershell
+$env:LAYA_TEST_WEBVIEW2 = "1"
+.\gradlew.bat :desktopApp:test --tests "*DesktopWebView2WindowsTest" --rerun-tasks
+Remove-Item Env:LAYA_TEST_WEBVIEW2
+```
+
+For a live check, turn on the option and complete verification for a source
+in the popup. Confirm the window closes and the source is enabled. Start
+another attempt, close the main verification window and check that no
+browser tab opens. On a machine without the runtime, the same action
+should open the default browser once.
+
 ## Building the packages yourself
 
 jpackage builds a package by driving the target platform's own tooling, so each

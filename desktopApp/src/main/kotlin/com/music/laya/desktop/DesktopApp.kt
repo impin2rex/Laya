@@ -579,6 +579,7 @@ fun LayaDesktopApp() {
     // Anything it can't update in place falls back to the open-the-installer prompt.
     var readyUpdate by remember { mutableStateOf<DesktopUpdater.Ready?>(null) }
     LaunchedEffect(Unit) {
+        withContext(Dispatchers.IO) { DesktopUpdater.removeInstalledVersions() }
         val update = DesktopUpdateChecker.check() ?: return@LaunchedEffect
         val ready = if (DesktopUpdater.automatic.value) DesktopUpdater.download(update) else null
         if (ready != null) readyUpdate = ready else availableUpdate = update
@@ -1416,9 +1417,8 @@ fun LayaDesktopApp() {
             withContext(NonCancellable) {
                 val party = DesktopListenTogether.state.value
                 val waiting = partyUpcomingAfter(party.queue, party.playback, currentId)
-                val waitingIds = waiting.mapTo(HashSet()) { it.videoId }
                 val room = MAX_QUEUED_AUTOPLAY - waiting.count { it.fromAutoplay }
-                val fresh = suggestions.filterNot { it.videoId in waitingIds }.take(room.coerceAtLeast(0))
+                val fresh = QueueBuilder.fresh(party.queue.items.map { it.toDesktopSong() }, suggestions, room)
                 if (fresh.isEmpty()) return@withContext true
                 DesktopListenTogether.queueAdd(fresh.map { it.toPartyTrack(0L) })
                 val added = fresh.first().videoId
@@ -1511,9 +1511,7 @@ fun LayaDesktopApp() {
                     // now, not the snapshot the request was built from.
                     val room = MAX_QUEUED_AUTOPLAY -
                         liveQueue.songs.drop(liveQueue.index + 1).count { it.fromAutoplay }
-                    val fresh = queuedSuggestions
-                        .filterNot { song -> liveQueue.songs.any { QueueBuilder.isSameRecording(it, song) } }
-                        .take(room.coerceAtLeast(0))
+                    val fresh = QueueBuilder.fresh(liveQueue.songs, queuedSuggestions, room)
                     if (fresh.isEmpty()) return@launch
                     liveQueue = liveQueue.append(fresh)
                     saveQueue()
@@ -8294,6 +8292,13 @@ private fun DesktopSettingsScreen(
                         directSourceStream,
                         AppSettings::setDirectSourceStream,
                     )
+                    if (DesktopPlatform.isWindows) {
+                        SettingsToggle(
+                            DesktopStrings["lossless_webview2_title"],
+                            DesktopStrings["lossless_webview2_detail"],
+                            DesktopWebView2.enabled,
+                        ) { DesktopWebView2.enabled = it }
+                    }
                 }
             }
             if (section == DesktopSettingsSection.ACCOUNT) item {

@@ -71,6 +71,12 @@ internal object DesktopLicenses {
                     "https://github.com/chrisbanes/haze",
                     "The backdrop blur behind the floating bars, as on Android.",
                 ),
+                DesktopLicense(
+                    "Microsoft Edge WebView2 Loader",
+                    "BSD-3-Clause",
+                    "https://www.nuget.org/packages/Microsoft.Web.WebView2/1.0.3800.47",
+                    "Loads the installed WebView2 Runtime for the optional Windows verification window.",
+                ),
                 DesktopLicense("SLF4J", "MIT", "https://www.slf4j.org"),
             ),
         ),

@@ -157,6 +157,8 @@
     <string name="d_src_detail_addon">Server Addon yang kamu host sendiri atau yang tautannya diberikan kepadamu. Dicari dan di-streaming lewat HTTP biasa — tidak ada kode yang diunduh atau dijalankan.</string>
     <string name="d_src_detail_custom_module">Indeks modul kompatibel milikmu sendiri. Dicoba sebelum yang bawaan.</string>
     <string name="d_src_detail_module">Modul JavaScript untuk FLAC, lossless, Hi-Res, dan lainnya.</string>
+    <string name="lossless_webview2_title">Verifikasi sumber lossless di WebView2</string>
+    <string name="lossless_webview2_detail">Khusus Windows. Jika WebView2 tidak tersedia, browser default akan terbuka.</string>
     <string name="d_src_detail_tidal">FLAC lossless dari Tidal</string>
     <string name="d_src_detail_qobuz">FLAC lossless dan Hi-Res dari Qobuz</string>
     <string name="d_src_detail_jiosaavn">Kualitas tinggi · 320kbps</string>

@@ -1,5 +1,6 @@
 package com.music.laya.playback
 
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
@@ -42,7 +43,15 @@ class ModelDownloadsTest {
             withTimeout(10_000) { pack.status.first { it == ModelDownloads.State.Ready } }
             assertEquals(body, File(ModelDownloads.path(model)!!).readText())
 
-            ModelDownloads.delete(pack)
+            // Deterministically cover the interval between publishing Ready and job completion.
+            pack.job?.join()
+            val finishing = Job()
+            pack.job = finishing
+            try {
+                ModelDownloads.delete(pack)
+            } finally {
+                finishing.complete()
+            }
             assertEquals(ModelDownloads.State.Missing, pack.status.value)
             assertNull(ModelDownloads.path(model))
         }

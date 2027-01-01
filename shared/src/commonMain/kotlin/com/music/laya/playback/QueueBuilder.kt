@@ -1,6 +1,7 @@
 package com.music.laya.playback
 
 import com.music.laya.data.model.Song
+import com.music.laya.data.sources.RecordingIdentity
 
 /**
  * Builds the station that plays on after a one-off song.
@@ -14,8 +15,7 @@ import com.music.laya.data.model.Song
  *  - YouTube's watch queues routinely carry the same recording twice — the
  *    official audio and the music video are separate videoIds with near
  *    identical titles — so de-duping on id alone lets a track play, then play
- *    again as its video. Songs are matched on a normalised title plus lead
- *    artist instead.
+ *    again as its video. Songs are matched on a normalised title, take, credits and runtime.
  *
  *  - A radio mix leans hard on the seed's own artist. Capping how many tracks
  *    any one artist contributes keeps a station from turning into a single
@@ -36,10 +36,16 @@ object QueueBuilder {
      * The subset of [candidates] worth appending after [existing]: nothing
      * already queued, nothing repeated, at most [limit] tracks.
      */
-    fun extend(existing: List<Song>, candidates: List<Song>, limit: Int, preferVideos: Boolean = false): List<Song> {
-        val taken = existing.toMutableList()
+    fun extend(
+        existing: List<Song>,
+        candidates: List<Song>,
+        limit: Int,
+        preferVideos: Boolean = false,
+        seed: Song? = existing.lastOrNull(),
+    ): List<Song> {
+        if (limit <= 0 || candidates.isEmpty()) return emptyList()
         val perArtist = mutableMapOf<String, Int>()
-        val seedArtists = existing.lastOrNull()?.artist?.let(::artistSet).orEmpty()
+        val seedArtists = seed?.let { RecordingIdentity(it).artistKeys }.orEmpty()
         val out = mutableListOf<Song>()
 
         // A mix pairs all but every track with its own music-video upload —
@@ -56,74 +62,55 @@ object QueueBuilder {
             preferVideos -> candidates
             else -> songsOnly.ifEmpty { candidates }
         }
-
-        for (candidate in ordered) {
-            if (out.size >= limit) break
-            if (taken.any { isSameRecording(it, candidate) }) continue
-
-            val artists = artistSet(candidate.artist)
-            val key = artists.minOrNull()
-            if (key != null) {
-                val cap = if (artists.any { it in seedArtists }) {
-                    SEED_ARTIST_LIMIT
-                } else {
-                    PER_ARTIST_LIMIT
-                }
-                val played = perArtist[key] ?: 0
-                if (played >= cap) continue
-                perArtist[key] = played + 1
+        val station = if (preferVideos || songsOnly.isEmpty()) ordered.sortedByDescending { it.videoType == "OMV" }
+            else ordered
+        val available = distinctRecordings(existing, station) { candidate ->
+            candidate.artistKeys.all { key ->
+                val cap = if (key in seedArtists) SEED_ARTIST_LIMIT else PER_ARTIST_LIMIT
+                (perArtist[key] ?: 0) < cap
             }
-
-            taken += candidate
-            out += candidate
+        }
+        for (candidate in available) {
+            for (key in candidate.artistKeys) perArtist[key] = (perArtist[key] ?: 0) + 1
+            out += candidate.song
+            if (out.size >= limit) break
         }
         return out
     }
 
-    /**
-     * Whether two entries are the same recording. Ids differ between the audio
-     * and video cuts of a track, which is exactly the case id equality misses.
-     */
-    fun isSameRecording(a: Song, b: Song): Boolean {
-        if (a.videoId == b.videoId) return true
-        val title = normalisedTitle(a.title)
-        if (title.isEmpty() || title != normalisedTitle(b.title)) return false
-        // One shared name is enough. The two cuts of a track get billed in
-        // whatever order the upload used — "Pritam, Arijit Singh & Shilpa Rao"
-        // against "Shilpa Rao, Arijit Singh, & Pritam" is one song, twice.
-        val left = artistSet(a.artist)
-        val right = artistSet(b.artist)
-        return left.isEmpty() || right.isEmpty() || left.any { it in right }
+    /** Recheck against the live queue after an asynchronous radio request or party echo. */
+    fun fresh(existing: List<Song>, candidates: List<Song>, limit: Int): List<Song> =
+        distinctRecordings(existing, candidates).take(limit.coerceAtLeast(0)).map { it.song }.toList()
+
+    /** Index the current queue once, keeping each candidate's original queue entry and metadata. */
+    private fun distinctRecordings(
+        existing: List<Song>,
+        candidates: List<Song>,
+        eligible: (RecordingIdentity) -> Boolean = { true },
+    ): Sequence<RecordingIdentity> = sequence {
+        val ids = mutableSetOf<String>()
+        val byTitle = mutableMapOf<String, MutableList<RecordingIdentity>>()
+        for (song in existing) {
+            if (song.videoId.isNotBlank() && !ids.add(song.videoId)) continue
+            val entry = RecordingIdentity(song)
+            byTitle.getOrPut(entry.title) { mutableListOf() }.add(entry)
+        }
+        for (song in candidates) {
+            if (song.videoId in ids) continue
+            val entry = RecordingIdentity(song)
+            val matches = byTitle.getOrPut(entry.title) { mutableListOf() }
+            // A rejected collaboration must not hide a later eligible credit for the same title.
+            if (matches.any { it.sameRecording(entry) } || !eligible(entry)) continue
+            if (song.videoId.isNotBlank()) ids.add(song.videoId)
+            matches += entry
+            yield(entry)
+        }
     }
 
-    /**
-     * `Kesariya (From "Brahmastra") | Official Video` and `Kesariya` are one
-     * recording as far as a queue is concerned. Remix and cover markers are
-     * deliberately left in — those really are different tracks.
-     */
-    fun normalisedTitle(raw: String): String = raw.lowercase()
-        .substringBefore(" | ")
-        .replace(NOISE, " ")
-        .replace(PUNCTUATION, " ")
-        .replace(SPACES, " ")
-        .trim()
+    fun isSameRecording(a: Song, b: Song): Boolean =
+        RecordingIdentity(a).sameRecording(RecordingIdentity(b))
 
-    /** The cast behind a credit, split out so billing order stops mattering. */
-    fun artistSet(raw: String): Set<String> = raw.lowercase()
-        .replace(TOPIC, " ")
-        .split(",", "&", "·", "•", ";", " feat", " ft.", " ft ", " x ", " with ")
-        .map { it.replace(PUNCTUATION, " ").replace(SPACES, " ").trim() }
-        .filter { it.isNotEmpty() }
-        .toSet()
+    fun normalisedTitle(raw: String): String = RecordingIdentity.titleKey(raw)
 
-    private val NOISE = Regex(
-        """\((?:official|lyric|lyrics|lyrical|audio|video|visuali[sz]er|full song|hd|4k)[^)]*\)""" +
-            """|\(from[^)]*\)""" +
-            """|\[[^]]*]""" +
-            """|\b(?:official (?:video|audio|music video)|lyrical video|full video|4k video)\b""",
-        RegexOption.IGNORE_CASE,
-    )
-    private val TOPIC = Regex("""\s*-\s*topic\b""", RegexOption.IGNORE_CASE)
-    private val PUNCTUATION = Regex("""[^\p{L}\p{N}]+""")
-    private val SPACES = Regex("""\s+""")
+    fun artistSet(raw: String): Set<String> = RecordingIdentity.artistNames(raw)
 }

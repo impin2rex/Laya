@@ -385,6 +385,10 @@ object TrackMatcher {
         val context: Set<String>,
     )
 
+    /** Every word of a title or credit that is not packaging. */
+    internal fun identityWords(raw: String): Set<String> = foldAccents(normalize(raw)).split(NON_WORD)
+        .filterTo(linkedSetOf()) { it.isNotEmpty() && it !in NOISE_WORDS && it !in TRAILING_NOISE }
+
     internal fun parseTitle(raw: String, artist: String = ""): TitleParts {
         val versions = mutableSetOf<String>()
         val context = mutableSetOf<String>()
@@ -834,7 +838,7 @@ object TrackMatcher {
     }
 
     /** Visual intros/outros can make the video substantially longer than its audio master. */
-    private const val VIDEO_DURATION_LIMIT_SEC = 90
+    internal const val VIDEO_DURATION_LIMIT_SEC = 90
 
     private const val BRACKET_PASSES = 3
     private const val DASH_PASSES = 3
@@ -850,6 +854,7 @@ object TrackMatcher {
      * `""` — and an empty core matches nothing and asks for nothing.
      */
     private val NON_ALNUM = Regex("""[^\p{L}\p{M}\p{N}]""")
+    private val NON_WORD = Regex("""[^\p{L}\p{M}\p{N}]+""")
     private val LATIN = Regex("[a-z0-9]")
     private const val LATIN_QUERY_CHARS = "abcdefghijklmnopqrstuvwxyz0123456789 "
     private val KANA_ROMAJI: Map<Char, String> = run {
@@ -908,8 +913,9 @@ object TrackMatcher {
         // `カラオケ` row carries no version marker and scores as the original.
         "カバー", "カラオケ", "リミックス", "ライブ", "アコースティック",
         "インスト", "バージョン", "歌ってみた", "踊ってみた", "弾いてみた",
-        "翻唱", "现场", "混音",
-        "커버", "라이브", "리믹스",
+        "翻唱", "现场", "現場", "混音", "不插电", "不插電",
+        "커버", "라이브", "리믹스", "어쿠스틱",
+        "кавер", "ремикс", "акустика", "лайв",
     )
 
     /**
