@@ -581,6 +581,7 @@ fun LayaDesktopApp() {
     // Anything it can't update in place falls back to the open-the-installer prompt.
     var readyUpdate by remember { mutableStateOf<DesktopUpdater.Ready?>(null) }
     LaunchedEffect(Unit) {
+        withContext(Dispatchers.IO) { DesktopUpdater.removeInstalledVersions() }
         val update = DesktopUpdateChecker.check() ?: return@LaunchedEffect
         val ready = if (DesktopUpdater.automatic.value) DesktopUpdater.download(update) else null
         if (ready != null) readyUpdate = ready else availableUpdate = update
