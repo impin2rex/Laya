@@ -170,6 +170,7 @@ import androidx.compose.material.icons.rounded.Extension
 import androidx.compose.material.icons.rounded.FastForward
 import androidx.compose.material.icons.rounded.FastRewind
 import androidx.compose.material.icons.rounded.PictureInPictureAlt
+import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Cloud
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Folder
@@ -468,9 +469,6 @@ private val ARTIST_BANNER_HEIGHT = 340.dp
 private const val PLAYLISTS_SHELF = "Playlists"
 private const val STATS_MAX_DELTA_MS = 15_000L
 private const val SCROBBLE_THRESHOLD_MS = 180_000L
-
-/** Used for tracking restart of the current song when previous button is pressed. */
-private const val BACK_RESTARTS_AFTER_MS = 10_000L
 
 /** How long a manual skip takes to blend into the next track when Automix on skip is on. */
 private const val SKIP_MIX_ON_SKIP_SECONDS = 15
@@ -1597,16 +1595,14 @@ fun LayaDesktopApp() {
     fun playPrevious() {
         if (DesktopConnect.forward("previous")) return
         if (DesktopListenTogether.state.value.controlsLocked) return
-        val positionMs = playbackEngine.state.value.positionMs
 
-        // After 10 seconds, Previous restarts the current song.
-        if (positionMs > BACK_RESTARTS_AFTER_MS) {
+        if (playbackEngine.state.value.previousRestartsTrack) {
             playbackEngine.seekTo(0L)
             partySyncHolder[0]?.onLocalIntent()
             return
         }
 
-        // Within 10 seconds, Previous goes to the previous song in queue.
+        // Otherwise, Previous goes to the previous song in queue.
         if (!liveQueue.hasPrevious) return
         liveQueue = liveQueue.previous()
         playCurrent()
@@ -2002,12 +1998,10 @@ fun LayaDesktopApp() {
         if (selectedSong != null) return@LaunchedEffect
         val song = liveQueue.current ?: return@LaunchedEffect
         selectedSong = song
-        val (savedId, savedMs) = persistence.string("queue_position", "").split(':', limit = 2)
-            .let { it.getOrNull(0) to it.getOrNull(1)?.toLongOrNull() }
         playbackEngine.load(
             song,
             playWhenReady = false,
-            startAtMs = if (savedId == song.videoId) savedMs ?: 0L else 0L,
+            startAtMs = restoredPositionMs(persistence.string("queue_position", ""), song.videoId),
         )
     }
     // How far into the track, for the restore above: every few seconds while playing, and on pause.
@@ -2095,7 +2089,6 @@ fun LayaDesktopApp() {
         playbackEngine.setPlaybackSpeed(if (partyState.inParty) 1f else playbackSpeed)
     }
     LaunchedEffect(volume) { playbackEngine.setVolume(volume) }
-    LaunchedEffect(audioQuality) { playbackEngine.setAudioQuality(audioQuality.name) }
     LaunchedEffect(automixPerformance) {
         playbackEngine.setAutomixPerformance(automixPerformance)
     }
@@ -2131,7 +2124,8 @@ fun LayaDesktopApp() {
     // the next song at a different moment and be dragged back by a correcting seek. The transition a
     // party shares is the plain one. The settings themselves are left alone and come back after.
     val inParty = partyState.inParty
-    LaunchedEffect(automix, automixOnSkip, automixPhraseBars, crossfadeSeconds, inParty, audioQuality, selectedSong?.videoId, queue, liveQueue.index, shuffle, repeatMode) {
+    LaunchedEffect(automix, automixOnSkip, automixPhraseBars, crossfadeSeconds, inParty, audioQuality, sourceConfigs, selectedSong?.videoId, queue, liveQueue.index, shuffle, repeatMode) {
+        playbackEngine.setPlaybackSources(audioQuality.name, sourceConfigs)
         playbackEngine.setAutomixEnabled(automix && !inParty)
         playbackEngine.setAutomixPhraseBars(if (automix && !inParty) automixPhraseBars else 0)
         playbackEngine.setCrossfadeSeconds(if (inParty) 0 else crossfadeSeconds)
@@ -4299,8 +4293,8 @@ fun LayaDesktopApp() {
                         videoId = watching?.takeIf { it == selectedSong?.videoId },
                         isPlaying = playback.isPlaying,
                         isLoading = playback.isLoading,
-                        previousEnabled = liveQueue.hasPrevious ||
-                            playback.positionMs > BACK_RESTARTS_AFTER_MS,
+                        canRetry = playback.canRetry,
+                        previousEnabled = liveQueue.hasPrevious || playback.previousRestartsTrack,
                         progress = if (playback.durationMs > 0L) {
                             playback.positionMs.toFloat() / playback.durationMs.toFloat()
                         } else {
@@ -5596,6 +5590,7 @@ private fun DesktopTopBar(
     videoId: String?,
     isPlaying: Boolean,
     isLoading: Boolean,
+    canRetry: Boolean,
     previousEnabled: Boolean,
     progress: Float,
     volume: Float,
@@ -5699,6 +5694,13 @@ private fun DesktopTopBar(
                                     modifier = Modifier.size(18.dp),
                                     color = Color.White,
                                     strokeWidth = 2.dp,
+                                )
+                            } else if (canRetry) {
+                                Icon(
+                                    Icons.Rounded.Refresh,
+                                    DesktopStrings["retry", "Retry"],
+                                    tint = Color.White,
+                                    modifier = Modifier.size(23.dp),
                                 )
                             } else {
                                 Icon(

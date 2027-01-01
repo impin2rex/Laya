@@ -23,6 +23,14 @@ import java.net.http.HttpResponse
 import java.time.Duration
 import java.util.concurrent.atomic.AtomicBoolean
 
+/** Source-backed IDs may themselves contain colons. The last field is the saved seek. */
+internal fun restoredPositionMs(saved: String, videoId: String): Long {
+    if (saved.substringBeforeLast(':', "") != videoId) return 0L
+    return saved.substringAfterLast(':', "").toLongOrNull()?.coerceAtLeast(0L) ?: 0L
+}
+
+private const val BACK_RESTARTS_AFTER_MS = 10_000L
+
 data class DesktopPlaybackState(
     val song: Song? = null,
     val isPlaying: Boolean = false,
@@ -57,7 +65,15 @@ data class DesktopPlaybackState(
     /** How far Automix has got on this track and the next — see the player's line. */
     val smartAnalysis: com.music.laya.data.settings.SmartAnalysis =
         com.music.laya.data.settings.SmartAnalysis(),
-)
+) {
+    // A failed upgrade leaves a working decoder. Only a failed start needs a new play request.
+    val canRetry: Boolean
+        get() = song != null && error != null && streamFormat == null && !isLoading && !isPlaying
+
+    // The saved position of a loading or failed start is not a playing track to restart.
+    internal val previousRestartsTrack: Boolean
+        get() = positionMs > BACK_RESTARTS_AFTER_MS && !isLoading && !canRetry
+}
 
 internal data class DesktopStream(
     val url: String,
