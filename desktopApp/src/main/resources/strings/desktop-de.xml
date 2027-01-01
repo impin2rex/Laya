@@ -107,6 +107,7 @@
     <string name="d_voice_search">Sprachsuche</string>
     <string name="d_voice_search_language">Sprache der Sprachsuche</string>
     <string name="d_voice_search_language_auto">Automatisch</string>
+    <string name="d_display_scale">Skalierung der Oberfläche</string>
     <string name="d_voice_download">Herunterladen (%1$s MB)</string>
     <string name="d_voice_downloading">Wird geladen %1$s%%</string>
     <string name="d_voice_download_failed">Download fehlgeschlagen, erneut versuchen</string>

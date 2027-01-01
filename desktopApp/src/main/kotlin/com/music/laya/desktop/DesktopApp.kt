@@ -6508,7 +6508,7 @@ private fun DesktopFrame(
                 DesktopTitleBar()
                 Box(Modifier.fillMaxWidth().weight(1f)) {
                     BoxWithConstraints(Modifier.fillMaxSize()) {
-                        val compact = maxWidth < 980.dp
+                        val compact = scaledMaxWidth < 980.dp
                         // The sidebar runs the full height of the window, its head the window's
                         // caption; the player's bar and the page share the column beside it.
                         Row(Modifier.fillMaxSize()) {
@@ -6740,7 +6740,7 @@ private fun DesktopArtistPage(
                                     SectionTitle(DesktopStrings["top_songs", "Top songs"])
                                     Spacer(Modifier.height(8.dp))
                                     BoxWithConstraints {
-                                        val columnWidth = trackColumnWidth(maxWidth)
+                                        val columnWidth = trackColumnWidth(scaledMaxWidth)
                                         ShelfRow(
                                             contentPadding = PaddingValues(horizontal = DesktopPageGutter),
                                             horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -7852,6 +7852,7 @@ private fun DesktopSettingsScreen(
                         squareVideoThumbnails,
                         DesktopAppearanceSettings::setSquareVideoThumbnails,
                     )
+                    DesktopScaleRow()
                     // Window furniture belongs beside the visual settings it changes, rather than
                     // interrupting playback controls. These rows remain Windows-only.
                     if (DesktopPlatform.drawsOwnWindowFrame) {
@@ -9935,6 +9936,32 @@ private fun SettingsChoiceRow(title: String, options: List<String>, selected: In
                     selected = index == selected,
                     onClick = { onSelect(index) },
                     label = { Text(label) },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun DesktopScaleRow() {
+    val scale by DesktopScale.percent.collectAsState()
+    val modifier = if (DesktopPlatform.isMac) "⌘" else "Ctrl+"
+    var open by remember { mutableStateOf(false) }
+    Box {
+        SettingsRow(
+            Icons.Rounded.Tune,
+            DesktopStrings["d_display_scale", "Interface scale"],
+            "$scale%   ·   ${modifier}+   ${modifier}−   ${modifier}0",
+        ) { open = true }
+        DropdownMenu(open, onDismissRequest = { open = false }) {
+            DesktopScale.choices.forEach { percent ->
+                DropdownMenuItem(
+                    text = { Text("$percent%") },
+                    trailingIcon = if (percent == scale) ({ Icon(LayaIcons.Check, null) }) else null,
+                    onClick = {
+                        open = false
+                        DesktopScale.set(percent)
+                    },
                 )
             }
         }

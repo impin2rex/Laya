@@ -107,6 +107,7 @@
     <string name="d_voice_search">Recherche vocale</string>
     <string name="d_voice_search_language">Langue de la recherche vocale</string>
     <string name="d_voice_search_language_auto">Automatique</string>
+    <string name="d_display_scale">Échelle de l’interface</string>
     <string name="d_voice_download">Télécharger (%1$s Mo)</string>
     <string name="d_voice_downloading">Téléchargement %1$s%%</string>
     <string name="d_voice_download_failed">Échec du téléchargement, réessayez</string>

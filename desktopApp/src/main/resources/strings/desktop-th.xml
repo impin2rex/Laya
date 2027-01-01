@@ -15,6 +15,7 @@
     <string name="d_voice_search">ค้นหาด้วยเสียง</string>
     <string name="d_voice_search_language">ภาษาของการค้นหาด้วยเสียง</string>
     <string name="d_voice_search_language_auto">อัตโนมัติ</string>
+    <string name="d_display_scale">ขนาดส่วนติดต่อ</string>
     <string name="automix_art_transition">การเปลี่ยนภาพปก</string>
     <string name="automix_art_transition_subtitle">ผสมภาพปกระหว่างเพลงอย่างนุ่มนวลระหว่าง Automix</string>
     <string name="automix_mini_art_transition">การเปลี่ยนภาพปกในมินิเพลเยอร์</string>
