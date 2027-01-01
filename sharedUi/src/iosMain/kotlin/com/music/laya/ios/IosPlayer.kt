@@ -518,8 +518,10 @@ class IosPlayer(private val engine: AudioEngine, private val scope: CoroutineSco
             val seed = youtubeSeedFor(song) ?: song.videoId
             val fetched = YtMusicRepository.radio(seed)
             fetched.exceptionOrNull()?.let { TrackLog.w("Laya", "radio: fetch for $seed failed: ${it.message}", about = about) }
-            val related = fetched.getOrNull()
-                .orEmpty().filterNot { it.videoId == song.videoId }.take(INITIAL_RADIO_TRACKS)
+            val related = QueueBuilder.extend(
+                listOf(song), fetched.getOrNull().orEmpty(), INITIAL_RADIO_TRACKS,
+                preferVideos = song.isVideo && seed == song.videoId,
+            )
             TrackLog.d("Laya", "radio: seed $seed gave ${fetched.getOrNull()?.size ?: 0} tracks, ${related.size} kept", about = about)
             if (related.isEmpty()) return@launch IosPlayerHost.showMessage(Res.string.couldnt_load_tracks)
             val current = queue.getOrNull(index)
@@ -710,9 +712,13 @@ class IosPlayer(private val engine: AudioEngine, private val scope: CoroutineSco
             index != queue.lastIndex || autoplayJob?.isActive == true
         ) return
         autoplayJob = scope.launch {
-            val related = YtMusicRepository.radio(youtubeSeedFor(seed) ?: return@launch).getOrNull() ?: return@launch
-            val extra = QueueBuilder.extend(queue, related, MAX_AUTOPLAY)
-            if (extra.isEmpty() || song?.videoId != seed.videoId) return@launch
+            val seedId = youtubeSeedFor(seed) ?: return@launch
+            val related = YtMusicRepository.radio(seedId).getOrNull() ?: return@launch
+            if (song?.videoId != seed.videoId || index != queue.lastIndex) return@launch
+            val extra = QueueBuilder.extend(
+                queue, related, MAX_AUTOPLAY, preferVideos = seed.isVideo && seedId == seed.videoId, seed = seed,
+            )
+            if (extra.isEmpty()) return@launch
             queue = queue + extra.map { it.asQueueEntry(QueueTier.AUTOPLAY) }
             announce()
             preResolveNext()
