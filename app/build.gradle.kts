@@ -169,6 +169,18 @@ android {
             dimension = "env"
             // Matches defaultConfig — this is the package already shipped/installed.
         }
+        // Experimental, for vivo and OPPO phones only. OriginOS (Origin Island)
+        // and ColorOS (Fluid Cloud) show their media capsule only for apps they
+        // allow by package name, and offer no public API to ask for it, so this
+        // build installs under a name already on that list. It cannot sit beside
+        // the real NetEase Cloud Music.
+        create("island") {
+            dimension = "env"
+            applicationId = "com.netease.cloudmusic"
+            resValue("string", "app_name", "Laya Island")
+            // Updates only from Laya-<version>-island-universal.apk, never the regular APK.
+            buildConfigField("String", "UPDATE_APK_KIND", "\"island\"")
+        }
     }
 
     signingConfigs {
@@ -573,6 +585,8 @@ abstract class BundleWearApk : DefaultTask() {
 if (providers.gradleProperty("laya.bundleWear").orNull != "false" && findProject(":wearos") != null) {
     androidComponents.onVariants { variant ->
         val flavor = variant.productFlavors.firstOrNull { it.first == "env" }?.second ?: return@onVariants
+        // The island build carries no watch app: a watch pairs only with a phone app of its own package.
+        if (flavor == "island") return@onVariants
         val type = variant.buildType ?: return@onVariants
         // The benchmark build has no watch counterpart.
         if (type != "debug" && type != "release") return@onVariants

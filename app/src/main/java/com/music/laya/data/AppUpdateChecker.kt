@@ -94,10 +94,11 @@ object AppUpdateChecker {
     }
 
     /**
-     * One release carries the phone, TV and watch apps, named by
+     * One release carries the phone, island, TV and watch apps, named by
      * .github/workflows/release.yml as
      *
      *     Laya-1.8.3-android-universal.apk      Laya-1.8.3-android-arm64-v8a.apk     ...
+     *     Laya-1.8.3-island-universal.apk
      *     Laya-1.8.3-android-tv-universal.apk   Laya-1.8.3-android-tv-arm64-v8a.apk  ...
      *     Laya-1.8.3-wear-os.apk
      *
@@ -105,10 +106,11 @@ object AppUpdateChecker {
      * `-`[BuildConfig.UPDATE_APK_KIND]`-` with "universal" or one of this
      * device's ABIs. The phone's kind ("android") also finds the TV files, but
      * what follows it there is "tv-arm64-v8a", which is neither, so the two
-     * never cross. The universal build is taken first, as it installs
-     * anywhere; failing that, the split for this device's ABI. A release with
-     * neither leaves [UpdateInfo.apkUrl] null and the UI falls back to opening
-     * the releases page.
+     * never cross. The island build's kind ("island") appears in no other name.
+     * The universal build is taken first, as it installs anywhere; failing
+     * that, the split for this device's ABI. A release with neither leaves
+     * [UpdateInfo.apkUrl] null and the UI falls back to opening the releases
+     * page.
      */
     private fun apkAssetUrl(release: JsonObject): String? = runCatching {
         val marker = "-${BuildConfig.UPDATE_APK_KIND}-"
