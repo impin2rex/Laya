@@ -9,7 +9,7 @@ final class ConnectDiscoveryNativeImpl: NSObject, ConnectDiscoveryNative, NetSer
     /// Held while they resolve: a NetService nobody holds resolves nothing.
     private var resolving: [NetService] = []
 
-    func setListener(listener: ConnectDiscoveryListener?) { self.listener = listener }
+    func setListener(listener__ listener: ConnectDiscoveryListener?) { self.listener = listener }
 
     func browse(active: Bool) {
         browser?.stop()
