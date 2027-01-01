@@ -1418,16 +1418,23 @@ object InnertubeParser {
     }
 
     /**
-     * Whether the playlist page [browseId] leaves both questions open: a header
-     * with no save control in any form and nothing that marks it the account's.
-     * Then only the account's own list can say — see YtMusicRepository.browseSongs.
+     * Whether the playlist page [browseId] gives no save state that can be used:
+     * no save control, one that is disabled or names no playlist, or only an edit
+     * mark, which a playlist shared for editing carries too. Then only the
+     * account's own list can say — see YtMusicRepository.browseSongs. An offer to
+     * delete it does settle it: nobody but its owner gets one.
      */
     fun playlistUnstated(browseId: String, root: JsonElement): Boolean {
         if (!browseId.startsWith("VL") || NOT_EDITABLE.any { browseId.startsWith("VL$it") }) return false
-        val header = collectRenderers(root, "musicResponsiveHeaderRenderer").firstOrNull() ?: return false
-        return !hasOwnerMark(root, header) && likedPlaylistState(root) == null &&
-            header.a("buttons").orEmpty().none { it.o("toggleButtonRenderer").isSaveToggle }
+        val deletable = collectRenderers(root, "musicResponsiveHeaderRenderer").firstOrNull()
+            ?.let { collectRenderers(it, "menuNavigationItemRenderer") }.orEmpty()
+            .any { it.o("icon").s("iconType") == "DELETE" }
+        return !deletable && parseLibraryState(root) == null
     }
+
+    /** Whether the page marks the playlist as the account's to edit — see [hasOwnerMark]. */
+    fun playlistMarkedOwn(root: JsonElement): Boolean =
+        hasOwnerMark(root, collectRenderers(root, "musicResponsiveHeaderRenderer").firstOrNull())
 
     /** The kinds and icons of a header's controls, for the log: no titles, ids or names. */
     fun headerControls(root: JsonElement): String {

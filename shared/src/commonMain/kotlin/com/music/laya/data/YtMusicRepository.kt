@@ -851,15 +851,16 @@ object YtMusicRepository {
     }
 
     /**
-     * A signed-in playlist page that offers no save control and doesn't say it is the account's: the account's own
-     * list settles it. Everything it made is in there, so a playlist that isn't is someone else's, and can be saved.
-     * One that is could be either; it reads as saved, with [ownedOf]'s guess kept.
+     * A signed-in playlist page with no usable save state: the account's own list settles it. Everything it made is
+     * in there, so a playlist that isn't is someone else's, and can be saved. One that is keeps [ownedOf]'s guess, and
+     * reads as saved unless the page marks it the account's own, which has nothing to save.
      */
     private suspend fun unstatedPlaylist(browseId: String, page: SongPage, response: JsonObject): SongPage {
-        Log.w(TAG, "playlist header states no save control: ${InnertubeParser.headerControls(response)}")
+        Log.w(TAG, "playlist header states no usable save state: ${InnertubeParser.headerControls(response)}")
         val guess = ownedOf(browseId, response)
         val id = browseId.removePrefix("VL")
         val listed = userPlaylists().getOrNull()?.any { it.playlistId == id } ?: return page.copy(owned = guess)
+        if (listed && InnertubeParser.playlistMarkedOwn(response)) return page.copy(owned = guess)
         return page.copy(library = LibraryState(id, saved = listed), owned = if (listed) guess else false)
     }
 

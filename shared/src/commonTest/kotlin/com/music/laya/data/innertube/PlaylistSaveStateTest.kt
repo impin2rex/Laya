@@ -31,7 +31,7 @@ class PlaylistSaveStateTest {
     }
 
     @Test
-    fun onlyASilentHeaderIsUnstated() {
+    fun aHeaderWithNoUsableSaveStateIsUnstated() {
         val silent = header("""{"musicPlayButtonRenderer":{}}""")
         assertTrue(InnertubeParser.playlistUnstated("VLPL1", silent))
         assertFalse(InnertubeParser.playlistUnstated("VLRD1", silent))
@@ -39,7 +39,17 @@ class PlaylistSaveStateTest {
         assertFalse(InnertubeParser.playlistUnstated("VLPL1", menuLike("LIKE")))
         val own = header("""{"menuRenderer":{"items":[{"menuNavigationItemRenderer":{"icon":{"iconType":"DELETE"}}}]}}""")
         assertFalse(InnertubeParser.playlistUnstated("VLPL1", own))
-        val bookmark = header("""{"toggleButtonRenderer":{"defaultIcon":{"iconType":"BOOKMARK_BORDER"}}}""")
-        assertFalse(InnertubeParser.playlistUnstated("VLPL1", bookmark))
+        // Shared for editing: someone else's can carry the edit mark too.
+        val editable = header("""{"menuRenderer":{"items":[{"menuNavigationItemRenderer":{"icon":{"iconType":"EDIT"}}}]}}""")
+        assertTrue(InnertubeParser.playlistUnstated("VLPL1", editable))
+        assertTrue(InnertubeParser.playlistMarkedOwn(editable))
+        fun bookmark(disabled: Boolean, play: String) = header(
+            """{"toggleButtonRenderer":{"isDisabled":$disabled,"defaultIcon":{"iconType":"BOOKMARK_BORDER"}}},
+               {"musicPlayButtonRenderer":{"playNavigationEndpoint":{"watchEndpoint":{$play}}}}""",
+        )
+        val id = "\"playlistId\":\"PL1\""
+        assertFalse(InnertubeParser.playlistUnstated("VLPL1", bookmark(disabled = false, play = id)))
+        assertTrue(InnertubeParser.playlistUnstated("VLPL1", bookmark(disabled = true, play = id)))
+        assertTrue(InnertubeParser.playlistUnstated("VLPL1", bookmark(disabled = false, play = "")))
     }
 }
