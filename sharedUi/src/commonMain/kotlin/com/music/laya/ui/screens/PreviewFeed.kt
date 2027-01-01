@@ -1,6 +1,7 @@
 package com.music.laya.ui.screens
 
 import com.music.laya.data.YtMusicRepository
+import com.music.laya.data.aifilter.AiSongs
 import com.music.laya.data.preview.PreviewClips
 import com.music.laya.data.preview.PreviewReset
 import com.music.laya.data.settings.AppSettings
@@ -19,6 +20,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.getAndUpdate
@@ -164,6 +166,16 @@ internal object PreviewFeed {
 
     fun unseen(): List<PreviewItem> = found.value.filter { it.song.videoId !in shown.value }
 
+    /** The next [CARD_COVERS] songs the reel opens on, for Home's card. */
+    fun upcomingNow(): List<Song> =
+        unseen().map { it.song }.filterNot { AiSongs.isAi(it.videoId) }.take(CARD_COVERS)
+
+    /** [upcomingNow], as songs are found, shown or flagged. */
+    val upcoming = combine(found, shown, AiSongs.flagged) { _, _, _ -> upcomingNow() }.distinctUntilChanged()
+
+    /** The song tapped on Home's card: the next open starts on it, those before it a swipe back. */
+    var startAt: String? = null
+
     private suspend fun fill(): Unit = coroutineScope {
         val month = ListeningStats.summary(ReplayPeriod.THIS_MONTH).songs
         val allTime = ListeningStats.summary(ReplayPeriod.ALL_TIME).songs
@@ -296,6 +308,9 @@ internal object PreviewFeed {
     /** [songs] as candidates of [source] in [lane], ranked by their place in the list: the first 1, the last near 0. */
     private fun ranked(songs: List<Song>, source: PreviewSource, lane: String) =
         songs.mapIndexed { i, song -> PreviewTaste.Candidate(song, source, lane, rank = 1.0 - i.toDouble() / songs.size) }
+
+    /** Covers on Home's card. */
+    const val CARD_COVERS = 3
 
     /** Songs just found whose artists sit out the next batch. */
     private const val RECENT_ARTISTS = 4

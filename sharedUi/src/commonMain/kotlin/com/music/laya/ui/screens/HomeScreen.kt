@@ -373,7 +373,7 @@ fun HomeScreen(
                     // compact-card layout instead of briefly becoming a hero.
                     if (onPreview != null && chip == null) {
                         val previews = previewSongs(state.data).filterNot { com.music.laya.data.aifilter.AiSongs.isAi(it.videoId) }
-                        if (previews.isNotEmpty()) item(key = "home_preview") { PreviewCard(previews, onPreview) }
+                        if (previews.isNotEmpty()) item(key = "home_preview") { PreviewCard(onPreview) }
                     }
                     itemsIndexedShelves(
                         shelves = state.data,
