@@ -513,12 +513,16 @@ object InnertubeParser {
         val out = LinkedHashMap<String, Song>()
         // A release's own rows are credited by its header, not one by one.
         val pageCredit = pageCredit(root)
+        val show = showName(root)
         fun walk(node: JsonElement) {
             when (node) {
                 is JsonObject -> {
                     node["musicResponsiveListItemRenderer"]?.let { renderer ->
                         parseResponsiveListItem(renderer as? JsonObject, pageCredit)
                             ?.let { out[it.videoId] = it }
+                    }
+                    node["musicMultiRowListItemRenderer"]?.let { renderer ->
+                        parseEpisodeRow(renderer as? JsonObject, show)?.let { out[it.videoId] = it }
                     }
                     node.values.forEach(::walk)
                 }
@@ -529,6 +533,28 @@ object InnertubeParser {
         walk(root)
         return out.values.toList()
     }
+
+    /**
+     * A podcast episode's row, which show pages use in place of a track's. Left [Song.isVideo] false though its
+     * picture is 16:9: a video is matched to a song's audio, and an episode has none.
+     */
+    private fun parseEpisodeRow(renderer: JsonObject?, show: String): Song? {
+        val videoId = renderer.o("onTap").o("watchEndpoint").s("videoId") ?: return null
+        val title = renderer.o("title").runs().ifBlank { return null }
+        return Song(
+            videoId = videoId,
+            title = title,
+            // Named by the row on a list of several shows, by the page's header on a show's own. A show's later pages
+            // carry neither.
+            artist = renderer.o("secondTitle").runs().ifBlank { show }.ifBlank { "Podcast" },
+            thumbnailUrl = renderer.o("thumbnail").o("musicThumbnailRenderer").o("thumbnail").a("thumbnails").best(),
+            videoType = "PODCAST_EPISODE",
+        )
+    }
+
+    /** Who a podcast show's page is by. */
+    private fun showName(root: JsonElement): String =
+        collectRenderers(root, "musicResponsiveHeaderRenderer").firstOrNull().o("straplineTextOne").runs()
 
     /**
      * The history page's "Remove from history" token for each of its rows, by track: a track played
@@ -607,9 +633,12 @@ object InnertubeParser {
 
         val pageCredit = pageCredit(root)
         val songs = playlistScope?.let { playlist ->
-            collectRenderers(playlist, "musicResponsiveListItemRenderer")
-                .mapNotNull { parseResponsiveListItem(it, pageCredit) }
-                .distinctBy { it.videoId }
+            val show = showName(root)
+            (
+                collectRenderers(playlist, "musicResponsiveListItemRenderer")
+                    .mapNotNull { parseResponsiveListItem(it, pageCredit) } +
+                    collectRenderers(playlist, "musicMultiRowListItemRenderer").mapNotNull { parseEpisodeRow(it, show) }
+                ).distinctBy { it.videoId }
         }.orEmpty()
         val knownSongs = songs.mapTo(HashSet()) { it.videoId }
         val suggested = suggestionShelves
@@ -1231,6 +1260,7 @@ object InnertubeParser {
             // Those same runs link out to the artist and album pages, which is
             // how a track started from the queue knows where it came from.
             val credits = creditsOf(bylineRuns)
+            val videoType = renderer.findString("musicVideoType")?.removePrefix("MUSIC_VIDEO_TYPE_")
             out[videoId] = Song(
                 videoId = videoId,
                 title = title,
@@ -1241,9 +1271,13 @@ object InnertubeParser {
                 artists = completeArtistCredits(artist.orEmpty(), credits.artists),
                 albumId = credits.albumId,
                 albumName = credits.albumName,
-                // A catalogue track is credited "Artist • Album • Year"; the
-                // matching music video is "Artist • 417M views • 2.4M likes".
-                isVideo = byline.any { it.contains("views", ignoreCase = true) },
+                // The type survives localization, unlike a byline such as "417M views".
+                videoType = videoType,
+                isVideo = when (videoType) {
+                    "OMV", "UGC", "OFFICIAL_SOURCE_MUSIC" -> true
+                    "ATV" -> false
+                    else -> byline.any { it.contains("views", ignoreCase = true) }
+                },
                 isExplicit = renderer.hasExplicitBadge(),
             )
         }
@@ -1350,7 +1384,7 @@ object InnertubeParser {
             .a("buttons")
             .orEmpty()
         val save = buttons.firstNotNullOfOrNull { it.o("toggleButtonRenderer")?.takeIf { b -> b.isSaveToggle } }
-            ?: return null
+            ?: return likedPlaylistState(root)
         if (save.s("isDisabled") == "true") return null
         // A play button states the release as a playlist, which is the one
         // thing on the page that names what saving would act on.
@@ -1364,6 +1398,54 @@ object InnertubeParser {
             // *shown* toggled is one whose release is already saved.
             saved = save.s("isToggled") == "true",
         )
+    }
+
+    /**
+     * [parseLibraryState] for a header whose save control isn't the bookmark
+     * button: told by what it does, a like aimed at a playlist, whatever it is
+     * drawn as and whether it sits in the buttons or the header's menu.
+     */
+    private fun likedPlaylistState(root: JsonElement): LibraryState? {
+        val header = collectRenderers(root, "musicResponsiveHeaderRenderer").firstOrNull() ?: return null
+        fun JsonObject.like(prefix: String) =
+            (o("${prefix}ServiceEndpoint") ?: o("${prefix}NavigationEndpoint")).o("likeEndpoint")
+        collectRenderers(header, "likeButtonRenderer").forEach { button ->
+            button.o("target").s("playlistId")?.let { return LibraryState(it, saved = button.s("likeStatus") == "LIKE") }
+        }
+        (collectRenderers(header, "toggleButtonRenderer") + collectRenderers(header, "toggleMenuServiceItemRenderer")).forEach { toggle ->
+            val shown = toggle.like("default")
+            val id = (shown ?: toggle.like("toggled")).o("target").s("playlistId") ?: return@forEach
+            // A menu row has no isToggled: it states what tapping it would do, so an offer to like is one not yet saved.
+            val saved = toggle.s("isToggled")?.let { it == "true" } ?: (shown.s("status") != "LIKE")
+            return LibraryState(id, saved)
+        }
+        return null
+    }
+
+    /**
+     * Whether the playlist page [browseId] gives no save state that can be used:
+     * no save control, one that is disabled or names no playlist, or only an edit
+     * mark, which a playlist shared for editing carries too. Then only the
+     * account's own list can say — see YtMusicRepository.browseSongs. An offer to
+     * delete it does settle it: nobody but its owner gets one.
+     */
+    fun playlistUnstated(browseId: String, root: JsonElement): Boolean {
+        if (!browseId.startsWith("VL") || NOT_EDITABLE.any { browseId.startsWith("VL$it") }) return false
+        val deletable = collectRenderers(root, "musicResponsiveHeaderRenderer").firstOrNull()
+            ?.let { collectRenderers(it, "menuNavigationItemRenderer") }.orEmpty()
+            .any { it.o("icon").s("iconType") == "DELETE" }
+        return !deletable && parseLibraryState(root) == null
+    }
+
+    /** Whether the page marks the playlist as the account's to edit — see [hasOwnerMark]. */
+    fun playlistMarkedOwn(root: JsonElement): Boolean =
+        hasOwnerMark(root, collectRenderers(root, "musicResponsiveHeaderRenderer").firstOrNull())
+
+    /** The kinds and icons of a header's controls, for the log: no titles, ids or names. */
+    fun headerControls(root: JsonElement): String {
+        val header = collectRenderers(root, "musicResponsiveHeaderRenderer").firstOrNull() ?: return "none"
+        val icons = Regex("\"iconType\":\"([A-Z_]+)\"").findAll(header["buttons"].toString()).map { it.groupValues[1] }
+        return header.a("buttons").orEmpty().flatMap { (it as? JsonObject)?.keys.orEmpty() }.toString() + " " + icons.toList()
     }
 
     /**
@@ -1408,21 +1490,21 @@ object InnertubeParser {
      * and no owner in this sense at all, and a continuation has no header.
      */
     fun parsePlaylistOwned(root: JsonElement): Boolean? {
-        if (collectRenderers(root, "musicEditablePlaylistDetailHeaderRenderer").isNotEmpty()) {
-            return true
-        }
         // Scoped to the header, not walked for: every track row on the page
         // carries its own menu, and a row's "Remove from playlist" would
         // answer for the row rather than for the playlist.
         val header = collectRenderers(root, "musicResponsiveHeaderRenderer").firstOrNull()
-            ?: return null
-        if (collectRenderers(header, "menuNavigationItemRenderer")
-                .any { it.o("icon").s("iconType") in OWNER_ICONS }
-        ) {
-            return true
-        }
-        return header.a("buttons").orEmpty().none { it.o("toggleButtonRenderer").isSaveToggle }
+        if (hasOwnerMark(root, header)) return true
+        if (header == null) return null
+        return likedPlaylistState(root) == null &&
+            header.a("buttons").orEmpty().none { it.o("toggleButtonRenderer").isSaveToggle }
     }
+
+    /** The two readings of [parsePlaylistOwned] that state it outright: the editable header, or Edit / Delete in its menu. */
+    private fun hasOwnerMark(root: JsonElement, header: JsonObject?): Boolean =
+        collectRenderers(root, "musicEditablePlaylistDetailHeaderRenderer").isNotEmpty() ||
+            header != null && collectRenderers(header, "menuNavigationItemRenderer")
+                .any { it.o("icon").s("iconType") in OWNER_ICONS }
 
     /** Header menu icons only the playlist's owner is offered. */
     private val OWNER_ICONS = setOf("DELETE", "EDIT")

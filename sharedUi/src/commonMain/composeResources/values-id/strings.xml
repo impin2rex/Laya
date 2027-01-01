@@ -201,6 +201,7 @@
     <string name="shelf_trending_community_playlists">Playlist komunitas populer</string>
     <string name="shelf_youtube_charts">Tangga Lagu YouTube</string>
     <string name="show_all">Lihat semua</string>
+    <string name="play_all">Putar semua</string>
     <string name="sign_in">Masuk</string>
     <string name="sign_in_youtube_music">Masuk ke YouTube Music</string>
     <string name="subscriptions">Langganan</string>
@@ -393,6 +394,8 @@
     <string name="reduce_animation_subtitle">Membekukan gradien pemutar utama alih-alih bergerak</string>
     <string name="reduce_dynamic_blur">Kurangi blur dinamis</string>
     <string name="reduce_dynamic_blur_subtitle">Mengganti kaca buram dengan warna solid di seluruh aplikasi</string>
+    <string name="square_video_thumbnails">Thumbnail video persegi</string>
+    <string name="square_video_thumbnails_subtitle">Memotong thumbnail video menjadi persegi di playlist dan daftar lagu lainnya</string>
     <string name="refresh_rate">Kecepatan refresh</string>
     <string name="replay">Replay</string>
     <string name="replay_genres_disabled_subtitle">Grafik genre Replay tetap tersembunyi selama ini nonaktif</string>
@@ -937,6 +940,8 @@
     <string name="settings_category_advanced_subtitle">Penyelarasan, Best Part, statistik dan ikon</string>
     <string name="color_background">Latar berwarna</string>
     <string name="color_background_subtitle">Warna lembut dari lagu yang diputar di balik setiap halaman</string>
+    <string name="artwork_page_colors">Warna sampul di halaman</string>
+    <string name="artwork_page_colors_subtitle">Latar album dan playlist diambil dari sampulnya. Jika nonaktif, latar polos tema dipakai.</string>
     <string name="splash_screen">Layar pembuka</string>
     <string name="splash_screen_subtitle">Logo animasi saat aplikasi dibuka</string>
     <string name="clear_all_cache">Bersihkan semua cache</string>
@@ -1099,6 +1104,14 @@
     <string name="preview">Pratinjau</string>
     <string name="preview_subtitle">Pratinjau pilihan dari yang kamu dengarkan</string>
     <string name="settings_nav_bar">Bilah navigasi</string>
+    <string name="settings_nav_labels">Nama tab</string>
+    <string name="settings_nav_labels_subtitle">Jika nonaktif, hanya ikon yang tampil</string>
+    <string name="settings_nav_size">Ukuran bilah</string>
+    <string name="settings_nav_size_expanded">Besar</string>
+    <string name="settings_nav_size_shrunk">Kecil</string>
+    <string name="settings_nav_size_auto_subtitle">Mengecil saat digulir ke bawah, membesar saat digulir ke atas</string>
+    <string name="settings_nav_size_expanded_subtitle">Selalu ukuran penuh</string>
+    <string name="settings_nav_size_shrunk_subtitle">Tetap kecil. Ketuk tab yang terbuka untuk memperbesar</string>
     <string name="settings_nav_preview_subtitle">Nonaktif, Pratinjau tidak bekerja sama sekali: tidak ada yang diambil atau disimpan</string>
     <string name="preview_play_full">Putar lagu lengkap</string>
     <string name="preview_empty">Belum ada yang bisa dipratinjau. Putar beberapa lagu lalu kembali lagi.</string>
@@ -1132,4 +1145,13 @@
     <string name="folder_unavailable">Folder ini tidak bisa dibuka lagi. Pilih lagi.</string>
     <string name="stop_using_folder">Berhenti membaca folder ini</string>
     <string name="stop_using_folder_subtitle">Musik Lokal kembali hanya ke folder Laya</string>
+    <!-- Laya Connect -->
+    <string name="connect_output_pair">Ketuk untuk menyandingkan</string>
+    <string name="connect_output_playing_there">Memutar %1$s</string>
+    <string name="connect_pair_title">Sandingkan dengan %1$s?</string>
+    <string name="connect_pair_outgoing">Terima kode ini di %1$s.</string>
+    <string name="connect_now_playing_here">Diputar dari %1$s</string>
+    <string name="connect_failed">Tidak dapat terhubung ke %1$s</string>
+    <string name="playlist_from_folder">Buat dari folder</string>
+    <string name="no_audio_in_folder">Tidak ada file audio di folder ini</string>
 </resources>

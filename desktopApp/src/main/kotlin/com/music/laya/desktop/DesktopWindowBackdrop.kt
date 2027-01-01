@@ -17,8 +17,8 @@ internal enum class DesktopBackdrop(
 /**
  * Windows 11's Mica and Acrylic, drawn by DWM behind the window.
  *
- * The window itself is created transparent whenever the material is possible at all — transparency
- * is fixed when the window is made — so switching between the three here is live, with no restart.
+ * Transparency is fixed at creation. An opaque Windows window avoids the extra
+ * compositing work when the listener has turned off native materials.
  * Compose decides whether the material also reaches the app background via [appBackground].
  */
 internal object DesktopWindowBackdrop {
@@ -38,6 +38,8 @@ internal object DesktopWindowBackdrop {
         runCatching { DesktopBackdrop.valueOf(DesktopPersistence().string(KEY, DesktopBackdrop.MICA.name)) }
             .getOrDefault(DesktopBackdrop.MICA),
     )
+
+    val transparent = available && (DesktopPlatform.isMac || _selected.value != DesktopBackdrop.OFF)
 
     /** What Settings shows and writes. */
     val selected: StateFlow<DesktopBackdrop> = _selected
@@ -71,7 +73,7 @@ internal object DesktopWindowBackdrop {
 
     /** Asks the native frame for the selected material; called once in place, and on every change. */
     fun apply() {
-        if (!available) return
+        if (!transparent) return
         val wanted = _selected.value
         val applied = when {
             DesktopPlatform.isWindows -> DesktopWindowsFrame.setBackdrop(wanted.nativeKind)

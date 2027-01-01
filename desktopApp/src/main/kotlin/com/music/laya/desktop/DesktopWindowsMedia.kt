@@ -76,7 +76,7 @@ internal object DesktopWindowsMedia {
                 song?.artist.orEmpty(),
                 song?.albumName.orEmpty(),
                 // A URL the shell fetches itself: the sharp frame, not the barred thumbnail.
-                DesktopSystemArt.forUrl(song?.thumbnailUrl)?.remote.orEmpty(),
+                DesktopSystemArt.forUrl(song?.thumbnailUrl)?.remote?.let(DesktopNetwork::forSystem).orEmpty(),
                 state.isPlaying,
                 state.positionMs,
                 state.durationMs,

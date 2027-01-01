@@ -113,7 +113,6 @@
     <string name="whats_new">新版本說明</string>
     <string name="log_copied">日誌已複製 · %1$d 行</string>
     <string name="sign_in_youtube_music">登入 YouTube Music</string>
-    <string name="sign_in_discord">登入 Discord</string>
     <string name="personalized_recommendations">獲取個性化推薦</string>
     <string name="play_next">下一首播放</string>
     <string name="queue">播放佇列</string>
@@ -171,6 +170,7 @@
     <string name="hindi">印地語</string>
     <string name="bengali">孟加拉語</string>
     <string name="japanese">日語</string>
+    <string name="korean">韓語</string>
     <string name="russian">俄語</string>
     <string name="chinese_simplified">中文（簡體）</string>
     <string name="chinese_traditional">中文（繁體）</string>
@@ -180,6 +180,7 @@
     <string name="turkish">土耳其語</string>
     <string name="thai">泰語</string>
     <string name="show_all">檢視全部</string>
+    <string name="play_all">播放全部</string>
     <string name="grid_view">網格</string>
     <string name="list_view">列表</string>
     <string name="switch_to_grid_view">切換到網格檢視</string>
@@ -264,7 +265,6 @@
     <string name="activity_competing">競賽</string>
     <string name="activity_dialog_message">顯示在卡片上方的動詞。</string>
     <string name="activity_listening">收聽</string>
-    <string name="activity_name_message">顯示在個人資料中動詞後面的內容。留空則使用 %1$s。</string>
     <string name="activity_playing">玩</string>
     <string name="activity_watching">觀看</string>
     <string name="add_to_queue">新增到播放佇列</string>
@@ -275,8 +275,6 @@
     <string name="back_in_future_version">將在未來版本中迴歸</string>
     <string name="buttons">按鈕</string>
     <string name="clear_name">清除名稱</string>
-    <string name="connect_account_first">請先連線賬號</string>
-    <string name="connected_presence_off">已連線，狀態顯示已關閉</string>
     <string name="copy_log">複製日誌</string>
     <string name="couldnt_find">找不到%1$s</string>
     <string name="couldnt_open_link">無法開啟該連結</string>
@@ -284,19 +282,14 @@
     <string name="customize_card">自定義卡片</string>
     <string name="customize_card_subtitle">狀態、文字和兩個按鈕</string>
     <string name="delete">刪除</string>
-    <string name="disconnect">斷開連線</string>
     <string name="discord">Discord</string>
-    <string name="discord_account">Discord 賬號</string>
     <string name="discord_button_variables">{song_name}、{artist_name} 和 {album_name} 會被替換為當前曲目的資訊。</string>
     <string name="discord_buttons_footer">{song_name}、{artist_name} 和 {album_name} 會被替換為該曲目的資訊。第一個按鈕會在 YouTube Music 中開啟這首歌，第二個按鈕會開啟本專案。</string>
+    <string name="discord_account_note">卡片會顯示在 Discord 應用程式目前使用的帳號上。若登入了多個帳號，請在 Discord 中切換帳號，以選擇要顯示在哪個帳號。</string>
+    <string name="discord_activity_sharing_note">需要在 Discord 的活動隱私設定中開啟活動分享。</string>
     <string name="discord_presence_footer">當曲目、播放進度或播放狀態發生變化時，卡片會隨之更新；播放停止時會清除。</string>
     <string name="discord_show_audio_quality">顯示音質</string>
     <string name="discord_show_audio_quality_subtitle">在狀態卡片上顯示 Hi-Res、無損和 Dolby 規格</string>
-    <string name="discord_sign_in_footer">登入會開啟 Discord 的登入頁面，你不會在 Laya 中輸入任何內容。</string>
-    <string name="discord_token">Discord 令牌</string>
-    <string name="discord_token_description">貼上你的 Discord 賬號令牌。它會在此裝置上加密儲存，且只會傳送給 Discord。</string>
-    <string name="discord_token_rejected">Discord 拒絕了該令牌。</string>
-    <string name="discord_token_warning">Discord 沒有提供可供應用設定狀態的 API，因此此功能會以你的賬號登入並使用 Discord 的協議。你的令牌會在此裝置上加密儲存，且只會傳送給 Discord。它會授予對你整個賬號的訪問許可權，而賬號自動化違反了 Discord 的服務條款。請僅在你接受此風險時使用此功能。</string>
     <string name="dislike">不喜歡</string>
     <string name="done">完成</string>
     <string name="download">下載</string>
@@ -304,11 +297,8 @@
     <string name="downloaded">已下載</string>
     <string name="drag_to_reorder">拖動以重新排序</string>
     <string name="enabled">已啟用</string>
-    <string name="enter_token_instead">改為輸入令牌</string>
-    <string name="enter_token_instead_subtitle">如果登入頁面無法載入，請使用此方式</string>
     <string name="enter_token_to_enable">輸入令牌以啟用</string>
     <string name="first_button">第一個按鈕</string>
-    <string name="got_it">知道了</string>
     <string name="pause">暫停</string>
     <string name="shuffle_on">隨機播放已開啟</string>
     <string name="shuffle_off">隨機播放已關閉</string>
@@ -394,7 +384,6 @@
     <string name="min_song_duration">最短歌曲時長</string>
     <string name="min_song_duration_subtitle">短於此時長的歌曲不會被 Scrobble</string>
     <string name="monthly_listeners">%1$s 位月度聽眾</string>
-    <string name="name">名稱</string>
     <string name="no_playlists_yet">還沒有播放列表，使用上方的選項建立一個吧。</string>
     <string name="no_tracks_here">這裡沒有曲目</string>
     <string name="not_connected">未連線</string>
@@ -437,7 +426,6 @@
     <string name="search_this_list">搜尋此列表</string>
     <string name="second_button">第二個按鈕</string>
     <string name="share">分享</string>
-    <string name="sharing_as">以 @%1$s 身份分享</string>
     <string name="sharing_listens">正在分享你的收聽記錄</string>
     <string name="show_what_playing">顯示我正在播放的內容</string>
     <string name="signed_in_as">已登入為 %1$s</string>
@@ -461,19 +449,9 @@
     <string name="spotify_canvas_auto_hide_subtitle">播放 Spotify Canvas 時，5 秒後收起半屏播放器</string>
     <string name="prioritize_spotify_canvas">優先使用 Spotify Canvas</string>
     <string name="prioritize_spotify_canvas_subtitle">先嚐試 Spotify，再嘗試 Apple Music 和其他動態封面來源</string>
-    <string name="status">狀態</string>
-    <string name="status_dialog_message">狀態顯示開啟時，你的賬號所展示的內容。</string>
-    <string name="status_dnd">請勿打擾</string>
-    <string name="status_dnd_detail">紅色橫線圖示，同時會遮蔽通知。</string>
-    <string name="status_idle">離開</string>
-    <string name="status_idle_detail">琥珀色月牙圖示，顯示為離開狀態</string>
-    <string name="status_online">線上</string>
-    <string name="status_online_detail">綠色圓點</string>
     <string name="subscribers">%1$s 位訂閱者</string>
     <string name="tap_to_connect">點按以連線</string>
     <string name="tap_to_sign_in">點按以登入</string>
-    <string name="tap_to_sign_in_discord">點按以使用 Discord 登入</string>
-    <string name="token">令牌</string>
     <string name="turn_off_timer">關閉定時器</string>
     <string name="undo_dislike">撤銷不喜歡</string>
     <string name="verb_competing">參與</string>
@@ -1168,6 +1146,13 @@
     <string name="pipeline_output_device">輸出裝置</string>
 
     <string name="pipeline_source">來源</string>
+    <string name="lossless_status_searching">正在尋找無損音源…</string>
+    <string name="lossless_status_no_match">找不到相符的錄音</string>
+    <string name="lossless_status_unplayable">沒有可播放的無損音源</string>
+    <string name="lossless_status_source_error">音源發生錯誤。請稍後再試。</string>
+    <string name="lossless_status_network_error">請檢查網路連線後再試一次。</string>
+    <string name="lossless_status_rate_limited">已達請求上限 (429)。請稍後再試。</string>
+    <string name="lossless_status_verify_again">驗證已過期。請在「來源」中重新啟用。</string>
     <string name="pipeline_upgrade">升級</string>
     <string name="pipeline_upgrade_not_used">未使用：%1$s</string>
 
@@ -1422,6 +1407,10 @@
     <string name="lock_screen_lyrics_interactive_subtitle">捲動歌詞，輕觸某一行即可跳轉</string>
     <string name="lock_screen_progress">進度列</string>
     <string name="lock_screen_progress_subtitle">顯示帶有已播放時間和總長度的進度列</string>
+    <string name="lock_screen_stay_awake">保持螢幕開啟</string>
+    <string name="lock_screen_stay_awake_subtitle">播放音樂時螢幕不會關閉,較耗電</string>
+    <string name="lock_screen_spotify_canvas">Spotify Canvas</string>
+    <string name="lock_screen_spotify_canvas_subtitle">歌曲有 Canvas 影片時全螢幕播放。需要登入 Spotify</string>
     <string name="remove_from_history">從記錄中移除</string>
     <string name="history_removed">已從記錄中移除</string>
     <string name="history_remove_failed">無法從記錄中移除</string>
@@ -1464,4 +1453,16 @@
     <string name="tile_playback">播放或暫停</string>
     <string name="tile_playing">播放中</string>
     <string name="tile_paused">已暫停</string>
+    <string name="discord_app_required">需要安裝並登入 Discord 應用程式</string>
+    <!-- Laya Connect -->
+    <string name="connect_track_not_portable">%1$s 無法播放這首歌</string>
+    <string name="connect_now_playing_here">正在從 %1$s 播放</string>
+    <string name="connect_failed">無法連線到 %1$s</string>
+    <string name="connect_pair_title">要與 %1$s 配對嗎？</string>
+    <string name="connect_pair_incoming">只有在 %1$s 顯示相同代碼時才配對。</string>
+    <string name="connect_pair_outgoing">請在 %1$s 上接受此代碼。</string>
+    <string name="connect_pair_accept">配對</string>
+    <string name="connect_pair_decline">拒絕</string>
+    <string name="connect_setting_subtitle">允許同一 Wi-Fi 上的其他 Laya 裝置找到此裝置並在上面播放</string>
+    <string name="connect_forget">忘記</string>
 </resources>

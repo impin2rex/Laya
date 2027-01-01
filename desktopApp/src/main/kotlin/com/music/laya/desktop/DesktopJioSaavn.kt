@@ -190,7 +190,11 @@ internal object DesktopJioSaavn {
 
 internal object DesktopMusicSources {
     suspend fun search(query: String, filter: SearchFilter): Result<List<SearchResult>> =
-        DesktopSourceRegistry.search(query, filter)
+        if (DesktopYouTubeSearch.applies(DesktopYouTubeSearch.enabled.value, filter)) {
+            DesktopYouTubeSearch.search(query)
+        } else {
+            DesktopSourceRegistry.search(query, filter)
+        }
 
     suspend fun resolve(
         song: Song,
@@ -201,11 +205,12 @@ internal object DesktopMusicSources {
 
     /** As [resolve], but for playback: races the sources and reports what is still running. */
     suspend fun resolveLive(
+        request: DesktopResolution,
         song: Song,
         qualityOverride: String? = null,
         excludedSourceId: String? = null,
     ): Result<DesktopLiveResolution> =
-        DesktopSourceRegistry.resolveLive(song, qualityOverride, excludedSourceId)
+        DesktopSourceRegistry.resolveLive(request, song, qualityOverride, excludedSourceId)
 
     /** A second look, asked from scratch once the first one settled for nothing better. */
     suspend fun upgradeFor(song: Song, playing: DesktopStream?): DesktopStream? =
@@ -225,6 +230,6 @@ internal object DesktopMusicSources {
     fun mayServeFromAddon(song: Song): Boolean = DesktopSourceRegistry.mayServeFromAddon(song)
 
     /** Starts the sources' searches for an upcoming [song] now; see [DesktopSourceRegistry.warmMatches]. */
-    fun warmMatches(song: Song, qualityOverride: String? = null) =
-        DesktopSourceRegistry.warmMatches(song, qualityOverride)
+    fun warmMatches(request: DesktopResolution, song: Song, qualityOverride: String? = null) =
+        DesktopSourceRegistry.warmMatches(request, song, qualityOverride)
 }

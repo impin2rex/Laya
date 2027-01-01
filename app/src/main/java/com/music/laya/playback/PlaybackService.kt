@@ -1,5 +1,6 @@
 package com.music.laya.playback
 
+import com.music.laya.data.LosslessLookup
 import com.music.laya.data.SongInfoRepository
 import com.music.laya.data.spotify.SpotifyAccount
 import com.music.laya.data.settings.MusicVideoChoice
@@ -138,7 +139,8 @@ import com.music.laya.auth.SignedIn
 import com.music.laya.data.LikeState
 import com.music.laya.data.NerdStats
 import com.music.laya.data.TrackLog
-import com.music.laya.data.discord.DiscordRPC
+import com.music.laya.data.discord.DiscordPresenceCard
+import com.music.laya.data.discord.SocialSdkPresence
 import com.music.laya.data.discord.discordAudioQualityLine
 import com.music.laya.data.innertube.PlaybackTracker
 import com.music.laya.data.stats.ListenIdentity
@@ -761,27 +763,14 @@ class PlaybackService : MediaLibraryService() {
     private var listenBrainzDurationMs: Long? = null
 
     /**
-     * The gateway connection publishing what's playing to Discord, or null when
-     * the feature is off or no account is connected. See [DiscordRPC].
+     * Whether presence is on and the Discord app can carry it (see
+     * [SocialSdkPresence]).
      */
-    private var discordRpc: DiscordRPC? = null
+    private var discordActive = false
 
     /**
-     * The in-flight presence push. Held so the next one can cancel it: the
-     * pushes hit the network — the artwork has to be mirrored onto Discord's CDN
-     * before the activity can name it — and a skipped-through queue would
-     * otherwise land its presences in whatever order the requests happened to
-     * finish in, leaving the profile on a track the listener passed seconds ago.
-     */
-    private var discordUpdateJob: Job? = null
-
-    /**
-     * Whether a presence has been published and not yet taken down.
-     *
-     * Tracked because [KizzyRPC.close] — which is what clears the card — opens a
-     * gateway connection first if one isn't already up. Clearing unconditionally
-     * would therefore dial Discord for the sole purpose of sending it nothing,
-     * every time playback paused without a presence ever having been set.
+     * Whether a presence has been published and not yet taken down, so a pause
+     * with nothing up doesn't wake the SDK just to clear nothing.
      */
     private var discordPresenceUp = false
 
@@ -842,8 +831,17 @@ class PlaybackService : MediaLibraryService() {
         WearBridge.createSpeaker(this, scope, localPlayer = { player }, onChanged = { publishWidgetState() })
     }
 
+    /**
+     * Another Laya device on the network (a TV, another phone) as the
+     * speaker: the watch's model again, over Laya Connect. See
+     * [com.music.laya.connect.PeerSpeaker].
+     */
+    private val peerSpeaker by lazy {
+        com.music.laya.connect.LanConnect.createSpeaker(localPlayer = { player }, onChanged = { publishWidgetState() })
+    }
+
     /** Every remote speaker, as the one the session player reports. */
-    private val speakers by lazy { Speakers(listOf(castPlayback, watchSpeaker)) }
+    private val speakers by lazy { Speakers(listOf(castPlayback, watchSpeaker, peerSpeaker)) }
 
     /**
      * Binds playback to a Listen Together party, when there is one.
@@ -1006,15 +1004,20 @@ class PlaybackService : MediaLibraryService() {
                 submitListenBrainzPlayingNow(song, exoPlayer.currentPosition, durationMs)
             }
 
-            // Discord: a pause has to clear the presence, not just stop
-            // refreshing it. Discord's countdown runs on its own clock from the
-            // timestamps it was given, so a presence left up while paused goes
-            // on advancing through a song that has stopped — and finishes it.
+            // Discord: a pause clears the presence. Discord counts the bar down
+            // on its own clock, so a card left up would run on through a
+            // stopped song. A seek or a new track buffering (playWhenReady
+            // still set) is not a pause: the card stays, and the push when it
+            // plays again moves it to the new place. Clearing there made
+            // Discord drop the card and redraw it seconds later.
             if (isPlaying) {
                 pushDiscordPresence(exoPlayer)
                 startLyricsTicker()
             } else {
-                clearDiscordPresence()
+                val state = exoPlayer.playbackState
+                val buffering = exoPlayer.playWhenReady &&
+                    (state == Player.STATE_BUFFERING || state == Player.STATE_READY)
+                if (!buffering) clearDiscordPresence()
                 stopLyricsTicker()
             }
         }
@@ -1549,8 +1552,9 @@ class PlaybackService : MediaLibraryService() {
                 } else {
                     null
                 }
+                val diagnostics = LosslessLookup()
                 val resolved = try {
-                    runBlocking(about) {
+                    runBlocking(about + diagnostics) {
                         withTimeout(RESOLVE_TIMEOUT_MS) {
                             if (directYouTube) {
                                 SourceResolver.youtubeFallback(
@@ -1590,6 +1594,7 @@ class PlaybackService : MediaLibraryService() {
                         inFlight = late,
                         playing = lossy.format,
                         servedBy = lossy.sourceConfigId,
+                        diagnostics = diagnostics,
                     )
                     if (!handed) late.cancel()
                 }
@@ -2713,6 +2718,8 @@ class PlaybackService : MediaLibraryService() {
         // Drops a lossless search still running behind a source row, and any
         // stream already found for it — the listener just said "not that".
         QualityUpgrade.forget(song.videoId)
+        // YouTube's audio is what was asked for now, so what the search came to no longer explains it.
+        NerdStats.observeLossless(song.videoId, LosslessLookup())
         // "Upgrade quality" straight after a revert is a fresh request, not a
         // repeat: the cooldown silently swallowed it, and the track stayed on
         // Opus with nothing on screen to say why.
@@ -3266,9 +3273,7 @@ class PlaybackService : MediaLibraryService() {
                         val room = MAX_QUEUED_AUTOPLAY -
                             (latestPlayer.currentMediaItemIndex + 1 until latestPlayer.mediaItemCount)
                                 .count { latestPlayer.getMediaItemAt(it).fromAutoplay }
-                        val fresh = resolved
-                            .filterNot { song -> queuedNow.any { QueueBuilder.isSameRecording(it, song) } }
-                            .take(room.coerceAtLeast(0))
+                        val fresh = QueueBuilder.fresh(queuedNow, resolved, room)
                         if (fresh.isNotEmpty()) latestPlayer.addMediaItems(fresh.map { it.toMediaItem() })
                     }
                     if (AppSettings.dontRepeatSuggestions.value) sessionSongHistory += resolved
@@ -3324,9 +3329,8 @@ class PlaybackService : MediaLibraryService() {
             withContext(NonCancellable) {
                 val party = ListenTogether.state.value
                 val waiting = partyUpcomingAfter(party.queue, party.playback, currentId)
-                val waitingIds = waiting.mapTo(HashSet()) { it.videoId }
                 val room = MAX_QUEUED_AUTOPLAY - waiting.count { it.fromAutoplay }
-                val fresh = suggestions.filterNot { it.videoId in waitingIds }.take(room.coerceAtLeast(0))
+                val fresh = QueueBuilder.fresh(party.queue.items.map { it.toSong() }, suggestions, room)
                 if (fresh.isEmpty()) return@withContext true
                 ListenTogether.queueAdd(fresh.map { it.toPartyTrack(0L) })
                 val added = fresh.first().videoId
@@ -4723,7 +4727,7 @@ class PlaybackService : MediaLibraryService() {
                 try {
                     swapIn(mediaId, shelved)
                 } finally {
-                    NerdStats.onLosslessRaceEnd(mediaId)
+                    if (!QualityUpgrade.isPending(mediaId)) NerdStats.onLosslessRaceEnd(mediaId)
                 }
                 return@launch
             }
@@ -4779,7 +4783,9 @@ class PlaybackService : MediaLibraryService() {
                 // [QualityUpgrade.lookAgain]. In `finally` because a queue
                 // that moves on cancels this job, and a cancelled swap has to
                 // put the badge out as surely as a completed one.
-                NerdStats.onLosslessRaceEnd(mediaId)
+                // Not after a lossy swap that left the lossless search going:
+                // see [QualityUpgrade.continueAfterLossySwap].
+                if (!QualityUpgrade.isPending(mediaId)) NerdStats.onLosslessRaceEnd(mediaId)
             }
         }
     }
@@ -5422,6 +5428,8 @@ class PlaybackService : MediaLibraryService() {
             return Audition.Rejected("copy ended immediately (cut short)")
         }
         if (audition.playbackState != Player.STATE_READY) return Audition.Waiting
+        // Swapped in, it is sent to the playhead; a copy that can't seek starts over from 0:00.
+        if (!audition.isCurrentMediaItemSeekable) return Audition.Rejected("copy can't be seeked")
         val length = audition.duration
         if (length <= 0) return Audition.Waiting
         if (previousDuration > 0 && abs(length - previousDuration) > upgradeLengthSlackMs) {
@@ -5622,9 +5630,11 @@ class PlaybackService : MediaLibraryService() {
      * one case handed to [QualityUpgrade].
      */
     private suspend fun resolveDirect(videoId: String, target: TrackMatcher.Target): Resolved {
-        val direct = runCatching { DirectSourceGate.lookup(videoId, target) }
+        var diagnostics = LosslessLookup()
+        val direct = runCatching { DirectSourceGate.lookup(videoId, target) { diagnostics = it } }
             .onFailure { if (it is CancellationException) throw it }
             .getOrNull()
+        NerdStats.observeLossless(videoId, diagnostics)
         if (direct != null) return Resolved.Module(direct)
         val running = DirectSourceGate.stillLooking(videoId)
         TrackLog.d(
@@ -5644,7 +5654,7 @@ class PlaybackService : MediaLibraryService() {
             // YouTube can't serve it either: a lookup still running is all that's left.
             return Resolved.Module(running?.await() ?: throw e)
         }
-        DirectSourceGate.startedOnYouTube(videoId, target)
+        DirectSourceGate.startedOnYouTube(videoId, target, diagnostics)
         return Resolved.YouTube(url)
     }
 
@@ -5720,7 +5730,9 @@ class PlaybackService : MediaLibraryService() {
         // [SourceResolver.bestAcross]. Handed to [QualityUpgrade] so the FLAC
         // swaps in the moment it lands, with no wait before the first note.
         val late = CompletableDeferred<SourceStream?>()
-        val lookup = scope.async(Dispatchers.IO + TrackLog.about(videoId)) {
+        val diagnostics = LosslessLookup()
+        NerdStats.observeLossless(videoId, diagnostics)
+        val lookup = scope.async(Dispatchers.IO + TrackLog.about(videoId) + diagnostics) {
             withTimeoutOrNull(SUBSTITUTE_TIMEOUT_MS) { SourceResolver.substituteForYouTube(target, late) }
         }
         // Started now rather than after the modules have had their say, and
@@ -5781,6 +5793,7 @@ class PlaybackService : MediaLibraryService() {
                     about = videoId,
                 )
                 val handed = QualityUpgrade.settledForLess(
+                    diagnostics = diagnostics,
                     mediaId = videoId,
                     target = target,
                     inFlight = CompletableDeferred(quick),
@@ -5821,6 +5834,7 @@ class PlaybackService : MediaLibraryService() {
             // beats going back to YouTube for one. Worth a second look, and
             // with this lookup already finished that look starts from scratch.
             val settled = QualityUpgrade.settledForLess(
+                diagnostics = diagnostics,
                 mediaId = videoId,
                 target = target,
                 inFlight = late,
@@ -5839,6 +5853,7 @@ class PlaybackService : MediaLibraryService() {
         // be waited on rather than repeated; one that already finished with
         // nothing leaves the second look to find its own candidates.
         val pending = QualityUpgrade.settledForLess(
+            diagnostics = diagnostics,
             mediaId = videoId,
             target = target,
             inFlight = lookup.takeIf { lookup.isActive },
@@ -7767,58 +7782,23 @@ class PlaybackService : MediaLibraryService() {
     // ---- Discord Rich Presence -------------------------------------------------
 
     /**
-     * Keeps the gateway connection in step with the settings that decide whether
-     * there should be one, and re-pushes the presence when the settings that
-     * decide what it *says* change.
-     *
-     * Two collectors rather than one because the two do different work. The
-     * account and the master switch can only be honoured by building or tearing
-     * down a connection; everything else is a field in a payload that can be
-     * re-sent over the connection already open. Combining them would reconnect
-     * the socket every time the user typed a character into a button label.
+     * Follows the master switch and the Discord app's availability, and
+     * re-pushes the presence when the settings that decide what it *says* change.
      */
     private fun observeDiscord() {
         scope.launch {
-            combine(
-                AppSettings.discordToken,
-                AppSettings.discordRpcEnabled,
-            ) { token, enabled -> token.takeIf { enabled && it.isNotBlank() } }
+            combine(AppSettings.discordRpcEnabled, SocialSdkPresence.ready) { enabled, ready ->
+                enabled && ready
+            }
                 .distinctUntilChanged()
-                .collectLatest { token ->
-                    // Torn down before anything is built, so switching accounts
-                    // can't leave the old one's socket up publishing under a
-                    // profile the user has just disconnected.
-                    discordUpdateJob?.cancel()
-                    discordRpc?.let { rpc ->
-                        val wasUp = discordPresenceUp
-                        discordPresenceUp = false
-                        // On IO, not on this collector's main thread: the
-                        // teardown closes a socket, and closing one gracefully
-                        // — which is what flushes the presence-clear queued on
-                        // the line above — blocks until the frame is away.
-                        //
-                        // Bounded, and that is the point rather than a
-                        // precaution. This runs on the way to *replacing*
-                        // [discordRpc], so for as long as it takes the field is
-                        // null and the feature is off: a teardown that hung —
-                        // which one waiting on an unreachable socket did — read
-                        // to the user as a switch that had stopped working
-                        // altogether until the app was restarted.
-                        withContext(Dispatchers.IO + NonCancellable) {
-                            withTimeoutOrNull(DISCORD_TEARDOWN_TIMEOUT_MS) {
-                                if (wasUp) runCatching { rpc.close() }
-                            }
-                            runCatching { rpc.closeRPC() }
-                        }
-                    }
-                    discordRpc = null
-
-                    if (token == null) return@collectLatest
-                    discordRpc = DiscordRPC(this@PlaybackService, token)
+                .collect { active ->
+                    if (discordActive && discordPresenceUp) SocialSdkPresence.clear()
+                    discordPresenceUp = false
+                    discordActive = active
                     // A presence that only appeared at the next track change
                     // would make turning the switch on look like it had done
                     // nothing for the length of a song.
-                    player?.takeIf { it.isPlaying }?.let(::pushDiscordPresence)
+                    if (active) player?.takeIf { it.isPlaying }?.let(::pushDiscordPresence)
                 }
         }
 
@@ -7832,9 +7812,7 @@ class PlaybackService : MediaLibraryService() {
             // joined string so two different settings can't stringify alike.
             combine<Any, List<Any>>(
                 AppSettings.discordUseDetails,
-                AppSettings.discordStatus,
                 AppSettings.discordActivityType,
-                AppSettings.discordActivityName,
                 AppSettings.discordButton1Text,
                 AppSettings.discordButton1Visible,
                 AppSettings.discordButton2Text,
@@ -7869,32 +7847,6 @@ class PlaybackService : MediaLibraryService() {
                     player?.takeIf { p -> p.isPlaying }?.let(::pushDiscordPresence)
                 }
         }
-
-        // A network coming back, which is the other half of surviving a spell in
-        // the background: the gateway heals itself, but its retry backoff climbs
-        // to a minute, and a listener who walked back into Wi-Fi shouldn't watch
-        // a blank profile for that long. Nudging it here collapses the wait.
-        //
-        // [AppSettings.meteredConnection] is null only while there is no active
-        // network, so null -> non-null is exactly "we are online again". A
-        // metered/unmetered flip is worth acting on too: the socket does not
-        // survive a transport handover, and the old one may not have noticed yet.
-        scope.launch {
-            AppSettings.meteredConnection
-                .drop(1)
-                .collect { metered ->
-                    if (metered == null) return@collect
-                    val rpc = discordRpc ?: return@collect
-                    withContext(Dispatchers.IO) { runCatching { rpc.wakeUp() } }
-                    // Re-pushed rather than left to the gateway's own replay,
-                    // because a handover can strand the socket in a state where
-                    // it believes it is still connected: the push is what makes
-                    // it prove otherwise.
-                    if (discordPresenceUp) {
-                        player?.takeIf { p -> p.isPlaying }?.let(::pushDiscordPresence)
-                    }
-                }
-        }
     }
 
     /**
@@ -7905,7 +7857,7 @@ class PlaybackService : MediaLibraryService() {
      * track change.
      */
     private fun pushDiscordPresence(exoPlayer: ExoPlayer) {
-        val rpc = discordRpc ?: return
+        if (!discordActive) return
         val song = listenSong(exoPlayer.currentMediaItem) ?: return
         // Read on the main thread, before the push is handed to IO: by the time
         // a coroutine gets to run, the queue may have moved on, and ExoPlayer's
@@ -7927,41 +7879,29 @@ class PlaybackService : MediaLibraryService() {
         val audioQuality = discordAudioQualityLine(NerdStats.current.value)
             .takeIf { AppSettings.discordShowAudioQuality.value }
 
-        discordUpdateJob?.cancel()
         discordPresenceUp = true
-        discordUpdateJob = scope.launch(Dispatchers.IO) {
-            rpc.updateSong(
+        SocialSdkPresence.update(
+            DiscordPresenceCard.of(
                 song = song,
                 currentPlaybackTimeMillis = positionMs,
                 durationMillis = durationMs,
                 playbackSpeed = speed,
                 useDetails = AppSettings.discordUseDetails.value,
-                status = AppSettings.discordStatus.value,
                 button1Text = AppSettings.discordButton1Text.value,
                 button1Visible = AppSettings.discordButton1Visible.value,
                 button2Text = AppSettings.discordButton2Text.value,
                 button2Visible = AppSettings.discordButton2Visible.value,
                 activityType = AppSettings.discordActivityType.value,
-                activityName = AppSettings.discordActivityName.value,
                 audioQuality = audioQuality,
-            ).onFailure {
-                TrackLog.d("Laya", "Discord presence failed: ${it.message}", about = song.videoId)
-            }
-        }
+            ),
+        )
     }
 
-    /**
-     * Takes the presence down but leaves the socket up, so resuming doesn't pay
-     * for a reconnect. Discord clears the card on an activity-less presence.
-     */
+    /** Takes the presence down; Discord clears the card. */
     private fun clearDiscordPresence() {
-        val rpc = discordRpc ?: return
         if (!discordPresenceUp) return
         discordPresenceUp = false
-        discordUpdateJob?.cancel()
-        discordUpdateJob = scope.launch(Dispatchers.IO) {
-            runCatching { rpc.close() }
-        }
+        SocialSdkPresence.clear()
     }
 
     /**
@@ -8027,6 +7967,7 @@ class PlaybackService : MediaLibraryService() {
         AudioCache.onPinned = null
         WearBridge.attachStreams(null)
         WearBridge.releaseSpeaker()
+        com.music.laya.connect.LanConnect.releaseSpeaker()
         // Let go of the receiver's player but leave its session alone: a
         // service that idles out while casting is not the listener choosing to
         // stop, and the next one picks the session up where it was.
@@ -8087,21 +8028,10 @@ class PlaybackService : MediaLibraryService() {
         // Last chance to get the current track's minutes onto disk: the scope is
         // cancelled a few lines down and the sampler goes with it.
         ListeningRecorder.onStopped()
-        // Discord, on the same terms as the ListenBrainz submit above: the
-        // service scope is cancelled a few lines down, and a presence left up
-        // would advertise a track that stopped when the process did — until
-        // Discord noticed the socket had gone, which can take minutes.
-        discordRpc?.let { rpc ->
-            discordRpc = null
-            val wasUp = discordPresenceUp
-            discordPresenceUp = false
-            CoroutineScope(Dispatchers.IO).launch {
-                withTimeoutOrNull(DISCORD_TEARDOWN_TIMEOUT_MS) {
-                    if (wasUp) runCatching { rpc.close() }
-                }
-                runCatching { rpc.closeRPC() }
-            }
-        }
+        // Discord: a presence left up would advertise a track that stopped
+        // when the service did. The SDK runs on its own scope, so the clear
+        // outlives this one.
+        clearDiscordPresence()
         scope.cancel()
         QueueShuffle.isCrossfadeTransitioning = null
         crossfade?.release()
@@ -9709,17 +9639,6 @@ class PlaybackService : MediaLibraryService() {
 
         /** How long [scheduleLoudnessRetry] waits for a still-resolving figure. */
         const val LOUDNESS_RETRY_MS = 6_000L
-
-        /**
-         * How long a Discord teardown may spend clearing the presence before the
-         * socket is closed out from under it.
-         *
-         * Closing the gateway ends the session, which clears the card on
-         * Discord's side anyway — the explicit clear only makes it immediate. So
-         * this is a bound on politeness, not on correctness, and it is short
-         * because whatever is tearing down is waiting on it.
-         */
-        const val DISCORD_TEARDOWN_TIMEOUT_MS = 3_000L
 
         /** Upper bound per range; [PlayerClient.rangeBytesFor] narrows it per client. */
         const val STREAM_CHUNK_BYTES = 1L * 1024 * 1024

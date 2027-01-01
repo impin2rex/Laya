@@ -195,6 +195,7 @@
     <string name="shelf_trending_community_playlists">Listas populares de la comunidad</string>
     <string name="shelf_youtube_charts">Listas de YouTube</string>
     <string name="show_all">Ver todo</string>
+    <string name="play_all">Reproducir todo</string>
     <string name="sign_in">Iniciar sesión</string>
     <string name="sign_in_youtube_music">Iniciar sesión en YouTube Music</string>
     <string name="subscriptions">Suscripciones</string>
@@ -317,4 +318,6 @@
     <string name="home_source_spotify">Spotify</string>
     <string name="karaoke_model_first_use">Descargando el modelo de karaoke (%1$d MB) para el primer uso. El karaoke empezará cuando esté listo.</string>
     <string name="model_failed">No se pudo descargar. Revisa tu conexión e inténtalo de nuevo.</string>
+    <string name="connect_output_pair">Toca para vincular</string>
+    <string name="connect_output_playing_there">Reproduciendo %1$s</string>
 </resources>

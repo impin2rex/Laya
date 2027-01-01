@@ -16,13 +16,13 @@ import androidx.core.view.WindowCompat
  * surface follows the theme. Hence a parameter rather than reading it here.
  */
 @Composable
-fun SystemBarIcons(dark: Boolean) {
+fun SystemBarIcons(dark: Boolean, statusDark: Boolean = dark) {
     val view = LocalView.current
     if (view.isInEditMode) return
     val window = findWindow(view) ?: return
     SideEffect {
         WindowCompat.getInsetsController(window, view).apply {
-            isAppearanceLightStatusBars = dark
+            isAppearanceLightStatusBars = statusDark
             isAppearanceLightNavigationBars = dark
         }
     }

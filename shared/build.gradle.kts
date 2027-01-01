@@ -101,7 +101,7 @@ val genLosslessUserAgent by tasks.registering {
     doLast {
         val props = Properties().apply { if (localFile.exists()) localFile.inputStream().use { load(it) } }
         val ua = (props.getProperty("LOSSLESS_USER_AGENT") ?: System.getenv("LOSSLESS_USER_AGENT") ?: "")
-            .trim().ifEmpty { "Mornye/5.4.0" }
+            .trim().ifEmpty { "Mornye/5.6.7" }
             .replace("\\", "\\\\").replace("\"", "\\\"").replace("$", "\\$")
         val f = out.get().file("com/music/laya/data/sources/lossless/LosslessUserAgent.kt").asFile
         f.parentFile.mkdirs()

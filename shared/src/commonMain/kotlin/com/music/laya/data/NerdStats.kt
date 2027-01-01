@@ -242,6 +242,18 @@ object NerdStats {
 
     val current = MutableStateFlow<Snapshot?>(null)
 
+    /** Bind a lookup to the queue item only when it is handed to playback. */
+    val losslessLookups = MutableStateFlow<Map<String, LosslessLookup>>(emptyMap())
+
+    fun observeLossless(mediaId: String, lookup: LosslessLookup) {
+        losslessLookups.update { current ->
+            // A retry replaces its own entry. A prefetch must never evict the playing item.
+            val entries = current - mediaId
+            val retained = if (entries.size < 64) entries else entries - entries.keys.first { it != activeMediaId }
+            retained + (mediaId to lookup)
+        }
+    }
+
     /** Why a copy a source found was not swapped in, by track. */
     val upgradeMisses = MutableStateFlow<Map<String, String>>(emptyMap())
 
@@ -484,6 +496,7 @@ object NerdStats {
         current.value = null
         racingLossless.value = emptySet()
         upgradeMisses.value = emptyMap()
+        losslessLookups.value = emptyMap()
         picked.clear()
         declared.clear()
         sources.clear()

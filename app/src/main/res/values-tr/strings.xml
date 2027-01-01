@@ -127,7 +127,6 @@
     <string name="channel_session_unavailable">Bu sayfada henüz oturum yok — önce YouTube Music\'i aç</string>
     <string name="channel_switch_instructions">Avatarla değiştir, sonra Bu kanalı kullan\'a dokun</string>
     <string name="use_this_channel">Bu kanalı kullan</string>
-    <string name="sign_in_discord">Discord\'a giriş yap</string>
     <string name="personalized_recommendations">Size özel öneriler alın</string>
     <string name="play_next">Sonra çal</string>
     <string name="queue">Sıra</string>
@@ -189,6 +188,7 @@
     <string name="hindi">Hintçe</string>
     <string name="bengali">Bengalce</string>
     <string name="japanese">Japonca</string>
+    <string name="korean">Korece</string>
     <string name="russian">Rusça</string>
     <string name="chinese">Çince (Basitleştirilmiş)</string>
     <string name="chinese_simplified">Çince (Basitleştirilmiş)</string>
@@ -198,6 +198,7 @@
     <string name="turkish">Türkçe</string>
     <string name="thai">Tayca</string>
     <string name="show_all">Tümünü göster</string>
+    <string name="play_all">Tümünü çal</string>
     <string name="grid_view">Izgara</string>
     <string name="list_view">Liste</string>
     <string name="switch_to_grid_view">Izgara görünümüne geç</string>
@@ -294,7 +295,6 @@
     <string name="activity_competing">Yarışıyor</string>
     <string name="activity_dialog_message">Kartın üstünde gösterilen fiil.</string>
     <string name="activity_listening">Dinliyor</string>
-    <string name="activity_name_message">Profildeki fiilin ardından ne geleceği. %1$s kullanmak için boş bırakın.</string>
     <string name="activity_playing">Çalıyor</string>
     <string name="activity_watching">İzliyor</string>
     <string name="add_to_queue">Sıraya ekle</string>
@@ -305,8 +305,6 @@
     <string name="back_in_future_version">Gelecek bir sürümde geri dönecek</string>
     <string name="buttons">Düğmeler</string>
     <string name="clear_name">Adı temizle</string>
-    <string name="connect_account_first">Önce bir hesap bağlayın</string>
-    <string name="connected_presence_off">Bağlandı, varlık kapalı</string>
     <string name="copy_log">Günlüğü kopyala</string>
     <string name="couldnt_find">%1$s bulunamadı</string>
     <string name="couldnt_open_link">Bu bağlantı açılamadı</string>
@@ -314,19 +312,14 @@
     <string name="customize_card">Kartı özelleştir</string>
     <string name="customize_card_subtitle">Durum, metin ve her iki düğme</string>
     <string name="delete">Sil</string>
-    <string name="disconnect">Bağlantıyı kes</string>
     <string name="discord">Discord</string>
-    <string name="discord_account">Discord hesabı</string>
     <string name="discord_button_variables">{song_name}, {artist_name} ve {album_name} geçerli parçayla değiştirilir.</string>
     <string name="discord_buttons_footer">{song_name}, {artist_name} ve {album_name} parçayla değiştirilir. İlk düğme şarkıyı YouTube Music\'te açar, ikincisi ise bu projeyi açar.</string>
+    <string name="discord_account_note">Kart, Discord uygulamasında etkin olan hesapta görünür. Birden fazla hesap açıksa, hangisinde görüneceğini seçmek için Discord\'da hesap değiştirin.</string>
+    <string name="discord_activity_sharing_note">Discord\'un Etkinlik Gizliliği ayarlarında etkinlik paylaşımı açık olmalıdır.</string>
     <string name="discord_presence_footer">Parça, konum veya çalma durumu değiştiğinde kart güncellenir. Çalma durduğunda temizlenir.</string>
     <string name="discord_show_audio_quality">Ses kalitesini göster</string>
     <string name="discord_show_audio_quality_subtitle">Durum kartında Hi-Res, kayıpsız ve Dolby bilgileri</string>
-    <string name="discord_sign_in_footer">Giriş yapmak Discord\'un giriş sayfasını açar. Laya\'a hiçbir şey yazılmaz.</string>
-    <string name="discord_token">Discord belirteci</string>
-    <string name="discord_token_description">Discord hesap belirtecinizi yapıştırın. Bu cihazda şifreli kalır ve yalnızca Discord\'a gönderilir.</string>
-    <string name="discord_token_rejected">Discord bu belirteci reddetti.</string>
-    <string name="discord_token_warning">Discord, uygulamaların varlığınızı ayarlamasına izin veren bir API sunmuyor, bu yüzden bu özellik hesabınız olarak giriş yapar ve Discord\'un protokolünü kullanır. Belirteciniz bu cihazda şifreli kalır ve yalnızca Discord\'a gönderilir. Tüm hesabınıza erişim sağlar ve hesap otomasyonu Discord\'un hizmet şartlarını ihlal eder. Yalnızca bu riski kabul ediyorsanız kullanın.</string>
     <string name="dislike">Beğenme</string>
     <string name="done">Tamam</string>
     <string name="download">İndir</string>
@@ -334,11 +327,8 @@
     <string name="downloaded">İndirildi</string>
     <string name="drag_to_reorder">Yeniden sıralamak için sürükleyin</string>
     <string name="enabled">Etkin</string>
-    <string name="enter_token_instead">Bunun yerine bir belirteç girin</string>
-    <string name="enter_token_instead_subtitle">Giriş sayfası yüklenmiyorsa bunu kullanın</string>
     <string name="enter_token_to_enable">Etkinleştirmek için bir belirteç girin</string>
     <string name="first_button">İlk düğme</string>
-    <string name="got_it">Anladım</string>
     <string name="pause">Duraklat</string>
     <string name="shuffle_on">Karışık çalma açık</string>
     <string name="shuffle_off">Karışık çalma kapalı</string>
@@ -437,7 +427,6 @@
     <string name="min_song_duration">Minimum şarkı süresi</string>
     <string name="min_song_duration_subtitle">Daha kısa şarkılar scrobble edilmez</string>
     <string name="monthly_listeners">%1$s aylık dinleyici</string>
-    <string name="name">Ad</string>
     <string name="no_playlists_yet">Henüz çalma listesi yok. Bir tane oluşturmak için yukarıdaki satırı kullan.</string>
     <string name="no_tracks_here">Burada parça yok</string>
     <string name="not_connected">Bağlı değil</string>
@@ -480,7 +469,6 @@
     <string name="search_this_list">Bu listede ara</string>
     <string name="second_button">İkinci düğme</string>
     <string name="share">Paylaş</string>
-    <string name="sharing_as">@%1$s olarak paylaşılıyor</string>
     <string name="sharing_listens">Dinlemelerin paylaşılıyor</string>
     <string name="show_what_playing">Ne çaldığımı göster</string>
     <string name="signed_in_as">%1$s olarak giriş yapıldı</string>
@@ -504,19 +492,9 @@
     <string name="spotify_canvas_auto_hide_subtitle">Spotify Canvas oynarken yarım oynatıcıyı 5 saniye sonra daraltır</string>
     <string name="prioritize_spotify_canvas">Spotify Canvas\'a öncelik ver</string>
     <string name="prioritize_spotify_canvas_subtitle">Apple Music ve diğer hareketli kapak sağlayıcılarından önce Spotify\'ı dene</string>
-    <string name="status">Durum</string>
-    <string name="status_dialog_message">Varlık aktifken hesabının gösterdiği şey.</string>
-    <string name="status_dnd">Rahatsız etmeyin</string>
-    <string name="status_dnd_detail">Kırmızı çizgi. Bildirimleri de bastırır.</string>
-    <string name="status_idle">Boşta</string>
-    <string name="status_idle_detail">Kehribar yarım ay, uzakta olarak gösterilir</string>
-    <string name="status_online">Çevrimiçi</string>
-    <string name="status_online_detail">Yeşil nokta</string>
     <string name="subscribers">%1$s abone</string>
     <string name="tap_to_connect">Bağlanmak için dokun</string>
     <string name="tap_to_sign_in">Giriş yapmak için dokun</string>
-    <string name="tap_to_sign_in_discord">Discord ile giriş yapmak için dokun</string>
-    <string name="token">Belirteç</string>
     <string name="turn_off_timer">Zamanlayıcıyı kapat</string>
     <string name="undo_dislike">Beğenmemeyi geri al</string>
     <string name="verb_competing">Yarışıyor:</string>
@@ -1146,6 +1124,13 @@
     <string name="pipeline_output_device">Çıkış Cihazı</string>
 
     <string name="pipeline_source">Kaynak</string>
+    <string name="lossless_status_searching">Kayıpsız sürüm aranıyor…</string>
+    <string name="lossless_status_no_match">Eşleşen kayıt bulunamadı</string>
+    <string name="lossless_status_unplayable">Çalınabilir kayıpsız akış yok</string>
+    <string name="lossless_status_source_error">Kaynak hatası. Daha sonra tekrar deneyin.</string>
+    <string name="lossless_status_network_error">Bağlantınızı kontrol edip tekrar deneyin.</string>
+    <string name="lossless_status_rate_limited">Çok fazla istek (429). Daha sonra deneyin.</string>
+    <string name="lossless_status_verify_again">Doğrulama süresi doldu. Kaynaklar’da yeniden açın.</string>
     <string name="pipeline_upgrade">Yükseltme</string>
     <string name="pipeline_upgrade_not_used">Kullanılmadı: %1$s</string>
 
@@ -1402,6 +1387,10 @@
     <string name="lock_screen_lyrics_interactive_subtitle">Sözleri kaydırın ve bir satıra dokunarak oraya atlayın</string>
     <string name="lock_screen_progress">İlerleme çubuğu</string>
     <string name="lock_screen_progress_subtitle">Geçen ve toplam süreyle bir arama çubuğu gösterir</string>
+    <string name="lock_screen_stay_awake">Ekranı açık tut</string>
+    <string name="lock_screen_stay_awake_subtitle">Müzik çalarken ekran açık kalır. Daha fazla pil kullanır</string>
+    <string name="lock_screen_spotify_canvas">Spotify Canvas</string>
+    <string name="lock_screen_spotify_canvas_subtitle">Şarkının Canvas videosu varsa tam ekran oynatır. Spotify girişi gerekir</string>
     <string name="remove_from_history">Geçmişten kaldır</string>
     <string name="history_removed">Geçmişten kaldırıldı</string>
     <string name="history_remove_failed">Geçmişten kaldırılamadı</string>
@@ -1444,4 +1433,16 @@
     <string name="tile_playback">Oynat veya Duraklat</string>
     <string name="tile_playing">Çalıyor</string>
     <string name="tile_paused">Duraklatıldı</string>
+    <string name="discord_app_required">Discord uygulamasının yüklü ve oturum açılmış olması gerekir</string>
+    <!-- Laya Connect -->
+    <string name="connect_track_not_portable">%1$s bu parçayı çalamıyor</string>
+    <string name="connect_now_playing_here">%1$s üzerinden çalıyor</string>
+    <string name="connect_failed">%1$s cihazına ulaşılamadı</string>
+    <string name="connect_pair_title">%1$s ile eşlensin mi?</string>
+    <string name="connect_pair_incoming">Yalnızca %1$s aynı kodu gösteriyorsa eşleyin.</string>
+    <string name="connect_pair_outgoing">Bu kodu %1$s üzerinde onaylayın.</string>
+    <string name="connect_pair_accept">Eşle</string>
+    <string name="connect_pair_decline">Reddet</string>
+    <string name="connect_setting_subtitle">Bu Wi-Fi ağındaki diğer Laya cihazlarının bu cihazı bulmasına ve bunda çalmasına izin ver</string>
+    <string name="connect_forget">Unut</string>
 </resources>

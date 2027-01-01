@@ -46,6 +46,7 @@ import com.music.laya.data.YtMusicRepository
 import com.music.laya.data.stats.ListenIdentity
 import com.music.laya.data.model.EntityType
 import com.music.laya.data.model.SearchHistoryEntity
+import com.music.laya.data.model.toSong
 import com.music.laya.ui.LocalPullToRefreshEnabled
 import com.music.laya.ui.screens.ExploreScreen
 import com.music.laya.ui.screens.MixesScreen
@@ -169,6 +170,7 @@ import androidx.compose.material.icons.rounded.Extension
 import androidx.compose.material.icons.rounded.FastForward
 import androidx.compose.material.icons.rounded.FastRewind
 import androidx.compose.material.icons.rounded.PictureInPictureAlt
+import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Cloud
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Folder
@@ -468,9 +470,6 @@ private const val PLAYLISTS_SHELF = "Playlists"
 private const val STATS_MAX_DELTA_MS = 15_000L
 private const val SCROBBLE_THRESHOLD_MS = 180_000L
 
-/** Used for tracking restart of the current song when previous button is pressed. */
-private const val BACK_RESTARTS_AFTER_MS = 10_000L
-
 /** How long a manual skip takes to blend into the next track when Automix on skip is on. */
 private const val SKIP_MIX_ON_SKIP_SECONDS = 15
 
@@ -580,10 +579,14 @@ fun LayaDesktopApp() {
     // Anything it can't update in place falls back to the open-the-installer prompt.
     var readyUpdate by remember { mutableStateOf<DesktopUpdater.Ready?>(null) }
     LaunchedEffect(Unit) {
+        withContext(Dispatchers.IO) { DesktopUpdater.removeInstalledVersions() }
         val update = DesktopUpdateChecker.check() ?: return@LaunchedEffect
         val ready = if (DesktopUpdater.automatic.value) DesktopUpdater.download(update) else null
         if (ready != null) readyUpdate = ready else availableUpdate = update
     }
+    DesktopConnectPairingDialog()
+    var showTunnelPrompt by remember { mutableStateOf(DesktopNetwork.wireGuard.status.value == TunnelState.Required) }
+    if (showTunnelPrompt) DesktopNetworkDialog { showTunnelPrompt = false }
     availableUpdate?.let { update ->
         AlertDialog(
             onDismissRequest = { availableUpdate = null },
@@ -610,6 +613,8 @@ fun LayaDesktopApp() {
     var destination by remember { mutableStateOf(DesktopDestination.LISTEN_NOW) }
     var query by remember { mutableStateOf("") }
     var searchFilter by remember { mutableStateOf(SearchFilter.ALL) }
+    val generalYouTube by DesktopYouTubeSearch.enabled.collectAsState()
+    val youtubeSearch = DesktopYouTubeSearch.applies(generalYouTube, searchFilter)
     var searchRows by remember { mutableStateOf<List<SearchResult>>(emptyList()) }
     // What has been searched before, and what YouTube thinks is being typed.
     val searchHistory by DesktopSearchHistory.recent.collectAsState()
@@ -621,6 +626,7 @@ fun LayaDesktopApp() {
     var searchSuggestions by remember { mutableStateOf<List<String>>(emptyList()) }
     // Playable rows for the half-typed query, shown under the text completions.
     var searchTypeahead by remember { mutableStateOf<List<SearchResult>>(emptyList()) }
+    var searchTypeaheadQuery by remember { mutableStateOf("") }
     // False while the query is being set *by* the app.
     var searchTyping by remember { mutableStateOf(false) }
     var searchLoading by remember { mutableStateOf(false) }
@@ -628,7 +634,7 @@ fun LayaDesktopApp() {
     // The Addons tab: every enabled addon's and Tidal/Qobuz catalogue's rows instead of YouTube's.
     var searchAddons by remember { mutableStateOf(false) }
     var addonResults by remember { mutableStateOf<UiState<List<Song>>?>(null) }
-    var addonSearchJob by remember { mutableStateOf<Job?>(null) }
+    val searchRequests = remember(scope) { DesktopSearchRequests(scope) }
     val addonSearchHistory by DesktopAddonSearchHistory.recent.collectAsState()
     var homeState by remember { mutableStateOf<UiState<List<HomeShelf>>>(UiState.Loading) }
     // The home feed is paged: `FEmusic_home` answers with a couple of shelves and a token, and
@@ -1411,9 +1417,8 @@ fun LayaDesktopApp() {
             withContext(NonCancellable) {
                 val party = DesktopListenTogether.state.value
                 val waiting = partyUpcomingAfter(party.queue, party.playback, currentId)
-                val waitingIds = waiting.mapTo(HashSet()) { it.videoId }
                 val room = MAX_QUEUED_AUTOPLAY - waiting.count { it.fromAutoplay }
-                val fresh = suggestions.filterNot { it.videoId in waitingIds }.take(room.coerceAtLeast(0))
+                val fresh = QueueBuilder.fresh(party.queue.items.map { it.toDesktopSong() }, suggestions, room)
                 if (fresh.isEmpty()) return@withContext true
                 DesktopListenTogether.queueAdd(fresh.map { it.toPartyTrack(0L) })
                 val added = fresh.first().videoId
@@ -1506,9 +1511,7 @@ fun LayaDesktopApp() {
                     // now, not the snapshot the request was built from.
                     val room = MAX_QUEUED_AUTOPLAY -
                         liveQueue.songs.drop(liveQueue.index + 1).count { it.fromAutoplay }
-                    val fresh = queuedSuggestions
-                        .filterNot { song -> liveQueue.songs.any { QueueBuilder.isSameRecording(it, song) } }
-                        .take(room.coerceAtLeast(0))
+                    val fresh = QueueBuilder.fresh(liveQueue.songs, queuedSuggestions, room)
                     if (fresh.isEmpty()) return@launch
                     liveQueue = liveQueue.append(fresh)
                     saveQueue()
@@ -1560,6 +1563,7 @@ fun LayaDesktopApp() {
     }
 
     fun playNext() {
+        if (DesktopConnect.forward("next")) return
         if (DesktopListenTogether.state.value.controlsLocked) return
         // Automix on skip: when enabled and the next deck is already prepared, blend into it over a
         // short crossfade instead of cutting. The blend's own hand-off advances the queue, so a
@@ -1589,17 +1593,16 @@ fun LayaDesktopApp() {
     }
 
     fun playPrevious() {
+        if (DesktopConnect.forward("previous")) return
         if (DesktopListenTogether.state.value.controlsLocked) return
-        val positionMs = playbackEngine.state.value.positionMs
 
-        // After 10 seconds, Previous restarts the current song.
-        if (positionMs > BACK_RESTARTS_AFTER_MS) {
+        if (playbackEngine.state.value.previousRestartsTrack) {
             playbackEngine.seekTo(0L)
             partySyncHolder[0]?.onLocalIntent()
             return
         }
 
-        // Within 10 seconds, Previous goes to the previous song in queue.
+        // Otherwise, Previous goes to the previous song in queue.
         if (!liveQueue.hasPrevious) return
         liveQueue = liveQueue.previous()
         playCurrent()
@@ -1711,6 +1714,26 @@ fun LayaDesktopApp() {
         }
     }
 
+
+    /** A playlist kept here of the audio files in a folder the listener picks, named after it. */
+    fun createPlaylistFromFolder() {
+        val folder = DesktopLocalMusic.chooseFolder(DesktopStrings["d_playlist_from_folder", "Create from folder"]) ?: return
+        playlistBusy = true
+        playlistError = null
+        scope.launch {
+            val songs = withContext(Dispatchers.IO) { DesktopLocalMusic.scan(listOf(folder)) }
+            if (songs.isEmpty()) {
+                playlistBusy = false
+                playlistError = DesktopStrings["d_no_audio_in_folder", "No audio files found in this folder"]
+                return@launch
+            }
+            val made = DesktopPlaylist(title = folder.fileName?.toString() ?: folder.toString(), songs = songs)
+            playlists = playlists + made
+            persistence.savePlaylists(playlists)
+            closePlaylistDialogs()
+            openPlaylist(made)
+        }
+    }
 
     /**
      * Keeps an imported Spotify playlist where the phone does: on the account when signed in,
@@ -1944,11 +1967,15 @@ fun LayaDesktopApp() {
         }
     }
     fun togglePlayPauseFromUser() {
+        // The music on another device (Laya Connect): the button drives that one.
+        val remote = DesktopConnect.peers.value.firstOrNull { it.id == DesktopConnect.speakerPeer.value }?.state
+        if (DesktopConnect.forward(if (remote?.playing == true) "pause" else "play")) return
         if (partySync.handleLockedPlayPause()) return
         playbackEngine.togglePlayPause()
         partySync.onLocalIntent()
     }
     fun playFromUser() {
+        if (DesktopConnect.forward("play")) return
         if (DesktopListenTogether.state.value.controlsLocked) {
             if (!playbackEngine.state.value.isPlaying) partySync.handleLockedPlayPause()
             return
@@ -1957,6 +1984,7 @@ fun LayaDesktopApp() {
         partySync.onLocalIntent()
     }
     fun pauseFromUser() {
+        if (DesktopConnect.forward("pause")) return
         if (DesktopListenTogether.state.value.controlsLocked) {
             if (playbackEngine.state.value.isPlaying) partySync.handleLockedPlayPause()
             return
@@ -1970,12 +1998,10 @@ fun LayaDesktopApp() {
         if (selectedSong != null) return@LaunchedEffect
         val song = liveQueue.current ?: return@LaunchedEffect
         selectedSong = song
-        val (savedId, savedMs) = persistence.string("queue_position", "").split(':', limit = 2)
-            .let { it.getOrNull(0) to it.getOrNull(1)?.toLongOrNull() }
         playbackEngine.load(
             song,
             playWhenReady = false,
-            startAtMs = if (savedId == song.videoId) savedMs ?: 0L else 0L,
+            startAtMs = restoredPositionMs(persistence.string("queue_position", ""), song.videoId),
         )
     }
     // How far into the track, for the restore above: every few seconds while playing, and on pause.
@@ -2032,25 +2058,29 @@ fun LayaDesktopApp() {
         mprisController.start()
         onDispose { mprisController.stop() }
     }
-    // The Windows half of the same idea. Linux has MPRIS above; on Windows this
-    // is what the media keys and the volume flyout's card talk to.
+    // The Windows and macOS halves of the same idea. Linux has MPRIS above; on Windows this
+    // is what the media keys and the volume flyout's card talk to, on macOS what the media keys,
+    // headphones and Control Center's Now Playing do.
     DisposableEffect(playbackEngine) {
-        DesktopWindowsMedia.start(
-            DesktopWindowsMedia.Controller(
-                onPlay = ::playFromUser,
-                onPause = ::pauseFromUser,
-                onNext = ::playNext,
-                onPrevious = ::playPrevious,
-                onStop = ::pauseFromUser,
-                onSeek = { positionMs ->
-                    if (!DesktopListenTogether.state.value.controlsLocked) {
-                        playbackEngine.seekTo(positionMs)
-                        partySync.onLocalIntent()
-                    }
-                },
-            ),
+        val controller = DesktopWindowsMedia.Controller(
+            onPlay = ::playFromUser,
+            onPause = ::pauseFromUser,
+            onNext = ::playNext,
+            onPrevious = ::playPrevious,
+            onStop = ::pauseFromUser,
+            onSeek = { positionMs ->
+                if (!DesktopListenTogether.state.value.controlsLocked) {
+                    playbackEngine.seekTo(positionMs)
+                    partySync.onLocalIntent()
+                }
+            },
         )
-        onDispose { DesktopWindowsMedia.stop() }
+        DesktopWindowsMedia.start(controller)
+        DesktopMacMedia.start(controller, onPlayPause = ::togglePlayPauseFromUser)
+        onDispose {
+            DesktopWindowsMedia.stop()
+            DesktopMacMedia.stop()
+        }
     }
 
     // In a party every device runs on the party's clock: no speed change, no skipped silences
@@ -2059,7 +2089,6 @@ fun LayaDesktopApp() {
         playbackEngine.setPlaybackSpeed(if (partyState.inParty) 1f else playbackSpeed)
     }
     LaunchedEffect(volume) { playbackEngine.setVolume(volume) }
-    LaunchedEffect(audioQuality) { playbackEngine.setAudioQuality(audioQuality.name) }
     LaunchedEffect(automixPerformance) {
         playbackEngine.setAutomixPerformance(automixPerformance)
     }
@@ -2095,7 +2124,8 @@ fun LayaDesktopApp() {
     // the next song at a different moment and be dragged back by a correcting seek. The transition a
     // party shares is the plain one. The settings themselves are left alone and come back after.
     val inParty = partyState.inParty
-    LaunchedEffect(automix, automixOnSkip, automixPhraseBars, crossfadeSeconds, inParty, audioQuality, selectedSong?.videoId, queue, liveQueue.index, shuffle, repeatMode) {
+    LaunchedEffect(automix, automixOnSkip, automixPhraseBars, crossfadeSeconds, inParty, audioQuality, sourceConfigs, selectedSong?.videoId, queue, liveQueue.index, shuffle, repeatMode) {
+        playbackEngine.setPlaybackSources(audioQuality.name, sourceConfigs)
         playbackEngine.setAutomixEnabled(automix && !inParty)
         playbackEngine.setAutomixPhraseBars(if (automix && !inParty) automixPhraseBars else 0)
         playbackEngine.setCrossfadeSeconds(if (inParty) 0 else crossfadeSeconds)
@@ -2177,7 +2207,9 @@ fun LayaDesktopApp() {
     LaunchedEffect(selectedSong?.videoId, liveQueue.songs, partyState.inParty, repeatMode) {
         val current = selectedSong ?: return@LaunchedEffect
         val next = liveQueue.followingFor(current.videoId, repeatAll = repeatMode == DesktopRepeatMode.ALL)
-        if (!MusicVideoChoice.swapAheadWanted(next, partyState.inParty) || next == null) return@LaunchedEffect
+        if (next == null || next.fromYouTubeSearch || !MusicVideoChoice.swapAheadWanted(next, partyState.inParty)) {
+            return@LaunchedEffect
+        }
         val audio = withContext(Dispatchers.IO) { runCatching { YtMusicRepository.resolveAudio(next) }.getOrNull() }
             ?.takeIf { it.videoId != next.videoId } ?: return@LaunchedEffect
         val at = liveQueue.songs.indexOfFirst { it === next }.takeIf { it >= 0 } ?: return@LaunchedEffect
@@ -2249,6 +2281,11 @@ fun LayaDesktopApp() {
         // from the file for a stream of its audio.
         if (playing == null || partyState.inParty || (playing.localUri != null && playing.isVideo)) return@LaunchedEffect
         if (playing.isVideo) DesktopMusicVideo.prefetch(playing.videoId)
+        // The exact upload was requested. An unrelated music release might share this title.
+        if (playing.fromYouTubeSearch) {
+            watching = playing.videoId
+            return@LaunchedEffect
+        }
         var song = asPlayed(playing)
         // Without "Prefer music-only version" a video is watched from the start, never swapped.
         val preferMusicOnly = DesktopAppearanceSettings.preferMusicOnly.value
@@ -2301,8 +2338,8 @@ fun LayaDesktopApp() {
         val song = playback.song
         when {
             song?.videoId == shown && watching == shown -> Unit
-            // Without "Prefer music-only" the next music video plays as a video: the window moves to it.
-            song != null && song.isVideo && !DesktopAppearanceSettings.preferMusicOnly.value ->
+            // An open window follows explicit uploads even when "Prefer music-only" is on.
+            song != null && song.isVideo && (song.fromYouTubeSearch || !DesktopAppearanceSettings.preferMusicOnly.value) ->
                 DesktopPictureInPicture.open(song.videoId)
             else -> DesktopPictureInPicture.close()
         }
@@ -2540,6 +2577,15 @@ fun LayaDesktopApp() {
     LaunchedEffect(playback.song?.videoId, playback.isPlaying, playback.durationMs, systemArt) {
         DesktopWindowsMedia.publish(playback)
     }
+    // Control Center runs its own clock from the last position and speed it was given, so a seek, a
+    // wait for audio and a speed change each have to be told.
+    val macRate = if (partyState.inParty) 1f else playbackSpeed
+    LaunchedEffect(
+        playback.song?.videoId, playback.isPlaying, playback.isLoading, playback.awaitingAudio,
+        playback.durationMs, playback.seeks, macRate, systemArt,
+    ) {
+        DesktopMacMedia.publish(playback, macRate)
+    }
     LaunchedEffect(systemArt) { mprisController.refreshArt() }
     // Refetched on opening the page rather than cached for the session: the
     // point of it is that something played elsewhere shows up here.
@@ -2558,7 +2604,10 @@ fun LayaDesktopApp() {
     }
     // Keyed on the same things, plus the rate: Discord counts the bar down on
     // its own clock, so only a change to what it was told is worth another push.
-    LaunchedEffect(listen?.videoId, playback.isPlaying, playback.durationMs, playbackSpeed, playback.streamFormat) {
+    LaunchedEffect(
+        listen?.videoId, playback.isPlaying, playback.isLoading, playback.seeks,
+        playback.durationMs, playbackSpeed, playback.streamFormat,
+    ) {
         DesktopDiscordRpc.onPlaybackStateChanged(playback.copy(song = listen ?: return@LaunchedEffect), playbackSpeed)
     }
     // The account's own history on YouTube Music, which is what the home feed is built out of.
@@ -2668,6 +2717,24 @@ fun LayaDesktopApp() {
         }
     }
 
+    /** Back to YouTube's own recording, for the playing song's menus while it plays from another source. */
+    fun revertToOriginal(song: Song): (() -> Unit)? = {
+        DesktopOriginalVersion.pin(song.videoId)
+        playbackEngine.reloadCurrent()
+    }.takeIf {
+        song.videoId == playback.song?.videoId &&
+            playback.streamSourceId != null &&
+            playback.streamSourceId != "youtube" &&
+            DesktopMusicSources.hasYouTubeOriginal(song) &&
+            !DesktopOriginalVersion.isPinned(song.videoId)
+    }
+
+    /** Undoes [revertToOriginal]. */
+    fun upgradeQuality(song: Song): (() -> Unit)? = {
+        DesktopOriginalVersion.clear(song.videoId)
+        playbackEngine.reloadCurrent(forceSourceRefresh = true)
+    }.takeIf { song.videoId == playback.song?.videoId && DesktopOriginalVersion.isPinned(song.videoId) }
+
     /** The account history page's menu: the usual one, plus Remove from history. */
     @Composable
     fun historySongMenu(song: Song) = DesktopSongMenuAnchor(
@@ -2678,8 +2745,8 @@ fun LayaDesktopApp() {
                 .takeIf { YtMusicRepository.canRemoveFromHistory(song.videoId) },
         ),
         onToggleLike = { toggleLike(song) },
-        onRevertToOriginal = null,
-        onUpgradeQuality = null,
+        onRevertToOriginal = revertToOriginal(song),
+        onUpgradeQuality = upgradeQuality(song),
     )
 
     /** The "…" a song row hangs off, built the same way on every page that offers one. */
@@ -2689,8 +2756,8 @@ fun LayaDesktopApp() {
         liked = song.videoId in likedIds,
         actions = songActionsFor(song),
         onToggleLike = { toggleLike(song) },
-        onRevertToOriginal = null,
-        onUpgradeQuality = null,
+        onRevertToOriginal = revertToOriginal(song),
+        onUpgradeQuality = upgradeQuality(song),
     )
 
     /** Replay counts artists by name, so the page has to be found from the name alone. */
@@ -2778,6 +2845,7 @@ fun LayaDesktopApp() {
             subtitle = song.artist,
             artworkUrl = song.thumbnailUrl,
             entityType = EntityType.TRACK,
+            fromYouTubeSearch = song.fromYouTubeSearch,
         ),
     )
 
@@ -2818,15 +2886,17 @@ fun LayaDesktopApp() {
 
     /** Typing, from the page's field or the sidebar's: the typeahead follows, and an empty field goes back to recents. */
     fun editQuery(text: String) {
-        query = text
-        searchTyping = true
-        if (text.isBlank()) {
+        if (text != query) {
+            // The suggestions stay until the new text's arrive: cleared here, they would blink with every key.
+            searchRequests.cancel()
+            searchLoading = false
             searchCommitted = false
             searchRows = emptyList()
             searchError = null
-            addonSearchJob?.cancel()
             addonResults = null
         }
+        query = text
+        searchTyping = true
     }
 
     /** Asks every addon and lossless catalogue at once — see [DesktopSourceRegistry.searchAddons]. */
@@ -2837,8 +2907,9 @@ fun LayaDesktopApp() {
         searchTyping = false
         searchSuggestions = emptyList()
         searchScrollReset++
-        addonSearchJob?.cancel()
+        searchLoading = false
         if (!DesktopSourceRegistry.hasAddonSearch()) {
+            searchRequests.cancel()
             addonResults = UiState.Error(
                 DesktopStrings["search_addons_none", "No addons are enabled. Add one in Settings → Sources."],
             )
@@ -2846,22 +2917,35 @@ fun LayaDesktopApp() {
         }
         DesktopAddonSearchHistory.record(q)
         addonResults = UiState.Loading
-        addonSearchJob = scope.launch {
-            addonResults = runCatching { DesktopSourceRegistry.searchAddons(q) }
-                .fold({ UiState.Success(it) }, { UiState.Error(it.message ?: "Search failed") })
+        searchRequests.submit(q, null, { Result.success(DesktopSourceRegistry.searchAddons(q)) }) { result ->
+            addonResults = result.fold({ UiState.Success(it) }, { UiState.Error(it.message ?: "Search failed") })
+        }
+    }
+
+    // A catalogue edited while a search is outstanding cannot supply rows for the new one.
+    LaunchedEffect(sourceConfigs, audioQuality) {
+        if (searchAddons && !searchTyping && addonResults != null && query.isNotBlank()) {
+            searchRequests.cancel()
+            addonResults = null
+            if (onSearchPage()) searchAddonSources()
         }
     }
 
     fun search() {
         if (searchAddons) return searchAddonSources()
-        if (query.isBlank() || searchLoading) return
+        val q = query.trim()
+        val filter = searchFilter
+        if (q.isEmpty()) return
         // An artist or album opened from the last results is left for the new ones; back returns to it.
         if (!onSearchPage()) selectDestination(DesktopDestination.SEARCH)
         searchTyping = false
+        // Only YouTube Music provides typeahead results.
+        if (DesktopYouTubeSearch.applies(DesktopYouTubeSearch.enabled.value, filter)) searchTypeahead = emptyList()
         searchSuggestions = emptyList()
         // Submitting is picking the first track the typeahead offered, as on the phone — or, with
         // none, the first the results bring back.
-        val typedHit = searchTypeahead.firstNotNullOfOrNull { row ->
+        // The rows on screen may still be an earlier keystroke's.
+        val typedHit = if (searchTypeaheadQuery.trim() != q) null else searchTypeahead.firstNotNullOfOrNull { row ->
             when (row) {
                 is SearchResult.TopTrack -> row.song
                 is SearchResult.Track -> row.song
@@ -2873,57 +2957,56 @@ fun LayaDesktopApp() {
         searchScrollReset++
         searchLoading = true
         searchError = null
-        scope.launch {
-            try {
-                DesktopMusicSources.search(query, searchFilter).fold(
-                    onSuccess = { rows ->
-                        searchRows = rows
-                        if (typedHit == null) {
-                            rows.firstNotNullOfOrNull { row ->
-                                when (row) {
-                                    is SearchResult.TopTrack -> row.song
-                                    is SearchResult.Track -> row.song
-                                    else -> null
-                                }
-                            }?.let(::recordSongSearch)
-                        }
-                    },
-                    onFailure = { searchError = it.message ?: "Search failed" },
-                )
-            } catch (cancelled: CancellationException) {
-                throw cancelled
-            } catch (failure: Throwable) {
-                searchError = failure.message ?: "Search failed"
-            } finally {
-                // OBS and other desktop capture tools can briefly interrupt focus/coroutines.
-                searchLoading = false
-            }
+        searchRequests.submit(q, filter, { DesktopMusicSources.search(q, filter) }) { result ->
+            searchLoading = false
+            result.fold(
+                onSuccess = { rows ->
+                    searchRows = rows
+                    if (typedHit == null) {
+                        rows.firstNotNullOfOrNull { row ->
+                            when (row) {
+                                is SearchResult.TopTrack -> row.song
+                                is SearchResult.Track -> row.song
+                                else -> null
+                            }
+                        }?.let(::recordSongSearch)
+                    }
+                },
+                onFailure = { searchError = it.message ?: "Search failed" },
+            )
         }
     }
 
     /** The typeahead, one request behind the keystrokes rather than one per. */
-    LaunchedEffect(query, searchTyping) {
-        if (!searchTyping || query.isBlank()) {
+    LaunchedEffect(query, searchTyping, searchAddons) {
+        val q = query
+        if (!searchTyping || searchAddons || q.isBlank()) {
             searchSuggestions = emptyList()
             return@LaunchedEffect
         }
+        if (youtubeSearch) return@LaunchedEffect
         delay(SUGGESTION_DEBOUNCE_MS)
-        DesktopSearchClient.searchSuggestions(query)
-            .onSuccess { if (searchTyping) searchSuggestions = it }
-            .onFailure { searchSuggestions = emptyList() }
+        val suggestions = DesktopSearchClient.searchSuggestions(q)
+        if (isActive && q == query && searchTyping && !searchAddons) {
+            searchSuggestions = suggestions.getOrDefault(emptyList())
+        }
     }
 
     // Its own pass, on its own delay: a search costs far more than a completion, so it waits for a
     // longer pause in the typing rather than riding the same one.
-    LaunchedEffect(query, searchTyping) {
-        if (!searchTyping || query.isBlank()) {
+    LaunchedEffect(query, searchTyping, searchAddons) {
+        val q = query
+        if (!searchTyping || searchAddons || q.isBlank()) {
             searchTypeahead = emptyList()
             return@LaunchedEffect
         }
+        if (youtubeSearch) return@LaunchedEffect
         delay(TYPEAHEAD_MEDIA_DEBOUNCE_MS)
-        DesktopSearchClient.searchTypeahead(query)
-            .onSuccess { if (searchTyping) searchTypeahead = it.take(TYPEAHEAD_MEDIA_LIMIT) }
-            .onFailure { searchTypeahead = emptyList() }
+        val media = DesktopSearchClient.searchTypeahead(q)
+        if (isActive && q == query && searchTyping && !searchAddons) {
+            searchTypeahead = media.getOrDefault(emptyList()).take(TYPEAHEAD_MEDIA_LIMIT)
+            searchTypeaheadQuery = q
+        }
     }
 
     fun runSearch(term: String) {
@@ -2934,17 +3017,43 @@ fun LayaDesktopApp() {
         search()
     }
 
+    // Changing the catalogue retires the previous results, including pending suggestions.
+    var lastCatalogue by remember { mutableStateOf(generalYouTube) }
+    LaunchedEffect(generalYouTube) {
+        if (lastCatalogue == generalYouTube) return@LaunchedEffect
+        lastCatalogue = generalYouTube
+        if (!searchAddons) {
+            searchRequests.cancel()
+            searchLoading = false
+            searchCommitted = false
+            searchRows = emptyList()
+            searchError = null
+            searchSuggestions = emptyList()
+            searchTypeahead = emptyList()
+            searchTyping = false
+        }
+    }
+
     // Settings' search and scroll outlive a visit to one of its pages, and start over each time
     // Settings itself is opened.
     var settingsSession by remember { mutableStateOf(0) }
-    var settingsQuery by remember(settingsSession) { mutableStateOf("") }
+    var settingsQuery by remember { mutableStateOf("") }
     val settingsListState = remember(settingsSession) { LazyListState() }
 
     /** Settings in place of the page — from the sidebar, the account switcher or the tray. */
     fun openSettings() {
         overlays.nowPlaying = false
-        if (overlays.settingsPage == null) settingsSession++
+        if (overlays.settingsPage == null) {
+            settingsSession++
+            settingsQuery = ""
+        }
         overlays.settingsPage = DesktopSettingsPage.MAIN
+    }
+
+    fun openLosslessSources() {
+        openSettings()
+        desktopSettingsCategory.value = DesktopSettingsCategory.PLAYBACK
+        settingsQuery = DesktopStrings["sources_order_header", "Sources · tried in this order"]
     }
 
     /** The Library's folder rows: the two folders this computer has, and Spotify once connected. */
@@ -3824,6 +3933,7 @@ fun LayaDesktopApp() {
             sourceName = playback.streamSourceId?.let { id ->
                 sourceConfigs.firstOrNull { it.id == id }?.displayName
             },
+            onOpenSources = ::openLosslessSources,
             pipeline = playbackEngine.pipeline(),
             onDismiss = onDismiss,
             mediaId = playback.song?.videoId,
@@ -3949,12 +4059,76 @@ fun LayaDesktopApp() {
     }
 
     fun seekPlayer(target: Long) {
+        if (DesktopConnect.forward("seek", positionMs = target.coerceAtLeast(0L))) return
         if (DesktopListenTogether.state.value.controlsLocked) return
         val duration = playback.durationMs
         playbackEngine.seekTo(
             if (duration > 0) target.coerceIn(0L, duration) else target.coerceAtLeast(0L),
         )
         partySyncHolder[0]?.onLocalIntent()
+    }
+
+    // Laya Connect's view of this window's player, while the window is up: what another device
+    // is told plays here, and what its Load and Control do. Its moves go around forward(), which
+    // is only for this computer's own buttons while it is the remote.
+    val setShuffleHere: (Boolean) -> Unit = ::setShuffle
+    DisposableEffect(playbackEngine) {
+        DesktopConnect.player = object : DesktopConnect.Player {
+            override fun snapshot(): DesktopConnect.Snapshot {
+                val state = playbackEngine.state.value
+                return DesktopConnect.Snapshot(
+                    song = state.song ?: liveQueue.current,
+                    playing = state.isPlaying,
+                    buffering = state.isLoading || state.awaitingAudio,
+                    positionMs = state.positionMs,
+                    durationMs = state.durationMs,
+                    volume = volume,
+                    queue = liveQueue.songs,
+                    index = liveQueue.index,
+                    repeat = repeatMode.name.lowercase(),
+                    shuffle = shuffle,
+                )
+            }
+
+            override fun load(songs: List<Song>, index: Int, positionMs: Long, play: Boolean) {
+                if (DesktopListenTogether.state.value.inParty) return
+                liveQueue = DesktopQueue.startingAt(songs, index)
+                preShuffleOrder = emptyList()
+                val song = liveQueue.current ?: return
+                selectedSong = song
+                saveQueue()
+                // Handed back the song this computer still holds (paused when it handed it over):
+                // carry on in that stream rather than resolve, and upgrade, the same song again.
+                val held = playbackEngine.state.value
+                if (held.song?.videoId == song.videoId && held.error == null && !held.isLoading) {
+                    playbackEngine.seekTo(positionMs)
+                    if (play) playbackEngine.play() else playbackEngine.pause()
+                    return
+                }
+                playbackEngine.load(song, play, positionMs)
+            }
+
+            override fun play() = playbackEngine.play()
+            override fun pause() = playbackEngine.pause()
+            override fun seekTo(positionMs: Long) = playbackEngine.seekTo(positionMs)
+            override fun next() = playNext()
+            override fun previous() = playPrevious()
+            override fun jump(index: Int) = playQueueIndex(index)
+            override fun setVolume(fraction: Float) {
+                volume = fraction
+                persistence.saveString("volume", volume.toString())
+            }
+
+            override fun setRepeat(mode: String) {
+                repeatMode = runCatching { DesktopRepeatMode.valueOf(mode.uppercase()) }.getOrDefault(DesktopRepeatMode.OFF)
+                persistence.saveString("repeat_mode", repeatMode.name)
+            }
+
+            override fun setShuffle(on: Boolean) {
+                if (on != shuffle) setShuffleHere(on)
+            }
+        }
+        onDispose { DesktopConnect.player = null }
     }
 
     // The floating mini player reads the same state and comes back here for every action. Watched
@@ -4097,7 +4271,7 @@ fun LayaDesktopApp() {
                         // A page of Settings steps back the way the back button does, unless
                         // one of its prompts is up over it.
                         overlays.settingsPage != null &&
-                            !overlays.lastfmLogin && !overlays.listenBrainzToken && !overlays.discordToken -> {
+                            !overlays.lastfmLogin && !overlays.listenBrainzToken -> {
                             goBack()
                             true
                         }
@@ -4129,8 +4303,8 @@ fun LayaDesktopApp() {
                         videoId = watching?.takeIf { it == selectedSong?.videoId },
                         isPlaying = playback.isPlaying,
                         isLoading = playback.isLoading,
-                        previousEnabled = liveQueue.hasPrevious ||
-                            playback.positionMs > BACK_RESTARTS_AFTER_MS,
+                        canRetry = playback.canRetry,
+                        previousEnabled = liveQueue.hasPrevious || playback.previousRestartsTrack,
                         progress = if (playback.durationMs > 0L) {
                             playback.positionMs.toFloat() / playback.durationMs.toFloat()
                         } else {
@@ -4412,19 +4586,8 @@ fun LayaDesktopApp() {
                                     liked = current.videoId in likedIds,
                                     actions = playerSongActions(current),
                                     onToggleLike = { toggleLike(current) },
-                                    onRevertToOriginal = {
-                                        DesktopOriginalVersion.pin(current.videoId)
-                                        playbackEngine.reloadCurrent()
-                                    }.takeIf {
-                                        playback.streamSourceId != null &&
-                                            playback.streamSourceId != "youtube" &&
-                                            DesktopMusicSources.hasYouTubeOriginal(current) &&
-                                            !DesktopOriginalVersion.isPinned(current.videoId)
-                                    },
-                                    onUpgradeQuality = {
-                                        DesktopOriginalVersion.clear(current.videoId)
-                                        playbackEngine.reloadCurrent(forceSourceRefresh = true)
-                                    }.takeIf { DesktopOriginalVersion.isPinned(current.videoId) },
+                                    onRevertToOriginal = revertToOriginal(current),
+                                    onUpgradeQuality = upgradeQuality(current),
                                     onMore = {
                                         playerMenuOpen = false
                                         playerOverflowOpen.value = true
@@ -4577,6 +4740,7 @@ fun LayaDesktopApp() {
                             onPickSpotify = ::addToSpotifyPlaylist,
                             onCreate = ::createPlaylist,
                             onCreateSpotify = if (spotifySignedIn) ::createSpotifyPlaylist else null,
+                            onCreateFromFolder = ::createPlaylistFromFolder,
                             onDismiss = ::closePlaylistDialogs,
                         )
                     }
@@ -4649,8 +4813,8 @@ fun LayaDesktopApp() {
                                     liked = song.videoId in likedIds,
                                     actions = songActionsFor(song),
                                     onToggleLike = { toggleLike(song) },
-                                    onRevertToOriginal = null,
-                                    onUpgradeQuality = null,
+                                    onRevertToOriginal = revertToOriginal(song),
+                                    onUpgradeQuality = upgradeQuality(song),
                                     onDismiss = onDismiss,
                                 )
                             },
@@ -4664,9 +4828,6 @@ fun LayaDesktopApp() {
                     }
                     if (overlays.listenBrainzToken) {
                         DesktopListenBrainzTokenDialog(onDismiss = { overlays.listenBrainzToken = false })
-                    }
-                    if (overlays.discordToken) {
-                        DesktopDiscordTokenDialog(onDismiss = { overlays.discordToken = false })
                     }
                     if (overlays.listenTogether) {
                         DesktopListenTogetherDialog(
@@ -4683,6 +4844,7 @@ fun LayaDesktopApp() {
                             sourceName = playback.streamSourceId?.let { id ->
                                 sourceConfigs.firstOrNull { it.id == id }?.displayName
                             },
+                            onOpenSources = ::openLosslessSources,
                             pipeline = playbackEngine.pipeline(),
                             onDismiss = { overlays.pipeline = false },
                             mediaId = playback.song?.videoId,
@@ -4704,8 +4866,8 @@ fun LayaDesktopApp() {
                             liked = song.videoId in likedIds,
                             actions = songActionsFor(song),
                             onToggleLike = { toggleLike(song) },
-                            onRevertToOriginal = null,
-                            onUpgradeQuality = null,
+                            onRevertToOriginal = revertToOriginal(song),
+                            onUpgradeQuality = upgradeQuality(song),
                             onDismiss = onDismiss,
                         )
                     },
@@ -4997,7 +5159,6 @@ fun LayaDesktopApp() {
                                     spotify = spotifyConnection,
                                     onOpenLastfm = { overlays.lastfmLogin = true },
                                     onOpenListenBrainz = { overlays.listenBrainzToken = true },
-                                    onOpenDiscordToken = { overlays.discordToken = true },
                                     onDismiss = ::goBack,
                                 )
                                 DesktopSettingsPage.LICENSES -> DesktopLicensesPage(onDismiss = ::goBack)
@@ -5113,6 +5274,9 @@ fun LayaDesktopApp() {
                             onItemClick = { item, shelfTitle ->
                                 // Your playlists holds this computer's own, which open from the Library's route.
                                 if (item.browseId?.startsWith(LOCAL_PLAYLIST_PREFIX) == true) openLibraryItem(item) else openShelfItem(item, shelfTitle)
+                            },
+                            onPlayAll = { items, shelfTitle ->
+                                playInOrder(items.map { it.toSong() }, DesktopQueueSource(shelfTitle, PlaybackSourceType.HOME))
                             },
                             onRetry = ::loadHome,
                             refreshing = false,
@@ -5244,15 +5408,9 @@ fun LayaDesktopApp() {
                             onHistoryClick = { entity ->
                                 // Going back to a recent does not record it again, as on the phone.
                                 when (entity.entityType) {
-                                    EntityType.TRACK -> playSong(
-                                        Song(
-                                            videoId = entity.id,
-                                            title = entity.title,
-                                            artist = entity.subtitle,
-                                            thumbnailUrl = entity.artworkUrl,
-                                        ),
-                                        source = DesktopQueueSource(entity.title, PlaybackSourceType.SEARCH),
-                                    )
+                                    EntityType.TRACK -> entity.toSong()?.let { song ->
+                                        playSong(song, source = DesktopQueueSource(entity.title, PlaybackSourceType.SEARCH))
+                                    }
                                     EntityType.ARTIST -> openArtist(entity.id, entity.title)
                                     EntityType.ALBUM, EntityType.PLAYLIST -> openBrowseItem(
                                         BrowseItem(
@@ -5443,6 +5601,7 @@ private fun DesktopTopBar(
     videoId: String?,
     isPlaying: Boolean,
     isLoading: Boolean,
+    canRetry: Boolean,
     previousEnabled: Boolean,
     progress: Float,
     volume: Float,
@@ -5546,6 +5705,13 @@ private fun DesktopTopBar(
                                     modifier = Modifier.size(18.dp),
                                     color = Color.White,
                                     strokeWidth = 2.dp,
+                                )
+                            } else if (canRetry) {
+                                Icon(
+                                    Icons.Rounded.Refresh,
+                                    DesktopStrings["retry", "Retry"],
+                                    tint = Color.White,
+                                    modifier = Modifier.size(23.dp),
                                 )
                             } else {
                                 Icon(
@@ -6353,7 +6519,7 @@ private fun DesktopFrame(
                 DesktopTitleBar()
                 Box(Modifier.fillMaxWidth().weight(1f)) {
                     BoxWithConstraints(Modifier.fillMaxSize()) {
-                        val compact = maxWidth < 980.dp
+                        val compact = scaledMaxWidth < 980.dp
                         // The sidebar runs the full height of the window, its head the window's
                         // caption; the player's bar and the page share the column beside it.
                         Row(Modifier.fillMaxSize()) {
@@ -6585,7 +6751,7 @@ private fun DesktopArtistPage(
                                     SectionTitle(DesktopStrings["top_songs", "Top songs"])
                                     Spacer(Modifier.height(8.dp))
                                     BoxWithConstraints {
-                                        val columnWidth = trackColumnWidth(maxWidth)
+                                        val columnWidth = trackColumnWidth(scaledMaxWidth)
                                         ShelfRow(
                                             contentPadding = PaddingValues(horizontal = DesktopPageGutter),
                                             horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -7676,6 +7842,13 @@ private fun DesktopSettingsScreen(
             }
             if (section == DesktopSettingsSection.APPEARANCE) item {
                 SettingsGroup(DesktopStrings["appearance", "Appearance"]) {
+                    val reduceAnimation by DesktopAppearanceSettings.reduceAnimation.collectAsState()
+                    SettingsToggle(
+                        DesktopStrings["reduce_animation", "Reduce animation"],
+                        DesktopStrings["reduce_animation_subtitle", "Freeze the player background"],
+                        reduceAnimation,
+                        DesktopAppearanceSettings::setReduceAnimation,
+                    )
                     val reduceDynamicBlur by DesktopAppearanceSettings.reduceDynamicBlur.collectAsState()
                     SettingsToggle(
                         DesktopStrings["reduce_dynamic_blur", "Reduce dynamic blur"],
@@ -7683,6 +7856,14 @@ private fun DesktopSettingsScreen(
                         reduceDynamicBlur,
                         DesktopAppearanceSettings::setReduceDynamicBlur,
                     )
+                    val squareVideoThumbnails by DesktopAppearanceSettings.squareVideoThumbnails.collectAsState()
+                    SettingsToggle(
+                        DesktopStrings["square_video_thumbnails", "Square video thumbnails"],
+                        DesktopStrings["square_video_thumbnails_subtitle", "Crops video thumbnails to a square in playlists and other song lists"],
+                        squareVideoThumbnails,
+                        DesktopAppearanceSettings::setSquareVideoThumbnails,
+                    )
+                    DesktopScaleRow()
                     // Window furniture belongs beside the visual settings it changes, rather than
                     // interrupting playback controls. These rows remain Windows-only.
                     if (DesktopPlatform.drawsOwnWindowFrame) {
@@ -7724,6 +7905,8 @@ private fun DesktopSettingsScreen(
                                 Spacer(Modifier.height(8.dp))
                                 Text(
                                     when {
+                                        backdropChoice != DesktopBackdrop.OFF && !DesktopWindowBackdrop.transparent ->
+                                            DesktopStrings["d_restart_window_material", "Restart Laya to enable window material"]
                                         backdropChoice != DesktopBackdrop.OFF && backdropActive == DesktopBackdrop.OFF ->
                                             if (DesktopPlatform.isMac) "Native vibrancy could not be attached"
                                             else "Needs Windows 11 version 22H2 or later"
@@ -8109,6 +8292,13 @@ private fun DesktopSettingsScreen(
                         directSourceStream,
                         AppSettings::setDirectSourceStream,
                     )
+                    if (DesktopPlatform.isWindows) {
+                        SettingsToggle(
+                            DesktopStrings["lossless_webview2_title"],
+                            DesktopStrings["lossless_webview2_detail"],
+                            DesktopWebView2.enabled,
+                        ) { DesktopWebView2.enabled = it }
+                    }
                 }
             }
             if (section == DesktopSettingsSection.ACCOUNT) item {
@@ -8125,7 +8315,24 @@ private fun DesktopSettingsScreen(
                 }
             }
             if (section == DesktopSettingsSection.ADVANCED) item {
+                var networkDialog by remember { mutableStateOf(false) }
+                SettingsGroup(DesktopStrings["network_options"]) {
+                    SettingsNavigationRow(
+                        DesktopStrings[connectionTitleKey],
+                        DesktopStrings[if (DesktopNetwork.configured != DesktopNetwork.atStartup) "network_restart" else "network_diagnostics"],
+                    ) { networkDialog = true }
+                }
+                if (networkDialog) DesktopNetworkDialog { networkDialog = false }
+            }
+            if (section == DesktopSettingsSection.ADVANCED) item {
                 SettingsGroup(DesktopStrings["advanced_options", "Advanced options"]) {
+                    val regularVideos by DesktopYouTubeSearch.enabled.collectAsState()
+                    SettingsToggle(
+                        DesktopStrings["search_general_youtube_title"],
+                        DesktopStrings["search_general_youtube_detail"],
+                        regularVideos,
+                        DesktopYouTubeSearch::setEnabled,
+                    )
                     SettingsToggle(
                         DesktopStrings["show_best_part", "Best Part button"],
                         DesktopStrings["show_best_part_subtitle", "A button on the artwork that skips to the part of the song people replay most"],
@@ -8173,7 +8380,7 @@ private fun DesktopSettingsScreen(
 /** The line at the foot of the settings sheet, as Android has it. */
 @Composable
 private fun DesktopSettingsFooter(onLicenses: () -> Unit) {
-    val version = remember { System.getProperty("laya.version") ?: "1.10.1" }
+    val version = remember { System.getProperty("laya.version") ?: "1.10.2" }
     val linkStyles = TextLinkStyles(
         style = SpanStyle(color = DesktopAccent, textDecoration = TextDecoration.Underline),
     )
@@ -9747,6 +9954,32 @@ private fun SettingsChoiceRow(title: String, options: List<String>, selected: In
                     selected = index == selected,
                     onClick = { onSelect(index) },
                     label = { Text(label) },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun DesktopScaleRow() {
+    val scale by DesktopScale.percent.collectAsState()
+    val modifier = if (DesktopPlatform.isMac) "⌘" else "Ctrl+"
+    var open by remember { mutableStateOf(false) }
+    Box {
+        SettingsRow(
+            Icons.Rounded.Tune,
+            DesktopStrings["d_display_scale", "Interface scale"],
+            "$scale%   ·   ${modifier}+   ${modifier}−   ${modifier}0",
+        ) { open = true }
+        DropdownMenu(open, onDismissRequest = { open = false }) {
+            DesktopScale.choices.forEach { percent ->
+                DropdownMenuItem(
+                    text = { Text("$percent%") },
+                    trailingIcon = if (percent == scale) ({ Icon(LayaIcons.Check, null) }) else null,
+                    onClick = {
+                        open = false
+                        DesktopScale.set(percent)
+                    },
                 )
             }
         }

@@ -1,7 +1,10 @@
+import java.io.ByteArrayOutputStream
 import java.net.URI
 import java.security.MessageDigest
 import java.util.concurrent.TimeUnit
 import java.util.zip.ZipFile
+import javax.inject.Inject
+import org.gradle.process.ExecOperations
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
@@ -139,6 +142,10 @@ dependencies {
     // Listen Together speaks over a WebSocket; the Discord gateway already uses the same engine.
     implementation("io.ktor:ktor-client-websockets:3.0.3")
     implementation("io.ktor:ktor-serialization-kotlinx-json:3.0.3")
+    // Laya Connect: a WebSocket server other Laya devices dial, and mDNS to find them and be found.
+    implementation("io.ktor:ktor-server-cio:3.5.2")
+    implementation("io.ktor:ktor-server-websockets:3.5.2")
+    implementation("org.jmdns:jmdns:3.6.5")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-swing:1.9.0")
     implementation("org.slf4j:slf4j-nop:2.0.16")
@@ -253,7 +260,7 @@ val buildAnalysisNative by tasks.registering {
     val toolchain = project.file("native/mingw-w64.cmake")
     inputs.dir(rootProject.file("native/analyzer"))
     inputs.dir(rootProject.file("app/src/main/cpp/jni"))
-    inputs.dir(project.file("native"))
+    inputs.files(project.fileTree("native") { exclude("wireguard/**") })
     inputs.property("target", targetOs)
     outputs.dir(outputDir)
     onlyIf {
@@ -317,6 +324,45 @@ val buildAnalysisNative by tasks.registering {
     }
 }
 
+// The Windows bridge compiles against the SDK header. Only the x64 loader and its licence
+// ship with Laya. The WebView2 Runtime comes from Windows.
+val webView2Version = "1.0.3800.47"
+val webView2Dir = layout.buildDirectory.dir("webview2/$webView2Version")
+val prepareWebView2 by tasks.registering {
+    val version = webView2Version
+    val hash = "56c9f26bdd07916a2d1949fb58a5c7e434dfa1173577dca879206050c4e718db"
+    val outputDir = webView2Dir.get().asFile
+    val offline = gradle.startParameter.isOffline
+    inputs.property("version", version)
+    inputs.property("sha256", hash)
+    outputs.dir(outputDir)
+    onlyIf { targetOs == "windows" }
+    doLast {
+        val sdk = File(outputDir, "sdk.nupkg")
+        fun verified() = sdk.isFile && MessageDigest.getInstance("SHA-256")
+            .digest(sdk.readBytes()).joinToString("") { "%02x".format(it) } == hash
+        if (!verified()) {
+            check(!offline) { "Run :desktopApp:prepareWebView2 -Playa.target=windows online to cache the WebView2 SDK." }
+            val url = "https://api.nuget.org/v3-flatcontainer/microsoft.web.webview2/$version/microsoft.web.webview2.$version.nupkg"
+            URI(url).toURL().openConnection().apply {
+                connectTimeout = 15_000
+                readTimeout = 60_000
+            }.getInputStream().use { input -> sdk.outputStream().use(input::copyTo) }
+            check(verified()) { "Microsoft.Web.WebView2 $version failed its SHA-256 check" }
+        }
+        ZipFile(sdk).use { zip ->
+            fun extract(entry: String, path: String) {
+                val target = File(outputDir, path)
+                target.parentFile.mkdirs()
+                zip.getInputStream(zip.getEntry(entry)).use { input -> target.outputStream().use(input::copyTo) }
+            }
+            extract("build/native/include/WebView2.h", "include/WebView2.h")
+            extract("runtimes/win-x64/native/WebView2Loader.dll", "native/WebView2Loader.dll")
+            extract("LICENSE.txt", "META-INF/WebView2-LICENSE.txt")
+        }
+    }
+}
+
 /**
  * Builds the Win32/DWM frame bridge even when the much larger analyser build is skipped during a
  * desktop UI run. It is intentionally absent from Linux builds, whose window manager remains the
@@ -330,6 +376,11 @@ val buildWindowNative by tasks.registering {
     inputs.dir(cmakeSource)
     // Music recognition's notification (laya_notify.dll) builds in the same CMake project.
     inputs.dir(project.file("native/notify"))
+    val webView2Include = webView2Dir.get().dir("include").asFile
+    if (targetOs == "windows") {
+        dependsOn(prepareWebView2)
+        inputs.dir(webView2Include)
+    }
     inputs.property("target", targetOs)
     outputs.dir(outputDir)
     onlyIf {
@@ -362,6 +413,7 @@ val buildWindowNative by tasks.registering {
                             "-G", "Ninja",
                             "-DCMAKE_MAKE_PROGRAM=${ninja.absolutePath}",
                             "-DCMAKE_CXX_COMPILER=${compiler.absolutePath}",
+                            "-DWEBVIEW2_INCLUDE_DIR=${webView2Include.absolutePath}",
                             "-DCMAKE_BUILD_TYPE=Release",
                         ),
                     )
@@ -391,15 +443,18 @@ val buildSpeechNative by tasks.registering {
     val speechSource = project.file("native/speech")
     // Music recognition's result notification on macOS (UserNotifications), built alongside.
     val notifySource = project.file("native/notify/LayaNotify.swift")
+    // Control Center's Now Playing card and the media keys on macOS (MediaPlayer), likewise.
+    val nowPlayingSource = project.file("native/nowplaying/LayaNowPlaying.swift")
     val onWindows = targetOs == "windows" && !crossBuildingForWindows
     inputs.dir(speechSource)
     inputs.file(notifySource)
+    inputs.file(nowPlayingSource)
     inputs.property("target", targetOs)
     outputs.dir(outputDir)
     onlyIf {
         when (targetOs) {
             "macos" -> (findOnPath("swiftc") != null).also {
-                if (!it) logger.lifecycle("swiftc not found — the macOS build will have no voice search.")
+                if (!it) logger.lifecycle("swiftc not found — the macOS build will have no voice search, notifications or Now Playing controls.")
             }
             "windows" -> (onWindows && findOnPath("cmake") != null).also {
                 if (!it) logger.lifecycle("Not on Windows with cmake — the mic will use Win+H.")
@@ -428,22 +483,20 @@ val buildSpeechNative by tasks.registering {
             }
             return@doLast
         }
-        providers.exec {
-            commandLine(
-                findOnPath("swiftc")!!.absolutePath, "-emit-library", "-O",
-                "-target", if (isArm64) "arm64-apple-macos11" else "x86_64-apple-macos11",
-                "-o", File(outputDir, "liblaya_speech.dylib").absolutePath,
-                swiftSource.absolutePath,
-            )
-        }.result.get().assertNormalExitValue()
-        providers.exec {
-            commandLine(
-                findOnPath("swiftc")!!.absolutePath, "-emit-library", "-O",
-                "-target", if (isArm64) "arm64-apple-macos11" else "x86_64-apple-macos11",
-                "-o", File(outputDir, "liblaya_notify.dylib").absolutePath,
-                notifySource.absolutePath,
-            )
-        }.result.get().assertNormalExitValue()
+        mapOf(
+            "laya_speech" to swiftSource,
+            "laya_notify" to notifySource,
+            "laya_nowplaying" to nowPlayingSource,
+        ).forEach { (name, source) ->
+            providers.exec {
+                commandLine(
+                    findOnPath("swiftc")!!.absolutePath, "-emit-library", "-O",
+                    "-target", if (isArm64) "arm64-apple-macos11" else "x86_64-apple-macos11",
+                    "-o", File(outputDir, "lib$name.dylib").absolutePath,
+                    source.absolutePath,
+                )
+            }.result.get().assertNormalExitValue()
+        }
     }
 }
 
@@ -490,8 +543,118 @@ val prepareVosk by tasks.registering {
     }
 }
 
+/** A target-specific userspace helper. The Go executable identifies the local toolchain in the cache. */
+@CacheableTask
+abstract class BuildWireGuard @Inject constructor(private val runner: ExecOperations) : DefaultTask() {
+    @get:InputDirectory
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val moduleDir: DirectoryProperty
+
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.NONE)
+    abstract val goTool: RegularFileProperty
+
+    @get:Input abstract val goOs: Property<String>
+    @get:Input abstract val goArch: Property<String>
+    @get:Internal abstract val offline: Property<Boolean>
+    @get:OutputDirectory abstract val resourceDir: DirectoryProperty
+
+    private fun go(vararg arguments: String): String {
+        val output = ByteArrayOutputStream()
+        runner.exec {
+            workingDir(moduleDir.get().asFile)
+            commandLine(goTool.get().asFile.absolutePath, *arguments)
+            environment("GOWORK", "off")
+            environment("GOTOOLCHAIN", "local")
+            environment("GOFLAGS", "-trimpath")
+            environment("CGO_ENABLED", "0")
+            environment("GOOS", goOs.get())
+            environment("GOARCH", goArch.get())
+            // Keep the helper usable on every CPU supported by the corresponding desktop package.
+            environment("GOAMD64", "v1")
+            environment("GOARM64", "v8.0")
+            if (offline.get()) environment("GOPROXY", "off")
+            standardOutput = output
+        }
+        return output.toString(Charsets.UTF_8).trim()
+    }
+
+    @TaskAction
+    fun buildHelper() {
+        val resources = resourceDir.get().asFile
+        val suffix = if (goOs.get() == "windows") ".exe" else ""
+        val binary = File(resources, "native/laya-wireguard$suffix")
+        binary.parentFile.mkdirs()
+        go("build", "-ldflags=-s -w", "-trimpath", "-mod=readonly", "-buildvcs=false", "-o", binary.absolutePath, ".")
+
+        // Use the same target and build constraints as the executable, including Windows-only imports.
+        val module = "{{with .Module}}{{if not .Main}}{{.Path}} {{.Version}} {{.Dir}}{{end}}{{end}}"
+        val dependencies = go("list", "-deps", "-mod=readonly", "-buildvcs=false", "-f", module, ".")
+            .lineSequence().filter { it.isNotBlank() }.distinct().sorted().toList()
+        val notice = File(resources, "META-INF/laya-wireguard-NOTICES.txt")
+        notice.parentFile.mkdirs()
+        notice.writeText(buildString {
+            appendLine("Laya WireGuard helper — third-party notices")
+            appendLine()
+            appendLine("Go runtime and standard library ${go("env", "GOVERSION")}")
+            // Distributions such as Debian and NixOS package Go without its licence text.
+            val goLicense = File(go("env", "GOROOT"), "LICENSE").takeIf { it.isFile }
+                ?: moduleDir.get().file("GO-LICENSE").asFile
+            appendLine(goLicense.readText().trimEnd())
+            for (dependency in dependencies) {
+                // Module paths and versions cannot contain spaces. A cache directory can.
+                val (name, version, path) = dependency.split(' ', limit = 3)
+                val directory = File(path)
+                appendLine()
+                appendLine("$name $version")
+                // These modules put their copyright in source headers, outside the MIT license text.
+                when (name) {
+                    "golang.zx2c4.com/wireguard" -> appendLine("Copyright (C) 2017-2025 WireGuard LLC. All Rights Reserved.")
+                    "golang.zx2c4.com/wintun" -> appendLine("Copyright (C) 2017-2021 WireGuard LLC. All Rights Reserved.")
+                }
+                appendLine(File(directory, "LICENSE").readText().trimEnd())
+                File(directory, "NOTICE").takeIf { it.isFile }?.let { appendLine(it.readText().trimEnd()) }
+            }
+        })
+    }
+}
+
+val wireGuardEnabled = providers.gradleProperty("laya.wireguard")
+    .map { it.toBooleanStrict() }.getOrElse(true)
+
+val buildWireGuard by tasks.registering(BuildWireGuard::class) {
+    group = "build"
+    description = "Builds the embedded WireGuard helper and its third-party notices."
+    val platform = if (targetOs == "macos") "darwin" else targetOs
+    val architecture = if (isArm64) "arm64" else "amd64"
+    goOs.set(platform)
+    goArch.set(architecture)
+    moduleDir.set(layout.projectDirectory.dir("native/wireguard"))
+    resourceDir.set(layout.buildDirectory.dir("wireguard/$platform-$architecture"))
+    offline.set(gradle.startParameter.isOffline)
+    // Resolve lazily so that configuring another target never requires a desktop toolchain.
+    val windows = hostIsWindows
+    val executable = if (windows) "go.exe" else "go"
+    val configured = providers.gradleProperty("laya.go")
+        .orElse(providers.environmentVariable("GO"))
+        .orElse(providers.environmentVariable("GOROOT").map { File(it, "bin/$executable").path })
+    val tool = configured.map { file(it) }.orElse(providers.environmentVariable("PATH").orElse("").map { searchPath ->
+        searchPath.splitToSequence(File.pathSeparatorChar)
+            .filter(String::isNotBlank)
+            .map { File(it, executable) }
+            .firstOrNull { it.isFile && (windows || it.canExecute()) }
+            ?: error("Set GO to a Go 1.26.12+ executable, set GOROOT, or build without WireGuard (-Playa.wireguard=false).")
+    })
+    goTool.set(layout.file(tool))
+}
+
 tasks.named<ProcessResources>("processResources") {
     dependsOn(buildAnalysisNative, buildWindowNative, buildSpeechNative, prepareVosk)
+    if (wireGuardEnabled) {
+        from(buildWireGuard) {
+            include("native/laya-wireguard", "native/laya-wireguard.exe", "META-INF/laya-wireguard-NOTICES.txt")
+        }
+    }
     from(speechNativeDir) {
         include("*.dylib", "laya_speech.dll")
         into("native")
@@ -508,6 +671,11 @@ tasks.named<ProcessResources>("processResources") {
     from(windowNativeDir) {
         include("*.dll")
         into("native")
+    }
+    if (targetOs == "windows") {
+        from(prepareWebView2) {
+            include("native/WebView2Loader.dll", "META-INF/WebView2-LICENSE.txt")
+        }
     }
 }
 
@@ -537,7 +705,9 @@ val windowsPortableAssemble by tasks.registering {
     val partyServer = listenTogetherServer
     val signatureUrl = signatureApiUrl
     val mainClass = composeMainClass
+    val bundleWireGuard = wireGuardEnabled
     // Declared, not implied.
+    inputs.property("wireGuard", bundleWireGuard)
     inputs.file(appJar)
     inputs.files(runtime)
     inputs.property("version", version)
@@ -593,6 +763,9 @@ val windowsPortableAssemble by tasks.registering {
         val problems = buildList {
             if (!holds("com/music/laya/desktop/MainKt.class")) {
                 add("the Laya desktop entry point is missing")
+            }
+            if (bundleWireGuard && (!holds("native/laya-wireguard.exe") || !holds("META-INF/laya-wireguard-NOTICES.txt"))) {
+                add("the Windows WireGuard helper or its notices are missing")
             }
             if (!holds("androidx/compose/runtime/Composer.class")) {
                 add("the Compose runtime is missing")

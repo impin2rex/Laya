@@ -141,6 +141,8 @@ data class Song(
      * player looks for a track's music video, and not kept anywhere.
      */
     val videoType: String? = null,
+    /** An explicit regular YouTube result. Keep this exact upload when playing it in a music queue. */
+    val fromYouTubeSearch: Boolean = false,
 ) {
     /** Legacy derived property: true if and only if [queueTier] is [QueueTier.AUTOPLAY]. */
     val fromAutoplay: Boolean get() = queueTier == QueueTier.AUTOPLAY
@@ -436,6 +438,13 @@ data class ShelfItem(
     val artistId: String? = null,
 )
 
+/** A Library shelf's cards once [page] is saved to the library, or taken out of it. */
+fun List<ShelfItem>.withSaved(page: DetailPage, saved: Boolean): List<ShelfItem> {
+    if (!saved) return filterNot { it.browseId == page.browseId }
+    if (any { it.browseId == page.browseId }) return this
+    return listOf(ShelfItem(page.title, page.subtitle, page.thumbnailUrl, videoId = null, browseId = page.browseId)) + this
+}
+
 /**
  * A "Mixed for you" card and its English title, which is what says what kind
  * of mix it is whatever language [item] is shown in — see
@@ -495,6 +504,13 @@ data class HomeShelf(
      */
     val sectionKey: String? = null,
 )
+
+/**
+ * What a shelf's "Play all" queues: its tracks in order, each once, leaving out the albums, playlists and
+ * artists mixed in with them. Empty with fewer than two, where the button would only repeat a tap on the card.
+ */
+fun HomeShelf.playAllTracks(): List<ShelfItem> =
+    items.filter { it.videoId != null }.distinctBy { it.videoId }.takeIf { it.size > 1 }.orEmpty()
 
 /**
  * These shelves minus any that mostly repeat one already on the page, or one earlier in this

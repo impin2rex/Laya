@@ -280,6 +280,16 @@ internal class DesktopPartySync(
         loadingVideoId = null
         reconcileQueue(party)
 
+        // A track that would not start waits for the listener: asking the engine to play it again from
+        // here would reload it on every pass.
+        if (playback.canRetry) return
+        // One still opening has no playhead to place. It opens paused, and is started from the party's
+        // position below rather than from its beginning.
+        if (playback.isLoading) {
+            engine.pause()
+            return
+        }
+
         if (!target.isPlaying) {
             locallyPaused = false
             setRate(1f)

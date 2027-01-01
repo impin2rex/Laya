@@ -214,6 +214,7 @@
     <string name="shelf_trending_community_playlists">Trending community playlists</string>
     <string name="shelf_youtube_charts">YouTube Charts</string>
     <string name="show_all">Show all</string>
+    <string name="play_all">Play all</string>
     <string name="sign_in">Sign in</string>
     <string name="sign_in_youtube_music">Sign in to YouTube Music</string>
     <string name="subscriptions">Subscriptions</string>
@@ -416,6 +417,8 @@
     <string name="reduce_animation_subtitle">Freezes the main player's gradient instead of drifting</string>
     <string name="reduce_dynamic_blur">Reduce dynamic blur</string>
     <string name="reduce_dynamic_blur_subtitle">Swaps frosted glass for solid fills across the app</string>
+    <string name="square_video_thumbnails">Square video thumbnails</string>
+    <string name="square_video_thumbnails_subtitle">Crops video thumbnails to a square in playlists and other song lists</string>
     <string name="refresh_rate">Refresh rate</string>
     <string name="replay">Replay</string>
     <string name="replay_genres_disabled_subtitle">The Replay genre chart stays hidden while this is off</string>
@@ -953,6 +956,8 @@
     <string name="settings_category_advanced_subtitle">Alignment, Best Part, nerd stats and app icon</string>
     <string name="color_background">Colour background</string>
     <string name="color_background_subtitle">Soft colour from the playing song behind every page</string>
+    <string name="artwork_page_colors">Cover colours on pages</string>
+    <string name="artwork_page_colors_subtitle">Albums and playlists take their background from the cover. Off keeps the plain theme background.</string>
     <string name="splash_screen">Splash screen</string>
     <string name="splash_screen_subtitle">The animated logo when the app starts</string>
     <string name="clear_all_cache">Clear all cache</string>
@@ -1115,6 +1120,14 @@
     <string name="preview">Preview</string>
     <string name="preview_subtitle">Previews picked from your listening</string>
     <string name="settings_nav_bar">Navigation bar</string>
+    <string name="settings_nav_labels">Tab names</string>
+    <string name="settings_nav_labels_subtitle">Off shows icons only</string>
+    <string name="settings_nav_size">Bar size</string>
+    <string name="settings_nav_size_expanded">Expanded</string>
+    <string name="settings_nav_size_shrunk">Shrunk</string>
+    <string name="settings_nav_size_auto_subtitle">Shrinks as you scroll down, expands as you scroll up</string>
+    <string name="settings_nav_size_expanded_subtitle">Always stays full size</string>
+    <string name="settings_nav_size_shrunk_subtitle">Stays small. Tap the open tab to expand it</string>
     <string name="settings_nav_preview_subtitle">Off, Preview does no work at all: nothing fetched or kept</string>
     <string name="preview_play_full">Play full song</string>
     <string name="preview_empty">Nothing to preview yet. Play a few songs and come back.</string>
@@ -1147,4 +1160,14 @@
     <string name="folder_unavailable">Can’t open this folder any more. Choose it again.</string>
     <string name="stop_using_folder">Stop reading this folder</string>
     <string name="stop_using_folder_subtitle">Local Music goes back to Laya’s own folder</string>
+    <!-- Laya Connect -->
+    <string name="connect_output_pair">Tap to pair</string>
+    <string name="connect_output_playing_there">Playing %1$s</string>
+    <string name="connect_output_subtitle">Laya Connect</string>
+    <string name="connect_pair_title">Pair with %1$s?</string>
+    <string name="connect_pair_outgoing">Accept this code on %1$s.</string>
+    <string name="connect_now_playing_here">Now playing from %1$s</string>
+    <string name="connect_failed">Couldn’t reach %1$s</string>
+    <string name="playlist_from_folder">Create from folder</string>
+    <string name="no_audio_in_folder">No audio files found in this folder</string>
 </resources>

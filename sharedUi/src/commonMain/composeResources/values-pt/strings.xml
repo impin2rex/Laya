@@ -201,6 +201,7 @@
     <string name="shelf_trending_community_playlists">Playlists em alta da comunidade</string>
     <string name="shelf_youtube_charts">Paradas do YouTube</string>
     <string name="show_all">Ver tudo</string>
+    <string name="play_all">Tocar tudo</string>
     <string name="sign_in">Entrar</string>
     <string name="sign_in_youtube_music">Entrar no YouTube Music</string>
     <string name="subscriptions">Inscrições</string>
@@ -394,6 +395,8 @@
     <string name="reduce_animation_subtitle">Congela o gradiente do player principal em vez de mover</string>
     <string name="reduce_dynamic_blur">Reduzir desfoque dinâmico</string>
     <string name="reduce_dynamic_blur_subtitle">Troca o vidro fosco por preenchimentos sólidos em todo o app</string>
+    <string name="square_video_thumbnails">Miniaturas de vídeo quadradas</string>
+    <string name="square_video_thumbnails_subtitle">Corta as miniaturas de vídeo em quadrado nas playlists e em outras listas de músicas</string>
     <string name="refresh_rate">Taxa de atualização</string>
     <string name="replay">Replay</string>
     <string name="replay_genres_disabled_subtitle">O gráfico de gêneros do Replay ficará oculto</string>
@@ -945,6 +948,8 @@
     <string name="settings_category_advanced_subtitle">Alinhamento, Best Part, estatísticas e ícone</string>
     <string name="color_background">Fundo colorido</string>
     <string name="color_background_subtitle">Cor suave da música tocando atrás de cada página</string>
+    <string name="artwork_page_colors">Cores da capa nas páginas</string>
+    <string name="artwork_page_colors_subtitle">Álbuns e playlists usam as cores da capa no fundo. Desativado, mantém o fundo simples do tema.</string>
     <string name="splash_screen">Tela de abertura</string>
     <string name="splash_screen_subtitle">O logo animado ao abrir o app</string>
     <string name="clear_all_cache">Limpar todo o cache</string>
@@ -1111,6 +1116,14 @@
     <string name="preview">Prévia</string>
     <string name="preview_subtitle">Prévias escolhidas a partir do que você ouve</string>
     <string name="settings_nav_bar">Barra de navegação</string>
+    <string name="settings_nav_labels">Nomes das abas</string>
+    <string name="settings_nav_labels_subtitle">Desativado mostra só os ícones</string>
+    <string name="settings_nav_size">Tamanho da barra</string>
+    <string name="settings_nav_size_expanded">Expandida</string>
+    <string name="settings_nav_size_shrunk">Reduzida</string>
+    <string name="settings_nav_size_auto_subtitle">Diminui ao rolar para baixo e expande ao rolar para cima</string>
+    <string name="settings_nav_size_expanded_subtitle">Sempre em tamanho completo</string>
+    <string name="settings_nav_size_shrunk_subtitle">Fica pequena. Toque na aba aberta para expandir</string>
     <string name="settings_nav_preview_subtitle">Desativado, a Prévia não faz nada: nada é baixado nem guardado</string>
     <string name="preview_play_full">Tocar música completa</string>
     <string name="preview_empty">Nada para prévia ainda. Ouça algumas músicas e volte.</string>
@@ -1145,4 +1158,13 @@
     <string name="folder_unavailable">Não é mais possível abrir esta pasta. Escolha-a de novo.</string>
     <string name="stop_using_folder">Parar de ler esta pasta</string>
     <string name="stop_using_folder_subtitle">Música local volta a usar só a pasta do Laya</string>
+    <!-- Laya Connect -->
+    <string name="connect_output_pair">Toque para parear</string>
+    <string name="connect_output_playing_there">Tocando %1$s</string>
+    <string name="connect_pair_title">Parear com %1$s?</string>
+    <string name="connect_pair_outgoing">Aceite este código em %1$s.</string>
+    <string name="connect_now_playing_here">Tocando de %1$s</string>
+    <string name="connect_failed">Não foi possível conectar a %1$s</string>
+    <string name="playlist_from_folder">Criar a partir de uma pasta</string>
+    <string name="no_audio_in_folder">Nenhum arquivo de áudio encontrado nesta pasta</string>
 </resources>

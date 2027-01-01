@@ -121,7 +121,6 @@
     <string name="channel_session_unavailable">ยังไม่มีเซสชันในหน้านี้ — เปิด YouTube Music ก่อน</string>
     <string name="channel_switch_instructions">สลับด้วยรูปโปรไฟล์ แล้วแตะใช้ช่องนี้</string>
     <string name="use_this_channel">ใช้ช่องนี้</string>
-    <string name="sign_in_discord">ลงชื่อเข้าใช้ Discord</string>
     <string name="personalized_recommendations">รับคำแนะนำที่ปรับให้เหมาะกับคุณ</string>
     <string name="play_next">เล่นต่อไป</string>
     <string name="queue">คิว</string>
@@ -183,6 +182,7 @@
     <string name="hindi">ฮินดี</string>
     <string name="bengali">เบงกาลี</string>
     <string name="japanese">ญี่ปุ่น</string>
+    <string name="korean">เกาหลี</string>
     <string name="russian">รัสเซีย</string>
     <string name="chinese">จีน (ตัวย่อ)</string>
     <string name="chinese_simplified">จีน (ตัวย่อ)</string>
@@ -192,6 +192,7 @@
     <string name="turkish">ตุรกี</string>
     <string name="thai">ไทย</string>
     <string name="show_all">แสดงทั้งหมด</string>
+    <string name="play_all">เล่นทั้งหมด</string>
     <string name="grid_view">กริด</string>
     <string name="list_view">รายการ</string>
     <string name="switch_to_grid_view">สลับเป็นมุมมองกริด</string>
@@ -288,7 +289,6 @@
     <string name="activity_competing">กำลังแข่งขัน</string>
     <string name="activity_dialog_message">คำกริยาที่แสดงเหนือการ์ด</string>
     <string name="activity_listening">กำลังฟัง</string>
-    <string name="activity_name_message">ข้อความที่ตามหลังคำกริยาบนโปรไฟล์ เว้นว่างไว้เพื่อใช้ %1$s</string>
     <string name="activity_playing">กำลังเล่น</string>
     <string name="activity_watching">กำลังดู</string>
     <string name="add_to_queue">เพิ่มลงคิว</string>
@@ -299,8 +299,6 @@
     <string name="back_in_future_version">จะกลับมาในเวอร์ชันถัดไป</string>
     <string name="buttons">ปุ่ม</string>
     <string name="clear_name">ล้างชื่อ</string>
-    <string name="connect_account_first">เชื่อมต่อบัญชีก่อน</string>
-    <string name="connected_presence_off">เชื่อมต่อแล้ว ปิดการแสดงสถานะ</string>
     <string name="copy_log">คัดลอกล็อก</string>
     <string name="couldnt_find">หา %1$s ไม่พบ</string>
     <string name="couldnt_open_link">เปิดลิงก์นั้นไม่ได้</string>
@@ -308,19 +306,14 @@
     <string name="customize_card">ปรับแต่งการ์ด</string>
     <string name="customize_card_subtitle">สถานะ ข้อความ และปุ่มทั้งสอง</string>
     <string name="delete">ลบ</string>
-    <string name="disconnect">ยกเลิกการเชื่อมต่อ</string>
     <string name="discord">Discord</string>
-    <string name="discord_account">บัญชี Discord</string>
     <string name="discord_button_variables">{song_name}, {artist_name} และ {album_name} จะถูกแทนที่ด้วยข้อมูลแทร็กปัจจุบัน</string>
     <string name="discord_buttons_footer">{song_name}, {artist_name} และ {album_name} จะถูกแทนที่ด้วยข้อมูลแทร็ก ปุ่มแรกเปิดเพลงบน YouTube Music ส่วนปุ่มที่สองเปิดโปรเจกต์นี้</string>
+    <string name="discord_account_note">การ์ดจะแสดงบนบัญชีที่ใช้งานอยู่ในแอป Discord หากลงชื่อเข้าใช้หลายบัญชี ให้สลับบัญชีใน Discord เพื่อเลือกบัญชีที่จะแสดง</string>
+    <string name="discord_activity_sharing_note">ต้องเปิดการแชร์กิจกรรมในการตั้งค่าความเป็นส่วนตัวของกิจกรรมใน Discord</string>
     <string name="discord_presence_footer">การ์ดจะอัปเดตเมื่อแทร็ก ตำแหน่ง หรือสถานะการเล่นเปลี่ยนไป และจะล้างเมื่อหยุดเล่น</string>
     <string name="discord_show_audio_quality">แสดงคุณภาพเสียง</string>
     <string name="discord_show_audio_quality_subtitle">ข้อมูล Hi-Res, Lossless และ Dolby บนการ์ดสถานะ</string>
-    <string name="discord_sign_in_footer">การลงชื่อเข้าใช้จะเปิดหน้าเข้าสู่ระบบของ Discord ไม่มีการพิมพ์สิ่งใดลงใน Laya</string>
-    <string name="discord_token">โทเคน Discord</string>
-    <string name="discord_token_description">วางโทเคนบัญชี Discord ของคุณ โทเคนจะถูกเข้ารหัสไว้ในอุปกรณ์นี้และส่งไปยัง Discord เท่านั้น</string>
-    <string name="discord_token_rejected">Discord ปฏิเสธโทเคนนั้น</string>
-    <string name="discord_token_warning">Discord ไม่มี API ให้แอปตั้งค่าสถานะของคุณ ฟีเจอร์นี้จึงลงชื่อเข้าใช้ในนามบัญชีของคุณและใช้โปรโตคอลของ Discord โทเคนของคุณจะถูกเข้ารหัสไว้ในอุปกรณ์นี้และส่งไปยัง Discord เท่านั้น แต่มันให้สิทธิ์เข้าถึงบัญชีทั้งหมดของคุณ และการทำงานอัตโนมัติกับบัญชีถือเป็นการละเมิดข้อกำหนดของ Discord ใช้ฟีเจอร์นี้เฉพาะเมื่อคุณยอมรับความเสี่ยงนี้</string>
     <string name="dislike">ไม่ชอบ</string>
     <string name="done">เสร็จสิ้น</string>
     <string name="download">ดาวน์โหลด</string>
@@ -328,11 +321,8 @@
     <string name="downloaded">ดาวน์โหลดแล้ว</string>
     <string name="drag_to_reorder">ลากเพื่อจัดลำดับใหม่</string>
     <string name="enabled">เปิดใช้งาน</string>
-    <string name="enter_token_instead">ป้อนโทเคนแทน</string>
-    <string name="enter_token_instead_subtitle">ใช้วิธีนี้หากหน้าเข้าสู่ระบบโหลดไม่ขึ้น</string>
     <string name="enter_token_to_enable">ป้อนโทเคนเพื่อเปิดใช้งาน</string>
     <string name="first_button">ปุ่มแรก</string>
-    <string name="got_it">เข้าใจแล้ว</string>
     <string name="pause">หยุดชั่วคราว</string>
     <string name="shuffle_on">เปิดสุ่มเล่น</string>
     <string name="shuffle_off">ปิดสุ่มเล่น</string>
@@ -422,7 +412,6 @@
     <string name="min_song_duration">ความยาวเพลงขั้นต่ำ</string>
     <string name="min_song_duration_subtitle">เพลงที่สั้นกว่านี้จะไม่ถูกสโครบเบิล</string>
     <string name="monthly_listeners">ผู้ฟังรายเดือน %1$s คน</string>
-    <string name="name">ชื่อ</string>
     <string name="no_playlists_yet">ยังไม่มีเพลย์ลิสต์ ใช้แถวด้านบนเพื่อสร้างเพลย์ลิสต์</string>
     <string name="no_tracks_here">ไม่มีแทร็กที่นี่</string>
     <string name="not_connected">ไม่ได้เชื่อมต่อ</string>
@@ -465,7 +454,6 @@
     <string name="search_this_list">ค้นหาในรายการนี้</string>
     <string name="second_button">ปุ่มที่สอง</string>
     <string name="share">แชร์</string>
-    <string name="sharing_as">กำลังแชร์ในชื่อ @%1$s</string>
     <string name="sharing_listens">กำลังแชร์การฟังของคุณ</string>
     <string name="show_what_playing">แสดงสิ่งที่ฉันกำลังเล่น</string>
     <string name="signed_in_as">ลงชื่อเข้าใช้ในชื่อ %1$s</string>
@@ -489,19 +477,9 @@
     <string name="spotify_canvas_auto_hide_subtitle">ย่อเพลเยอร์ครึ่งจอหลัง 5 วินาทีขณะเล่น Spotify Canvas</string>
     <string name="prioritize_spotify_canvas">ให้ความสำคัญกับ Spotify Canvas</string>
     <string name="prioritize_spotify_canvas_subtitle">ลอง Spotify ก่อน Apple Music และผู้ให้บริการปกแบบเคลื่อนไหวอื่นๆ</string>
-    <string name="status">สถานะ</string>
-    <string name="status_dialog_message">สิ่งที่บัญชีของคุณแสดงขณะเปิดใช้งานการแสดงสถานะ</string>
-    <string name="status_dnd">ห้ามรบกวน</string>
-    <string name="status_dnd_detail">ขีดสีแดง และระงับการแจ้งเตือนด้วย</string>
-    <string name="status_idle">ไม่ได้ใช้งาน</string>
-    <string name="status_idle_detail">พระจันทร์เสี้ยวสีเหลืองอำพัน แสดงเป็นไม่อยู่</string>
-    <string name="status_online">ออนไลน์</string>
-    <string name="status_online_detail">จุดสีเขียว</string>
     <string name="subscribers">ผู้ติดตาม %1$s คน</string>
     <string name="tap_to_connect">แตะเพื่อเชื่อมต่อ</string>
     <string name="tap_to_sign_in">แตะเพื่อลงชื่อเข้าใช้</string>
-    <string name="tap_to_sign_in_discord">แตะเพื่อลงชื่อเข้าใช้ด้วย Discord</string>
-    <string name="token">โทเคน</string>
     <string name="turn_off_timer">ปิดตัวจับเวลา</string>
     <string name="undo_dislike">เลิกกดไม่ชอบ</string>
     <string name="verb_competing">กำลังแข่งขันใน</string>
@@ -994,6 +972,13 @@
     <string name="pipeline_output_device">อุปกรณ์เอาต์พุต</string>
 
     <string name="pipeline_source">แหล่งที่มา</string>
+    <string name="lossless_status_searching">กำลังค้นหาเพลงเวอร์ชันไม่สูญเสียคุณภาพ…</string>
+    <string name="lossless_status_no_match">ไม่พบเสียงบันทึกที่ตรงกัน</string>
+    <string name="lossless_status_unplayable">ไม่พบสตรีมแบบไม่สูญเสียคุณภาพที่เล่นได้</string>
+    <string name="lossless_status_source_error">เกิดข้อผิดพลาดที่แหล่งที่มา โปรดลองอีกครั้งภายหลัง</string>
+    <string name="lossless_status_network_error">ตรวจสอบการเชื่อมต่ออินเทอร์เน็ตแล้วลองอีกครั้ง</string>
+    <string name="lossless_status_rate_limited">ส่งคำขอถึงขีดจำกัดแล้ว (429) โปรดลองอีกครั้งภายหลัง</string>
+    <string name="lossless_status_verify_again">การยืนยันหมดอายุแล้ว โปรดเปิดใช้อีกครั้งในแหล่งข้อมูล</string>
     <string name="pipeline_upgrade">อัปเกรด</string>
     <string name="pipeline_upgrade_not_used">ไม่ได้ใช้: %1$s</string>
 
@@ -1428,6 +1413,10 @@
     <string name="lock_screen_lyrics_interactive_subtitle">เลื่อนเนื้อเพลงและแตะบรรทัดเพื่อข้ามไปยังบรรทัดนั้น</string>
     <string name="lock_screen_progress">แถบความคืบหน้า</string>
     <string name="lock_screen_progress_subtitle">แสดงแถบเลื่อนพร้อมเวลาที่ผ่านไปและเวลาทั้งหมด</string>
+    <string name="lock_screen_stay_awake">เปิดหน้าจอค้างไว้</string>
+    <string name="lock_screen_stay_awake_subtitle">หน้าจอจะไม่ดับขณะเล่นเพลง ใช้แบตเตอรี่มากขึ้น</string>
+    <string name="lock_screen_spotify_canvas">Spotify Canvas</string>
+    <string name="lock_screen_spotify_canvas_subtitle">เล่นวิดีโอ Canvas ของเพลงแบบเต็มหน้าจอเมื่อมี ต้องลงชื่อเข้าใช้ Spotify</string>
     <string name="remove_from_history">ลบออกจากประวัติ</string>
     <string name="history_removed">ลบออกจากประวัติแล้ว</string>
     <string name="history_remove_failed">ไม่สามารถลบออกจากประวัติได้</string>
@@ -1470,4 +1459,16 @@
     <string name="tile_playback">เล่นหรือหยุดชั่วคราว</string>
     <string name="tile_playing">กำลังเล่น</string>
     <string name="tile_paused">หยุดชั่วคราว</string>
+    <string name="discord_app_required">ต้องติดตั้งแอป Discord และลงชื่อเข้าใช้</string>
+    <!-- Laya Connect -->
+    <string name="connect_track_not_portable">%1$s เล่นเพลงนี้ไม่ได้</string>
+    <string name="connect_now_playing_here">กำลังเล่นจาก %1$s</string>
+    <string name="connect_failed">เชื่อมต่อกับ %1$s ไม่ได้</string>
+    <string name="connect_pair_title">จับคู่กับ %1$s ไหม</string>
+    <string name="connect_pair_incoming">จับคู่เฉพาะเมื่อ %1$s แสดงรหัสเดียวกัน</string>
+    <string name="connect_pair_outgoing">ยอมรับรหัสนี้บน %1$s</string>
+    <string name="connect_pair_accept">จับคู่</string>
+    <string name="connect_pair_decline">ปฏิเสธ</string>
+    <string name="connect_setting_subtitle">ให้อุปกรณ์ Laya อื่นใน Wi-Fi นี้ค้นหาและเล่นเพลงบนอุปกรณ์นี้ได้</string>
+    <string name="connect_forget">ลืม</string>
 </resources>

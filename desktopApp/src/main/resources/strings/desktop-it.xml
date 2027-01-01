@@ -3,6 +3,19 @@
     <string name="d_a_slim_bar_above_the_toolbar">Una barra sottile sopra la barra degli strumenti, con i pulsanti della finestra. Disattivata, la finestra non ha alcuna barra del titolo.</string>
     <string name="d_about_artist">Informazioni sull\'artista</string>
     <string name="d_account">Account</string>
+    <string name="network_options">Rete</string>
+    <string name="network_connection">Proxy e test di connessione</string>
+    <string name="network_restart">Riavvia Laya per applicare le modifiche al proxy.</string>
+    <string name="network_proxy_help">Proxy HTTP per le richieste HTTPS a YouTube. Inserisci host:porta senza nome utente o password. Lascia vuoto per usare le impostazioni di sistema.</string>
+    <string name="network_proxy_error">Inserisci un host valido e una porta da 1 a 65535.</string>
+    <string name="network_save_failed">Impossibile salvare le impostazioni del proxy.</string>
+    <string name="network_diagnostics">Prova questa connessione a YouTube senza inviare dati dell’account.</string>
+    <string name="network_connection_wireguard">Proxy, WireGuard e test di connessione</string>
+    <string name="network_wireguard">Connetti con un file .conf</string>
+    <string name="network_wireguard_help">WireGuard ha la precedenza sul proxy per le nuove connessioni a YouTube e ai contenuti multimediali. Il profilo resta in memoria solo per questa sessione.</string>
+    <string name="network_wireguard_invalid">Profilo non valido. Verifica il file .conf e il DNS. Disconnetti per ripristinare il normale accesso.</string>
+    <string name="network_wireguard_failed">Tunnel non disponibile. YouTube resta bloccato finché non ti riconnetti o ti disconnetti.</string>
+    <string name="network_wireguard_required">YouTube è bloccato dopo il riavvio. Riconnettiti a WireGuard o scegli “Disconnetti” per usare la connessione abituale.</string>
     <string name="d_addon_url">URL dell\'addon</string>
     <string name="d_an_addon_server">Un server di addon: Laya lo interroga via HTTP semplice e non esegue codice suo. Va bene anche un indice di moduli compatibile, che viene salvato come tale.</string>
     <string name="d_animated_canvas">Canvas animato</string>
@@ -55,6 +68,7 @@
     <string name="d_recents">Recenti</string>
     <string name="d_remove_from_playlist">Rimuovi dalla playlist</string>
     <string name="d_repeat">Ripeti</string>
+    <string name="d_restart_window_material">Riavvia Laya per attivare il materiale della finestra</string>
     <string name="d_scroll_left">Scorri a sinistra</string>
     <string name="d_scroll_right">Scorri a destra</string>
     <string name="d_search_your_music">Cerca nella tua musica</string>
@@ -93,6 +107,7 @@
     <string name="d_voice_search">Ricerca vocale</string>
     <string name="d_voice_search_language">Lingua della ricerca vocale</string>
     <string name="d_voice_search_language_auto">Automatica</string>
+    <string name="d_display_scale">Scala dell’interfaccia</string>
     <string name="d_voice_download">Scarica (%1$s MB)</string>
     <string name="d_voice_downloading">Download %1$s%%</string>
     <string name="d_voice_download_failed">Download non riuscito, riprova</string>
@@ -139,13 +154,11 @@
     <string name="d_downloading">Download in corso</string>
     <string name="d_repeat_one">Ripeti uno</string>
     <string name="d_spotify_sign_out_subtitle">Esce da Spotify; Canvas si ferma finché non accedi di nuovo</string>
-    <string name="d_discord_token_warning">Accedere con un token concede pieno accesso all’account, e l’automazione degli account è contro i termini di Discord. Usalo solo se accetti questo rischio.</string>
-    <string name="d_enter_token_instead">Inserisci invece un token</string>
-    <string name="d_discord_not_running_hint">Usalo se Discord non è in esecuzione su questo computer</string>
-    <string name="d_signed_in_as_user">Accesso eseguito come @%1$s</string>
     <string name="d_src_detail_addon">Un server Addon che ospiti tu o di cui hai ricevuto il link. Ricerca e streaming via HTTP semplice — nessun codice viene scaricato o eseguito.</string>
     <string name="d_src_detail_custom_module">Il tuo indice di moduli compatibile. Viene provato prima di quello integrato.</string>
     <string name="d_src_detail_module">Moduli JavaScript per FLAC, lossless, Hi-Res e altro.</string>
+    <string name="lossless_webview2_title">Verifica le sorgenti senza perdita in WebView2</string>
+    <string name="lossless_webview2_detail">Solo Windows. Se WebView2 non è disponibile, si apre il browser predefinito.</string>
     <string name="d_src_detail_tidal">FLAC lossless da Tidal</string>
     <string name="d_src_detail_qobuz">FLAC lossless e Hi-Res da Qobuz</string>
     <string name="d_src_detail_jiosaavn">Alta qualità · 320 kbps</string>
@@ -192,6 +205,9 @@
     <string name="direct_source_stream">Streaming diretto dalla fonte</string>
     <string name="direct_source_stream_subtitle">Riproduci dalle fonti sopra YouTube dalla prima nota, senza cambi a metà brano</string>
     <string name="direct_source_stream_in_party">Disattivato mentre sei in una sessione Ascoltare insieme</string>
+    <string name="search_general_youtube_title">Cerca su YouTube</string>
+    <string name="search_general_youtube_detail">«Tutto» e «Video» cercano video su YouTube. Gli altri filtri continuano a usare il catalogo musicale.</string>
+    <string name="youtube_search_failed">Ricerca su YouTube non riuscita. Riprova.</string>
     <string name="search_source_youtube">YouTube</string>
     <string name="search_source_addons">Addon</string>
     <string name="search_addons_none">Nessun addon attivo. Aggiungine uno in Impostazioni → Fonti.</string>
@@ -213,4 +229,6 @@
     <string name="d_model_failed">Download non riuscito. Controlla la connessione e riprova.</string>
     <string name="youtube_premium_audio">Audio YouTube Premium</string>
     <string name="youtube_premium_audio_subtitle">Per gli account YouTube Premium: riproduci l\'audio a 256 kbps. Lascialo disattivato con un account gratuito, altrimenti i brani partono più lentamente.</string>
+    <string name="d_playlist_from_folder">Crea da cartella</string>
+    <string name="d_no_audio_in_folder">Nessun file audio trovato in questa cartella</string>
 </resources>

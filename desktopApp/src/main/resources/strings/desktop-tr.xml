@@ -3,6 +3,19 @@
     <string name="d_a_slim_bar_above_the_toolbar">Araç çubuğunun üstünde, pencerenin kendi düğmelerini taşıyan ince bir şerit. Kapalıyken pencerede hiç başlık çubuğu olmaz.</string>
     <string name="d_about_artist">Sanatçı hakkında</string>
     <string name="d_account">Hesap</string>
+    <string name="network_options">Ağ</string>
+    <string name="network_connection">Proxy ve bağlantı testleri</string>
+    <string name="network_restart">Proxy değişikliklerini uygulamak için Laya’yı yeniden başlatın.</string>
+    <string name="network_proxy_help">YouTube HTTPS istekleri için HTTP proxy. Kullanıcı adı ve parola olmadan sunucu:port girin. Sistem ayarları için boş bırakın.</string>
+    <string name="network_proxy_error">Geçerli bir sunucu ve 1 ile 65535 arasında bir port girin.</string>
+    <string name="network_save_failed">Proxy ayarları kaydedilemedi.</string>
+    <string name="network_diagnostics">Hesap verilerini göndermeden bu yolla YouTube bağlantısını test edin.</string>
+    <string name="network_connection_wireguard">Proxy, WireGuard ve bağlantı testleri</string>
+    <string name="network_wireguard">.conf dosyasıyla bağlan</string>
+    <string name="network_wireguard_help">Yeni YouTube ve medya bağlantılarında WireGuard, proxy sunucusundan önceliklidir. Profil yalnızca bu oturum süresince bellekte tutulur.</string>
+    <string name="network_wireguard_invalid">Profil geçersiz. .conf dosyasını ve DNS ayarlarını kontrol edin. Normal erişim için bağlantıyı kesin.</string>
+    <string name="network_wireguard_failed">Tünel kullanılamıyor. Yeniden bağlanana veya bağlantıyı kesene kadar YouTube engellenir.</string>
+    <string name="network_wireguard_required">Yeniden başlatmanın ardından YouTube engellendi. WireGuard’a yeniden bağlanın veya normal bağlantıyı kullanmak için “Bağlantıyı kes” seçeneğini seçin.</string>
     <string name="d_addon_url">Eklenti URL\'si</string>
     <string name="d_an_addon_server">Bir eklenti sunucusu — Laya ona düz HTTP üzerinden sorar ve hiçbir kodunu çalıştırmaz. Uyumlu bir modül dizini de çalışır ve aynı şekilde saklanır.</string>
     <string name="d_animated_canvas">Hareketli kanvas</string>
@@ -55,6 +68,7 @@
     <string name="d_recents">Son kullanılanlar</string>
     <string name="d_remove_from_playlist">Çalma listesinden kaldır</string>
     <string name="d_repeat">Tekrarla</string>
+    <string name="d_restart_window_material">Pencere malzemesini etkinleştirmek için Laya’yı yeniden başlatın</string>
     <string name="d_scroll_left">Sola kaydır</string>
     <string name="d_scroll_right">Sağa kaydır</string>
     <string name="d_search_your_music">Müziğinde ara</string>
@@ -93,6 +107,7 @@
     <string name="d_voice_search">Sesli arama</string>
     <string name="d_voice_search_language">Sesli arama dili</string>
     <string name="d_voice_search_language_auto">Otomatik</string>
+    <string name="d_display_scale">Arayüz ölçeği</string>
     <string name="d_voice_download">İndir (%1$s MB)</string>
     <string name="d_voice_downloading">İndiriliyor %%%1$s</string>
     <string name="d_voice_download_failed">İndirilemedi, tekrar deneyin</string>
@@ -139,13 +154,11 @@
     <string name="d_downloading">İndiriliyor</string>
     <string name="d_repeat_one">Birini tekrarla</string>
     <string name="d_spotify_sign_out_subtitle">Spotify oturumunu kapatır; yeniden oturum açana kadar Canvas durur</string>
-    <string name="d_discord_token_warning">Belirteçle oturum açmak hesaba tam erişim verir ve hesap otomasyonu Discord’un şartlarına aykırıdır. Yalnızca bu riski kabul ediyorsan kullan.</string>
-    <string name="d_enter_token_instead">Bunun yerine belirteç gir</string>
-    <string name="d_discord_not_running_hint">Discord bu bilgisayarda çalışmıyorsa bunu kullan</string>
-    <string name="d_signed_in_as_user">@%1$s olarak oturum açıldı</string>
     <string name="d_src_detail_addon">Kendi barındırdığın veya bağlantısı sana verilen bir Addon sunucusu. Düz HTTP üzerinden aranır ve akışa alınır — hiçbir kod indirilmez veya çalıştırılmaz.</string>
     <string name="d_src_detail_custom_module">Kendi uyumlu modül dizinin. Yerleşik olandan önce denenir.</string>
     <string name="d_src_detail_module">FLAC, kayıpsız, Hi-Res ve daha fazlası için JavaScript modülleri.</string>
+    <string name="lossless_webview2_title">Kayıpsız kaynakları WebView2 ile doğrula</string>
+    <string name="lossless_webview2_detail">Yalnızca Windows. WebView2 yoksa varsayılan tarayıcı açılır.</string>
     <string name="d_src_detail_tidal">Tidal’dan kayıpsız FLAC</string>
     <string name="d_src_detail_qobuz">Qobuz’dan kayıpsız ve Hi-Res FLAC</string>
     <string name="d_src_detail_jiosaavn">Yüksek kalite · 320 kbps</string>
@@ -192,6 +205,9 @@
     <string name="direct_source_stream">Doğrudan kaynaktan akış</string>
     <string name="direct_source_stream_subtitle">YouTube\'un üstündeki kaynaklardan ilk notadan itibaren çal, şarkı ortasında geçiş yok</string>
     <string name="direct_source_stream_in_party">Birlikte dinle partisindeyken kapalı</string>
+    <string name="search_general_youtube_title">Standart YouTube araması</string>
+    <string name="search_general_youtube_detail">Tümü ve Videolar, YouTube videolarını arar. Diğer filtreler müzik kataloğunu kullanmaya devam eder.</string>
+    <string name="youtube_search_failed">YouTube araması başarısız oldu. Tekrar deneyin.</string>
     <string name="search_source_youtube">YouTube</string>
     <string name="search_source_addons">Eklentiler</string>
     <string name="search_addons_none">Etkin eklenti yok. Ayarlar → Kaynaklar bölümünden bir tane ekleyin.</string>
@@ -213,4 +229,6 @@
     <string name="d_model_failed">İndirilemedi. Bağlantınızı kontrol edip tekrar deneyin.</string>
     <string name="youtube_premium_audio">YouTube Premium sesi</string>
     <string name="youtube_premium_audio_subtitle">YouTube Premium hesapları için: 256 kbps ses akışı. Ücretsiz hesapta kapalı bırakın, yoksa şarkılar daha yavaş başlar.</string>
+    <string name="d_playlist_from_folder">Klasörden oluştur</string>
+    <string name="d_no_audio_in_folder">Bu klasörde ses dosyası bulunamadı</string>
 </resources>

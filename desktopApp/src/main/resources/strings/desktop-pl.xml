@@ -3,6 +3,19 @@
     <string name="d_a_slim_bar_above_the_toolbar">Wąski pasek nad paskiem narzędzi z własnymi przyciskami okna. Wyłączony — okno nie ma paska tytułu w ogóle.</string>
     <string name="d_about_artist">O wykonawcy</string>
     <string name="d_account">Konto</string>
+    <string name="network_options">Sieć</string>
+    <string name="network_connection">Proxy i testy połączenia</string>
+    <string name="network_restart">Uruchom ponownie Laya, aby zastosować zmiany proxy.</string>
+    <string name="network_proxy_help">Proxy HTTP dla żądań HTTPS do YouTube. Wpisz host:port bez nazwy użytkownika i hasła. Pozostaw puste, aby użyć ustawień systemu.</string>
+    <string name="network_proxy_error">Wpisz prawidłowy host i port od 1 do 65535.</string>
+    <string name="network_save_failed">Nie udało się zapisać ustawień proxy.</string>
+    <string name="network_diagnostics">Przetestuj połączenie z YouTube tą trasą bez wysyłania danych konta.</string>
+    <string name="network_connection_wireguard">Proxy, WireGuard i testy połączenia</string>
+    <string name="network_wireguard">Połącz za pomocą pliku .conf</string>
+    <string name="network_wireguard_help">WireGuard ma pierwszeństwo przed serwerem proxy przy nowych połączeniach z YouTube i multimediami. Profil pozostaje w pamięci tylko na czas sesji.</string>
+    <string name="network_wireguard_invalid">Nieprawidłowy profil. Sprawdź plik .conf i DNS. Rozłącz, aby przywrócić zwykły dostęp.</string>
+    <string name="network_wireguard_failed">Tunel niedostępny. YouTube jest zablokowany do czasu ponownego połączenia lub rozłączenia.</string>
+    <string name="network_wireguard_required">Po ponownym uruchomieniu dostęp do YouTube jest zablokowany. Połącz się ponownie z WireGuard lub wybierz „Odłącz”, aby korzystać ze zwykłego połączenia.</string>
     <string name="d_addon_url">Adres URL dodatku</string>
     <string name="d_an_addon_server">Serwer dodatków — Laya pyta go zwykłym HTTP i nie uruchamia żadnego jego kodu. Zgodny indeks modułów też zadziała i jest zapisywany tak samo.</string>
     <string name="d_animated_canvas">Animowane tło</string>
@@ -55,6 +68,7 @@
     <string name="d_recents">Ostatnie</string>
     <string name="d_remove_from_playlist">Usuń z playlisty</string>
     <string name="d_repeat">Powtarzaj</string>
+    <string name="d_restart_window_material">Uruchom ponownie aplikację Laya, aby włączyć materiał okna</string>
     <string name="d_scroll_left">Przewiń w lewo</string>
     <string name="d_scroll_right">Przewiń w prawo</string>
     <string name="d_search_your_music">Szukaj w swojej muzyce</string>
@@ -93,6 +107,7 @@
     <string name="d_voice_search">Wyszukiwanie głosowe</string>
     <string name="d_voice_search_language">Język wyszukiwania głosowego</string>
     <string name="d_voice_search_language_auto">Automatycznie</string>
+    <string name="d_display_scale">Skala interfejsu</string>
     <string name="d_voice_download">Pobierz (%1$s MB)</string>
     <string name="d_voice_downloading">Pobieranie %1$s%%</string>
     <string name="d_voice_download_failed">Pobieranie nie powiodło się, spróbuj ponownie</string>
@@ -139,13 +154,11 @@
     <string name="d_downloading">Pobieranie</string>
     <string name="d_repeat_one">Powtórz jeden</string>
     <string name="d_spotify_sign_out_subtitle">Wylogowuje ze Spotify; Canvas przestaje działać do ponownego zalogowania</string>
-    <string name="d_discord_token_warning">Logowanie tokenem daje pełny dostęp do konta, a automatyzacja konta jest sprzeczna z regulaminem Discorda. Używaj go tylko wtedy, gdy akceptujesz to ryzyko.</string>
-    <string name="d_enter_token_instead">Wpisz zamiast tego token</string>
-    <string name="d_discord_not_running_hint">Użyj tego, jeśli Discord nie działa na tym komputerze</string>
-    <string name="d_signed_in_as_user">Zalogowano jako @%1$s</string>
     <string name="d_src_detail_addon">Serwer Addon, który sam hostujesz lub do którego dostałeś link. Wyszukiwanie i strumieniowanie przez zwykły HTTP — żaden kod nie jest pobierany ani uruchamiany.</string>
     <string name="d_src_detail_custom_module">Twój własny zgodny indeks modułów. Sprawdzany przed wbudowanym.</string>
     <string name="d_src_detail_module">Moduły JavaScript dla FLAC, bezstratnego dźwięku, Hi-Res i nie tylko.</string>
+    <string name="lossless_webview2_title">Weryfikuj źródła bezstratne w WebView2</string>
+    <string name="lossless_webview2_detail">Tylko Windows. Jeśli WebView2 jest niedostępny, otworzy się domyślna przeglądarka.</string>
     <string name="d_src_detail_tidal">Bezstratny FLAC z Tidal</string>
     <string name="d_src_detail_qobuz">Bezstratny i Hi-Res FLAC z Qobuz</string>
     <string name="d_src_detail_jiosaavn">Wysoka jakość · 320 kb/s</string>
@@ -196,6 +209,9 @@
     <string name="direct_source_stream">Strumień prosto ze źródła</string>
     <string name="direct_source_stream_subtitle">Odtwarzaj ze źródeł powyżej YouTube od pierwszej nuty, bez zmiany w trakcie utworu</string>
     <string name="direct_source_stream_in_party">Wyłączone podczas imprezy Słuchajcie razem</string>
+    <string name="search_general_youtube_title">Szukaj w zwykłym YouTube</string>
+    <string name="search_general_youtube_detail">Filtry „Wszystko” i „Filmy” wyszukują filmy w YouTube. Pozostałe korzystają z katalogu muzyki.</string>
+    <string name="youtube_search_failed">Wyszukiwanie w YouTube nie powiodło się. Spróbuj ponownie.</string>
     <string name="search_source_youtube">YouTube</string>
     <string name="search_source_addons">Dodatki</string>
     <string name="search_addons_none">Brak włączonych dodatków. Dodaj jeden w Ustawienia → Źródła.</string>
@@ -217,4 +233,6 @@
     <string name="d_model_failed">Nie udało się pobrać. Sprawdź połączenie i spróbuj ponownie.</string>
     <string name="youtube_premium_audio">Dźwięk YouTube Premium</string>
     <string name="youtube_premium_audio_subtitle">Dla kont YouTube Premium: strumieniuje dźwięk 256 kb/s. Na darmowym koncie zostaw wyłączone, inaczej utwory będą wolniej startować.</string>
+    <string name="d_playlist_from_folder">Utwórz z folderu</string>
+    <string name="d_no_audio_in_folder">Nie znaleziono plików audio w tym folderze</string>
 </resources>

@@ -201,6 +201,7 @@
     <string name="shelf_trending_community_playlists">เพลย์ลิสต์ชุมชนที่กำลังมาแรง</string>
     <string name="shelf_youtube_charts">ชาร์ต YouTube</string>
     <string name="show_all">แสดงทั้งหมด</string>
+    <string name="play_all">เล่นทั้งหมด</string>
     <string name="sign_in">ลงชื่อเข้าใช้</string>
     <string name="sign_in_youtube_music">ลงชื่อเข้าใช้ YouTube Music</string>
     <string name="subscriptions">การติดตาม</string>
@@ -393,6 +394,8 @@
     <string name="reduce_animation_subtitle">หยุดเกรเดียนต์ของเครื่องเล่นหลักแทนการเคลื่อนไหว</string>
     <string name="reduce_dynamic_blur">ลดเบลอแบบไดนามิก</string>
     <string name="reduce_dynamic_blur_subtitle">เปลี่ยนกระจกฝ้าเป็นพื้นทึบทั่วทั้งแอป</string>
+    <string name="square_video_thumbnails">ภาพขนาดย่อวิดีโอแบบสี่เหลี่ยมจัตุรัส</string>
+    <string name="square_video_thumbnails_subtitle">ครอบตัดภาพขนาดย่อของวิดีโอเป็นสี่เหลี่ยมจัตุรัสในเพลย์ลิสต์และรายการเพลงอื่นๆ</string>
     <string name="refresh_rate">อัตรารีเฟรช</string>
     <string name="replay">Replay</string>
     <string name="replay_genres_disabled_subtitle">กราฟแนวเพลงใน Replay จะซ่อนอยู่ตราบใดที่ปิดอยู่</string>
@@ -937,6 +940,8 @@
     <string name="settings_category_advanced_subtitle">การจัดแนว Best Part สถิติ และไอคอนแอป</string>
     <string name="color_background">พื้นหลังสี</string>
     <string name="color_background_subtitle">สีอ่อนจากเพลงที่กำลังเล่นอยู่หลังทุกหน้า</string>
+    <string name="artwork_page_colors">สีจากปกบนหน้า</string>
+    <string name="artwork_page_colors_subtitle">อัลบั้มและเพลย์ลิสต์ใช้สีพื้นหลังจากปก เมื่อปิดจะใช้พื้นหลังปกติของธีม</string>
     <string name="splash_screen">หน้าจอเริ่มต้น</string>
     <string name="splash_screen_subtitle">โลโก้เคลื่อนไหวเมื่อเปิดแอป</string>
     <string name="clear_all_cache">ล้างแคชทั้งหมด</string>
@@ -1099,6 +1104,14 @@
     <string name="preview">ตัวอย่าง</string>
     <string name="preview_subtitle">ตัวอย่างเพลงที่เลือกจากสิ่งที่คุณฟัง</string>
     <string name="settings_nav_bar">แถบนำทาง</string>
+    <string name="settings_nav_labels">ชื่อแท็บ</string>
+    <string name="settings_nav_labels_subtitle">ปิดเพื่อแสดงเฉพาะไอคอน</string>
+    <string name="settings_nav_size">ขนาดแถบ</string>
+    <string name="settings_nav_size_expanded">ขยาย</string>
+    <string name="settings_nav_size_shrunk">ย่อ</string>
+    <string name="settings_nav_size_auto_subtitle">ย่อเมื่อเลื่อนลง ขยายเมื่อเลื่อนขึ้น</string>
+    <string name="settings_nav_size_expanded_subtitle">แสดงขนาดเต็มเสมอ</string>
+    <string name="settings_nav_size_shrunk_subtitle">คงขนาดเล็กไว้ แตะแท็บที่เปิดอยู่เพื่อขยาย</string>
     <string name="settings_nav_preview_subtitle">ปิดอยู่ ตัวอย่างจะไม่ทำงานเลย: ไม่ดึงหรือเก็บข้อมูลใดๆ</string>
     <string name="preview_play_full">เล่นเพลงเต็ม</string>
     <string name="preview_empty">ยังไม่มีตัวอย่างให้ฟัง ลองเล่นเพลงสักสองสามเพลงแล้วกลับมาใหม่</string>
@@ -1132,4 +1145,13 @@
     <string name="folder_unavailable">เปิดโฟลเดอร์นี้ไม่ได้แล้ว โปรดเลือกใหม่</string>
     <string name="stop_using_folder">หยุดอ่านโฟลเดอร์นี้</string>
     <string name="stop_using_folder_subtitle">เพลงในเครื่องกลับไปใช้เฉพาะโฟลเดอร์ของ Laya</string>
+    <!-- Laya Connect -->
+    <string name="connect_output_pair">แตะเพื่อจับคู่</string>
+    <string name="connect_output_playing_there">กำลังเล่น %1$s</string>
+    <string name="connect_pair_title">จับคู่กับ %1$s ไหม</string>
+    <string name="connect_pair_outgoing">ยอมรับรหัสนี้บน %1$s</string>
+    <string name="connect_now_playing_here">กำลังเล่นจาก %1$s</string>
+    <string name="connect_failed">เชื่อมต่อกับ %1$s ไม่ได้</string>
+    <string name="playlist_from_folder">สร้างจากโฟลเดอร์</string>
+    <string name="no_audio_in_folder">ไม่พบไฟล์เสียงในโฟลเดอร์นี้</string>
 </resources>

@@ -64,8 +64,6 @@
     <string name="tv_couldnt_add_to">“%1$s”-এ যোগ করা যায়নি</string>
     <string name="tv_couldnt_load">লোড করা যায়নি</string>
     <string name="tv_create">তৈরি করুন</string>
-    <string name="tv_discord_message">আপনি কী শুনছেন তা Discord স্ট্যাটাসে দেখান।</string>
-    <string name="tv_discord_token">Discord টোকেন</string>
     <string name="tv_display">ডিসপ্লে</string>
     <string name="tv_download_and_install">ডাউনলোড ও ইনস্টল করুন</string>
     <string name="tv_downloading">ডাউনলোড হচ্ছে… %1$d%%</string>
@@ -243,10 +241,8 @@
     <string name="tv_top_songs">সেরা গান</string>
     <string name="tv_translate_lyrics">লিরিক্স অনুবাদ করুন</string>
     <string name="tv_try_again_in">%1$s পরে আবার চেষ্টা করুন</string>
-    <string name="tv_turn_off">বন্ধ করুন</string>
     <string name="tv_turn_off_app_lock">অ্যাপ লক বন্ধ করুন</string>
     <string name="tv_turn_off_timer">টাইমার বন্ধ করুন</string>
-    <string name="tv_turn_on">চালু করুন</string>
     <string name="tv_unlove">আনলাভ</string>
     <string name="tv_up_next">এরপর</string>
     <string name="tv_update_available_title">Laya %1$s উপলব্ধ</string>
@@ -271,6 +267,8 @@
     <string name="tv_hide_ai_songs_subtitle">AiSList ব্লকলিস্টের চ্যানেলের গান (AiSList, aisloplist.com, CC BY-NC 4.0) হোম, সার্চ ও রেডিও থেকে বাদ রাখে</string>
     <string name="tv_color_background">রঙিন ব্যাকগ্রাউন্ড</string>
     <string name="tv_blurb_color_background">প্রতিটি পেজের পেছনে বাজতে থাকা গানের হালকা রঙ</string>
+    <string name="tv_artwork_page_colors">পেজে কভারের রঙ</string>
+    <string name="tv_blurb_artwork_page_colors">অ্যালবাম ও প্লেলিস্টের ব্যাকগ্রাউন্ড কভার থেকে নেওয়া হয়। বন্ধ থাকলে থিমের সাধারণ ব্যাকগ্রাউন্ড থাকে।</string>
     <string name="tv_splash_screen">স্প্ল্যাশ স্ক্রিন</string>
     <string name="tv_blurb_splash_screen">অ্যাপ চালু হলে অ্যানিমেটেড লোগো</string>
     <string name="tv_settings_section_look">চেহারা</string>

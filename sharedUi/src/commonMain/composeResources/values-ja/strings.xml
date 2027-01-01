@@ -201,6 +201,7 @@
     <string name="shelf_trending_community_playlists">急上昇のコミュニティ再生リスト</string>
     <string name="shelf_youtube_charts">YouTube チャート</string>
     <string name="show_all">すべて表示</string>
+    <string name="play_all">すべて再生</string>
     <string name="sign_in">ログイン</string>
     <string name="sign_in_youtube_music">YouTube Musicにログイン</string>
     <string name="subscriptions">登録チャンネル</string>
@@ -393,6 +394,8 @@
     <string name="reduce_animation_subtitle">メインプレイヤーのグラデーションを動かさず固定します</string>
     <string name="reduce_dynamic_blur">動的なぼかしを減らす</string>
     <string name="reduce_dynamic_blur_subtitle">アプリ全体ですりガラス効果を単色の塗りつぶしに置き換えます</string>
+    <string name="square_video_thumbnails">動画サムネイルを正方形にする</string>
+    <string name="square_video_thumbnails_subtitle">プレイリストなどの曲リストで動画のサムネイルを正方形に切り抜きます</string>
     <string name="refresh_rate">リフレッシュレート</string>
     <string name="replay">Replay</string>
     <string name="replay_genres_disabled_subtitle">オフの間はReplayのジャンルグラフが表示されません</string>
@@ -937,6 +940,8 @@
     <string name="settings_category_advanced_subtitle">同期調整、Best Part、詳細情報、アプリアイコン</string>
     <string name="color_background">カラー背景</string>
     <string name="color_background_subtitle">再生中の曲の色を各ページの背景にやわらかく表示</string>
+    <string name="artwork_page_colors">ページにカバーの色を使う</string>
+    <string name="artwork_page_colors_subtitle">アルバムとプレイリストの背景にカバーの色を使います。オフにするとテーマの無地の背景になります。</string>
     <string name="splash_screen">スプラッシュ画面</string>
     <string name="splash_screen_subtitle">アプリ起動時のアニメーションロゴ</string>
     <string name="clear_all_cache">すべてのキャッシュを削除</string>
@@ -1099,6 +1104,14 @@
     <string name="preview">プレビュー</string>
     <string name="preview_subtitle">あなたの再生履歴から選んだプレビュー</string>
     <string name="settings_nav_bar">ナビゲーションバー</string>
+    <string name="settings_nav_labels">タブ名</string>
+    <string name="settings_nav_labels_subtitle">オフにするとアイコンのみ表示</string>
+    <string name="settings_nav_size">バーのサイズ</string>
+    <string name="settings_nav_size_expanded">拡大</string>
+    <string name="settings_nav_size_shrunk">縮小</string>
+    <string name="settings_nav_size_auto_subtitle">下にスクロールすると縮小し、上にスクロールすると拡大します</string>
+    <string name="settings_nav_size_expanded_subtitle">常にフルサイズで表示します</string>
+    <string name="settings_nav_size_shrunk_subtitle">小さいまま表示します。開いているタブをタップすると拡大します</string>
     <string name="settings_nav_preview_subtitle">オフにするとプレビューは一切動作しません（取得も保存もしません）</string>
     <string name="preview_play_full">曲をすべて再生</string>
     <string name="preview_empty">プレビューできる曲はまだありません。何曲か再生してからまた来てください。</string>
@@ -1132,4 +1145,13 @@
     <string name="folder_unavailable">このフォルダを開けなくなりました。もう一度選択してください。</string>
     <string name="stop_using_folder">このフォルダの読み込みをやめる</string>
     <string name="stop_using_folder_subtitle">ローカルの音楽はLaya自身のフォルダだけに戻ります</string>
+    <!-- Laya Connect -->
+    <string name="connect_output_pair">タップしてペアリング</string>
+    <string name="connect_output_playing_there">%1$s を再生中</string>
+    <string name="connect_pair_title">%1$s とペアリングしますか？</string>
+    <string name="connect_pair_outgoing">%1$s でこのコードを承認してください。</string>
+    <string name="connect_now_playing_here">%1$s から再生中</string>
+    <string name="connect_failed">%1$s に接続できませんでした</string>
+    <string name="playlist_from_folder">フォルダから作成</string>
+    <string name="no_audio_in_folder">このフォルダに音声ファイルが見つかりません</string>
 </resources>

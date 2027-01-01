@@ -2,6 +2,7 @@ package com.music.laya.data
 
 import com.music.laya.data.DebugLog as Log
 import com.music.laya.data.aifilter.AiSongs
+import com.music.laya.data.innertube.InnerTubeXResolver
 import com.music.laya.data.innertube.Innertube
 import com.music.laya.data.innertube.InnertubeParser
 import com.music.laya.data.model.Account
@@ -582,6 +583,10 @@ object YtMusicRepository {
     suspend fun resolveVideo(song: Song): Song? {
         if (song.isVideo) return null
         videoVersionCache[song.videoId]?.let { return it }
+        InnerTubeXResolver.videoLinks?.match(song.videoId)?.let {
+            videoVersionCache[song.videoId] = it
+            return it
+        }
         val target = TrackMatcher.targetOf(song)
         for (query in TrackMatcher.queries(target)) {
             val candidates = search(query, SearchFilter.VIDEOS)
@@ -604,6 +609,7 @@ object YtMusicRepository {
                 ?: TrackMatcher.best(official(lyric), target) ?: TrackMatcher.best(uploads(lyric), target))?.let { match ->
                 Log.d(TAG, "video switch: '${song.title}' -> '${match.title}' ($query)")
                 videoVersionCache[song.videoId] = match
+                InnerTubeXResolver.videoLinks?.rememberMatch(song.videoId, match)
                 return match
             }
         }
@@ -839,7 +845,23 @@ object YtMusicRepository {
         // Only a playlist has an owner in the sense that matters — see
         // parsePlaylistOwned — and only its own first response can be asked.
         if (!browseId.startsWith("VL")) page
-        else page.copy(owned = InnertubeParser.parsePlaylistOwned(response))
+        else if (Innertube.cookie != null && InnertubeParser.playlistUnstated(browseId, response)) {
+            unstatedPlaylist(browseId, page, response)
+        } else page.copy(owned = ownedOf(browseId, response))
+    }
+
+    /**
+     * A signed-in playlist page with no usable save state: the account's own list settles it. Everything it made is
+     * in there, so a playlist that isn't is someone else's, and can be saved. One that is keeps [ownedOf]'s guess, and
+     * reads as saved unless the page marks it the account's own, which has nothing to save.
+     */
+    private suspend fun unstatedPlaylist(browseId: String, page: SongPage, response: JsonObject): SongPage {
+        Log.w(TAG, "playlist header states no usable save state: ${InnertubeParser.headerControls(response)}")
+        val guess = ownedOf(browseId, response)
+        val id = browseId.removePrefix("VL")
+        val listed = userPlaylists().getOrNull()?.any { it.playlistId == id } ?: return page.copy(owned = guess)
+        if (listed && InnertubeParser.playlistMarkedOwn(response)) return page.copy(owned = guess)
+        return page.copy(library = LibraryState(id, saved = listed), owned = if (listed) guess else false)
     }
 
     /**
@@ -915,8 +937,12 @@ object YtMusicRepository {
      * a menu that would otherwise have to guess.
      */
     suspend fun playlistOwned(browseId: String): Result<Boolean?> = call("owner:$browseId") {
-        InnertubeParser.parsePlaylistOwned(Innertube.browse(browseId))
+        ownedOf(browseId, Innertube.browse(browseId))
     }
+
+    /** YouTube's own lists (New episodes, Episodes for later, mixes) have no save button either, but are nobody's to edit. */
+    private fun ownedOf(browseId: String, response: JsonObject): Boolean? =
+        if (browseId.startsWith("VLRD") || browseId == "VLSE") false else InnertubeParser.parsePlaylistOwned(response)
 
     private fun pageOf(response: JsonObject): SongPage {
         val library = InnertubeParser.parseLibraryState(response)
@@ -1042,10 +1068,11 @@ object YtMusicRepository {
      * turns those features off.
      */
     const val PLAYLISTS_SHELF = "Playlists"
+    const val ALBUMS_SHELF = "Albums"
 
     private val LIBRARY_FEEDS = listOf(
         PLAYLISTS_SHELF to LIBRARY_PLAYLISTS,
-        "Albums" to "FEmusic_liked_albums",
+        ALBUMS_SHELF to "FEmusic_liked_albums",
         "Artists" to "FEmusic_library_corpus_track_artists",
         "Subscriptions" to "FEmusic_library_corpus_artists",
         "Podcasts" to "FEmusic_library_non_music_audio_list",

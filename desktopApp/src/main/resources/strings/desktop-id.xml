@@ -3,6 +3,19 @@
     <string name="d_a_slim_bar_above_the_toolbar">Bilah tipis di atas bilah alat, berisi tombol jendela itu sendiri. Jika mati, jendela sama sekali tidak punya bilah judul.</string>
     <string name="d_about_artist">Tentang artis</string>
     <string name="d_account">Akun</string>
+    <string name="network_options">Jaringan</string>
+    <string name="network_connection">Proksi dan uji koneksi</string>
+    <string name="network_restart">Mulai ulang Laya untuk menerapkan perubahan proksi.</string>
+    <string name="network_proxy_help">Proksi HTTP untuk permintaan HTTPS ke YouTube. Masukkan host:port tanpa nama pengguna atau kata sandi. Kosongkan untuk memakai setelan sistem.</string>
+    <string name="network_proxy_error">Masukkan host yang valid dan port dari 1 hingga 65535.</string>
+    <string name="network_save_failed">Setelan proksi tidak dapat disimpan.</string>
+    <string name="network_diagnostics">Uji koneksi ke YouTube melalui rute ini tanpa mengirim data akun.</string>
+    <string name="network_connection_wireguard">Proksi, WireGuard, dan uji koneksi</string>
+    <string name="network_wireguard">Hubungkan dengan berkas .conf</string>
+    <string name="network_wireguard_help">WireGuard diprioritaskan di atas proksi untuk koneksi baru ke YouTube dan media. Profil hanya disimpan di memori selama sesi ini.</string>
+    <string name="network_wireguard_invalid">Profil tidak valid. Periksa berkas .conf dan DNS. Putuskan koneksi untuk memulihkan akses normal.</string>
+    <string name="network_wireguard_failed">Terowongan tidak tersedia. YouTube diblokir hingga Anda menyambung kembali atau memutuskan koneksi.</string>
+    <string name="network_wireguard_required">YouTube diblokir setelah aplikasi dimulai ulang. Sambungkan kembali ke WireGuard atau pilih “Putuskan” untuk menggunakan koneksi biasa.</string>
     <string name="d_addon_url">URL addon</string>
     <string name="d_an_addon_server">Sebuah server addon — Laya bertanya lewat HTTP biasa dan tidak menjalankan kodenya. Indeks modul yang kompatibel juga bisa dan disimpan dengan cara yang sama.</string>
     <string name="d_animated_canvas">Kanvas animasi</string>
@@ -55,6 +68,7 @@
     <string name="d_recents">Terbaru</string>
     <string name="d_remove_from_playlist">Hapus dari playlist</string>
     <string name="d_repeat">Ulangi</string>
+    <string name="d_restart_window_material">Mulai ulang Laya untuk mengaktifkan material jendela</string>
     <string name="d_scroll_left">Geser ke kiri</string>
     <string name="d_scroll_right">Geser ke kanan</string>
     <string name="d_search_your_music">Cari musikmu</string>
@@ -93,6 +107,7 @@
     <string name="d_voice_search">Penelusuran suara</string>
     <string name="d_voice_search_language">Bahasa penelusuran suara</string>
     <string name="d_voice_search_language_auto">Otomatis</string>
+    <string name="d_display_scale">Skala antarmuka</string>
     <string name="d_voice_download">Unduh (%1$s MB)</string>
     <string name="d_voice_downloading">Mengunduh %1$s%%</string>
     <string name="d_voice_download_failed">Gagal mengunduh, coba lagi</string>
@@ -139,13 +154,11 @@
     <string name="d_downloading">Mengunduh</string>
     <string name="d_repeat_one">Ulangi satu</string>
     <string name="d_spotify_sign_out_subtitle">Keluar dari Spotify; Canvas berhenti sampai kamu masuk lagi</string>
-    <string name="d_discord_token_warning">Masuk dengan token memberi akses penuh ke akun, dan otomatisasi akun melanggar ketentuan Discord. Gunakan hanya jika kamu menerima risikonya.</string>
-    <string name="d_enter_token_instead">Masukkan token sebagai gantinya</string>
-    <string name="d_discord_not_running_hint">Gunakan ini jika Discord tidak berjalan di komputer ini</string>
-    <string name="d_signed_in_as_user">Masuk sebagai @%1$s</string>
     <string name="d_src_detail_addon">Server Addon yang kamu host sendiri atau yang tautannya diberikan kepadamu. Dicari dan di-streaming lewat HTTP biasa — tidak ada kode yang diunduh atau dijalankan.</string>
     <string name="d_src_detail_custom_module">Indeks modul kompatibel milikmu sendiri. Dicoba sebelum yang bawaan.</string>
     <string name="d_src_detail_module">Modul JavaScript untuk FLAC, lossless, Hi-Res, dan lainnya.</string>
+    <string name="lossless_webview2_title">Verifikasi sumber lossless di WebView2</string>
+    <string name="lossless_webview2_detail">Khusus Windows. Jika WebView2 tidak tersedia, browser default akan terbuka.</string>
     <string name="d_src_detail_tidal">FLAC lossless dari Tidal</string>
     <string name="d_src_detail_qobuz">FLAC lossless dan Hi-Res dari Qobuz</string>
     <string name="d_src_detail_jiosaavn">Kualitas tinggi · 320kbps</string>
@@ -190,6 +203,9 @@
     <string name="direct_source_stream">Streaming langsung dari sumber</string>
     <string name="direct_source_stream_subtitle">Putar dari sumber di atas YouTube sejak nada pertama, tanpa beralih di tengah lagu</string>
     <string name="direct_source_stream_in_party">Nonaktif selama kamu di pesta Dengar bersama</string>
+    <string name="search_general_youtube_title">Telusuri YouTube biasa</string>
+    <string name="search_general_youtube_detail">Semua dan Video mencari video di YouTube. Filter lainnya tetap memakai katalog musik.</string>
+    <string name="youtube_search_failed">Penelusuran YouTube gagal. Coba lagi.</string>
     <string name="search_source_youtube">YouTube</string>
     <string name="search_source_addons">Addon</string>
     <string name="search_addons_none">Tidak ada addon yang aktif. Tambahkan satu di Pengaturan → Sumber.</string>
@@ -211,4 +227,6 @@
     <string name="d_model_failed">Gagal mengunduh. Periksa koneksi Anda dan coba lagi.</string>
     <string name="youtube_premium_audio">Audio YouTube Premium</string>
     <string name="youtube_premium_audio_subtitle">Untuk akun YouTube Premium: streaming audio 256 kbps. Biarkan mati untuk akun gratis, atau lagu akan mulai lebih lambat.</string>
+    <string name="d_playlist_from_folder">Buat dari folder</string>
+    <string name="d_no_audio_in_folder">Tidak ada file audio di folder ini</string>
 </resources>

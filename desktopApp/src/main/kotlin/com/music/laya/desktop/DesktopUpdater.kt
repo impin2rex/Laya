@@ -10,7 +10,12 @@ import java.net.URI
 import java.net.http.HttpClient
 import java.net.http.HttpRequest
 import java.net.http.HttpResponse
+import java.nio.file.Files
+import java.nio.file.LinkOption.NOFOLLOW_LINKS
 import java.nio.file.StandardCopyOption
+import java.nio.file.StandardOpenOption.CREATE
+import java.nio.file.StandardOpenOption.TRUNCATE_EXISTING
+import java.nio.file.StandardOpenOption.WRITE
 import java.security.MessageDigest
 import java.time.Duration
 import kotlin.system.exitProcess
@@ -80,6 +85,29 @@ internal object DesktopUpdater {
         }
     }.getOrNull()
 
+    private val updateDirectory = File(System.getProperty("java.io.tmpdir"), "laya-update")
+    private val installerName = Regex(
+        """Laya-(\d{1,6}\.\d{1,6}\.\d{1,6})-(?:windows-x64\.msi|macos-(?:arm64|x64)\.zip|linux-x86_64\.AppImage)(?:\.part)?""",
+    )
+
+    /** Run even when offline. Keep newer staged versions, logs, scripts and unrelated files. */
+    internal fun removeInstalledVersions(
+        directory: File = updateDirectory,
+        current: String = DesktopUpdateChecker.currentVersion,
+    ) {
+        if (!Files.isDirectory(directory.toPath(), NOFOLLOW_LINKS)) return
+        directory.listFiles()?.forEach { file ->
+            val version = installerName.matchEntire(file.name)?.groupValues?.get(1) ?: return@forEach
+            if (!DesktopUpdateChecker.isNewer(version, current) && Files.isRegularFile(file.toPath(), NOFOLLOW_LINKS)) {
+                file.delete()
+            }
+        }
+    }
+
+    // Cleanup keeps newer staged downloads. A retry must replace even a longer partial response.
+    internal fun installerSubscriber(part: File) =
+        HttpResponse.BodySubscribers.ofFile(part.toPath(), CREATE, WRITE, TRUNCATE_EXISTING, NOFOLLOW_LINKS)
+
     /**
      * Fetches and verifies the installer for [update], or returns null when this install can't be
      * updated in place, the release has no checksum for it, or anything fails. A copy already
@@ -97,13 +125,11 @@ internal object DesktopUpdater {
                 ?.let { expectedHash(it, name) }
                 ?: return@runCatching null
 
-            val dir = File(System.getProperty("java.io.tmpdir"), "laya-update").apply { mkdirs() }
-            // Older downloads are of no further use.
-            dir.listFiles()?.filter { it.name != name }?.forEach { it.deleteRecursively() }
+            val dir = updateDirectory.apply { mkdirs() }
             val file = File(dir, name)
             if (!file.isFile || sha256(file) != expected) {
                 val part = File(dir, "$name.part")
-                val response = http.send(request(url), HttpResponse.BodyHandlers.ofFile(part.toPath()))
+                val response = http.send(request(url)) { installerSubscriber(part) }
                 if (response.statusCode() != 200) {
                     part.delete()
                     return@runCatching null

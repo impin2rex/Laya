@@ -10,11 +10,13 @@ import com.music.laya.data.innertube.StreamResolver
 import com.music.laya.data.innertube.potoken.PoTokenGenerator
 import com.music.laya.data.lyrics.LyricsTranslation
 import com.music.laya.data.spotify.SpotifyLibrary
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.window.Window
@@ -25,14 +27,19 @@ import laya.desktopapp.generated.resources.logo
 import java.awt.Dimension
 import java.awt.Rectangle
 import java.awt.Toolkit
+import java.beans.PropertyChangeListener
 import okio.Path.Companion.toOkioPath
 import kotlin.math.roundToInt
 import okio.Path.Companion.toOkioPath
 import org.jetbrains.compose.resources.painterResource
 
 fun main() {
+    // Before anything else, and above all before any WebView: see claimSingleInstance.
+    if (!claimSingleInstance()) kotlin.system.exitProcess(0)
     // Before any WebView exists, so the sign-in window can start over with an empty jar.
     DesktopWebCookies.install()
+    // Install the route selector before the first HTTP client captures the system default.
+    DesktopNetwork.install()
     DesktopLossless.install()
     DesktopWindowVisibility.install()
     // The shared settings the desktop reads (the Home dials, colour background, splash): without
@@ -84,6 +91,8 @@ fun main() {
     )
     // The public "apps open right now" count; see Presence.
     DesktopPresence.install()
+    // Laya Connect: listens and advertises here only if Settings turned it on.
+    DesktopConnect.init()
     desktopMain()
 }
 
@@ -113,6 +122,7 @@ private fun desktopMain() = application {
             DesktopMacFrame.updateCornerRadius(maximized)
         }
     }
+    val zoomKeys = remember { DesktopZoomKeys(DesktopPlatform.isMac) }
     Window(
         onCloseRequest = { if (DesktopWindowVisibility.onCloseRequest()) exitApplication() },
         visible = visible,
@@ -122,23 +132,39 @@ private fun desktopMain() = application {
         // No system title bar on Windows, where the application draws its own instead — see
         // [DesktopWindowChrome].
         undecorated = DesktopPlatform.drawsOwnWindowFrame,
-        // For Mica and Acrylic behind the sidebar and top bar: only a transparent window lets
-        // DWM's material show through the chrome. Fixed at creation, so it is on wherever the
-        // material is possible and the chosen one can be switched live — see [DesktopWindowBackdrop].
-        transparent = DesktopWindowBackdrop.available,
+        transparent = DesktopWindowBackdrop.transparent,
         resizable = true,
         // Every key, before the page and whether or not anything on it has focus — see [DesktopShortcuts].
-        onPreviewKeyEvent = { DesktopShortcuts.handler?.invoke(it) == true },
+        onPreviewKeyEvent = {
+            zoomKeys.handle(it, DesktopScale.percent.value, DesktopScale::set) ||
+                DesktopShortcuts.handler?.invoke(it) == true
+        },
     ) {
         val composeWindow = window
         val openingSize = remember { state.size }
+        val scale by DesktopScale.percent.collectAsState()
+        DisposableEffect(composeWindow, scale) {
+            fun updateMinimum() {
+                val screen = composeWindow.graphicsConfiguration
+                val insets = Toolkit.getDefaultToolkit().getScreenInsets(screen)
+                composeWindow.minimumSize = DesktopScale.minimumSize(
+                    scale,
+                    screen.bounds.width - insets.left - insets.right,
+                    screen.bounds.height - insets.top - insets.bottom,
+                )
+            }
+            updateMinimum()
+            val listener = PropertyChangeListener { updateMinimum() }
+            composeWindow.addPropertyChangeListener("graphicsConfiguration", listener)
+            onDispose { composeWindow.removePropertyChangeListener("graphicsConfiguration", listener) }
+        }
         LaunchedEffect(composeWindow) {
             DesktopWindowVisibility.attachWindow(composeWindow)
             // AWT's default is white, and it is what shows for the frame or two a moved or resized
             // window takes to repaint: a white band along its edges.
             // Not over a transparent window, whose clear background is what the material shows
             // through; DWM moves that window, so there is no band to hide.
-            if (!DesktopWindowBackdrop.available) {
+            if (!DesktopWindowBackdrop.transparent) {
                 composeWindow.background = java.awt.Color.BLACK
                 composeWindow.contentPane.background = java.awt.Color.BLACK
             } else {
@@ -147,13 +173,6 @@ private fun desktopMain() = application {
                 (composeWindow.contentPane as? javax.swing.JComponent)?.isOpaque = false
                 composeWindow.rootPane.isOpaque = false
             }
-            // AWT window sizes are logical points, the same unit as Compose's dp — the display
-            // scale is already applied. Multiplying by it doubled both sizes on a Retina screen,
-            // which pushed the window past a 13-inch MacBook's display.
-            composeWindow.minimumSize = Dimension(
-                MIN_WINDOW_WIDTH_DP.roundToInt(),
-                MIN_WINDOW_HEIGHT_DP.roundToInt(),
-            )
             // Setting AWT's minimum during the first composition can resize the native peer to
             // that minimum without updating Compose's state. Compose would then keep laying out a
             // 1220dp surface inside a 900dp window, cropping the right edge and putting its resize
@@ -199,9 +218,12 @@ private fun desktopMain() = application {
                 close = { if (DesktopWindowVisibility.onCloseRequest()) exitApplication() },
             )
         }
+        val onScreen by DesktopWindowVisibility.onScreen.collectAsState()
         CompositionLocalProvider(
+            com.music.laya.ui.player.LocalPlayerWindowVisible provides onScreen,
             LocalDesktopWindowActions provides actions,
             LocalDesktopWindowScope provides this,
+            LocalDensity provides DesktopScale.apply(LocalDensity.current, scale),
         ) {
             androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize()) {
                 LayaDesktopApp()
@@ -212,11 +234,6 @@ private fun desktopMain() = application {
     DesktopPictureInPictureWindow()
     DesktopMiniPlayerWindow()
 }
-
-// The now-playing screen's two-column layout starts at 560dp wide (LANDSCAPE_PLAYER_MIN_WIDTH in
-// NowPlayingScreen). Narrower and short, it falls back to the portrait player, which needs height.
-private const val MIN_WINDOW_WIDTH_DP = 560.0
-private const val MIN_WINDOW_HEIGHT_DP = 400.0
 
 /** Desktop's own key for [AiSongs.hide], which the phone keeps in AppSettings. */
 internal const val KEY_HIDE_AI_SONGS = "hide_ai_songs"
@@ -242,4 +259,48 @@ private fun desktopAppSettingsStore(): com.russhwolf.settings.Settings {
             )
         } }
     }
+}
+
+private const val SINGLE_INSTANCE_PORT = 47242
+private const val SHOW: Int = 'S'.code
+private const val HERE: Int = 'L'.code
+
+/**
+ * One Laya at a time. A second copy (opened while the first sits in the tray, or a freshly
+ * installed build launched over one still running) opens WebKit's LocalStorage that the first
+ * holds and waits on it for good: the spinning beachball, a window that never loads. The first
+ * copy holds a loopback port; a later one asks it to show its window and quits. A port held by
+ * something that does not answer as Laya does not stop this copy starting.
+ *
+ * ponytail: a fixed port, not a lock file, because the port is also the "show yourself" channel.
+ */
+private fun claimSingleInstance(): Boolean {
+    val loopback = java.net.InetAddress.getLoopbackAddress()
+    val server = try {
+        java.net.ServerSocket(SINGLE_INSTANCE_PORT, 4, loopback)
+    } catch (_: java.io.IOException) {
+        val answered = runCatching {
+            java.net.Socket().use { socket ->
+                socket.connect(java.net.InetSocketAddress(loopback, SINGLE_INSTANCE_PORT), 1_000)
+                socket.soTimeout = 1_000
+                socket.getOutputStream().apply { write(SHOW); flush() }
+                socket.getInputStream().read() == HERE
+            }
+        }.getOrDefault(false)
+        return !answered
+    }
+    Thread({
+        while (true) {
+            runCatching {
+                server.accept().use { socket ->
+                    socket.soTimeout = 1_000
+                    if (socket.getInputStream().read() == SHOW) {
+                        socket.getOutputStream().apply { write(HERE); flush() }
+                        DesktopWindowVisibility.show()
+                    }
+                }
+            }
+        }
+    }, "Laya-SingleInstance").apply { isDaemon = true; start() }
+    return true
 }

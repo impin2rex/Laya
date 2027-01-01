@@ -63,7 +63,7 @@ object TidalCanvas {
             // search for one song returns ten, and taking the first that has
             // a cover would settle on the wrong track and stop looking — the
             // right one is often further down the list.
-            if (!isMatch(trackTitle, artists, title, artist)) continue
+            if (!canvasMatches(trackTitle, artists, title, artist)) continue
 
             val albumObj = track["album"]?.jsonObject
             val videoCover = albumObj?.get("videoCover")?.jsonPrimitive?.contentOrNull
@@ -107,7 +107,7 @@ object TidalCanvas {
 
             // Without this a search for "SOS" settles on "Ctrl", which also
             // has a cover and is also by SZA.
-            if (!isMatch(recordTitle, artists, album, artist)) continue
+            if (!canvasMatches(recordTitle, artists, album, artist)) continue
 
             val videoCover = record["videoCover"]?.jsonPrimitive?.contentOrNull
             if (videoCover.isNullOrBlank()) continue
@@ -122,20 +122,6 @@ object TidalCanvas {
             )
         }
         return null
-    }
-
-    /** Exact on the name, and every credited artist we asked for present. */
-    private fun isMatch(
-        gotName: String,
-        gotArtists: List<String>,
-        wantName: String,
-        wantArtist: String,
-    ): Boolean {
-        if (gotName.normalizeForMatch() != wantName.normalizeForMatch()) return false
-        val wanted = splitArtists(wantArtist)
-        val credited = gotArtists.map { it.normalizeForMatch() }.filter { it.isNotBlank() }
-        if (wanted.isEmpty() || credited.isEmpty()) return false
-        return wanted.all { want -> credited.any { it == want } }
     }
 
     /**

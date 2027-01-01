@@ -543,62 +543,6 @@ private fun DialogActions(
 
 
 /**
- * Discord's user token.
- *
- * Verified before it is kept — Android's alert does the same, because a token
- * that was mistyped and one that has expired look identical until Discord is
- * asked about it.
- */
-@Composable
-internal fun DesktopDiscordTokenDialog(onDismiss: () -> Unit) {
-    var token by remember { mutableStateOf("") }
-    var error by remember { mutableStateOf<String?>(null) }
-    var busy by remember { mutableStateOf(false) }
-    val scope = rememberCoroutineScope()
-    val focus = remember { FocusRequester() }
-    LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
-
-    fun save() {
-        if (busy || token.isBlank()) return
-        busy = true
-        error = null
-        scope.launch {
-            DesktopDiscordRpc.signIn(token.trim())
-                .onSuccess { onDismiss() }
-                .onFailure { error = "Discord would not accept that token" }
-            busy = false
-        }
-    }
-
-    DesktopDialogPanel(onDismiss = onDismiss, maxWidth = 400) {
-        DialogHeading(
-            title = DesktopStrings["discord_token", "Discord token"],
-            message = error
-                ?: "Your account's own token, since Discord has no other way to let " +
-                "an app set your presence.",
-            isError = error != null,
-        )
-        DialogField(
-            value = token,
-            onValueChange = { token = it },
-            placeholder = DesktopStrings["token", "Token"],
-            enabled = !busy,
-            isPassword = true,
-            onSubmit = ::save,
-            modifier = Modifier.focusRequester(focus),
-        )
-        DialogActions(
-            confirm = if (busy) "Checking…" else "Save",
-            confirmEnabled = !busy && token.isNotBlank(),
-            busy = busy,
-            onConfirm = ::save,
-            onDismiss = onDismiss,
-        )
-    }
-}
-
-
-/**
  * One free-text value — an activity name, a button label.
  *
  * [message] is where the caller explains the field, including which `{...}`

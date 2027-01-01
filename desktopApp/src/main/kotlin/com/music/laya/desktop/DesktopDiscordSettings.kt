@@ -14,7 +14,6 @@ internal object DesktopDiscordSettings {
 
     private val _useDetails = MutableStateFlow(persistence.boolean(KEY_USE_DETAILS, false))
     private val _advancedMode = MutableStateFlow(persistence.boolean(KEY_ADVANCED, false))
-    private val _status = MutableStateFlow(persistence.string(KEY_STATUS, "").ifBlank { "online" })
     private val _activityType = MutableStateFlow(persistence.string(KEY_ACTIVITY_TYPE, "").ifBlank { "listening" })
     private val _activityName = MutableStateFlow(persistence.string(KEY_ACTIVITY_NAME, ""))
     private val _button1Text = MutableStateFlow(persistence.string(KEY_BUTTON_1_TEXT, ""))
@@ -26,7 +25,6 @@ internal object DesktopDiscordSettings {
     /** Whether the song goes on the bold line instead of the artist. */
     val useDetails: StateFlow<Boolean> = _useDetails
     val advancedMode: StateFlow<Boolean> = _advancedMode
-    val status: StateFlow<String> = _status
     val activityType: StateFlow<String> = _activityType
     val activityName: StateFlow<String> = _activityName
     val button1Text: StateFlow<String> = _button1Text
@@ -41,7 +39,6 @@ internal object DesktopDiscordSettings {
     fun setButton2Visible(value: Boolean) = flag(_button2Visible, KEY_BUTTON_2_VISIBLE, value)
     fun setShowAudioQuality(value: Boolean) = flag(_showAudioQuality, KEY_SHOW_AUDIO_QUALITY, value)
 
-    fun setStatus(value: String) = text(_status, KEY_STATUS, value)
     fun setActivityType(value: String) = text(_activityType, KEY_ACTIVITY_TYPE, value)
     fun setActivityName(value: String) = text(_activityName, KEY_ACTIVITY_NAME, value)
     fun setButton1Text(value: String) = text(_button1Text, KEY_BUTTON_1_TEXT, value)
@@ -71,12 +68,6 @@ internal object DesktopDiscordSettings {
         else -> 2
     }
 
-    val statuses = listOf(
-        Choice("online", "Online", "Green dot"),
-        Choice("idle", "Idle", "Amber crescent, shown as away"),
-        Choice("dnd", "Do not disturb", "Red dash. Also suppresses notifications."),
-    )
-
     val activities = listOf(
         Choice("listening", "Listening", "Listening to"),
         Choice("playing", "Playing", "Playing"),
@@ -87,7 +78,6 @@ internal object DesktopDiscordSettings {
     /** One option in a choice list: what it is called and what it does. */
     internal data class Choice(val id: String, val label: String, val detail: String)
 
-    fun statusLabel(id: String) = statuses.firstOrNull { it.id == id }?.label ?: id
     fun activityLabel(id: String) = activities.firstOrNull { it.id == id }?.label ?: id
     fun activityVerb(id: String) = activities.firstOrNull { it.id == id }?.detail ?: "Listening to"
 
@@ -97,7 +87,6 @@ internal object DesktopDiscordSettings {
 
     private const val KEY_USE_DETAILS = "discord_use_details"
     private const val KEY_ADVANCED = "discord_advanced_mode"
-    private const val KEY_STATUS = "discord_status"
     private const val KEY_ACTIVITY_TYPE = "discord_activity_type"
     private const val KEY_ACTIVITY_NAME = "discord_activity_name"
     private const val KEY_BUTTON_1_TEXT = "discord_button_1_text"

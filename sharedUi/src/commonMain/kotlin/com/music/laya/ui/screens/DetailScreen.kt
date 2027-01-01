@@ -1,5 +1,9 @@
 package com.music.laya.ui.screens
 
+import androidx.compose.runtime.collectAsState
+import com.music.laya.data.spotify.spotifyFollowed
+import com.music.laya.data.spotify.SpotifyAccount
+import com.music.laya.ui.components.trackArtScale
 import com.music.laya.ui.keyboard.keyboardField
 import androidx.compose.runtime.DisposableEffect
 import com.music.laya.data.DetailFilter
@@ -412,9 +416,11 @@ fun DetailScreen(
             if (signature != null) return@LaunchedEffect
         }
     }
+    val artworkPageColors by AppSettings.artworkPageColors.collectAsStateWithLifecycle()
+    val coverColors = isArtist || artworkPageColors
     val palette = rememberArtworkPalette(
-        imageUrl = appleArt?.heroUrl ?: page.thumbnailUrl,
-        keyColors = appleArt?.keyColors(),
+        imageUrl = (appleArt?.heroUrl ?: page.thumbnailUrl).takeIf { coverColors },
+        keyColors = appleArt?.keyColors().takeIf { coverColors },
     )
 
     // Narrowing the running order in place — the release equivalent of the
@@ -996,7 +1002,13 @@ private fun ReleaseHeader(
         if (songs.isNotEmpty()) {
             // Only where YouTube said the release can be saved and the caller
             // is willing to take the write — see [onToggleLibrary].
-            val library = page.library?.takeIf { onToggleLibrary != null }
+            // A Spotify playlist's state is the Spotify library's own.
+            val spotifyPlaylists by SpotifyAccount.playlists.collectAsState()
+            val spotifyProfile by SpotifyAccount.profile.collectAsState()
+            val library = (
+                spotifyFollowed(page.browseId, spotifyPlaylists, spotifyProfile)?.let { LibraryState(page.browseId, it) }
+                    ?: page.library
+                )?.takeIf { onToggleLibrary != null }
             Spacer(Modifier.height(18.dp))
             Row(
                 modifier = Modifier
@@ -1938,6 +1950,7 @@ private fun CompactSongRow(
         Box(Modifier.size(48.dp)) {
             AsyncImage(
                 model = song.artworkAt(ROW_ART_PX),
+                contentScale = trackArtScale(),
                 contentDescription = null,
                 modifier = Modifier
                     .size(48.dp)
@@ -1997,6 +2010,7 @@ private fun SuggestedSongRow(
         Box(Modifier.size(52.dp)) {
             AsyncImage(
                 model = song.artworkAt(ROW_ART_PX),
+                contentScale = trackArtScale(),
                 contentDescription = null,
                 modifier = Modifier
                     .size(52.dp)

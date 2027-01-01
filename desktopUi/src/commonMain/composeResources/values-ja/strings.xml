@@ -195,6 +195,7 @@
     <string name="shelf_trending_community_playlists">急上昇のコミュニティ再生リスト</string>
     <string name="shelf_youtube_charts">YouTube チャート</string>
     <string name="show_all">すべて表示</string>
+    <string name="play_all">すべて再生</string>
     <string name="sign_in">ログイン</string>
     <string name="sign_in_youtube_music">YouTube Musicにログイン</string>
     <string name="subscriptions">登録チャンネル</string>
@@ -316,4 +317,6 @@
     <string name="home_source_spotify">Spotify</string>
     <string name="karaoke_model_first_use">初回利用のため、カラオケのモデル（%1$d MB）をダウンロードしています。準備ができるとカラオケが始まります。</string>
     <string name="model_failed">ダウンロードできませんでした。接続を確認してもう一度お試しください。</string>
+    <string name="connect_output_pair">タップしてペアリング</string>
+    <string name="connect_output_playing_there">%1$s を再生中</string>
 </resources>

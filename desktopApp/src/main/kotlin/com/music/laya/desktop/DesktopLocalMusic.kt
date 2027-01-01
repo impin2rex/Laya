@@ -14,9 +14,9 @@ import kotlin.io.path.nameWithoutExtension
 object DesktopLocalMusic {
     private val supportedExtensions = setOf("aac", "flac", "m4a", "mp3", "ogg", "wav", "webm")
 
-    fun scan(): List<Song> {
+    fun scan(from: List<Path> = roots()): List<Song> {
         val filterNonMusic = DesktopPersistence().boolean(KEY_FILTER_NON_MUSIC_AUDIO, false)
-        return roots()
+        return from
             .filter(Files::isDirectory)
             .flatMap { scanDirectory(it, filterNonMusic) }
             .distinctBy(Song::localPath)
@@ -58,10 +58,10 @@ object DesktopLocalMusic {
      * Swing's, not a drawn one: this is a file-system question, and the desktop already has an
      * answer for it that knows about bookmarks, hidden files and network mounts.
      */
-    fun chooseFolder(): Path? = runCatching {
+    fun chooseFolder(title: String = "Local music folder"): Path? = runCatching {
         val chooser = javax.swing.JFileChooser(folder()?.toFile() ?: java.io.File(System.getProperty("user.home")))
         chooser.fileSelectionMode = javax.swing.JFileChooser.DIRECTORIES_ONLY
-        chooser.dialogTitle = "Local music folder"
+        chooser.dialogTitle = title
         if (chooser.showOpenDialog(null) != javax.swing.JFileChooser.APPROVE_OPTION) return null
         chooser.selectedFile?.toPath()
     }.getOrNull()

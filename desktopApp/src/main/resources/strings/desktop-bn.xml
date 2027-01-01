@@ -3,6 +3,19 @@
     <string name="d_a_slim_bar_above_the_toolbar">টুলবারের উপরে উইন্ডোর নিজস্ব বোতাম সহ একটা সরু বার। বন্ধ থাকলে উইন্ডোতে কোনো টাইটেল বার থাকে না।</string>
     <string name="d_about_artist">শিল্পী সম্পর্কে</string>
     <string name="d_account">অ্যাকাউন্ট</string>
+    <string name="network_options">নেটওয়ার্ক</string>
+    <string name="network_connection">প্রক্সি ও সংযোগ পরীক্ষা</string>
+    <string name="network_restart">প্রক্সির পরিবর্তন প্রয়োগ করতে Laya আবার চালু করুন।</string>
+    <string name="network_proxy_help">YouTube-এর HTTPS অনুরোধের জন্য HTTP প্রক্সি। ব্যবহারকারীর নাম ও পাসওয়ার্ড ছাড়া হোস্ট:পোর্ট লিখুন। সিস্টেম সেটিংস ব্যবহার করতে ফাঁকা রাখুন।</string>
+    <string name="network_proxy_error">সঠিক হোস্ট ও ১ থেকে ৬৫৫৩৫-এর মধ্যে একটি পোর্ট লিখুন।</string>
+    <string name="network_save_failed">প্রক্সি সেটিংস সংরক্ষণ করা যায়নি।</string>
+    <string name="network_diagnostics">অ্যাকাউন্টের তথ্য না পাঠিয়ে এই পথে YouTube সংযোগ পরীক্ষা করুন।</string>
+    <string name="network_connection_wireguard">প্রক্সি, WireGuard ও সংযোগ পরীক্ষা</string>
+    <string name="network_wireguard">.conf ফাইল দিয়ে সংযোগ করুন</string>
+    <string name="network_wireguard_help">YouTube ও মিডিয়ার নতুন সংযোগে প্রক্সির আগে WireGuard ব্যবহার করা হয়। প্রোফাইলটি শুধু এই সেশনের জন্য মেমরিতে থাকে।</string>
+    <string name="network_wireguard_invalid">প্রোফাইলটি সঠিক নয়। .conf ফাইল ও DNS পরীক্ষা করুন। স্বাভাবিক সংযোগে ফিরতে সংযোগ বিচ্ছিন্ন করুন।</string>
+    <string name="network_wireguard_failed">টানেলটি উপলভ্য নয়। পুনরায় সংযোগ বা সংযোগ বিচ্ছিন্ন না করা পর্যন্ত YouTube বন্ধ থাকবে।</string>
+    <string name="network_wireguard_required">অ্যাপটি আবার চালুর পর YouTube ব্লক করা হয়েছে। WireGuard-এ আবার সংযোগ করুন অথবা স্বাভাবিক সংযোগ ব্যবহার করতে “সংযোগ বিচ্ছিন্ন করুন” বেছে নিন।</string>
     <string name="d_addon_url">অ্যাডঅন URL</string>
     <string name="d_an_addon_server">একটা অ্যাডঅন সার্ভার — Laya সাধারণ HTTP-তে এর কাছে অনুরোধ পাঠায়, এর থেকে কোনো কোড চালায় না। সামঞ্জস্যপূর্ণ মডিউল ইনডেক্সও চলবে, সেটা মডিউল ইনডেক্স হিসেবেই সেভ হবে।</string>
     <string name="d_animated_canvas">অ্যানিমেটেড ক্যানভাস</string>
@@ -55,6 +68,7 @@
     <string name="d_recents">সাম্প্রতিক</string>
     <string name="d_remove_from_playlist">প্লেলিস্ট থেকে সরান</string>
     <string name="d_repeat">রিপিট</string>
+    <string name="d_restart_window_material">উইন্ডোর উপাদান চালু করতে Laya আবার চালু করুন</string>
     <string name="d_scroll_left">বাঁদিকে স্ক্রল করুন</string>
     <string name="d_scroll_right">ডানদিকে স্ক্রল করুন</string>
     <string name="d_search_your_music">আপনার গান খুঁজুন</string>
@@ -93,6 +107,7 @@
     <string name="d_voice_search">ভয়েস সার্চ</string>
     <string name="d_voice_search_language">ভয়েস সার্চের ভাষা</string>
     <string name="d_voice_search_language_auto">স্বয়ংক্রিয়</string>
+    <string name="d_display_scale">ইন্টারফেসের আকার</string>
     <string name="d_voice_download">ডাউনলোড (%1$s MB)</string>
     <string name="d_voice_downloading">ডাউনলোড হচ্ছে %1$s%%</string>
     <string name="d_voice_download_failed">ডাউনলোড হয়নি, আবার চেষ্টা করুন</string>
@@ -139,13 +154,11 @@
     <string name="d_downloading">ডাউনলোড হচ্ছে</string>
     <string name="d_repeat_one">একটা গান রিপিট</string>
     <string name="d_spotify_sign_out_subtitle">Spotify থেকে সাইন আউট করে; আবার সাইন ইন না করা পর্যন্ত Canvas বন্ধ থাকে</string>
-    <string name="d_discord_token_warning">টোকেন দিয়ে সাইন ইন করলে অ্যাকাউন্টে পূর্ণ অ্যাক্সেস দেওয়া হয়, এবং অ্যাকাউন্ট অটোমেশন Discord-এর শর্তের পরিপন্থী। ঝুঁকি মেনে নিলেই কেবল এটি ব্যবহার করুন।</string>
-    <string name="d_enter_token_instead">এর পরিবর্তে টোকেন লিখুন</string>
-    <string name="d_discord_not_running_hint">এই কম্পিউটারে Discord না চললে এটি ব্যবহার করুন</string>
-    <string name="d_signed_in_as_user">@%1$s হিসেবে সাইন ইন করা আছে</string>
     <string name="d_src_detail_addon">আপনার নিজের হোস্ট করা বা লিঙ্ক পাওয়া একটি Addon সার্ভার। সাধারণ HTTP-তে সার্চ ও স্ট্রিম হয় — কোনো কোড ডাউনলোড বা চালানো হয় না।</string>
     <string name="d_src_detail_custom_module">আপনার নিজের সামঞ্জস্যপূর্ণ মডিউল সূচি। বিল্ট-ইনটির আগে চেষ্টা করা হয়।</string>
     <string name="d_src_detail_module">FLAC, লসলেস, Hi-Res ইত্যাদির জন্য JavaScript মডিউল।</string>
+    <string name="lossless_webview2_title">WebView2-তে লসলেস উৎস যাচাই করুন</string>
+    <string name="lossless_webview2_detail">শুধু Windows-এর জন্য। WebView2 না থাকলে ডিফল্ট ব্রাউজার খুলবে।</string>
     <string name="d_src_detail_tidal">Tidal থেকে লসলেস FLAC</string>
     <string name="d_src_detail_qobuz">Qobuz থেকে লসলেস ও Hi-Res FLAC</string>
     <string name="d_src_detail_jiosaavn">উচ্চ মান · 320kbps</string>
@@ -192,6 +205,9 @@
     <string name="direct_source_stream">সরাসরি সোর্স স্ট্রিম</string>
     <string name="direct_source_stream_subtitle">প্রথম সুর থেকেই YouTube-এর উপরের সোর্স থেকে চালান, গানের মাঝে বদল ছাড়াই</string>
     <string name="direct_source_stream_in_party">একসাথে শুনুন পার্টিতে থাকার সময় বন্ধ</string>
+    <string name="search_general_youtube_title">সাধারণ YouTube-এ খুঁজুন</string>
+    <string name="search_general_youtube_detail">সব ও ভিডিও ফিল্টার YouTube-এ ভিডিও খোঁজে। অন্য ফিল্টারগুলি আগের মতোই সঙ্গীত ক্যাটালগ ব্যবহার করে।</string>
+    <string name="youtube_search_failed">YouTube-এ অনুসন্ধান করা যায়নি। আবার চেষ্টা করুন।</string>
     <string name="search_source_youtube">YouTube</string>
     <string name="search_source_addons">অ্যাডঅন</string>
     <string name="search_addons_none">কোনো অ্যাডঅন চালু নেই। সেটিংস → সোর্স থেকে একটি যোগ করুন।</string>
@@ -213,4 +229,6 @@
     <string name="d_model_failed">ডাউনলোড ব্যর্থ হয়েছে। সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।</string>
     <string name="youtube_premium_audio">YouTube Premium অডিও</string>
     <string name="youtube_premium_audio_subtitle">YouTube Premium অ্যাকাউন্টের জন্য: 256 kbps অডিও স্ট্রিম করুন। ফ্রি অ্যাকাউন্টে এটি বন্ধ রাখুন, নইলে গান শুরু হতে দেরি হবে।</string>
+    <string name="d_playlist_from_folder">ফোল্ডার থেকে তৈরি করুন</string>
+    <string name="d_no_audio_in_folder">এই ফোল্ডারে কোনো অডিও ফাইল পাওয়া যায়নি</string>
 </resources>

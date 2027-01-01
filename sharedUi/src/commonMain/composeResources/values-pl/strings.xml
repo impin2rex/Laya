@@ -201,6 +201,7 @@
     <string name="shelf_trending_community_playlists">Popularne playlisty społeczności</string>
     <string name="shelf_youtube_charts">Listy przebojów YouTube</string>
     <string name="show_all">Pokaż wszystkie</string>
+    <string name="play_all">Odtwórz wszystko</string>
     <string name="sign_in">Zaloguj</string>
     <string name="sign_in_youtube_music">Zaloguj się do YouTube Music</string>
     <string name="subscriptions">Subskrypcje</string>
@@ -396,6 +397,8 @@
     <string name="reduce_animation_subtitle">Zatrzymuje gradient głównego odtwarzacza zamiast dryfowania</string>
     <string name="reduce_dynamic_blur">Zmniejsz rozmycie dynamiczne</string>
     <string name="reduce_dynamic_blur_subtitle">Zastępuje matowe szkło jednolitymi wypełnieniami w całej aplikacji</string>
+    <string name="square_video_thumbnails">Kwadratowe miniatury wideo</string>
+    <string name="square_video_thumbnails_subtitle">Przycina miniatury wideo do kwadratu na playlistach i innych listach utworów</string>
     <string name="refresh_rate">Częstotliwość odświeżania</string>
     <string name="replay">Replay</string>
     <string name="replay_genres_disabled_subtitle">Wykres gatunków Replay pozostaje ukryty z powodu wyłączonej funkcji</string>
@@ -959,6 +962,8 @@
     <string name="settings_category_advanced_subtitle">Wyrównanie, Best Part, statystyki i ikona</string>
     <string name="color_background">Kolorowe tło</string>
     <string name="color_background_subtitle">Delikatny kolor odtwarzanego utworu za każdą stroną</string>
+    <string name="artwork_page_colors">Kolory okładki na stronach</string>
+    <string name="artwork_page_colors_subtitle">Albumy i playlisty biorą tło z okładki. Po wyłączeniu zostaje zwykłe tło motywu.</string>
     <string name="splash_screen">Ekran powitalny</string>
     <string name="splash_screen_subtitle">Animowane logo przy uruchamianiu aplikacji</string>
     <string name="clear_all_cache">Wyczyść całą pamięć podręczną</string>
@@ -1133,6 +1138,14 @@
     <string name="preview">Podgląd</string>
     <string name="preview_subtitle">Fragmenty wybrane na podstawie tego, czego słuchasz</string>
     <string name="settings_nav_bar">Pasek nawigacji</string>
+    <string name="settings_nav_labels">Nazwy kart</string>
+    <string name="settings_nav_labels_subtitle">Po wyłączeniu widać tylko ikony</string>
+    <string name="settings_nav_size">Rozmiar paska</string>
+    <string name="settings_nav_size_expanded">Duży</string>
+    <string name="settings_nav_size_shrunk">Mały</string>
+    <string name="settings_nav_size_auto_subtitle">Zmniejsza się przy przewijaniu w dół, powiększa przy przewijaniu w górę</string>
+    <string name="settings_nav_size_expanded_subtitle">Zawsze w pełnym rozmiarze</string>
+    <string name="settings_nav_size_shrunk_subtitle">Pozostaje mały. Dotknij otwartej karty, aby go powiększyć</string>
     <string name="settings_nav_preview_subtitle">Wyłączone: Podgląd nic nie robi, niczego nie pobiera ani nie przechowuje</string>
     <string name="preview_play_full">Odtwórz cały utwór</string>
     <string name="preview_empty">Na razie nie ma czego podglądać. Posłuchaj kilku utworów i wróć.</string>
@@ -1169,4 +1182,13 @@
     <string name="folder_unavailable">Nie można już otworzyć tego folderu. Wybierz go ponownie.</string>
     <string name="stop_using_folder">Przestań czytać ten folder</string>
     <string name="stop_using_folder_subtitle">Muzyka lokalna wraca do samego folderu Laya</string>
+    <!-- Laya Connect -->
+    <string name="connect_output_pair">Dotknij, aby sparować</string>
+    <string name="connect_output_playing_there">Odtwarza %1$s</string>
+    <string name="connect_pair_title">Sparować z %1$s?</string>
+    <string name="connect_pair_outgoing">Zaakceptuj ten kod na %1$s.</string>
+    <string name="connect_now_playing_here">Odtwarzane z %1$s</string>
+    <string name="connect_failed">Nie udało się połączyć z %1$s</string>
+    <string name="playlist_from_folder">Utwórz z folderu</string>
+    <string name="no_audio_in_folder">Nie znaleziono plików audio w tym folderze</string>
 </resources>

@@ -195,6 +195,7 @@
     <string name="shelf_trending_community_playlists">Популярные плейлисты сообщества</string>
     <string name="shelf_youtube_charts">Чарты YouTube</string>
     <string name="show_all">Показать все</string>
+    <string name="play_all">Играть все</string>
     <string name="sign_in">Войти</string>
     <string name="sign_in_youtube_music">Войти в YouTube Music</string>
     <string name="subscriptions">Подписки</string>
@@ -319,4 +320,6 @@
     <string name="home_source_spotify">Spotify</string>
     <string name="karaoke_model_first_use">Загружается модель караоке (%1$d МБ) для первого запуска. Караоке включится, когда она будет готова.</string>
     <string name="model_failed">Не удалось загрузить. Проверьте подключение и повторите попытку.</string>
+    <string name="connect_output_pair">Нажмите, чтобы связать</string>
+    <string name="connect_output_playing_there">Играет %1$s</string>
 </resources>

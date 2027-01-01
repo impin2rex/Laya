@@ -201,6 +201,7 @@
     <string name="shelf_trending_community_playlists">Listas populares de la comunidad</string>
     <string name="shelf_youtube_charts">Listas de YouTube</string>
     <string name="show_all">Ver todo</string>
+    <string name="play_all">Reproducir todo</string>
     <string name="sign_in">Iniciar sesión</string>
     <string name="sign_in_youtube_music">Iniciar sesión en YouTube Music</string>
     <string name="subscriptions">Suscripciones</string>
@@ -394,6 +395,8 @@
     <string name="reduce_animation_subtitle">Detiene el degradado del reproductor principal</string>
     <string name="reduce_dynamic_blur">Reducir desenfoque dinámico</string>
     <string name="reduce_dynamic_blur_subtitle">Cambia el cristal esmerilado por fondos sólidos</string>
+    <string name="square_video_thumbnails">Miniaturas de vídeo cuadradas</string>
+    <string name="square_video_thumbnails_subtitle">Recorta las miniaturas de vídeo en un cuadrado en las playlists y otras listas de canciones</string>
     <string name="refresh_rate">Frecuencia de actualización</string>
     <string name="replay">Resumen anual</string>
     <string name="replay_genres_disabled_subtitle">El gráfico de géneros de Replay permanece oculto mientras esta opción está desactivada</string>
@@ -945,6 +948,8 @@
     <string name="settings_category_advanced_subtitle">Alineación, Best Part, estadísticas e icono</string>
     <string name="color_background">Fondo de color</string>
     <string name="color_background_subtitle">Color suave de la canción que suena detrás de cada página</string>
+    <string name="artwork_page_colors">Colores de la portada en las páginas</string>
+    <string name="artwork_page_colors_subtitle">Los álbumes y playlists toman el fondo de su portada. Desactivado, se usa el fondo liso del tema.</string>
     <string name="splash_screen">Pantalla de inicio</string>
     <string name="splash_screen_subtitle">El logo animado al abrir la app</string>
     <string name="clear_all_cache">Borrar toda la caché</string>
@@ -1111,6 +1116,14 @@
     <string name="preview">Vista previa</string>
     <string name="preview_subtitle">Avances elegidos según lo que escuchas</string>
     <string name="settings_nav_bar">Barra de navegación</string>
+    <string name="settings_nav_labels">Nombres de pestañas</string>
+    <string name="settings_nav_labels_subtitle">Si se desactiva, solo se ven los iconos</string>
+    <string name="settings_nav_size">Tamaño de la barra</string>
+    <string name="settings_nav_size_expanded">Ampliada</string>
+    <string name="settings_nav_size_shrunk">Reducida</string>
+    <string name="settings_nav_size_auto_subtitle">Se reduce al bajar y se amplía al subir</string>
+    <string name="settings_nav_size_expanded_subtitle">Siempre a tamaño completo</string>
+    <string name="settings_nav_size_shrunk_subtitle">Se mantiene pequeña. Toca la pestaña abierta para ampliarla</string>
     <string name="settings_nav_preview_subtitle">Desactivado, Vista previa no hace nada: no descarga ni guarda nada</string>
     <string name="preview_play_full">Reproducir canción completa</string>
     <string name="preview_empty">Aún no hay nada que previsualizar. Escucha algunas canciones y vuelve.</string>
@@ -1145,4 +1158,13 @@
     <string name="folder_unavailable">Ya no se puede abrir esta carpeta. Elígela de nuevo.</string>
     <string name="stop_using_folder">Dejar de leer esta carpeta</string>
     <string name="stop_using_folder_subtitle">Música local vuelve a usar solo la carpeta de Laya</string>
+    <!-- Laya Connect -->
+    <string name="connect_output_pair">Toca para vincular</string>
+    <string name="connect_output_playing_there">Reproduciendo %1$s</string>
+    <string name="connect_pair_title">¿Vincular con %1$s?</string>
+    <string name="connect_pair_outgoing">Acepta este código en %1$s.</string>
+    <string name="connect_now_playing_here">Sonando desde %1$s</string>
+    <string name="connect_failed">No se pudo conectar con %1$s</string>
+    <string name="playlist_from_folder">Crear desde una carpeta</string>
+    <string name="no_audio_in_folder">No se encontraron archivos de audio en esta carpeta</string>
 </resources>

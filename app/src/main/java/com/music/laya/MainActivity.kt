@@ -1,5 +1,6 @@
 package com.music.laya
 
+import com.music.laya.ui.components.LocalOpenLosslessSources
 import com.music.laya.ui.addsongs.AddSongsDialog
 import com.music.laya.data.model.ROW_ART_PX
 import com.music.laya.data.model.artworkAt
@@ -129,7 +130,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.music.laya.auth.DiscordLoginScreen
 import com.music.laya.auth.SpotifyLoginScreen
 import com.music.laya.auth.WebSessionMode
 import com.music.laya.auth.YtMusicLoginScreen
@@ -266,7 +266,7 @@ import com.music.laya.ui.components.BottomTab
 import com.music.laya.ui.components.FLOATING_BAR_MAX_WIDTH
 import com.music.laya.ui.components.FloatingBottomBar
 import com.music.laya.ui.components.GlassNavBar
-import com.music.laya.ui.components.floatingtabbar.rememberFloatingTabBarScrollConnection
+import com.music.laya.ui.components.rememberNavBarScroll
 import com.music.laya.ui.components.FrostedTopBar
 import com.music.laya.ui.components.LastfmLoginAlert
 import com.music.laya.ui.components.LocalAppBackdrop
@@ -286,6 +286,7 @@ import com.music.laya.ui.components.TopBarAccountButton
 import com.music.laya.ui.screens.SegmentedControl
 import com.music.laya.ui.components.SearchField
 import com.music.laya.sharedui.resources.Res as SharedRes
+import com.music.laya.sharedui.resources.no_audio_in_folder
 import com.music.laya.sharedui.resources.search_hint
 import com.music.laya.sharedui.resources.this_device
 import com.music.laya.sharedui.resources.preview
@@ -397,6 +398,8 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         com.music.laya.ui.player.VideoPictureInPicture.attach(this)
+        // Discord presence via the installed Discord app (Social SDK); a no-op without the SDK.
+        com.music.laya.data.discord.SocialSdkPresence.attach(this)
         // Before the composition, so a cold launch from a widget's artwork has
         // the request already standing by the time LayaApp first reads it.
         PlayerDeepLink.consume(intent)
@@ -587,7 +590,7 @@ private fun LayaApp(
     // What folds [GlassNavBar] between its expanded and inline shapes. Held here
     // rather than inside the bar because the page's scroll is what drives it,
     // and the page is a sibling of the bar rather than a child.
-    val navBarScroll = rememberFloatingTabBarScrollConnection()
+    val navBarScroll = rememberNavBarScroll()
     var selectedTab by rememberSaveable { mutableIntStateOf(0) }
     /**
      * Whether the player's sheet is up. The player is always a full-screen
@@ -705,11 +708,9 @@ private fun LayaApp(
      */
     var showDownloadManager by remember { mutableStateOf(false) }
     // Discord Rich Presence: its own page under Account & integrations (a
-    // route), its own full-screen sign-in, and one slot for whichever of its
-    // alerts is open. The alerts live out here rather than on the page because
-    // their scrim has to cover the tab bar and mini player, which are drawn
-    // after it.
-    var showDiscordLogin by remember { mutableStateOf(false) }
+    // route), and one slot for whichever of its alerts is open. The alerts live
+    // out here rather than on the page because their scrim has to cover the tab
+    // bar and mini player, which are drawn after it.
     var showSpotifyLogin by remember { mutableStateOf(false) }
     var discordDialog by remember { mutableStateOf<DiscordDialog?>(null) }
     var songActions by remember { mutableStateOf<Song?>(null) }
@@ -844,8 +845,13 @@ private fun LayaApp(
         if (reorderTarget?.browseId != detail?.browseId) reorderTarget = null
     }
 
+    // Home runs its artwork up under the status bar, whose icons then follow what is behind them.
+    val onHomeRoot = route == null && detail == null && selectedTab == TAB_HOME
+    var homeTopIsLight by remember { mutableStateOf<Boolean?>(null) }
+    val onThemedPage = !showNowPlaying && route != AppRoute.Replay && replayStory == null && !previewOpen && !onboardingVisible
     SystemBarIcons(
-        dark = !darkTheme && !showNowPlaying && route != AppRoute.Replay && replayStory == null && !previewOpen && !onboardingVisible,
+        dark = !darkTheme && onThemedPage,
+        statusDark = (homeTopIsLight?.takeIf { onHomeRoot } ?: !darkTheme) && onThemedPage,
     )
 
     val homeState by viewModel.home.collectAsStateWithLifecycle()
@@ -1077,8 +1083,8 @@ private fun LayaApp(
     }
     // A music video's picture follows this controller's clock — see [MusicVideoEngine].
     DisposableEffect(controller) {
-        MusicVideoEngine.attach(controller)
-        onDispose { MusicVideoEngine.attach(null) }
+        MusicVideoEngine.attach(context, controller)
+        onDispose { MusicVideoEngine.attach(context, null) }
     }
     // A resume in a party is performed on the instant the server schedules, not
     // when it was pressed, and nothing about the player moves in between — so
@@ -1788,6 +1794,8 @@ private fun LayaApp(
         if ((convertedFromVideo != null && convertedAudioId == song.videoId) ||
             (convertedFromAudio != null && convertedVideoId == song.videoId)) {
             hasAlternateVersion = true
+            // Playing as its audio: the video it came from is one press away.
+            convertedFromVideo?.takeIf { convertedAudioId == song.videoId }?.let { MusicVideoEngine.prefetch(it.videoId) }
             return@LaunchedEffect
         }
         hasAlternateVersion = false
@@ -2363,6 +2371,18 @@ private fun LayaApp(
     } else {
         Manifest.permission.READ_EXTERNAL_STORAGE
     }
+    // New playlist › Create from folder: the storage permission first if it's missing, then the folder.
+    val emptyFolderNotice = org.jetbrains.compose.resources.stringResource(SharedRes.string.no_audio_in_folder)
+    val playlistFolderPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { folder ->
+        if (folder != null) {
+            creatingPlaylist = false
+            viewModel.createPlaylistFromFolder(folder.toString(), emptyFolderNotice)
+        }
+    }
+    val playlistFolderPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) playlistFolderPicker.launch(null)
+        else Toast.makeText(context, context.getString(R.string.storage_required_read), Toast.LENGTH_SHORT).show()
+    }
     // The Search tab's Library source reads the Local Music folder, so it asks
     // for the same permission opening that folder does.
     val onSearchSourceChange: (SearchSource) -> Unit = { source ->
@@ -2580,8 +2600,10 @@ private fun LayaApp(
         topDetail?.takeIf { it.type == BrowseType.ARTIST }
             ?.let { AppleArtistArtRepository.cached(it.title) }
     }
+    val artworkPageColors by AppSettings.artworkPageColors.collectAsStateWithLifecycle()
     val detailPalette = rememberArtworkPalette(
-        imageUrl = detailApple?.heroUrl ?: topDetail?.thumbnailUrl,
+        imageUrl = (detailApple?.heroUrl ?: topDetail?.thumbnailUrl)
+            .takeIf { artworkPageColors || topDetail?.type == BrowseType.ARTIST },
         keyColors = detailApple?.keyColors(),
     )
 
@@ -3150,7 +3172,6 @@ private fun LayaApp(
                                     song = player.song,
                                     positionMs = player.position.positionMs,
                                     durationMs = player.durationMs,
-                                    onOpenLogin = { showDiscordLogin = true },
                                     onOpenDialog = { discordDialog = it },
                                     contentPadding = listPadding,
                                 )
@@ -3423,8 +3444,8 @@ private fun LayaApp(
                                     onAddSuggested = { song -> viewModel.addSuggestedSong(page.browseId, song) },
                                     // Saving is an account action, so it isn't offered to a
                                     // guest at all — same as the like and add-to-playlist rows
-                                    // in the track menu.
-                                    onToggleLibrary = if (signedIn) {
+                                    // in the track menu. A Spotify playlist is the Spotify account's.
+                                    onToggleLibrary = if (signedIn || page.browseId.startsWith(SPOTIFY_PAGE_PREFIX)) {
                                         { viewModel.toggleLibrary(page.browseId) }
                                     } else {
                                         null
@@ -3510,6 +3531,11 @@ private fun LayaApp(
                                             )
                                         }
                                     },
+                                    onPlayAll = { items, shelfTitle ->
+                                        // In order, as a release page's Play: shuffle left on would reorder it (#97).
+                                        QueueShuffle.disableForNextQueue()
+                                        playFrom(items.mapNotNull(shelfSong), 0, QueueSource(shelfTitle, PlaybackSourceType.HOME))
+                                    },
                                     onItemLongPress = onShelfLongPress,
                                     onRetry = viewModel::loadHome,
                                     refreshing = MainViewModel.Feed.HOME in refreshing,
@@ -3519,6 +3545,7 @@ private fun LayaApp(
                                     onLoadMore = viewModel::loadMoreHome,
                                     loadingMore = homeLoadingMore,
                                     recentlyPlayedLoading = homeRecentlyPlayedLoading,
+                                    onTopIsLight = { homeTopIsLight = it },
                                     dials = com.music.laya.ui.home.HomeDialInputs(
                                         chips = homeChips,
                                         selectedChip = homeChip,
@@ -3860,12 +3887,14 @@ private fun LayaApp(
                             (header * TOP_FADE_RAMP)).coerceIn(0f, 1f)
                     }
                 }
+                // None on Home: its titles scroll away with the page, so nothing there needs the cover.
+                val homeFade by animateFloatAsState(if (onHomeRoot) 0f else 1f, label = "homeTopFade")
                 BottomFadeScrim(
                     pageColor = chromePageColor,
                     modifier = Modifier
                         .align(Alignment.TopCenter)
                         .rotate(180f)
-                        .graphicsLayer { alpha = topFadeAlpha },
+                        .graphicsLayer { alpha = topFadeAlpha * homeFade },
                 )
 
                 FrostedTopBar(
@@ -4476,7 +4505,13 @@ private fun LayaApp(
                             playerSheetMotion.laidOut = true
                         },
                 ) {
-                    CompositionLocalProvider(LocalPlayerDock provides activeDock) {
+                    CompositionLocalProvider(
+                        LocalPlayerDock provides activeDock,
+                        LocalOpenLosslessSources provides {
+                            dismissPlayer()
+                            navigator.push(AppRoute.Sources)
+                        },
+                    ) {
                         nowPlaying(playerSong)
                     }
                 }
@@ -4981,6 +5016,10 @@ private fun LayaApp(
                         viewModel.createDevicePlaylist(title, listOfNotNull(target))
                         dismiss()
                     },
+                    onCreateFromFolder = if (target == null) ({
+                        if (LocalMediaRepository.hasStoragePermission(context)) playlistFolderPicker.launch(null)
+                        else playlistFolderPermission.launch(mediaPermission)
+                    }) else null,
                     youtube = signedIn,
                 )
             }
@@ -5428,6 +5467,9 @@ private fun LayaApp(
             }
         }
 
+        // ---- Laya Connect: another device pairing with this one ----
+        com.music.laya.ui.screens.ConnectPairingDialog()
+
         // ---- Update available (once per launch; held until the welcome is done) ----
         if (showUpdateDialog && onboardingComplete) {
             updateNotice?.let { update ->
@@ -5739,41 +5781,6 @@ private fun LayaApp(
             )
         }
 
-        // ---- Discord sign-in (full screen WebView) ----
-        if (showDiscordLogin) {
-            BackHandler { showDiscordLogin = false }
-            Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-                Column(Modifier.fillMaxSize()) {
-                    Row(
-                        Modifier
-                            .fillMaxWidth()
-                            .statusBarsPadding()
-                            .padding(horizontal = 8.dp, vertical = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        IconButton(onClick = { showDiscordLogin = false }) {
-                            Icon(
-                                Icons.Rounded.Close,
-                                contentDescription = stringResource(R.string.close),
-                                tint = MaterialTheme.colorScheme.onBackground,
-                            )
-                        }
-                        Text(
-                            "Sign in to Discord",
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.onBackground,
-                        )
-                    }
-                    DiscordLoginScreen(
-                        onTokenCaptured = { token ->
-                            AppSettings.setDiscordToken(token)
-                            showDiscordLogin = false
-                        },
-                    )
-                }
-            }
-        }
-
         // Before the sign-in overlay, so signing in from here draws over it and
         // comes back to it with the new cookie filled in.
         if (showSpotifyCanvasAuth) {
@@ -5785,7 +5792,7 @@ private fun LayaApp(
         }
 
         // ---- Spotify sign-in (full screen WebView) ----
-        // Out here with Discord's rather than on the Spotify page itself: see
+        // Out here rather than on the Spotify page itself: see
         // SpotifyLoginScreen for what the blurred content tree does to a WebView.
         if (showSpotifyLogin) {
             BackHandler { showSpotifyLogin = false }

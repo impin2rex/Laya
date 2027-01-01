@@ -1,5 +1,8 @@
 package com.music.laya.desktop
 
+import com.music.laya.data.canvas.canvasMatches
+import com.music.laya.data.canvas.normalizeForMatch
+import com.music.laya.data.canvas.splitArtists
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -14,7 +17,6 @@ import java.net.http.HttpClient
 import java.net.http.HttpRequest
 import java.net.http.HttpResponse
 import java.nio.charset.StandardCharsets
-import java.text.Normalizer
 import java.time.Duration
 import java.util.Locale
 
@@ -24,44 +26,6 @@ import java.util.Locale
  * Spotify's clips re-tint the backdrop as they loop; the rest settle on their first frame.
  */
 enum class DesktopCanvasSource { SPOTIFY, OTHER }
-
-// ── Matching, shared by every provider ──────────────────────────────────────
-
-/**
- * Case, accents and punctuation all differ between YouTube Music, Apple and Tidal for the same
- * release. Fold all three away before comparing.
- */
-internal fun String.normalizeForCanvasMatch(): String =
-    Normalizer.normalize(this, Normalizer.Form.NFD)
-        .replace(Regex("\\p{M}+"), "")
-        .lowercase(Locale.ROOT)
-        .replace(Regex("[^a-z0-9 ]"), " ")
-        .replace(Regex("\\s+"), " ")
-        .trim()
-
-internal fun splitCanvasArtists(raw: String): List<String> =
-    raw.split(ARTIST_SEPARATORS)
-        .map { it.normalizeForCanvasMatch() }
-        .filter { it.isNotBlank() }
-
-private val ARTIST_SEPARATORS = Regex(
-    "(?:\\s*,\\s*|\\s*&\\s*|\\s+×\\s+|\\s+x\\s+|\\bfeat\\.?\\b|\\bft\\.?\\b|\\bfeaturing\\b|\\bwith\\b)",
-    RegexOption.IGNORE_CASE,
-)
-
-/** Exact on the name, and every credited artist we asked for present. */
-internal fun canvasMatches(
-    gotName: String,
-    gotArtists: List<String>,
-    wantName: String,
-    wantArtist: String,
-): Boolean {
-    if (gotName.normalizeForCanvasMatch() != wantName.normalizeForCanvasMatch()) return false
-    val wanted = splitCanvasArtists(wantArtist)
-    val credited = gotArtists.map { it.normalizeForCanvasMatch() }.filter { it.isNotBlank() }
-    if (wanted.isEmpty() || credited.isEmpty()) return false
-    return wanted.all { want -> credited.any { it == want } }
-}
 
 // ── HTTP, shared by every provider ──────────────────────────────────────────
 
@@ -283,14 +247,14 @@ internal object DesktopAppleMusicCanvas {
         val hitAlbum = if (albumIsSelf) hitName else attributes.text("albumName").orEmpty()
         if (isCompilation(hitName) || isCompilation(hitAlbum)) return null
 
-        val wanted = splitCanvasArtists(artist)
-        val credited = splitCanvasArtists(hitArtist)
+        val wanted = splitArtists(artist)
+        val credited = splitArtists(hitArtist)
         if (wanted.isEmpty() || credited.isEmpty()) return null
         if (!wanted.all { want -> credited.any { it == want } }) return null
 
         var score = 10
-        val wantTitle = title.normalizeForCanvasMatch()
-        val hitTitle = hitName.normalizeForCanvasMatch()
+        val wantTitle = title.normalizeForMatch()
+        val hitTitle = hitName.normalizeForMatch()
         score += when {
             hitTitle == wantTitle -> 15
             hitTitle.contains(wantTitle) || wantTitle.contains(hitTitle) -> 7
@@ -298,8 +262,8 @@ internal object DesktopAppleMusicCanvas {
             else -> -10
         }
         if (!album.isNullOrBlank() && hitAlbum.isNotBlank()) {
-            val wantAlbum = album.normalizeForCanvasMatch()
-            val gotAlbum = hitAlbum.normalizeForCanvasMatch()
+            val wantAlbum = album.normalizeForMatch()
+            val gotAlbum = hitAlbum.normalizeForMatch()
             score += when {
                 gotAlbum == wantAlbum -> 20
                 gotAlbum.contains(wantAlbum) || wantAlbum.contains(gotAlbum) -> 10
@@ -511,15 +475,15 @@ internal object DesktopCommunityCanvas {
 
     fun search(title: String, artist: String, album: String?): DesktopCanvasArtwork? {
         val index = manifest().ifEmpty { return null }
-        val wantTitle = title.normalizeForCanvasMatch()
-        val wantArtist = artist.normalizeForCanvasMatch()
-        val wantAlbum = album?.normalizeForCanvasMatch()
+        val wantTitle = title.normalizeForMatch()
+        val wantArtist = artist.normalizeForMatch()
+        val wantAlbum = album?.normalizeForMatch()
         // Contributors write titles as they please, so this side matches on containment. The album
         // check is what keeps it honest when one is known.
         val hit = index.firstOrNull { entry ->
-            val song = entry.song.normalizeForCanvasMatch()
-            val credited = entry.artist.normalizeForCanvasMatch()
-            val listed = entry.album.normalizeForCanvasMatch()
+            val song = entry.song.normalizeForMatch()
+            val credited = entry.artist.normalizeForMatch()
+            val listed = entry.album.normalizeForMatch()
             song.isNotBlank() && (wantTitle.contains(song) || song.contains(wantTitle)) &&
                 credited.isNotBlank() && (wantArtist.contains(credited) || credited.contains(wantArtist)) &&
                 (listed.isBlank() || wantAlbum.isNullOrBlank() || listed == wantAlbum)
@@ -531,12 +495,12 @@ internal object DesktopCommunityCanvas {
      * every clip on a release is usually the same loop anyway. */
     fun searchAlbum(album: String, artist: String): DesktopCanvasArtwork? {
         val index = manifest().ifEmpty { return null }
-        val wantAlbum = album.normalizeForCanvasMatch()
-        val wantArtist = artist.normalizeForCanvasMatch()
+        val wantAlbum = album.normalizeForMatch()
+        val wantArtist = artist.normalizeForMatch()
         if (wantAlbum.isBlank()) return null
         val hit = index.firstOrNull { entry ->
-            val listed = entry.album.normalizeForCanvasMatch()
-            val credited = entry.artist.normalizeForCanvasMatch()
+            val listed = entry.album.normalizeForMatch()
+            val credited = entry.artist.normalizeForMatch()
             listed == wantAlbum && credited.isNotBlank() &&
                 (wantArtist.contains(credited) || credited.contains(wantArtist))
         } ?: return null

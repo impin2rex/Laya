@@ -201,6 +201,7 @@
     <string name="shelf_trending_community_playlists">Популярные плейлисты сообщества</string>
     <string name="shelf_youtube_charts">Чарты YouTube</string>
     <string name="show_all">Показать все</string>
+    <string name="play_all">Играть все</string>
     <string name="sign_in">Войти</string>
     <string name="sign_in_youtube_music">Войти в YouTube Music</string>
     <string name="subscriptions">Подписки</string>
@@ -396,6 +397,8 @@
     <string name="reduce_animation_subtitle">Останавливает градиент главного плеера вместо плавного движения</string>
     <string name="reduce_dynamic_blur">Уменьшить динамическое размытие</string>
     <string name="reduce_dynamic_blur_subtitle">Заменяет матовое стекло сплошной заливкой во всём приложении</string>
+    <string name="square_video_thumbnails">Квадратные миниатюры видео</string>
+    <string name="square_video_thumbnails_subtitle">Обрезает миниатюры видео до квадрата в плейлистах и других списках треков</string>
     <string name="refresh_rate">Частота обновления</string>
     <string name="replay">Replay</string>
     <string name="replay_genres_disabled_subtitle">Пока это отключено, график жанров в Replay остаётся скрытым</string>
@@ -957,6 +960,8 @@
     <string name="settings_category_advanced_subtitle">Синхронизация, Best Part, статистика и значок</string>
     <string name="color_background">Цветной фон</string>
     <string name="color_background_subtitle">Мягкий цвет текущего трека за каждой страницей</string>
+    <string name="artwork_page_colors">Цвета обложки на страницах</string>
+    <string name="artwork_page_colors_subtitle">Фон альбомов и плейлистов берётся с обложки. Если выключено, остаётся обычный фон темы.</string>
     <string name="splash_screen">Заставка</string>
     <string name="splash_screen_subtitle">Анимированный логотип при запуске</string>
     <string name="clear_all_cache">Очистить весь кеш</string>
@@ -1127,6 +1132,14 @@
     <string name="preview">Превью</string>
     <string name="preview_subtitle">Отрывки, подобранные по тому, что вы слушаете</string>
     <string name="settings_nav_bar">Панель навигации</string>
+    <string name="settings_nav_labels">Названия вкладок</string>
+    <string name="settings_nav_labels_subtitle">Если выключено, видны только значки</string>
+    <string name="settings_nav_size">Размер панели</string>
+    <string name="settings_nav_size_expanded">Большая</string>
+    <string name="settings_nav_size_shrunk">Малая</string>
+    <string name="settings_nav_size_auto_subtitle">Уменьшается при прокрутке вниз, увеличивается при прокрутке вверх</string>
+    <string name="settings_nav_size_expanded_subtitle">Всегда в полном размере</string>
+    <string name="settings_nav_size_shrunk_subtitle">Остаётся маленькой. Нажмите открытую вкладку, чтобы увеличить</string>
     <string name="settings_nav_preview_subtitle">Выключено: превью не работает совсем, ничего не загружается и не хранится</string>
     <string name="preview_play_full">Включить трек целиком</string>
     <string name="preview_empty">Пока нечего показать. Послушайте несколько треков и возвращайтесь.</string>
@@ -1163,4 +1176,13 @@
     <string name="folder_unavailable">Эту папку больше нельзя открыть. Выберите её снова.</string>
     <string name="stop_using_folder">Не читать эту папку</string>
     <string name="stop_using_folder_subtitle">«Локальная музыка» снова читает только папку Laya</string>
+    <!-- Laya Connect -->
+    <string name="connect_output_pair">Нажмите, чтобы связать</string>
+    <string name="connect_output_playing_there">Играет %1$s</string>
+    <string name="connect_pair_title">Связать с %1$s?</string>
+    <string name="connect_pair_outgoing">Подтвердите этот код на %1$s.</string>
+    <string name="connect_now_playing_here">Сейчас играет с %1$s</string>
+    <string name="connect_failed">Не удалось подключиться к %1$s</string>
+    <string name="playlist_from_folder">Создать из папки</string>
+    <string name="no_audio_in_folder">В этой папке нет аудиофайлов</string>
 </resources>

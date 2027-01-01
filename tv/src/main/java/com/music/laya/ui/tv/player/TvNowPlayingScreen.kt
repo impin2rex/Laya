@@ -130,9 +130,10 @@ fun TvNowPlayingScreen(
     }
 
     // A music video's picture follows this controller — see MusicVideoEngine.
+    val videoContext = androidx.compose.ui.platform.LocalContext.current
     androidx.compose.runtime.DisposableEffect(mediaController) {
-        com.music.laya.ui.player.MusicVideoEngine.attach(mediaController)
-        onDispose { com.music.laya.ui.player.MusicVideoEngine.attach(null) }
+        com.music.laya.ui.player.MusicVideoEngine.attach(videoContext, mediaController)
+        onDispose { com.music.laya.ui.player.MusicVideoEngine.attach(videoContext, null) }
     }
     // The other cut of this track — its music video, or the song itself — looked up as it starts,
     // and swapped in at the playhead on the transport's switch. Never in a party: everyone in one
@@ -179,6 +180,7 @@ fun TvNowPlayingScreen(
             }.getOrNull()
         }
         alternate = other
+        if (other?.isVideo == true) com.music.laya.ui.player.MusicVideoEngine.prefetch(other.videoId)
         if (other != null && song.isVideo && !other.isVideo && AppSettings.preferMusicOnly.value &&
             MusicVideoChoice.watching.value != song.videoId
         ) {

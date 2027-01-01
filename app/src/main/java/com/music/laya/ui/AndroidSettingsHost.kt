@@ -1,5 +1,7 @@
 package com.music.laya.ui
 
+import androidx.compose.material.icons.rounded.Movie
+import androidx.compose.material.icons.rounded.LightMode
 import android.os.PowerManager
 import androidx.compose.material.icons.rounded.BatteryChargingFull
 import androidx.compose.material.icons.rounded.Check
@@ -196,6 +198,7 @@ object AndroidSettingsHost : SettingsHost {
 
     override val appIconRow: (@Composable () -> Unit) = { AppIconPicker() }
     override val lockScreenRow: (@Composable () -> Unit) = { LockScreenPlayerRow() }
+    override val connectRow: (@Composable () -> Unit) = { com.music.laya.ui.screens.ConnectSettingsRow() }
     override val supportedLinksRow: (@Composable () -> Unit) = { SupportedLinksRow() }
 
     @Composable
@@ -479,6 +482,22 @@ private fun LockScreenSetup(grants: LockScreenGrants, onClose: () -> Unit) {
             R.string.lock_screen_progress_subtitle,
             progress,
             AppSettings::setLockScreenProgress,
+        )
+        val stayAwake by AppSettings.lockScreenStayAwake.collectAsState()
+        OptionRow(
+            Icons.Rounded.LightMode,
+            R.string.lock_screen_stay_awake,
+            R.string.lock_screen_stay_awake_subtitle,
+            stayAwake,
+            AppSettings::setLockScreenStayAwake,
+        )
+        val spotifyCanvas by AppSettings.lockScreenSpotifyCanvas.collectAsState()
+        OptionRow(
+            Icons.Rounded.Movie,
+            R.string.lock_screen_spotify_canvas,
+            R.string.lock_screen_spotify_canvas_subtitle,
+            spotifyCanvas,
+            AppSettings::setLockScreenSpotifyCanvas,
         )
     }
 }

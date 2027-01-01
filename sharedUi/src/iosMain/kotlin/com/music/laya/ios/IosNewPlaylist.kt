@@ -23,6 +23,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AddPhotoAlternate
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.Link
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Public
@@ -81,6 +82,8 @@ import com.music.laya.sharedui.resources.ic_logo
 import com.music.laya.sharedui.resources.saved_on_this_device
 import com.music.laya.sharedui.resources.this_device
 import com.music.laya.sharedui.resources.new_playlist
+import com.music.laya.sharedui.resources.no_audio_in_folder
+import com.music.laya.sharedui.resources.playlist_from_folder
 import com.music.laya.sharedui.resources.playlist_name
 import com.music.laya.sharedui.resources.save_to
 import com.music.laya.sharedui.resources.saved_to_spotify_account
@@ -196,6 +199,21 @@ internal fun IosNewPlaylistSheet(
         }
     }
 
+    // ponytail: only the Local music folder from Settings (picked here when there is none), since a folder song's id is
+    // its path under that one folder; any other folder needs a bookmark kept per playlist.
+    val folderName = remember { IosLocalMusic.folderLabel("")?.takeIf { it.isNotEmpty() } }
+    val createFromFolder: suspend () -> Unit = {
+        busy = true
+        val found = IosLocalMusic.folderSongs()
+        if (found.isEmpty()) {
+            notify(getString(Res.string.no_audio_in_folder))
+        } else {
+            val made = IosLocalPlaylists.create(IosLocalMusic.folderLabel("").orEmpty(), found)
+            onCreated(made.browseId, made.title)
+        }
+        onDismiss()
+    }
+
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
@@ -245,6 +263,26 @@ internal fun IosNewPlaylistSheet(
                 if (name.isNotEmpty()) {
                     Box(Modifier.size(28.dp).clip(CircleShape).clickable { name = "" }, contentAlignment = Alignment.Center) {
                         Icon(Icons.Rounded.Close, stringResource(Res.string.clear_name), tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
+                    }
+                }
+            }
+
+            if (songs.isEmpty()) {
+                Row(
+                    Modifier.fillMaxWidth()
+                        .clickable(enabled = !busy) {
+                            focusManager.clearFocus()
+                            if (folderName != null) scope.launch { createFromFolder() } else IosLocalMusic.pickFolder(createFromFolder)
+                        }
+                        .padding(horizontal = 22.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(Icons.Rounded.Folder, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Spacer(Modifier.width(14.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(stringResource(Res.string.playlist_from_folder), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onBackground)
+                        // Which folder it will read.
+                        folderName?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                     }
                 }
             }

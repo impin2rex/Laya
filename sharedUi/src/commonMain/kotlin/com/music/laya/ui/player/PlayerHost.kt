@@ -165,6 +165,19 @@ interface PlayerHost {
     /** Make the watch the speaker. */
     fun selectWatchOutput() = Unit
 
+    /**
+     * Laya on other devices on the same network (Laya Connect): each one
+     * linked right now, and each one found that could be paired. Empty where
+     * the platform has no Connect.
+     */
+    val connectOutputs: StateFlow<List<ConnectOutputUi>> get() = NoConnect
+
+    /** The output drawer opening: look for Laya devices on the network again. */
+    fun refreshConnectOutputs() = Unit
+
+    /** Make that device the speaker, pairing with it first if it isn't yet. */
+    fun selectConnectOutput(id: String) = Unit
+
     /** The device picker the output drawer's Cast row opens, in the pipeline dialog's card. */
     @Composable
     fun CastDialog(hazeState: HazeState, onDismiss: () -> Unit) = Unit
@@ -225,6 +238,22 @@ internal fun MusicVideoSurface(
 ) = PlayerPlatform.host.MusicVideo(videoId, scale, onRenderedChanged, modifier)
 
 private val NoWatch = MutableStateFlow(WatchOutputUi())
+private val NoConnect = MutableStateFlow(emptyList<ConnectOutputUi>())
+
+/** Laya on another device, as the output drawer draws it. */
+data class ConnectOutputUi(
+    val id: String,
+    /** What the device calls itself: "Living room TV". */
+    val name: String,
+    /** phone, tablet, tv, laptop or desktop, for the icon. */
+    val form: String,
+    /** The music is on it now. */
+    val active: Boolean,
+    /** False for a device found on the network that this one has never paired with. */
+    val paired: Boolean = true,
+    /** What it is playing by itself, when it is: shown under its name. */
+    val playing: String? = null,
+)
 
 private val NoBitPerfect = MutableStateFlow(false)
 
@@ -282,6 +311,7 @@ interface PlayerSettingsSource {
     val prioritizeSpotifyCanvas: StateFlow<Boolean>
     val reduceAnimation: StateFlow<Boolean>
     val reduceDynamicBlur: StateFlow<Boolean>
+    val squareVideoThumbnails: StateFlow<Boolean>
 
     /**
      * The reverb's master switch — the same setting as the one on the

@@ -49,10 +49,10 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.TooltipBox
 import androidx.compose.material3.TooltipDefaults
 import androidx.compose.material3.rememberTooltipState
@@ -867,8 +867,15 @@ private fun QueueAddAllButton(locked: Boolean, onClick: () -> Unit) {
     TooltipBox(
         positionProvider = TooltipDefaults.rememberPlainTooltipPositionProvider(),
         tooltip = {
-            PlainTooltip(containerColor = Color(0xFF282828), contentColor = Color.White) {
-                Text(label, color = Color.White)
+            // Not PlainTooltip: its signature differs between the material3 this compiles against and the one
+            // the desktop app ships, and the missing method crashes the app.
+            Surface(color = Color(0xFF282828), shape = RoundedCornerShape(4.dp)) {
+                Text(
+                    label,
+                    color = Color.White,
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                )
             }
         },
         state = rememberTooltipState(),

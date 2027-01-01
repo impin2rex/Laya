@@ -51,6 +51,7 @@ import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.BlurOff
+import androidx.compose.material.icons.rounded.CropSquare
 import androidx.compose.material.icons.rounded.BlurOn
 import androidx.compose.material.icons.rounded.Brightness4
 import androidx.compose.material.icons.rounded.Cached
@@ -66,6 +67,7 @@ import androidx.compose.material.icons.rounded.FilterAlt
 import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.Fullscreen
 import androidx.compose.material.icons.rounded.Gradient
+import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material.icons.rounded.Restore
 import androidx.compose.material.icons.rounded.GraphicEq
@@ -153,6 +155,9 @@ import com.music.laya.ui.components.ReverbControls
 import com.music.laya.ui.components.SearchField
 import com.music.laya.ui.components.thumbnailBorder
 import com.music.laya.ui.icons.LayaIcons
+import com.music.laya.data.settings.NavBarSize
+import androidx.compose.material.icons.rounded.Title
+import androidx.compose.material.icons.rounded.UnfoldLess
 import com.music.laya.data.model.Account
 import com.music.laya.data.NerdStats
 import com.music.laya.data.canvas.ArtistSignatureRepository
@@ -227,6 +232,7 @@ fun SettingsScreen(
     val reduceAnimation by AppSettings.reduceAnimation.collectAsStateWithLifecycle()
     val systemFont by AppSettings.systemFont.collectAsStateWithLifecycle()
     val reduceDynamicBlur by AppSettings.reduceDynamicBlur.collectAsStateWithLifecycle()
+    val squareVideoThumbnails by AppSettings.squareVideoThumbnails.collectAsStateWithLifecycle()
     val liquidGlass by AppSettings.liquidGlass.collectAsStateWithLifecycle()
     val liquidGlassSupported = isGlassSupported()
     val lyricsBlur by AppSettings.lyricsBlur.collectAsStateWithLifecycle()
@@ -1012,6 +1018,26 @@ fun SettingsScreen(
                     onClick = { AppSettings.setColorBackground(!colorBackground) },
                 )
             }
+            val artworkPageColorsTitle = stringResource(Res.string.artwork_page_colors)
+            row(artworkPageColorsTitle, "gradient", "background", "artwork", "album", "playlist") {
+                val artworkPageColors by AppSettings.artworkPageColors.collectAsStateWithLifecycle()
+                SettingsRow(
+                    icon = Icons.Rounded.Palette,
+                    title = artworkPageColorsTitle,
+                    subtitle = stringResource(Res.string.artwork_page_colors_subtitle),
+                    trailing = {
+                        Switch(
+                            checked = artworkPageColors,
+                            onCheckedChange = AppSettings::setArtworkPageColors,
+                            colors = SwitchDefaults.colors(
+                                checkedTrackColor = MaterialTheme.colorScheme.primary,
+                                checkedBorderColor = MaterialTheme.colorScheme.primary,
+                            ),
+                        )
+                    },
+                    onClick = { AppSettings.setArtworkPageColors(!artworkPageColors) },
+                )
+            }
             val splashScreenTitle = stringResource(Res.string.splash_screen)
             row(splashScreenTitle, "splash", "launch", "startup", "logo", "animation") {
                 val splashScreen by AppSettings.splashScreen.collectAsStateWithLifecycle()
@@ -1087,6 +1113,25 @@ fun SettingsScreen(
                         )
                     },
                     onClick = { AppSettings.setReduceDynamicBlur(!reduceDynamicBlur) },
+                )
+            }
+            val squareVideoThumbnailsTitle = stringResource(Res.string.square_video_thumbnails)
+            row(squareVideoThumbnailsTitle, "video", "artwork", "playlist") {
+                SettingsRow(
+                    icon = Icons.Rounded.CropSquare,
+                    title = squareVideoThumbnailsTitle,
+                    subtitle = stringResource(Res.string.square_video_thumbnails_subtitle),
+                    trailing = {
+                        Switch(
+                            checked = squareVideoThumbnails,
+                            onCheckedChange = AppSettings::setSquareVideoThumbnails,
+                            colors = SwitchDefaults.colors(
+                                checkedTrackColor = MaterialTheme.colorScheme.primary,
+                                checkedBorderColor = MaterialTheme.colorScheme.primary,
+                            ),
+                        )
+                    },
+                    onClick = { AppSettings.setSquareVideoThumbnails(!squareVideoThumbnails) },
                 )
             }
             val liquidGlassTitle = stringResource(Res.string.liquid_glass)
@@ -1478,6 +1523,8 @@ fun SettingsScreen(
         val navPreview by AppSettings.navPreview.collectAsStateWithLifecycle()
         val navExplore by AppSettings.navExplore.collectAsStateWithLifecycle()
         val navRadio by AppSettings.navRadio.collectAsStateWithLifecycle()
+        val navLabels by AppSettings.navLabels.collectAsStateWithLifecycle()
+        val navBarSize by AppSettings.navBarSize.collectAsStateWithLifecycle()
         SearchableSettingsGroup(search, SettingsCategory.APPEARANCE, header = stringResource(Res.string.settings_nav_bar)) {
             // Home, Library and Search always stay; these three can come and go.
             listOf(
@@ -1505,6 +1552,62 @@ fun SettingsScreen(
                         onClick = { set(!shown) },
                     )
                 }
+            }
+            val navLabelsTitle = stringResource(Res.string.settings_nav_labels)
+            row(navLabelsTitle, "navigation", "bar", "text", "icons", "names") {
+                SettingsRow(
+                    icon = Icons.Rounded.Title,
+                    title = navLabelsTitle,
+                    subtitle = stringResource(Res.string.settings_nav_labels_subtitle),
+                    trailing = {
+                        Switch(
+                            checked = navLabels,
+                            onCheckedChange = AppSettings::setNavLabels,
+                            colors = SwitchDefaults.colors(
+                                checkedTrackColor = MaterialTheme.colorScheme.primary,
+                                checkedBorderColor = MaterialTheme.colorScheme.primary,
+                            ),
+                        )
+                    },
+                    onClick = { AppSettings.setNavLabels(!navLabels) },
+                )
+            }
+            // Only the glass bar folds: the plain one is two bars, stacked.
+            val navBarFolds = liquidGlassSupported && (liquidGlass || !host.hasLiquidGlassOption)
+            val navSizeTitle = stringResource(Res.string.settings_nav_size)
+            row(navSizeTitle, "navigation", "bar", "shrink", "expand", "compact", "scroll", available = navBarFolds) {
+                SettingsRow(
+                    icon = Icons.Rounded.UnfoldLess,
+                    title = navSizeTitle,
+                    subtitle = stringResource(
+                        when (navBarSize) {
+                            NavBarSize.AUTO -> Res.string.settings_nav_size_auto_subtitle
+                            NavBarSize.EXPANDED -> Res.string.settings_nav_size_expanded_subtitle
+                            NavBarSize.SHRUNK -> Res.string.settings_nav_size_shrunk_subtitle
+                        },
+                    ),
+                )
+                SegmentedControl(
+                    options = listOf(
+                        stringResource(Res.string.video_quality_auto),
+                        stringResource(Res.string.settings_nav_size_expanded),
+                        stringResource(Res.string.settings_nav_size_shrunk),
+                    ),
+                    selectedIndex = navBarSize.ordinal,
+                    onSelect = { AppSettings.setNavBarSize(NavBarSize.entries[it]) },
+                    modifier = Modifier.padding(start = ROW_INSET, end = ROW_INSET, bottom = 14.dp),
+                )
+            }
+            row(stringResource(Res.string.settings_nav_bar), "navigation", "bar", "preview", divided = false) {
+                NavBarPreview(
+                    showLabels = navLabels,
+                    size = navBarSize,
+                    canShrink = navBarFolds,
+                    showPreview = navPreview,
+                    showExplore = navExplore,
+                    showRadio = navRadio,
+                    modifier = Modifier.padding(start = ROW_INSET, end = ROW_INSET, top = 4.dp, bottom = 14.dp),
+                )
             }
         }
 
@@ -1983,6 +2086,10 @@ fun SettingsScreen(
                     },
                     onClick = { AppSettings.setShowNerdStats(!nerdStats) },
                 )
+            }
+            host.connectRow?.let { connectRow ->
+                // A product name, the same in every language.
+                row("Laya Connect", "connect", "devices", "tv", "speaker", "wi-fi", "network", "pair") { connectRow() }
             }
             host.lockScreenRow?.let { lockScreenRow ->
                 val lockScreenTitle = stringResource(Res.string.lock_screen_player)

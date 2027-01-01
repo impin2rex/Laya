@@ -155,6 +155,9 @@ class IosPlayer(private val engine: AudioEngine, private val scope: CoroutineSco
     companion object {
         private var instance: IosPlayer? = null
 
+        /** The player once built, for Laya Connect, which never builds one. */
+        val current: IosPlayer? get() = instance
+
         /**
          * The process's one player. A widget's AudioPlaybackIntent can start the app in the background, where
          * iOS refuses to bring up any UI (continue-in-foreground from a widget is denied), so the player must
@@ -466,11 +469,16 @@ class IosPlayer(private val engine: AudioEngine, private val scope: CoroutineSco
     /** Where playback goes by itself: the same track under Repeat one. */
     private fun autoNext() = if (AppSettings.repeatMode.value == RepeatModes.ONE) index else manualNext()
 
-    fun next() = intent { manualNext().let { if (it >= 0) start(it) } }
-    fun previous() = intent { if (hasPrevious) start(index - 1) else rawSeek(0) }
-    fun jumpTo(i: Int) = intent { if (i in queue.indices) start(i) }
-    fun togglePlayPause() = setPlaying(!isPlaying)
+    // While Laya Connect sends the music to another device, the transport goes there instead.
+    fun next() { if (!IosConnect.forward("next")) intent { manualNext().let { if (it >= 0) start(it) } } }
+    fun previous() { if (!IosConnect.forward("previous")) intent { if (hasPrevious) start(index - 1) else rawSeek(0) } }
+    fun jumpTo(i: Int) {
+        if (IosConnect.speakerPeer.value != null) queue.getOrNull(i)?.let { IosConnect.forwardJump(it.videoId) } else
+        intent { if (i in queue.indices) start(i) }
+    }
+    fun togglePlayPause() { if (!IosConnect.forward("toggle")) setPlaying(!isPlaying) }
     fun setPlaying(play: Boolean) {
+        if (IosConnect.forward(if (play) "play" else "pause")) return
         if (party.handleLockedPlayPause(play)) return
         val at = pendingMs
         if (!play) { cancelAutoMixVisual(); pauseOut() } else if (at != null) start(index, at) else resumeOut()
@@ -479,7 +487,14 @@ class IosPlayer(private val engine: AudioEngine, private val scope: CoroutineSco
 
     private fun saveState() { if (song != null) IosPlayerStore.saveState(pendingMs ?: position.positionMs, durationMs) }
 
-    fun seekTo(ms: Long) = intent { rawSeek(ms) }
+    fun seekTo(ms: Long) { if (!IosConnect.forward("seek", ms)) intent { rawSeek(ms) } }
+
+    /** Music another device handed here over Laya Connect: its queue, from its place. */
+    internal fun connectLoad(songs: List<Song>, at: Int, fromMs: Long, play: Boolean) {
+        queue = songs.map { it.asQueueEntry(QueueTier.CONTEXT) }
+        start(at, fromMs)
+        if (!play) pauseOut()
+    }
 
     private fun rawSeek(ms: Long) {
         cancelAutoMixVisual()
@@ -503,8 +518,10 @@ class IosPlayer(private val engine: AudioEngine, private val scope: CoroutineSco
             val seed = youtubeSeedFor(song) ?: song.videoId
             val fetched = YtMusicRepository.radio(seed)
             fetched.exceptionOrNull()?.let { TrackLog.w("Laya", "radio: fetch for $seed failed: ${it.message}", about = about) }
-            val related = fetched.getOrNull()
-                .orEmpty().filterNot { it.videoId == song.videoId }.take(INITIAL_RADIO_TRACKS)
+            val related = QueueBuilder.extend(
+                listOf(song), fetched.getOrNull().orEmpty(), INITIAL_RADIO_TRACKS,
+                preferVideos = song.isVideo && seed == song.videoId,
+            )
             TrackLog.d("Laya", "radio: seed $seed gave ${fetched.getOrNull()?.size ?: 0} tracks, ${related.size} kept", about = about)
             if (related.isEmpty()) return@launch IosPlayerHost.showMessage(Res.string.couldnt_load_tracks)
             val current = queue.getOrNull(index)
@@ -695,9 +712,13 @@ class IosPlayer(private val engine: AudioEngine, private val scope: CoroutineSco
             index != queue.lastIndex || autoplayJob?.isActive == true
         ) return
         autoplayJob = scope.launch {
-            val related = YtMusicRepository.radio(youtubeSeedFor(seed) ?: return@launch).getOrNull() ?: return@launch
-            val extra = QueueBuilder.extend(queue, related, MAX_AUTOPLAY)
-            if (extra.isEmpty() || song?.videoId != seed.videoId) return@launch
+            val seedId = youtubeSeedFor(seed) ?: return@launch
+            val related = YtMusicRepository.radio(seedId).getOrNull() ?: return@launch
+            if (song?.videoId != seed.videoId || index != queue.lastIndex) return@launch
+            val extra = QueueBuilder.extend(
+                queue, related, MAX_AUTOPLAY, preferVideos = seed.isVideo && seedId == seed.videoId, seed = seed,
+            )
+            if (extra.isEmpty()) return@launch
             queue = queue + extra.map { it.asQueueEntry(QueueTier.AUTOPLAY) }
             announce()
             preResolveNext()
@@ -925,14 +946,16 @@ class IosPlayer(private val engine: AudioEngine, private val scope: CoroutineSco
         upgradeJob?.cancel()
         upgradeJob = scope.launch {
             var playing = o
-            o.pending?.let { pending ->
-                NerdStats.onLosslessRaceStart(song.videoId) // the player's "Upgrading quality" label, as on Android
-                val better = try { runCatching { pending.await() }.getOrNull() } finally { NerdStats.onLosslessRaceEnd(song.videoId) }
+            if (o.pending == null && !wantsSecondLook(song, o)) return@launch
+            // The player's "Upgrading quality" label, as on Android: up across both looks and the swap itself.
+            NerdStats.onLosslessRaceStart(song.videoId)
+            try {
+                val better = o.pending?.let { runCatching { it.await() }.getOrNull() }
                 if (better != null) swapIn(song, better, o.format)?.let { playing = it }
-            }
-            if (this@IosPlayer.song?.videoId != song.videoId || !wantsSecondLook(song, playing)) return@launch
-            val found = lookAgain(song, playing, byHand = false) ?: return@launch
-            swapIn(song, found, playing.format)
+                if (this@IosPlayer.song?.videoId != song.videoId || !wantsSecondLook(song, playing)) return@launch
+                val found = lookAgain(song, playing, byHand = false) ?: return@launch
+                swapIn(song, found, playing.format)
+            } finally { NerdStats.onLosslessRaceEnd(song.videoId) }
         }
     }
 
@@ -954,16 +977,13 @@ class IosPlayer(private val engine: AudioEngine, private val scope: CoroutineSco
         val target = TrackMatcher.targetOf(song)
         val expected = target.durationSec
         val sec = if (expected != null && TrackMatcher.isSevereMismatch(expected, playingSec)) expected else playingSec
-        NerdStats.onLosslessRaceStart(song.videoId)
-        return try {
-            withContext(ioDispatcher) {
-                withTimeoutOrNull(SUBSTITUTE_TIMEOUT_MS * 2) {
-                    runCatching {
-                        SourceResolver.upgradeFor(target.copy(durationSec = sec), playing = playing.format, servedBy = playing.sourceConfigId, byHand = byHand)
-                    }.getOrNull()
-                }
+        return withContext(ioDispatcher) {
+            withTimeoutOrNull(SUBSTITUTE_TIMEOUT_MS * 2) {
+                runCatching {
+                    SourceResolver.upgradeFor(target.copy(durationSec = sec), playing = playing.format, servedBy = playing.sourceConfigId, byHand = byHand)
+                }.getOrNull()
             }
-        } finally { NerdStats.onLosslessRaceEnd(song.videoId) }
+        }
     }
 
     /** Swaps [better] in under [song] if it beats [current] and is the same recording; the copy handed, or null. */
@@ -1110,7 +1130,6 @@ class IosPlayer(private val engine: AudioEngine, private val scope: CoroutineSco
                     current?.let { lookAgain(s, it, byHand = true) }
                 } else null
                 val better = patient ?: quick
-                NerdStats.onLosslessRaceEnd(s.videoId)
                 if (song?.videoId != s.videoId) return@launch
                 if (durationMs - position.positionMs < UPGRADE_MIN_REMAINING_MS) return@launch
                 val playingSec = durationMs.takeIf { it > 0 }?.let { (it / 1000).toInt() }

@@ -3,6 +3,19 @@
     <string name="d_a_slim_bar_above_the_toolbar">工具栏上方的一条窄栏，带有窗口自己的按钮。 关闭后，窗口将完全没有标题栏。</string>
     <string name="d_about_artist">关于艺人</string>
     <string name="d_account">账户</string>
+    <string name="network_options">网络</string>
+    <string name="network_connection">代理和连接测试</string>
+    <string name="network_restart">重启 Laya 以应用代理更改。</string>
+    <string name="network_proxy_help">用于 YouTube HTTPS 请求的 HTTP 代理。输入主机:端口，不要包含用户名或密码。留空则使用系统设置。</string>
+    <string name="network_proxy_error">请输入有效的主机和 1 到 65535 之间的端口。</string>
+    <string name="network_save_failed">无法保存代理设置。</string>
+    <string name="network_diagnostics">不发送账号信息，测试通过此路径连接 YouTube。</string>
+    <string name="network_connection_wireguard">代理、WireGuard 和连接测试</string>
+    <string name="network_wireguard">使用 .conf 文件连接</string>
+    <string name="network_wireguard_help">新建 YouTube 和媒体连接时，WireGuard 优先于代理。配置仅在本次会话期间保留在内存中。</string>
+    <string name="network_wireguard_invalid">配置无效。请检查 .conf 文件和 DNS。断开连接可恢复正常访问。</string>
+    <string name="network_wireguard_failed">隧道不可用。重新连接或断开之前，将阻止访问 YouTube。</string>
+    <string name="network_wireguard_required">重启后，YouTube 访问已被阻止。请重新连接 WireGuard，或选择“断开连接”以使用常规网络连接。</string>
     <string name="d_addon_url">插件 URL</string>
     <string name="d_an_addon_server">一个插件服务器——Laya 通过普通 HTTP 向它请求，不运行它的任何代码。 兼容的模块索引同样可用，并会以相同方式保存。</string>
     <string name="d_animated_canvas">动态画布</string>
@@ -55,6 +68,7 @@
     <string name="d_recents">最近</string>
     <string name="d_remove_from_playlist">从播放列表中移除</string>
     <string name="d_repeat">循环</string>
+    <string name="d_restart_window_material">重启 Laya 以启用窗口材质</string>
     <string name="d_scroll_left">向左滚动</string>
     <string name="d_scroll_right">向右滚动</string>
     <string name="d_search_your_music">搜索你的音乐</string>
@@ -93,6 +107,7 @@
     <string name="d_voice_search">语音搜索</string>
     <string name="d_voice_search_language">语音搜索语言</string>
     <string name="d_voice_search_language_auto">自动</string>
+    <string name="d_display_scale">界面缩放</string>
     <string name="d_voice_download">下载（%1$s MB）</string>
     <string name="d_voice_downloading">正在下载 %1$s%%</string>
     <string name="d_voice_download_failed">下载失败，请重试</string>
@@ -139,13 +154,11 @@
     <string name="d_downloading">正在下载</string>
     <string name="d_repeat_one">单曲循环</string>
     <string name="d_spotify_sign_out_subtitle">退出 Spotify；重新登录前 Canvas 将停止</string>
-    <string name="d_discord_token_warning">使用令牌登录会授予完整的账号访问权限，且账号自动化违反 Discord 的条款。仅在你接受该风险时使用。</string>
-    <string name="d_enter_token_instead">改为输入令牌</string>
-    <string name="d_discord_not_running_hint">如果此电脑上未运行 Discord，请使用此项</string>
-    <string name="d_signed_in_as_user">已以 @%1$s 身份登录</string>
     <string name="d_src_detail_addon">你自己托管或收到链接的 Addon 服务器。通过普通 HTTP 搜索和串流，不会下载或运行任何代码。</string>
     <string name="d_src_detail_custom_module">你自己的兼容模块索引，优先于内置索引尝试。</string>
     <string name="d_src_detail_module">适用于 FLAC、无损、Hi-Res 等的 JavaScript 模块。</string>
+    <string name="lossless_webview2_title">在 WebView2 中验证无损音源</string>
+    <string name="lossless_webview2_detail">仅限 Windows。若 WebView2 不可用，将打开默认浏览器。</string>
     <string name="d_src_detail_tidal">来自 Tidal 的无损 FLAC</string>
     <string name="d_src_detail_qobuz">来自 Qobuz 的无损和 Hi-Res FLAC</string>
     <string name="d_src_detail_jiosaavn">高品质 · 320kbps</string>
@@ -190,6 +203,9 @@
     <string name="direct_source_stream">直接从音源播放</string>
     <string name="direct_source_stream_subtitle">从第一个音符起就用排在 YouTube 之上的音源播放，不在歌曲中途切换</string>
     <string name="direct_source_stream_in_party">加入“一起听”派对时关闭</string>
+    <string name="search_general_youtube_title">搜索普通 YouTube 视频</string>
+    <string name="search_general_youtube_detail">“全部”和“视频”会搜索 YouTube 视频，其他筛选条件仍使用音乐目录。</string>
+    <string name="youtube_search_failed">YouTube 搜索失败，请重试。</string>
     <string name="search_source_youtube">YouTube</string>
     <string name="search_source_addons">插件</string>
     <string name="search_addons_none">未启用任何插件。请在“设置 → 音源”中添加。</string>
@@ -211,4 +227,6 @@
     <string name="d_model_failed">下载失败。请检查网络连接后重试。</string>
     <string name="youtube_premium_audio">YouTube Premium 音频</string>
     <string name="youtube_premium_audio_subtitle">适用于 YouTube Premium 账号：串流 256 kbps 音频。免费账号请保持关闭，否则歌曲开始播放会变慢。</string>
+    <string name="d_playlist_from_folder">从文件夹创建</string>
+    <string name="d_no_audio_in_folder">此文件夹中没有音频文件</string>
 </resources>

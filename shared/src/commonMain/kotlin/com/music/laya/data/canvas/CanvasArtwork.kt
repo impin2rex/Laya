@@ -1,6 +1,7 @@
 package com.music.laya.data.canvas
 
-import com.music.laya.platform.normalizeNfd
+import com.music.laya.data.foldAccents
+import com.music.laya.data.normalizeMusicText
 
 /**
  * Which provider a clip came from — read in one place, by
@@ -47,7 +48,7 @@ data class CanvasArtwork(
      */
     fun matches(wantTitle: String, wantArtist: String, wantAlbum: String?): Boolean {
         val titleOk = title == null || wantTitle.isBlank() ||
-            title.normalizeForMatch() == wantTitle.normalizeForMatch() ||
+            title.matchesCanvasName(wantTitle) ||
             title.bareTitle().let { it.isNotEmpty() && it == wantTitle.bareTitle() }
 
         val titleArtists = splitArtists(wantArtist)
@@ -57,7 +58,7 @@ data class CanvasArtwork(
                 titleArtists.all { want -> ourArtists.any { it == want } })
 
         val albumOk = album.isNullOrBlank() || wantAlbum.isNullOrBlank() ||
-            album.normalizeForMatch() == wantAlbum.normalizeForMatch()
+            album.matchesCanvasName(wantAlbum)
 
         return titleOk && artistOk && albumOk
     }
@@ -69,12 +70,30 @@ data class CanvasArtwork(
  * "Beyonce Crazy in Love feat Jay Z". Fold all three away before comparing.
  */
 fun String.normalizeForMatch(): String =
-    normalizeNfd(this)
-        .replace(Regex("[\u0300-\u036F]+"), "")
-        .lowercase()
-        .replace(Regex("[^a-z0-9\\s]"), " ")
-        .replace(Regex("\\s+"), " ")
-        .trim()
+    foldAccents(normalizeMusicText(this)).replace(NON_NAME, " ").trim()
+
+// Keep marks such as Devanagari vowel signs, which NFKC cannot compose into letters.
+private val NON_NAME = Regex("""[^\p{L}\p{M}\p{N}]+""")
+
+fun String.matchesCanvasName(other: String): Boolean {
+    val name = normalizeForMatch()
+    if (name != other.normalizeForMatch()) return false
+    // An album called "?" or "=" is all punctuation, and is only itself.
+    return name.isNotEmpty() ||
+        normalizeMusicText(this).trim().let { it.isNotEmpty() && it == normalizeMusicText(other).trim() }
+}
+
+/** Spotify and Tidal return an array of artist names, one entry per credit. */
+fun canvasMatches(gotName: String, gotArtists: List<String>, wantName: String, wantArtist: String): Boolean {
+    if (!gotName.matchesCanvasName(wantName)) return false
+    val wanted = splitArtists(wantArtist)
+    if (wanted.isEmpty()) return false
+    val credited = gotArtists.map { it.normalizeForMatch() }
+    if (credited.containsAll(wanted)) return true
+    // A provider can credit a single act whose name contains a separator, e.g. Earth, Wind & Fire.
+    val wholeCredit = normalizeMusicText(wantArtist).trim()
+    return gotArtists.any { normalizeMusicText(it).trim() == wholeCredit }
+}
 
 /**
  * A title without its bracketed parts. Services annotate one release differently: YouTube's
@@ -91,11 +110,11 @@ fun String.bareTitle(): String =
  * so comparing the joined strings would fail on formatting alone.
  */
 fun splitArtists(raw: String): List<String> =
-    raw.split(ARTIST_SEPARATORS)
+    normalizeMusicText(raw).trim().split(ARTIST_SEPARATORS)
         .map { it.normalizeForMatch() }
         .filter { it.isNotBlank() }
 
 private val ARTIST_SEPARATORS = Regex(
-    "(?:\\s*,\\s*|\\s*&\\s*|\\s+×\\s+|\\s+x\\s+|\\bfeat\\.?\\b|\\bft\\.?\\b|\\bfeaturing\\b|\\bwith\\b)",
+    "(?:[,，、&＆]|\\s+×\\s+|\\s+x\\s+|\\bfeat\\.?\\b|\\bft\\.?\\b|\\bfeaturing\\b|\\bwith\\b)",
     RegexOption.IGNORE_CASE,
 )

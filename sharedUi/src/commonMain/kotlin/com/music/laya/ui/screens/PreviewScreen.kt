@@ -338,7 +338,12 @@ fun PreviewScreen(
         }
     }
     val exhausted by PreviewFeed.exhausted.collectAsState()
-    val pager = rememberPagerState { feed.size }
+    // On the cover tapped on Home's card; the ones before it stay unseen, a swipe back.
+    val startPage = remember {
+        val id = PreviewFeed.startAt.also { PreviewFeed.startAt = null }
+        unseenAtOpen.indexOfFirst { it.song.videoId == id }.coerceAtLeast(0)
+    }
+    val pager = rememberPagerState(initialPage = startPage) { feed.size }
     // Seen as it settles, so the next open starts past it and the feed keeps a few ahead.
     LaunchedEffect(pager.settledPage, feed) {
         feed.getOrNull(pager.settledPage)?.let { PreviewFeed.shown(it.song.videoId) }
@@ -809,24 +814,35 @@ private fun Modifier.glass(): Modifier =
     if (isGlassSupported()) liquidGlass(CircleShape, surfaceTint = Color.White.copy(alpha = 0.1f))
     else clip(CircleShape).background(Color.Black.copy(alpha = 0.35f)).border(1.dp, Color.White.copy(alpha = 0.15f), CircleShape)
 
-/** Home's way into Preview: three of the covers it will preview, and what it is. */
+/**
+ * Home's way into Preview: the covers of the next songs in its reel, each opening it on that
+ * song, and what it is. Blank tiles hold their places until the reel has found them.
+ */
 @Composable
-internal fun PreviewCard(previews: List<Song>, onClick: () -> Unit) {
+internal fun PreviewCard(onOpen: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
+    val upcoming by PreviewFeed.upcoming.collectAsState(PreviewFeed.upcomingNow())
+    fun openAt(song: Song?) {
+        PreviewFeed.startAt = song?.videoId
+        onOpen()
+    }
     Row(
         Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).clip(RoundedCornerShape(20.dp))
-            .background(scheme.surfaceVariant.copy(alpha = 0.6f)).clickable(onClick = onClick).padding(12.dp),
+            .background(scheme.surfaceVariant.copy(alpha = 0.6f)).clickable { openAt(upcoming.firstOrNull()) }.padding(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        val covers = previews.take(3)
-        Box(Modifier.width((44 + 22 * (covers.size - 1)).dp).height(44.dp)) {
-            covers.forEachIndexed { i, song ->
-                AsyncImage(
+        // Overlapped only a little: each cover is a button of its own.
+        Box(Modifier.width((44 + 36 * (PreviewFeed.CARD_COVERS - 1)).dp).height(44.dp)) {
+            repeat(PreviewFeed.CARD_COVERS) { i ->
+                val song = upcoming.getOrNull(i)
+                val tile = Modifier.offset(x = (i * 36).dp).size(44.dp).clip(RoundedCornerShape(10.dp))
+                    .background(scheme.surfaceVariant).border(1.5.dp, scheme.surface, RoundedCornerShape(10.dp))
+                if (song == null) Box(tile)
+                else AsyncImage(
                     model = song.artworkAt(120),
-                    contentDescription = null,
+                    contentDescription = song.title,
                     contentScale = ContentScale.Crop,
-                    modifier = Modifier.offset(x = (i * 22).dp).size(44.dp).clip(RoundedCornerShape(10.dp))
-                        .border(1.5.dp, scheme.surface, RoundedCornerShape(10.dp)),
+                    modifier = tile.clickable { openAt(song) },
                 )
             }
         }

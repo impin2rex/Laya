@@ -15,12 +15,26 @@
     <string name="d_voice_search">ค้นหาด้วยเสียง</string>
     <string name="d_voice_search_language">ภาษาของการค้นหาด้วยเสียง</string>
     <string name="d_voice_search_language_auto">อัตโนมัติ</string>
+    <string name="d_display_scale">ขนาดส่วนติดต่อ</string>
     <string name="automix_art_transition">การเปลี่ยนภาพปก</string>
     <string name="automix_art_transition_subtitle">ผสมภาพปกระหว่างเพลงอย่างนุ่มนวลระหว่าง Automix</string>
     <string name="automix_mini_art_transition">การเปลี่ยนภาพปกในมินิเพลเยอร์</string>
     <string name="automix_mini_art_transition_subtitle">แสดงการเปลี่ยนภาพปกในมินิเพลเยอร์ระหว่าง Automix</string>
     <string name="d_a_slim_bar_above_the_toolbar">แถบบางเหนือแถบเครื่องมือที่มีปุ่มของหน้าต่างเอง เมื่อปิด หน้าต่างจะไม่มีแถบชื่อเรื่องเลย</string>
     <string name="d_about_artist">เกี่ยวกับศิลปิน</string>
+    <string name="network_options">เครือข่าย</string>
+    <string name="network_connection">พร็อกซีและการทดสอบการเชื่อมต่อ</string>
+    <string name="network_restart">เริ่ม Laya ใหม่เพื่อใช้การเปลี่ยนแปลงพร็อกซี</string>
+    <string name="network_proxy_help">พร็อกซี HTTP สำหรับคำขอ HTTPS ไปยัง YouTube ป้อนโฮสต์:พอร์ตโดยไม่ใส่ชื่อผู้ใช้หรือรหัสผ่าน เว้นว่างเพื่อใช้การตั้งค่าระบบ</string>
+    <string name="network_proxy_error">ป้อนโฮสต์ที่ถูกต้องและพอร์ตตั้งแต่ 1 ถึง 65535</string>
+    <string name="network_save_failed">บันทึกการตั้งค่าพร็อกซีไม่ได้</string>
+    <string name="network_diagnostics">ทดสอบเส้นทางนี้ไปยัง YouTube โดยไม่ส่งข้อมูลบัญชี</string>
+    <string name="network_connection_wireguard">พร็อกซี, WireGuard และการทดสอบการเชื่อมต่อ</string>
+    <string name="network_wireguard">เชื่อมต่อด้วยไฟล์ .conf</string>
+    <string name="network_wireguard_help">การเชื่อมต่อใหม่กับ YouTube และสื่อจะใช้ WireGuard ก่อนพร็อกซี โปรไฟล์จะอยู่ในหน่วยความจำเฉพาะเซสชันนี้</string>
+    <string name="network_wireguard_invalid">โปรไฟล์ไม่ถูกต้อง ตรวจสอบไฟล์ .conf และ DNS ตัดการเชื่อมต่อเพื่อกลับมาใช้งานตามปกติ</string>
+    <string name="network_wireguard_failed">ใช้อุโมงค์ไม่ได้ ระบบจะบล็อก YouTube จนกว่าจะเชื่อมต่อใหม่หรือตัดการเชื่อมต่อ</string>
+    <string name="network_wireguard_required">ระบบบล็อก YouTube หลังจากเริ่มแอปใหม่ เชื่อมต่อ WireGuard อีกครั้งหรือเลือก “ยกเลิกการเชื่อมต่อ” เพื่อใช้การเชื่อมต่อปกติ</string>
     <string name="d_addon_url">URL ของแอดออน</string>
     <string name="d_an_addon_server">เซิร์ฟเวอร์แอดออน — Laya สอบถามผ่าน HTTP ธรรมดาและไม่รันโค้ดใด ๆ จากเซิร์ฟเวอร์นั้น ดัชนีโมดูลที่เข้ากันได้ก็ใช้ได้เช่นกัน และจะถูกเก็บเป็นแอดออนหนึ่งรายการ</string>
     <string name="d_animated_canvas">แคนวาสแบบเคลื่อนไหว</string>
@@ -67,6 +81,7 @@
     <string name="d_recently_played_on_this_computer">เล่นล่าสุดในคอมพิวเตอร์เครื่องนี้</string>
     <string name="d_remove_from_playlist">นำออกจากเพลย์ลิสต์</string>
     <string name="d_repeat">วนซ้ำ</string>
+    <string name="d_restart_window_material">เริ่ม Laya ใหม่เพื่อเปิดใช้เอฟเฟกต์วัสดุของหน้าต่าง</string>
     <string name="d_scroll_left">เลื่อนไปทางซ้าย</string>
     <string name="d_scroll_right">เลื่อนไปทางขวา</string>
     <string name="d_search_your_music">ค้นหาเพลงของคุณ</string>
@@ -139,13 +154,11 @@
     <string name="d_downloading">กำลังดาวน์โหลด</string>
     <string name="d_repeat_one">วนซ้ำเพลงเดียว</string>
     <string name="d_spotify_sign_out_subtitle">ออกจากระบบ Spotify; Canvas จะหยุดจนกว่าคุณจะลงชื่อเข้าใช้อีกครั้ง</string>
-    <string name="d_discord_token_warning">การลงชื่อเข้าใช้ด้วยโทเค็นให้สิทธิ์เข้าถึงบัญชีเต็มรูปแบบ และการทำงานอัตโนมัติของบัญชีขัดกับข้อกำหนดของ Discord ใช้เฉพาะเมื่อคุณยอมรับความเสี่ยงนี้</string>
-    <string name="d_enter_token_instead">ใส่โทเค็นแทน</string>
-    <string name="d_discord_not_running_hint">ใช้เมื่อ Discord ไม่ได้ทำงานอยู่บนคอมพิวเตอร์เครื่องนี้</string>
-    <string name="d_signed_in_as_user">ลงชื่อเข้าใช้เป็น @%1$s</string>
     <string name="d_src_detail_addon">เซิร์ฟเวอร์ Addon ที่คุณโฮสต์เองหรือได้รับลิงก์มา ค้นหาและสตรีมผ่าน HTTP ธรรมดา — ไม่มีการดาวน์โหลดหรือรันโค้ด</string>
     <string name="d_src_detail_custom_module">ดัชนีโมดูลที่เข้ากันได้ของคุณเอง จะถูกลองก่อนตัวที่มาพร้อมแอป</string>
     <string name="d_src_detail_module">โมดูล JavaScript สำหรับ FLAC, lossless, Hi-Res และอื่น ๆ</string>
+    <string name="lossless_webview2_title">ยืนยันแหล่งเสียงแบบไม่สูญเสียคุณภาพใน WebView2</string>
+    <string name="lossless_webview2_detail">เฉพาะ Windows หากใช้งาน WebView2 ไม่ได้ ระบบจะเปิดเบราว์เซอร์เริ่มต้น</string>
     <string name="d_src_detail_tidal">FLAC แบบ lossless จาก Tidal</string>
     <string name="d_src_detail_qobuz">FLAC แบบ lossless และ Hi-Res จาก Qobuz</string>
     <string name="d_src_detail_jiosaavn">คุณภาพสูง · 320kbps</string>
@@ -190,6 +203,9 @@
     <string name="direct_source_stream">สตรีมตรงจากแหล่งที่มา</string>
     <string name="direct_source_stream_subtitle">เล่นจากแหล่งที่อยู่เหนือ YouTube ตั้งแต่โน้ตแรก ไม่สลับกลางเพลง</string>
     <string name="direct_source_stream_in_party">ปิดอยู่ขณะอยู่ในปาร์ตี้ฟังด้วยกัน</string>
+    <string name="search_general_youtube_title">ค้นหาใน YouTube ปกติ</string>
+    <string name="search_general_youtube_detail">แท็บทั้งหมดและวิดีโอจะค้นหาวิดีโอใน YouTube ส่วนตัวกรองอื่นยังใช้แคตตาล็อกเพลง</string>
+    <string name="youtube_search_failed">ค้นหาใน YouTube ไม่สำเร็จ โปรดลองอีกครั้ง</string>
     <string name="search_source_youtube">YouTube</string>
     <string name="search_source_addons">แอดออน</string>
     <string name="search_addons_none">ยังไม่ได้เปิดใช้แอดออน เพิ่มได้ที่ การตั้งค่า → แหล่งที่มา</string>
@@ -211,4 +227,6 @@
     <string name="d_model_failed">ดาวน์โหลดไม่สำเร็จ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง</string>
     <string name="youtube_premium_audio">เสียง YouTube Premium</string>
     <string name="youtube_premium_audio_subtitle">สำหรับบัญชี YouTube Premium: สตรีมเสียง 256 kbps ปิดไว้หากใช้บัญชีฟรี ไม่เช่นนั้นเพลงจะเริ่มเล่นช้าลง</string>
+    <string name="d_playlist_from_folder">สร้างจากโฟลเดอร์</string>
+    <string name="d_no_audio_in_folder">ไม่พบไฟล์เสียงในโฟลเดอร์นี้</string>
 </resources>

@@ -84,4 +84,45 @@ class KeyedAddonProbeTest {
     fun `a file that is not a FLAC tells nothing`() = serve("OggS".toByteArray() + ByteArray(60), 100) { url ->
         assertNull(runBlocking { AddonClient("http://x").flacInfo(url) })
     }
+
+    /** An addon listing a 302s song under its own YouTube id as [listed]s, whose file runs [actual]s. */
+    private fun ownIdAddon(listed: Int, actual: Long, rowId: String = "dQw4w9WgXcQ", block: (String) -> Unit) {
+        val server = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
+        val base = "http://127.0.0.1:${server.address.port}"
+        fun answer(path: String, body: ByteArray) = server.createContext(path) { ex ->
+            ex.sendResponseHeaders(200, body.size.toLong())
+            ex.responseBody.use { it.write(body) }
+        }
+        answer("/manifest.json", """{"id":"m","name":"M","resources":["search","stream"]}""".toByteArray())
+        answer("/search", """{"tracks":[{"id":"$rowId","title":"Song One","artist":"Artist","duration":$listed,"format":"flac"}]}""".toByteArray())
+        answer("/stream/$rowId", """{"url":"$base/a.flac","format":"flac","codec":"flac"}""".toByteArray())
+        answer("/a.flac", flacHead(actual))
+        server.start()
+        try {
+            block(base)
+        } finally {
+            server.stop(0)
+        }
+    }
+
+    private fun measuredMatches(base: String): List<String?> = runBlocking {
+        val target = TrackMatcher.Target("Song One", "Artist", durationSec = 302, videoId = "dQw4w9WgXcQ")
+        val source = AddonSource(SourceConfig(kind = SourceKind.ADDON, baseUrl = base))
+        val rows = source.search("song one", limit = 10)
+        TrackMatcher.ranked(source.withMeasuredLength(rows, target, StreamRequest.Lossless), target)
+            .filter { TrackMatcher.withinSeconds(it, target, 2) }
+            .map { it.durationText }
+    }
+
+    @Test
+    fun `a wrong length listed under the track's own id is measured instead`() =
+        ownIdAddon(listed = 200, actual = 302) { assertEquals(listOf<String?>("5:02"), measuredMatches(it)) }
+
+    @Test
+    fun `a file under the track's own id that really is another cut is still refused`() =
+        ownIdAddon(listed = 200, actual = 209) { assertTrue(measuredMatches(it).isEmpty()) }
+
+    @Test
+    fun `a row under any other id is still known by what it lists`() =
+        ownIdAddon(listed = 200, actual = 302, rowId = "other") { assertTrue(measuredMatches(it).isEmpty()) }
 }

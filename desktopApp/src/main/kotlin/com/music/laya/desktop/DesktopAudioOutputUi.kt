@@ -15,6 +15,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -37,6 +38,16 @@ internal fun DesktopAudioOutputDialog(onDismiss: () -> Unit) {
     val selected by DesktopAudioDevices.selected.collectAsState()
     val changes by DesktopAudioDevices.changes.collectAsState()
     val devices = remember(changes) { DesktopAudioDevices.available() }
+    // Laya Connect: other devices on this Wi-Fi. Opening the dialog starts a short search.
+    val peers by DesktopPlayerHost.connectOutputs.collectAsState()
+    val speaker by DesktopConnect.speakerPeer.collectAsState()
+    LaunchedEffect(Unit) { DesktopPlayerHost.refreshConnectOutputs() }
+    val pickLocal = { id: String ->
+        DesktopAudioDevices.select(id)
+        // Picking an output of this computer brings the music back here.
+        DesktopConnect.leavePeer(resumeHere = true)
+        onDismiss()
+    }
     DesktopDialogPanel(onDismiss = onDismiss, maxWidth = 440) {
         Column(Modifier.padding(horizontal = panelInset(22.dp), vertical = 22.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(
@@ -53,15 +64,23 @@ internal fun DesktopAudioOutputDialog(onDismiss: () -> Unit) {
             OutputRow(
                 name = DesktopStrings["d_system_default", "System default"],
                 description = "",
-                chosen = selected == DesktopAudioDevices.SYSTEM_DEFAULT,
-            ) {
-                DesktopAudioDevices.select(DesktopAudioDevices.SYSTEM_DEFAULT)
-                onDismiss()
-            }
+                chosen = speaker == null && selected == DesktopAudioDevices.SYSTEM_DEFAULT,
+            ) { pickLocal(DesktopAudioDevices.SYSTEM_DEFAULT) }
             devices.forEach { device ->
-                OutputRow(device.name, device.description, chosen = selected == device.id) {
-                    DesktopAudioDevices.select(device.id)
-                    onDismiss()
+                OutputRow(device.name, device.description, chosen = speaker == null && selected == device.id) {
+                    pickLocal(device.id)
+                }
+            }
+            peers.forEach { peer ->
+                val playing = peer.playing
+                val description = when {
+                    !peer.paired -> DesktopStrings["d_connect_output_pair", "Click to pair"]
+                    playing != null -> DesktopStrings["d_connect_output_playing", "Playing %s"].replace("%s", playing)
+                    else -> "Laya Connect"
+                }
+                OutputRow(peer.name, description, chosen = peer.active) {
+                    DesktopPlayerHost.selectConnectOutput(peer.id)
+                    if (peer.paired) onDismiss()
                 }
             }
         }

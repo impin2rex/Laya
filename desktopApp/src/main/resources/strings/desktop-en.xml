@@ -5,6 +5,19 @@
     <string name="d_a_slim_bar_above_the_toolbar">A slim bar above the toolbar with the window\'s own buttons. Off, the window has no title bar at all.</string>
     <string name="d_about_artist">About artist</string>
     <string name="d_account">Account</string>
+    <string name="network_options">Network</string>
+    <string name="network_connection">Proxy and connection tests</string>
+    <string name="network_restart">Restart Laya to apply proxy changes.</string>
+    <string name="network_proxy_help">HTTP proxy for YouTube HTTPS requests. Enter host:port without a username or password. Leave blank to use system settings.</string>
+    <string name="network_proxy_error">Enter a valid host and port from 1 to 65535.</string>
+    <string name="network_save_failed">Could not save the proxy settings.</string>
+    <string name="network_diagnostics">Test this route to YouTube without sending account data.</string>
+    <string name="network_connection_wireguard">Proxy, WireGuard and connection tests</string>
+    <string name="network_wireguard">Connect with a .conf file</string>
+    <string name="network_wireguard_help">WireGuard takes priority over the proxy for new YouTube and media connections. Laya keeps the profile in memory for this session only.</string>
+    <string name="network_wireguard_invalid">Invalid profile. Check the .conf file and DNS. Disconnect to resume normal access.</string>
+    <string name="network_wireguard_failed">Tunnel unavailable. YouTube is blocked until you reconnect or disconnect.</string>
+    <string name="network_wireguard_required">YouTube is blocked after restart. Reconnect to WireGuard or choose Disconnect to use the normal route.</string>
     <string name="d_addon_url">Addon URL</string>
     <string name="d_an_addon_server">An addon server — Laya asks it over plain HTTP and runs no code from it. A compatible module index also works and is stored as one.</string>
     <string name="d_animated_canvas">Animated canvas</string>
@@ -57,6 +70,7 @@
     <string name="d_recents">Recents</string>
     <string name="d_remove_from_playlist">Remove from playlist</string>
     <string name="d_repeat">Repeat</string>
+    <string name="d_restart_window_material">Restart Laya to enable window material</string>
     <string name="d_scroll_left">Scroll left</string>
     <string name="d_scroll_right">Scroll right</string>
     <string name="d_search_your_music">Search your music</string>
@@ -95,6 +109,7 @@
     <string name="d_voice_search">Voice search</string>
     <string name="d_voice_search_language">Voice search language</string>
     <string name="d_voice_search_language_auto">Auto</string>
+    <string name="d_display_scale">Interface scale</string>
     <string name="d_voice_download">Download (%1$s MB)</string>
     <string name="d_voice_downloading">Downloading %1$s%%</string>
     <string name="d_voice_download_failed">Download failed, try again</string>
@@ -141,13 +156,11 @@
     <string name="d_downloading">Downloading</string>
     <string name="d_repeat_one">Repeat one</string>
     <string name="d_spotify_sign_out_subtitle">Signs out of Spotify; Canvas stops until you sign in again</string>
-    <string name="d_discord_token_warning">Signing in with a token grants full account access, and account automation is against Discord’s terms. Use it only if you accept that risk.</string>
-    <string name="d_enter_token_instead">Enter a token instead</string>
-    <string name="d_discord_not_running_hint">Use this if Discord is not running on this computer</string>
-    <string name="d_signed_in_as_user">Signed in as @%1$s</string>
     <string name="d_src_detail_addon">An addon server you host or were given a link to. Searched and streamed over plain HTTP — no code is downloaded or run.</string>
     <string name="d_src_detail_custom_module">Your own compatible module index. Tried before the built-in one.</string>
     <string name="d_src_detail_module">JavaScript modules for FLAC, lossless, Hi-Res and more.</string>
+    <string name="lossless_webview2_title">Verify lossless sources in WebView2</string>
+    <string name="lossless_webview2_detail">Windows only. Use the default browser if WebView2 is unavailable.</string>
     <string name="d_src_detail_tidal">Lossless FLAC from Tidal</string>
     <string name="d_src_detail_qobuz">Lossless and Hi-Res FLAC from Qobuz</string>
     <string name="d_src_detail_jiosaavn">High Quality · 320kbps</string>
@@ -194,6 +207,9 @@
     <string name="direct_source_stream">Direct Source Stream</string>
     <string name="direct_source_stream_subtitle">Play from sources above YouTube from the first note, no mid-song swap</string>
     <string name="direct_source_stream_in_party">Off while you\'re in a Listen Together party</string>
+    <string name="search_general_youtube_title">Search regular YouTube</string>
+    <string name="search_general_youtube_detail">All and Videos search YouTube for videos. Other filters keep using the music catalogue.</string>
+    <string name="youtube_search_failed">YouTube search failed. Try again.</string>
     <string name="search_source_youtube">YouTube</string>
     <string name="search_source_addons">Addons</string>
     <string name="search_addons_none">No addons are enabled. Add one in Settings → Sources.</string>
@@ -213,4 +229,6 @@
     <string name="d_model_downloading">Downloading… %1$d%%</string>
     <string name="d_model_ready">Downloaded · %1$d MB on this device</string>
     <string name="d_model_failed">Download failed. Check your connection and try again.</string>
+    <string name="d_playlist_from_folder">Create from folder</string>
+    <string name="d_no_audio_in_folder">No audio files found in this folder</string>
 </resources>

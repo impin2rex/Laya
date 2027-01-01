@@ -5,6 +5,7 @@ import com.music.laya.data.SPOTIFY_HOME_SECTION
 import com.music.laya.data.YOUR_PLAYLISTS_SECTION
 import com.music.laya.data.YtMusicRepository
 import com.music.laya.data.canvas.deviceCountry
+import com.music.laya.data.home.HomeFreshness
 import com.music.laya.data.model.HomeShelf
 import com.music.laya.data.model.ShelfItem
 import com.music.laya.platform.ioDispatcher
@@ -12,10 +13,13 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import com.music.laya.platform.deviceRegion
 import com.music.laya.platform.systemTimeZoneId
+import kotlin.random.Random
 
 /**
  * Home's Spotify rows, there only while Spotify is signed in: the Top 50 charts (Global and the device's country)
@@ -29,19 +33,35 @@ object SpotifyHomeFeed {
     private val _sections = MutableStateFlow<List<HomeShelf>>(emptyList())
     val sections: StateFlow<List<HomeShelf>> = _sections.asStateFlow()
 
-    /** Signed in ([connected]): the charts and Spotify's Home, afresh each time (Home's pull to refresh asks too). Signed out: both cleared. Never throws. */
-    suspend fun refresh(connected: Boolean) = withContext(ioDispatcher) {
+    private val freshness = HomeFreshness(maxAgeMs = 30 * 60_000L)
+    private val lock = Mutex()
+
+    /**
+     * Signed in ([connected]): the charts and Spotify's Home, when half an hour or a night has passed since the last
+     * time, or at once with [force] (Home's pull to refresh). Signed out: both cleared. Never throws.
+     */
+    suspend fun refresh(connected: Boolean, force: Boolean = false) = withContext(ioDispatcher) {
+        lock.withLock { load(connected, force) }
+    }
+
+    private suspend fun load(connected: Boolean, force: Boolean) {
         if (!connected) {
             _charts.value = emptyList()
             _sections.value = emptyList()
-            return@withContext
+            freshness.expire()
+            return
         }
+        if (!force && !freshness.due()) return
         // The account's region once its profile is in (it's read alongside sign-in), then the device's.
         val account = withTimeoutOrNull(8_000) { SpotifyAccount.profile.first { it != null } }?.country
         val ids = SpotifyCharts.ids(account)
         // Today's covers: a chart's changes daily.
         _charts.value = loadCharts(ids)
-        _sections.value = loadHome() ?: _sections.value
+        // A failed load leaves what was there, and is tried again the next time Home asks.
+        loadHome()?.let {
+            _sections.value = it.varied(Random.Default)
+            freshness.loaded()
+        }
     }
 
     private suspend fun loadCharts(ids: List<String>): List<ShelfItem> = ids.map { id ->
@@ -61,7 +81,7 @@ object SpotifyHomeFeed {
         val sections = runCatching { SpotifyLibrary.home(systemTimeZoneId()) }
             .onFailure { println("Laya: Spotify home failed: ${it.message}") }
             .getOrNull() ?: return null
-        return sections.take(MAX_SECTIONS).map { (title, playlists) ->
+        return sections.map { (title, playlists) ->
             HomeShelf(
                 title = title,
                 subtitle = "Spotify",
@@ -79,8 +99,18 @@ object SpotifyHomeFeed {
         videoId = null,
         browseId = SPOTIFY_PAGE_PREFIX + id,
     )
+}
 
-    private const val MAX_SECTIONS = 6
+private const val MAX_SPOTIFY_ROWS = 6
+
+/**
+ * Spotify's Home dealt differently each load: it sends much the same rows in the same order for days. The row with
+ * the Daily Mixes keeps its place and order; the others, and the cards in them, are shuffled, so the rows past the
+ * [MAX_SPOTIFY_ROWS] Home has room for get their turn.
+ */
+internal fun List<HomeShelf>.varied(random: Random): List<HomeShelf> {
+    val (mixes, others) = partition { row -> row.items.any { it.title.startsWith("Daily Mix") } }
+    return (mixes + others.shuffled(random).map { it.copy(items = it.items.shuffled(random)) }).take(MAX_SPOTIFY_ROWS)
 }
 
 /**

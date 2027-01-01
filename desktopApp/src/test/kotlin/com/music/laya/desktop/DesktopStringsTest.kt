@@ -10,6 +10,46 @@ import kotlin.test.assertTrue
 class DesktopStringsTest {
 
     @Test
+    fun `cold start loads both catalogues for the saved language before a switch`() {
+        val strings = DesktopStringCatalogue(initialLanguage = "ko", systemLanguage = "en-US")
+        assertEquals("ko", strings.resolvedTag())
+        assertEquals("설정", strings["settings"])
+        assertEquals("출력 정밀도", strings["d_output_precision"])
+    }
+
+    @Test
+    fun `cold start follows the system while the saved choice stays blank`() {
+        val strings = DesktopStringCatalogue(initialLanguage = "", systemLanguage = "ru-RU")
+        assertEquals("", strings.language.value)
+        assertEquals("ru", strings.resolvedTag())
+        assertEquals("Настройки", strings["settings"])
+        assertEquals("Точность вывода", strings["d_output_precision"])
+    }
+
+    @Test
+    fun `the lyric player observes the app language and the separate translation choice`() {
+        val beforeApp = DesktopStrings.language.value
+        val beforeTranslation = DesktopTranslationSetting.language.value
+        try {
+            val app = DesktopPlayerSettings.appLanguage
+            val target = DesktopPlayerSettings.translationLanguage
+            DesktopTranslationSetting.set("")
+            DesktopStrings.setLanguage("ko")
+            assertEquals("ko", app.value)
+            assertEquals("", target.value)
+            DesktopTranslationSetting.set("zh-TW")
+            DesktopStrings.setLanguage("ja")
+            assertEquals("ja", app.value)
+            assertEquals("zh-TW", target.value)
+            DesktopTranslationSetting.set("")
+            assertEquals("", target.value)
+        } finally {
+            DesktopTranslationSetting.set(beforeTranslation)
+            DesktopStrings.setLanguage(beforeApp)
+        }
+    }
+
+    @Test
     fun `every language offered has a catalogue behind it`() {
         DesktopStrings.available
             .filter { it.tag.isNotBlank() }
@@ -69,7 +109,8 @@ class DesktopStringsTest {
     @Test
     fun `a key that exists comes back from the catalogue rather than the fallback`() {
         // The fallback is deliberately wrong, so a pass proves the catalogue was read.
-        assertEquals("Settings", DesktopStrings["settings", "WRONG"])
+        val strings = DesktopStringCatalogue(initialLanguage = "en")
+        assertEquals("Settings", strings["settings", "WRONG"])
     }
 
     @Test

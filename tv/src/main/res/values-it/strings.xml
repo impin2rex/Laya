@@ -64,8 +64,6 @@
     <string name="tv_couldnt_add_to">Impossibile aggiungere a “%1$s”</string>
     <string name="tv_couldnt_load">Impossibile caricare</string>
     <string name="tv_create">Crea</string>
-    <string name="tv_discord_message">Mostra cosa stai ascoltando nel tuo stato Discord.</string>
-    <string name="tv_discord_token">Token Discord</string>
     <string name="tv_display">Schermo</string>
     <string name="tv_download_and_install">Scarica e installa</string>
     <string name="tv_downloading">Download in corso… %1$d%%</string>
@@ -243,10 +241,8 @@
     <string name="tv_top_songs">Brani più ascoltati</string>
     <string name="tv_translate_lyrics">Traduci testo</string>
     <string name="tv_try_again_in">Riprova tra %1$s</string>
-    <string name="tv_turn_off">Disattiva</string>
     <string name="tv_turn_off_app_lock">Disattiva blocco app</string>
     <string name="tv_turn_off_timer">Disattiva timer</string>
-    <string name="tv_turn_on">Attiva</string>
     <string name="tv_unlove">Non adoro più</string>
     <string name="tv_up_next">Prossimo</string>
     <string name="tv_update_available_title">Laya %1$s è disponibile</string>
@@ -272,6 +268,8 @@
     <string name="tv_hide_ai_songs_subtitle">Tiene fuori da Home, ricerca e radio i brani dei canali nella blocklist AiSList (AiSList, aisloplist.com, CC BY-NC 4.0)</string>
     <string name="tv_color_background">Sfondo a colori</string>
     <string name="tv_blurb_color_background">Colore tenue del brano in riproduzione dietro ogni pagina</string>
+    <string name="tv_artwork_page_colors">Colori della copertina nelle pagine</string>
+    <string name="tv_blurb_artwork_page_colors">Album e playlist prendono lo sfondo dalla copertina. Se disattivato, resta lo sfondo semplice del tema.</string>
     <string name="tv_splash_screen">Schermata iniziale</string>
     <string name="tv_blurb_splash_screen">Il logo animato all\'avvio dell\'app</string>
     <string name="tv_settings_section_look">Aspetto</string>

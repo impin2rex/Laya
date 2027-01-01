@@ -28,6 +28,12 @@ jobs:
           java-version: '21'
           distribution: 'temurin'
 
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: desktopApp/native/wireguard/go.mod
+          cache-dependency-path: desktopApp/native/wireguard/go.sum
+
       - uses: gradle/actions/setup-gradle@v4
 
       - name: Work out the version
@@ -103,6 +109,12 @@ jobs:
         with:
           java-version: '21'
           distribution: 'temurin'
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: desktopApp/native/wireguard/go.mod
+          cache-dependency-path: desktopApp/native/wireguard/go.sum
 
       - uses: gradle/actions/setup-gradle@v4
 
@@ -189,6 +201,12 @@ jobs:
           java-version: '21'
           distribution: 'temurin'
 
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: desktopApp/native/wireguard/go.mod
+          cache-dependency-path: desktopApp/native/wireguard/go.sum
+
       - uses: gradle/actions/setup-gradle@v4
 
       - name: Work out the version
@@ -244,7 +262,7 @@ jobs:
           path: dist/*
 
   android:
-    name: Android · phone, TV, Wear OS
+    name: Android · phone, island, TV, Wear OS
     runs-on: ubuntu-latest
     env:
       LISTEN_TOGETHER_SERVER: ${{ secrets.LISTEN_TOGETHER_SERVER }}
@@ -288,8 +306,23 @@ jobs:
 
       - run: chmod +x gradlew
 
+      # Discord Rich Presence's SDK is proprietary: fetched from a private copy (scripts/fetch-discord-sdk.sh).
+      # Without the secrets the build simply leaves Discord out.
+      - name: Discord Social SDK
+        env:
+          DISCORD_SDK_URL: ${{ secrets.DISCORD_SDK_URL }}
+          DISCORD_SDK_TOKEN: ${{ secrets.DISCORD_SDK_TOKEN }}
+          DISCORD_SDK_SHA256: ${{ secrets.DISCORD_SDK_SHA256 }}
+        run: sh scripts/fetch-discord-sdk.sh
+
       - name: Build phone, TV and Wear OS release APKs
         run: ./gradlew :app:assembleProdRelease :tv:assembleProdRelease :wearos:assembleProdRelease
+
+      # The phone app for vivo and OPPO's media capsule (the "island" flavor in app/build.gradle.kts).
+      # Every release has to carry it: installed island builds update only from this file.
+      # Its own step, so its R8 pass does not run beside the phone's and TV's.
+      - name: Build island release APK
+        run: ./gradlew :app:assembleIslandRelease
 
       - name: Collect
         run: |
@@ -299,6 +332,8 @@ jobs:
             abi=$(basename "$f" | sed -E 's/^app-prod-(.*)-release\.apk$/\1/')
             cp "$f" "dist/Laya-$v-android-$abi.apk"
           done
+          # Universal only: it is the one the updater takes first, and one file is enough for so few phones.
+          cp app/build/outputs/apk/island/release/app-island-universal-release.apk "dist/Laya-$v-island-universal.apk"
           for f in tv/build/outputs/apk/prod/release/tv-prod-*-release.apk; do
             abi=$(basename "$f" | sed -E 's/^tv-prod-(.*)-release\.apk$/\1/')
             cp "$f" "dist/Laya-$v-android-tv-$abi.apk"

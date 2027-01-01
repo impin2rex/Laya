@@ -7,6 +7,7 @@ package com.music.laya.ui.home
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material3.AlertDialog
@@ -68,8 +69,10 @@ fun LazyListScope.homeDialItems(
     maxGridHeight: Dp?,
     onScrollToFeed: () -> Unit,
     withArtists: Boolean,
+    /** Heads the Artists page, inside its item so the two settle as one page. */
+    artistsTitle: @Composable () -> Unit = {},
 ) {
-    // The chips scroll away with the list, as Melo's do; the title above them stays.
+    // The chips scroll away with the list, as does the title above them.
     if (inputs.chips.isNotEmpty()) {
         item(key = HOME_CHIPS_KEY, contentType = HOME_CHIPS_KEY) {
             val all = stringResource(Res.string.home_chip_all)
@@ -87,7 +90,10 @@ fun LazyListScope.homeDialItems(
     }
     if (showsArtistPage(inputs, dials, withArtists)) {
         item(key = ARTIST_DIAL_KEY, contentType = ARTIST_DIAL_KEY) {
-            ArtistPage(dials.artists, onOpen, onMore, maxGridHeight, onScrollToFeed)
+            Column {
+                artistsTitle()
+                ArtistPage(dials.artists, onOpen, onMore, maxGridHeight, onScrollToFeed)
+            }
         }
     }
 }

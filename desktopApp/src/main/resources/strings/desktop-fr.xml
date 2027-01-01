@@ -3,6 +3,19 @@
     <string name="d_a_slim_bar_above_the_toolbar">Une fine barre au-dessus de la barre d\'outils, avec les boutons de la fenêtre. Désactivée, la fenêtre n'a aucune barre de titre.</string>
     <string name="d_about_artist">À propos de l\'artiste</string>
     <string name="d_account">Compte</string>
+    <string name="network_options">Réseau</string>
+    <string name="network_connection">Proxy et tests de connexion</string>
+    <string name="network_restart">Redémarrez Laya pour appliquer les changements de proxy.</string>
+    <string name="network_proxy_help">Proxy HTTP pour les requêtes HTTPS vers YouTube. Saisissez hôte:port sans identifiant ni mot de passe. Laissez vide pour utiliser les paramètres système.</string>
+    <string name="network_proxy_error">Saisissez un hôte valide et un port de 1 à 65535.</string>
+    <string name="network_save_failed">Impossible d’enregistrer les paramètres du proxy.</string>
+    <string name="network_diagnostics">Tester cette connexion à YouTube sans envoyer de données de compte.</string>
+    <string name="network_connection_wireguard">Proxy, WireGuard et tests de connexion</string>
+    <string name="network_wireguard">Se connecter avec un fichier .conf</string>
+    <string name="network_wireguard_help">WireGuard est prioritaire sur le proxy pour les nouvelles connexions à YouTube et aux médias. Le profil reste en mémoire uniquement pendant cette session.</string>
+    <string name="network_wireguard_invalid">Profil non valide. Vérifie le fichier .conf et le DNS. Déconnecte-toi pour rétablir l’accès normal.</string>
+    <string name="network_wireguard_failed">Tunnel indisponible. YouTube reste bloqué jusqu’à la reconnexion ou la déconnexion.</string>
+    <string name="network_wireguard_required">YouTube est bloqué après le redémarrage. Reconnectez-vous à WireGuard ou choisissez « Déconnecter » pour utiliser la connexion habituelle.</string>
     <string name="d_addon_url">URL du module</string>
     <string name="d_an_addon_server">Un serveur de modules — Laya l\'interroge en HTTP simple et n\'exécute aucun de son code. Un index de modules compatible fonctionne aussi et est enregistré comme tel.</string>
     <string name="d_animated_canvas">Canvas animé</string>
@@ -55,6 +68,7 @@
     <string name="d_recents">Récents</string>
     <string name="d_remove_from_playlist">Retirer de la playlist</string>
     <string name="d_repeat">Répéter</string>
+    <string name="d_restart_window_material">Redémarrez Laya pour activer le matériau de la fenêtre</string>
     <string name="d_scroll_left">Défiler vers la gauche</string>
     <string name="d_scroll_right">Défiler vers la droite</string>
     <string name="d_search_your_music">Cherche dans ta musique</string>
@@ -93,6 +107,7 @@
     <string name="d_voice_search">Recherche vocale</string>
     <string name="d_voice_search_language">Langue de la recherche vocale</string>
     <string name="d_voice_search_language_auto">Automatique</string>
+    <string name="d_display_scale">Échelle de l’interface</string>
     <string name="d_voice_download">Télécharger (%1$s Mo)</string>
     <string name="d_voice_downloading">Téléchargement %1$s%%</string>
     <string name="d_voice_download_failed">Échec du téléchargement, réessayez</string>
@@ -139,13 +154,11 @@
     <string name="d_downloading">Téléchargement</string>
     <string name="d_repeat_one">Répéter une chanson</string>
     <string name="d_spotify_sign_out_subtitle">Vous déconnecte de Spotify ; Canvas s’arrête jusqu’à votre prochaine connexion</string>
-    <string name="d_discord_token_warning">Se connecter avec un jeton donne un accès complet au compte, et l’automatisation de compte est contraire aux conditions de Discord. Ne l’utilisez que si vous acceptez ce risque.</string>
-    <string name="d_enter_token_instead">Saisir plutôt un jeton</string>
-    <string name="d_discord_not_running_hint">À utiliser si Discord n’est pas lancé sur cet ordinateur</string>
-    <string name="d_signed_in_as_user">Connecté en tant que @%1$s</string>
     <string name="d_src_detail_addon">Un serveur d’addon que vous hébergez ou dont on vous a donné le lien. Recherche et streaming en HTTP simple — aucun code n’est téléchargé ni exécuté.</string>
     <string name="d_src_detail_custom_module">Votre propre index de modules compatible. Essayé avant celui intégré.</string>
     <string name="d_src_detail_module">Modules JavaScript pour FLAC, sans perte, Hi-Res et plus.</string>
+    <string name="lossless_webview2_title">Vérifier les sources sans perte dans WebView2</string>
+    <string name="lossless_webview2_detail">Windows uniquement. Si WebView2 est indisponible, le navigateur par défaut s’ouvre.</string>
     <string name="d_src_detail_tidal">FLAC sans perte depuis Tidal</string>
     <string name="d_src_detail_qobuz">FLAC sans perte et Hi-Res depuis Qobuz</string>
     <string name="d_src_detail_jiosaavn">Haute qualité · 320 kbit/s</string>
@@ -192,6 +205,9 @@
     <string name="direct_source_stream">Lecture directe depuis la source</string>
     <string name="direct_source_stream_subtitle">Lit depuis les sources au-dessus de YouTube dès la première note, sans changement en cours de morceau</string>
     <string name="direct_source_stream_in_party">Désactivé pendant une session Écouter ensemble</string>
+    <string name="search_general_youtube_title">Rechercher sur YouTube</string>
+    <string name="search_general_youtube_detail">Les filtres « Tous » et « Vidéos » recherchent des vidéos sur YouTube. Les autres utilisent le catalogue musical.</string>
+    <string name="youtube_search_failed">La recherche YouTube a échoué. Réessayez.</string>
     <string name="search_source_youtube">YouTube</string>
     <string name="search_source_addons">Modules complémentaires</string>
     <string name="search_addons_none">Aucun addon n\'est activé. Ajoutez-en un dans Réglages → Sources.</string>
@@ -213,4 +229,6 @@
     <string name="d_model_failed">Échec du téléchargement. Vérifiez votre connexion et réessayez.</string>
     <string name="youtube_premium_audio">Audio YouTube Premium</string>
     <string name="youtube_premium_audio_subtitle">Pour les comptes YouTube Premium : diffuse l\'audio en 256 kbit/s. Laissez désactivé avec un compte gratuit, sinon les titres démarrent plus lentement.</string>
+    <string name="d_playlist_from_folder">Créer à partir d’un dossier</string>
+    <string name="d_no_audio_in_folder">Aucun fichier audio trouvé dans ce dossier</string>
 </resources>

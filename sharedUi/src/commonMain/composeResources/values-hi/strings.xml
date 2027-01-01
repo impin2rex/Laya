@@ -201,6 +201,7 @@
     <string name="shelf_trending_community_playlists">ट्रेंडिंग कम्युनिटी प्लेलिस्ट</string>
     <string name="shelf_youtube_charts">YouTube चार्ट्स</string>
     <string name="show_all">सभी देखें</string>
+    <string name="play_all">सभी चलाएं</string>
     <string name="sign_in">साइन इन करें</string>
     <string name="sign_in_youtube_music">YouTube Music में साइन इन करें</string>
     <string name="subscriptions">सदस्यताएं</string>
@@ -394,6 +395,8 @@
     <string name="reduce_animation_subtitle">मुख्य प्लेयर के ग्रेडिएंट को बहने के बजाय स्थिर रखता है</string>
     <string name="reduce_dynamic_blur">डायनामिक ब्लर कम करें</string>
     <string name="reduce_dynamic_blur_subtitle">पूरे ऐप में फ्रॉस्टेड ग्लास की जगह ठोस रंग लगाता है</string>
+    <string name="square_video_thumbnails">चौकोर वीडियो थंबनेल</string>
+    <string name="square_video_thumbnails_subtitle">प्लेलिस्ट और गानों की अन्य सूचियों में वीडियो थंबनेल को चौकोर काटता है</string>
     <string name="refresh_rate">रिफ़्रेश रेट</string>
     <string name="replay">Replay</string>
     <string name="replay_genres_disabled_subtitle">यह बंद रहने पर Replay शैली चार्ट छिपा रहता है</string>
@@ -945,6 +948,8 @@
     <string name="settings_category_advanced_subtitle">अलाइनमेंट, बेस्ट पार्ट, आँकड़े और ऐप आइकन</string>
     <string name="color_background">रंगीन बैकग्राउंड</string>
     <string name="color_background_subtitle">हर पेज के पीछे चल रहे गाने का हल्का रंग</string>
+    <string name="artwork_page_colors">पेज पर कवर के रंग</string>
+    <string name="artwork_page_colors_subtitle">एल्बम और प्लेलिस्ट का बैकग्राउंड कवर से लिया जाता है। बंद होने पर थीम का सादा बैकग्राउंड रहता है।</string>
     <string name="splash_screen">स्प्लैश स्क्रीन</string>
     <string name="splash_screen_subtitle">ऐप शुरू होने पर एनिमेटेड लोगो</string>
     <string name="clear_all_cache">सारा कैश साफ़ करें</string>
@@ -1111,6 +1116,14 @@
     <string name="preview">प्रीव्यू</string>
     <string name="preview_subtitle">आपकी सुनी हुई पसंद से चुने गए प्रीव्यू</string>
     <string name="settings_nav_bar">नेविगेशन बार</string>
+    <string name="settings_nav_labels">टैब के नाम</string>
+    <string name="settings_nav_labels_subtitle">बंद होने पर सिर्फ़ आइकन दिखते हैं</string>
+    <string name="settings_nav_size">बार का आकार</string>
+    <string name="settings_nav_size_expanded">बड़ा</string>
+    <string name="settings_nav_size_shrunk">छोटा</string>
+    <string name="settings_nav_size_auto_subtitle">नीचे स्क्रॉल करने पर छोटा, ऊपर स्क्रॉल करने पर बड़ा होता है</string>
+    <string name="settings_nav_size_expanded_subtitle">हमेशा पूरे आकार में रहता है</string>
+    <string name="settings_nav_size_shrunk_subtitle">छोटा रहता है। बड़ा करने के लिए खुले टैब पर टैप करें</string>
     <string name="settings_nav_preview_subtitle">बंद होने पर प्रीव्यू कोई काम नहीं करता: कुछ भी लाया या रखा नहीं जाता</string>
     <string name="preview_play_full">पूरा गाना चलाएं</string>
     <string name="preview_empty">अभी प्रीव्यू के लिए कुछ नहीं है। कुछ गाने चलाएं और फिर आएं।</string>
@@ -1145,4 +1158,13 @@
     <string name="folder_unavailable">यह फ़ोल्डर अब नहीं खुल सकता। इसे फिर से चुनें।</string>
     <string name="stop_using_folder">यह फ़ोल्डर पढ़ना बंद करें</string>
     <string name="stop_using_folder_subtitle">लोकल संगीत फिर से केवल Laya का फ़ोल्डर पढ़ेगा</string>
+    <!-- Laya Connect -->
+    <string name="connect_output_pair">पेयर करने के लिए टैप करें</string>
+    <string name="connect_output_playing_there">%1$s चल रहा है</string>
+    <string name="connect_pair_title">%1$s के साथ पेयर करें?</string>
+    <string name="connect_pair_outgoing">%1$s पर यह कोड स्वीकार करें।</string>
+    <string name="connect_now_playing_here">%1$s से अभी चल रहा है</string>
+    <string name="connect_failed">%1$s से कनेक्ट नहीं हो सका</string>
+    <string name="playlist_from_folder">फ़ोल्डर से बनाएँ</string>
+    <string name="no_audio_in_folder">इस फ़ोल्डर में कोई ऑडियो फ़ाइल नहीं मिली</string>
 </resources>

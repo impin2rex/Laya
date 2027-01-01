@@ -201,6 +201,7 @@
     <string name="shelf_trending_community_playlists">Playlist popolari della community</string>
     <string name="shelf_youtube_charts">Classifiche di YouTube</string>
     <string name="show_all">Mostra tutto</string>
+    <string name="play_all">Riproduci tutto</string>
     <string name="sign_in">Accedi</string>
     <string name="sign_in_youtube_music">Accedi a YouTube Music</string>
     <string name="subscriptions">Iscrizioni</string>
@@ -394,6 +395,8 @@
     <string name="reduce_animation_subtitle">Blocca la sfumatura del player principale invece di farla muovere</string>
     <string name="reduce_dynamic_blur">Riduci sfocatura dinamica</string>
     <string name="reduce_dynamic_blur_subtitle">Sostituisce il vetro smerigliato con riempimenti pieni in tutta l'app</string>
+    <string name="square_video_thumbnails">Miniature video quadrate</string>
+    <string name="square_video_thumbnails_subtitle">Ritaglia le miniature dei video in un quadrato nelle playlist e negli altri elenchi di brani</string>
     <string name="refresh_rate">Frequenza di aggiornamento</string>
     <string name="replay">Replay</string>
     <string name="replay_genres_disabled_subtitle">Il grafico dei generi del Replay resta nascosto finché questa opzione è disattivata</string>
@@ -945,6 +948,8 @@
     <string name="settings_category_advanced_subtitle">Allineamento, Best Part, statistiche e icona</string>
     <string name="color_background">Sfondo a colori</string>
     <string name="color_background_subtitle">Colore tenue del brano in riproduzione dietro ogni pagina</string>
+    <string name="artwork_page_colors">Colori della copertina nelle pagine</string>
+    <string name="artwork_page_colors_subtitle">Album e playlist prendono lo sfondo dalla copertina. Se disattivato, resta lo sfondo semplice del tema.</string>
     <string name="splash_screen">Schermata iniziale</string>
     <string name="splash_screen_subtitle">Il logo animato all'avvio dell'app</string>
     <string name="clear_all_cache">Svuota tutta la cache</string>
@@ -1111,6 +1116,14 @@
     <string name="preview">Anteprima</string>
     <string name="preview_subtitle">Anteprime scelte in base ai tuoi ascolti</string>
     <string name="settings_nav_bar">Barra di navigazione</string>
+    <string name="settings_nav_labels">Nomi delle schede</string>
+    <string name="settings_nav_labels_subtitle">Se disattivato, mostra solo le icone</string>
+    <string name="settings_nav_size">Dimensione della barra</string>
+    <string name="settings_nav_size_expanded">Estesa</string>
+    <string name="settings_nav_size_shrunk">Ridotta</string>
+    <string name="settings_nav_size_auto_subtitle">Si riduce scorrendo in basso e si estende scorrendo in alto</string>
+    <string name="settings_nav_size_expanded_subtitle">Sempre a dimensione intera</string>
+    <string name="settings_nav_size_shrunk_subtitle">Resta piccola. Tocca la scheda aperta per estenderla</string>
     <string name="settings_nav_preview_subtitle">Disattivata, Anteprima non fa nulla: niente viene scaricato o conservato</string>
     <string name="preview_play_full">Riproduci il brano completo</string>
     <string name="preview_empty">Ancora niente da ascoltare in anteprima. Ascolta qualche brano e torna qui.</string>
@@ -1145,4 +1158,13 @@
     <string name="folder_unavailable">Impossibile aprire questa cartella. Sceglila di nuovo.</string>
     <string name="stop_using_folder">Smetti di leggere questa cartella</string>
     <string name="stop_using_folder_subtitle">Musica locale torna alla sola cartella di Laya</string>
+    <!-- Laya Connect -->
+    <string name="connect_output_pair">Tocca per associare</string>
+    <string name="connect_output_playing_there">Riproduce %1$s</string>
+    <string name="connect_pair_title">Associare a %1$s?</string>
+    <string name="connect_pair_outgoing">Accetta questo codice su %1$s.</string>
+    <string name="connect_now_playing_here">In riproduzione da %1$s</string>
+    <string name="connect_failed">Impossibile raggiungere %1$s</string>
+    <string name="playlist_from_folder">Crea da cartella</string>
+    <string name="no_audio_in_folder">Nessun file audio trovato in questa cartella</string>
 </resources>

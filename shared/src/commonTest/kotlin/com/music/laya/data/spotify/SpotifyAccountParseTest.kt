@@ -15,6 +15,12 @@ class SpotifyAccountParseTest {
         assertEquals(null, parseProfile(parse("""{"data":{"me":{"profile":{"uri":"spotify:user:x","name":"","avatar":null}}}}"""))!!.imageUrl)
     }
 
+    @Test fun removalTakesEveryMatchingRowLastFirst() {
+        val rows = listOf("a", "b", null, "a", "c")
+        assertEquals(listOf(3, 0), rowsToRemove(rows, setOf("a")))
+        assertEquals(emptyList(), rowsToRemove(rows, setOf("x")))
+    }
+
     @Test fun countryAndSaved() {
         assertEquals("IN", parseCountry(parse("""{"data":{"me":{"account":{"country":"in"}}}}""")))
         assertEquals(true, parseSaved(parse("""{"data":{"lookup":[{"__typename":"Track","data":{"saved":true}}]}}""")))
@@ -33,5 +39,23 @@ class SpotifyAccountParseTest {
         val h = "a".repeat(64); val m = "b".repeat(64)
         assertEquals(mapOf("home" to h, "addToLibrary" to m),
             WebPlayerHashes.parse("""x=new P.l("home","query","$h",null),y=new P.l("addToLibrary","mutation","$m",null)"""))
+    }
+
+    @Test
+    fun onlySomeoneElsesPlaylistCanBeFollowed() {
+        val me = SpotifyProfile(id = "me", displayName = "Me", imageUrl = null)
+        val held = listOf(
+            SpotifyPlaylist(SpotifyLibrary.LIKED_ID, "Liked Songs", null, null),
+            SpotifyPlaylist("mine", "Mine", "Me", null, ownerId = "me"),
+            SpotifyPlaylist("theirs", "Theirs", "Them", null, ownerId = "them"),
+        )
+        fun state(id: String) = spotifyFollowed(SPOTIFY_PAGE_PREFIX + id, held, me)
+        assertEquals(false, state("new"))
+        assertEquals(true, state("theirs"))
+        assertEquals(null, state("mine"))
+        assertEquals(null, state(SpotifyLibrary.LIKED_ID))
+        assertEquals(null, spotifyFollowed("VLPL1", held, me))
+        assertEquals(null, spotifyFollowed(SPOTIFY_PAGE_PREFIX + "new", emptyList(), me))
+        assertEquals(null, spotifyFollowed(SPOTIFY_PAGE_PREFIX + "mine", held, null))
     }
 }

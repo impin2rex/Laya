@@ -877,13 +877,13 @@ internal fun IosTopPill(
         // Android's download indicator, left of the account photo while a batch is going or unseen.
         IosDownloadsButton(onClick = onOpenDownloads)
         IconButton(onClick = onOpenAccounts) {
-            val avatar = Modifier.size(28.dp).clip(CircleShape).thumbnailBorder(CircleShape)
+            val avatar = Modifier.size(42.dp).clip(CircleShape).thumbnailBorder(CircleShape)
             val photo = account?.thumbnailUrl ?: spotify?.imageUrl
             if (photo != null) {
                 AsyncImage(photo, stringResource(Res.string.accounts), avatar, contentScale = ContentScale.Crop)
             } else {
                 Box(avatar.background(MaterialTheme.colorScheme.surfaceVariant), Alignment.Center) {
-                    Icon(Icons.Rounded.Person, stringResource(Res.string.accounts), Modifier.size(18.dp), MaterialTheme.colorScheme.onSurfaceVariant)
+                    Icon(Icons.Rounded.Person, stringResource(Res.string.accounts), Modifier.size(24.dp), MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }

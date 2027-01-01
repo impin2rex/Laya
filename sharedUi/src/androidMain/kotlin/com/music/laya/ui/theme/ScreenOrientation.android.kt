@@ -49,7 +49,7 @@ private class ActivityOrientation(private val activity: Activity) : ScreenOrient
         Settings.System.getInt(activity.contentResolver, Settings.System.ACCELEROMETER_ROTATION) == 1
     }.getOrDefault(true)
 
-    fun release() {
+    override fun release() {
         listener?.disable()
         listener = null
         original?.let { activity.requestedOrientation = it }

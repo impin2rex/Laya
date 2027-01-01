@@ -16,7 +16,7 @@ import platform.UIKit.UIWindowSceneGeometryPreferencesIOS
  */
 private class SceneOrientation : ScreenOrientation {
     /** Turned to landscape here and not back yet: put back to portrait on the way out. */
-    var turned = false
+    private var turned = false
 
     override fun landscape() {
         turned = true
@@ -28,6 +28,10 @@ private class SceneOrientation : ScreenOrientation {
         request(UIInterfaceOrientationMaskPortrait)
     }
 
+    override fun release() {
+        if (turned) portrait()
+    }
+
     private fun request(mask: UIInterfaceOrientationMask) {
         val scene = UIApplication.sharedApplication.connectedScenes.filterIsInstance<UIWindowScene>().firstOrNull() ?: return
         scene.requestGeometryUpdateWithPreferences(UIWindowSceneGeometryPreferencesIOS(mask)) { _ -> }
@@ -37,7 +41,7 @@ private class SceneOrientation : ScreenOrientation {
 @Composable
 actual fun rememberScreenOrientation(): ScreenOrientation {
     val orientation = remember { SceneOrientation() }
-    DisposableEffect(orientation) { onDispose { if (orientation.turned) orientation.portrait() } }
+    DisposableEffect(orientation) { onDispose { orientation.release() } }
     return orientation
 }
 

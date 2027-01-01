@@ -96,6 +96,8 @@ interface SettingsHost {
     val lockScreenRow: (@Composable () -> Unit)? get() = null
     /** Android only: opens the system's "Open by default" page, where Laya's link types are switched on. */
     val supportedLinksRow: (@Composable () -> Unit)? get() = null
+    /** Android only: Laya Connect, other Laya devices on the network, and the ones paired. */
+    val connectRow: (@Composable () -> Unit)? get() = null
 
     @Composable fun versionName(): String = ""
     @Composable fun appLanguageName(): String = ""

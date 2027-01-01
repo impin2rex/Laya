@@ -3,6 +3,19 @@
     <string name="d_a_slim_bar_above_the_toolbar">Узкая полоса над панелью инструментов с кнопками окна. Если выключено, у окна нет строки заголовка вовсе.</string>
     <string name="d_about_artist">Об исполнителе</string>
     <string name="d_account">Аккаунт</string>
+    <string name="network_options">Сеть</string>
+    <string name="network_connection">Прокси и проверка подключения</string>
+    <string name="network_restart">Перезапустите Laya, чтобы применить настройки прокси.</string>
+    <string name="network_proxy_help">HTTP-прокси для HTTPS-запросов к YouTube. Введите хост:порт без имени пользователя и пароля. Оставьте поле пустым для системных настроек.</string>
+    <string name="network_proxy_error">Введите корректный хост и порт от 1 до 65535.</string>
+    <string name="network_save_failed">Не удалось сохранить настройки прокси.</string>
+    <string name="network_diagnostics">Проверить подключение к YouTube по этому маршруту без отправки данных аккаунта.</string>
+    <string name="network_connection_wireguard">Прокси, WireGuard и проверка подключения</string>
+    <string name="network_wireguard">Подключиться через файл .conf</string>
+    <string name="network_wireguard_help">Для новых подключений к YouTube и медиаресурсам WireGuard имеет приоритет над прокси. Профиль хранится в памяти только во время сеанса.</string>
+    <string name="network_wireguard_invalid">Неверный профиль. Проверьте файл .conf и DNS. Отключитесь для обычного доступа.</string>
+    <string name="network_wireguard_failed">Туннель недоступен. Доступ к YouTube заблокирован до повторного подключения или отключения.</string>
+    <string name="network_wireguard_required">После перезапуска доступ к YouTube заблокирован. Подключитесь к WireGuard снова или выберите «Отключить», чтобы использовать обычное соединение.</string>
     <string name="d_addon_url">URL дополнения</string>
     <string name="d_an_addon_server">Сервер дополнений — Laya обращается к нему по обычному HTTP и не выполняет его код. Совместимый индекс модулей тоже подойдёт и сохраняется так же.</string>
     <string name="d_animated_canvas">Анимированный фон</string>
@@ -55,6 +68,7 @@
     <string name="d_recents">Недавние</string>
     <string name="d_remove_from_playlist">Удалить из плейлиста</string>
     <string name="d_repeat">Повтор</string>
+    <string name="d_restart_window_material">Перезапустите Laya, чтобы включить эффект материала окна</string>
     <string name="d_scroll_left">Прокрутить влево</string>
     <string name="d_scroll_right">Прокрутить вправо</string>
     <string name="d_search_your_music">Поиск по вашей музыке</string>
@@ -93,6 +107,7 @@
     <string name="d_voice_search">Голосовой поиск</string>
     <string name="d_voice_search_language">Язык голосового поиска</string>
     <string name="d_voice_search_language_auto">Автоматически</string>
+    <string name="d_display_scale">Масштаб интерфейса</string>
     <string name="d_voice_download">Скачать (%1$s МБ)</string>
     <string name="d_voice_downloading">Загрузка %1$s%%</string>
     <string name="d_voice_download_failed">Не удалось скачать, попробуйте ещё раз</string>
@@ -139,13 +154,11 @@
     <string name="d_downloading">Загрузка</string>
     <string name="d_repeat_one">Повтор одной песни</string>
     <string name="d_spotify_sign_out_subtitle">Выход из Spotify; Canvas не работает, пока вы снова не войдёте</string>
-    <string name="d_discord_token_warning">Вход по токену даёт полный доступ к аккаунту, а автоматизация аккаунтов нарушает условия Discord. Используйте его, только если принимаете этот риск.</string>
-    <string name="d_enter_token_instead">Ввести токен</string>
-    <string name="d_discord_not_running_hint">Используйте, если Discord не запущен на этом компьютере</string>
-    <string name="d_signed_in_as_user">Вы вошли как @%1$s</string>
     <string name="d_src_detail_addon">Сервер Addon, который вы разместили сами или ссылку на который вам дали. Поиск и потоковая передача по обычному HTTP — код не загружается и не выполняется.</string>
     <string name="d_src_detail_custom_module">Ваш собственный совместимый индекс модулей. Проверяется раньше встроенного.</string>
     <string name="d_src_detail_module">Модули JavaScript для FLAC, lossless, Hi-Res и не только.</string>
+    <string name="lossless_webview2_title">Проверять источники звука без потерь в WebView2</string>
+    <string name="lossless_webview2_detail">Только для Windows. Если WebView2 недоступен, откроется браузер по умолчанию.</string>
     <string name="d_src_detail_tidal">Lossless FLAC из Tidal</string>
     <string name="d_src_detail_qobuz">Lossless и Hi-Res FLAC из Qobuz</string>
     <string name="d_src_detail_jiosaavn">Высокое качество · 320 кбит/с</string>
@@ -196,6 +209,9 @@
     <string name="direct_source_stream">Прямой поток из источника</string>
     <string name="direct_source_stream_subtitle">Воспроизводить из источников выше YouTube с первой ноты, без смены посреди трека</string>
     <string name="direct_source_stream_in_party">Выключено, пока вы в комнате «Слушать вместе»</string>
+    <string name="search_general_youtube_title">Искать на обычном YouTube</string>
+    <string name="search_general_youtube_detail">Фильтры «Все» и «Видео» ищут ролики на YouTube. Остальные фильтры используют музыкальный каталог.</string>
+    <string name="youtube_search_failed">Ошибка поиска на YouTube. Повторите попытку.</string>
     <string name="search_source_youtube">YouTube</string>
     <string name="search_source_addons">Аддоны</string>
     <string name="search_addons_none">Нет включённых аддонов. Добавьте аддон в Настройки → Источники.</string>
@@ -217,4 +233,6 @@
     <string name="d_model_failed">Не удалось загрузить. Проверьте подключение и повторите попытку.</string>
     <string name="youtube_premium_audio">Аудио YouTube Premium</string>
     <string name="youtube_premium_audio_subtitle">Для аккаунтов YouTube Premium: потоковое аудио 256 кбит/с. На бесплатном аккаунте оставьте выключенным, иначе треки будут запускаться медленнее.</string>
+    <string name="d_playlist_from_folder">Создать из папки</string>
+    <string name="d_no_audio_in_folder">В этой папке нет аудиофайлов</string>
 </resources>

@@ -201,6 +201,7 @@
     <string name="shelf_trending_community_playlists">פלייליסטים קהילתיים פופולריים</string>
     <string name="shelf_youtube_charts">מצעדי YouTube</string>
     <string name="show_all">הצג הכול</string>
+    <string name="play_all">הפעלת הכול</string>
     <string name="sign_in">התחברות</string>
     <string name="sign_in_youtube_music">התחברות ל-YouTube Music</string>
     <string name="subscriptions">מנויים</string>
@@ -394,6 +395,8 @@
     <string name="reduce_animation_subtitle">מקפיא את הגרדיאנט של הנגן הראשי במקום לתת לו לנוע</string>
     <string name="reduce_dynamic_blur">הפחתת טשטוש דינמי</string>
     <string name="reduce_dynamic_blur_subtitle">מחליף אפקט זכוכית מטושטשת במילוי אחיד בכל האפליקציה</string>
+    <string name="square_video_thumbnails">תמונות וידאו ממוזערות מרובעות</string>
+    <string name="square_video_thumbnails_subtitle">חותך תמונות ממוזערות של סרטונים לריבוע בפלייליסטים וברשימות שירים אחרות</string>
     <string name="refresh_rate">קצב רענון</string>
     <string name="replay">Replay</string>
     <string name="replay_genres_disabled_subtitle">תרשים הז'אנרים של Replay נשאר מוסתר כל עוד זה כבוי</string>
@@ -945,6 +948,8 @@
     <string name="settings_category_advanced_subtitle">יישור, Best Part, נתונים טכניים וסמל</string>
     <string name="color_background">רקע צבעוני</string>
     <string name="color_background_subtitle">צבע רך מהשיר המתנגן מאחורי כל דף</string>
+    <string name="artwork_page_colors">צבעי העטיפה בדפים</string>
+    <string name="artwork_page_colors_subtitle">הרקע של אלבומים ופלייליסטים נלקח מהעטיפה. כשהאפשרות כבויה נשאר הרקע הרגיל של ערכת הנושא.</string>
     <string name="splash_screen">מסך פתיחה</string>
     <string name="splash_screen_subtitle">הלוגו המונפש בפתיחת האפליקציה</string>
     <string name="clear_all_cache">ניקוי כל המטמון</string>
@@ -1111,6 +1116,14 @@
     <string name="preview">תצוגה מקדימה</string>
     <string name="preview_subtitle">קטעים שנבחרו לפי מה שאתה שומע</string>
     <string name="settings_nav_bar">סרגל ניווט</string>
+    <string name="settings_nav_labels">שמות הכרטיסיות</string>
+    <string name="settings_nav_labels_subtitle">כשכבוי, מוצגים סמלים בלבד</string>
+    <string name="settings_nav_size">גודל הסרגל</string>
+    <string name="settings_nav_size_expanded">מורחב</string>
+    <string name="settings_nav_size_shrunk">מכווץ</string>
+    <string name="settings_nav_size_auto_subtitle">מתכווץ בגלילה למטה ומתרחב בגלילה למעלה</string>
+    <string name="settings_nav_size_expanded_subtitle">תמיד בגודל מלא</string>
+    <string name="settings_nav_size_shrunk_subtitle">נשאר קטן. הקישו על הכרטיסייה הפתוחה כדי להרחיב</string>
     <string name="settings_nav_preview_subtitle">כבוי, התצוגה המקדימה לא עושה דבר: שום דבר לא נטען או נשמר</string>
     <string name="preview_play_full">השמע את השיר המלא</string>
     <string name="preview_empty">אין עדיין מה להציג. נגן כמה שירים וחזור.</string>
@@ -1145,4 +1158,13 @@
     <string name="folder_unavailable">לא ניתן עוד לפתוח את התיקייה הזו. בחרו אותה שוב.</string>
     <string name="stop_using_folder">להפסיק לקרוא את התיקייה הזו</string>
     <string name="stop_using_folder_subtitle">מוזיקה מקומית חוזרת לתיקייה של Laya בלבד</string>
+    <!-- Laya Connect -->
+    <string name="connect_output_pair">הקישו לצימוד</string>
+    <string name="connect_output_playing_there">מנגן %1$s</string>
+    <string name="connect_pair_title">לצמד עם %1$s?</string>
+    <string name="connect_pair_outgoing">אשרו את הקוד הזה ב-%1$s.</string>
+    <string name="connect_now_playing_here">מתנגן עכשיו מ-%1$s</string>
+    <string name="connect_failed">לא ניתן להתחבר אל %1$s</string>
+    <string name="playlist_from_folder">יצירה מתיקייה</string>
+    <string name="no_audio_in_folder">לא נמצאו קובצי שמע בתיקייה הזו</string>
 </resources>

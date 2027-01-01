@@ -893,6 +893,9 @@ fun NowPlayingScreen(
     // is the whole screen. The full-screen buttons turn the phone's screen
     // rather than switching a layout.
     val screenOrientation = rememberScreenOrientation()
+    // The turn was for the picture: switched to audio, or on to a track with none, the phone's own
+    // orientation has the screen again rather than the landscape player keeping it.
+    LaunchedEffect(videoMode) { if (!videoMode) screenOrientation.release() }
     var canvasAspect by remember(canvas) { mutableFloatStateOf(promotedCanvas?.incomingAspect ?: 0f) }
     SideEffect { pair?.outgoingAspect = canvasAspect }
     // Whether the clip actually has a frame on screen right now, and one of
@@ -3969,7 +3972,9 @@ fun NowPlayingScreen(
                     // which sit close enough together to read as one. Both of its own
                     // gaps take half the spread, so on a tall screen it holds the
                     // centre rather than drifting up under the seek bar.
-                    Spacer(Modifier.height(8.dp + controlSpread / 2))
+                    // A hidden volume bar's height is shared out the same way.
+                    val emptyVolumeSlot = if (hideVolumeBar) VOLUME_ROW_HEIGHT else 0.dp
+                    Spacer(Modifier.height(8.dp + controlSpread / 2 + emptyVolumeSlot / 2))
 
                     TransportRow(
                         isPlaying = isPlaying,
@@ -3986,7 +3991,7 @@ fun NowPlayingScreen(
                     // hidden. Removing the slot itself shortened the controls by 50dp
                     // and moved every control below it. A display preference should not
                     // change the half-player's geometry.
-                    Spacer(Modifier.height(12.dp + controlSpread / 2))
+                    Spacer(Modifier.height(12.dp + controlSpread / 2 + emptyVolumeSlot / 2))
 
                     if (!hideVolumeBar) {
                         VolumeRow(
@@ -3994,8 +3999,6 @@ fun NowPlayingScreen(
                             onValueChange = onVolumeChange,
                             onValueChangeFinished = onVolumeChangeFinished,
                         )
-                    } else {
-                        Spacer(Modifier.height(VOLUME_ROW_HEIGHT))
                     }
 
                     // The volume slider already has 13dp below its drawn track.

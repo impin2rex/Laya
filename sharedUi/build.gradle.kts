@@ -92,6 +92,10 @@ kotlin {
         jvmTest.dependencies {
             implementation(kotlin("test"))
             implementation("junit:junit:4.13.2")
+            // Skia's native half, for the tests that render a page.
+            implementation(compose.desktop.currentOs)
+            implementation("org.jetbrains.kotlinx:kotlinx-coroutines-swing:1.9.0")
+            implementation("com.russhwolf:multiplatform-settings-test:1.3.0")
         }
         androidMain.dependencies {
             // The phone's own versions, so nothing here moves them.

@@ -3,6 +3,19 @@
     <string name="d_a_slim_bar_above_the_toolbar">ツールバーの上にある、ウィンドウ操作ボタンを備えた細いバー。 オフにすると、ウィンドウにタイトルバーはまったく表示されません。</string>
     <string name="d_about_artist">アーティストについて</string>
     <string name="d_account">アカウント</string>
+    <string name="network_options">ネットワーク</string>
+    <string name="network_connection">プロキシと接続テスト</string>
+    <string name="network_restart">プロキシの変更を適用するには Laya を再起動してください。</string>
+    <string name="network_proxy_help">YouTube への HTTPS リクエスト用の HTTP プロキシです。ユーザー名とパスワードを含めずにホスト:ポートを入力します。空欄ではシステム設定を使用します。</string>
+    <string name="network_proxy_error">有効なホストと 1〜65535 のポートを入力してください。</string>
+    <string name="network_save_failed">プロキシ設定を保存できませんでした。</string>
+    <string name="network_diagnostics">アカウント情報を送信せずにこの経路で YouTube への接続をテストします。</string>
+    <string name="network_connection_wireguard">プロキシ、WireGuard、接続テスト</string>
+    <string name="network_wireguard">.conf ファイルで接続</string>
+    <string name="network_wireguard_help">YouTube とメディアへの新しい接続ではプロキシより WireGuard が優先されます。プロファイルはこのセッション中のみメモリに保持されます。</string>
+    <string name="network_wireguard_invalid">プロファイルが無効です。.conf ファイルと DNS を確認してください。切断すると通常の接続に戻ります。</string>
+    <string name="network_wireguard_failed">トンネルを利用できません。再接続または切断するまで YouTube への通信はブロックされます。</string>
+    <string name="network_wireguard_required">再起動後は YouTube への通信がブロックされます。WireGuard に再接続するか、「接続を解除」を選んで通常の接続に戻してください。</string>
     <string name="d_addon_url">アドオンの URL</string>
     <string name="d_an_addon_server">アドオンサーバー。Laya は通常の HTTP で問い合わせるだけで、そのコードは実行しません。 互換のあるモジュールインデックスも使え、同じものとして保存されます。</string>
     <string name="d_animated_canvas">アニメーションキャンバス</string>
@@ -55,6 +68,7 @@
     <string name="d_recents">最近</string>
     <string name="d_remove_from_playlist">プレイリストから削除</string>
     <string name="d_repeat">リピート</string>
+    <string name="d_restart_window_material">ウィンドウのマテリアルを有効にするには、Laya を再起動してください</string>
     <string name="d_scroll_left">左にスクロール</string>
     <string name="d_scroll_right">右にスクロール</string>
     <string name="d_search_your_music">自分の音楽を検索</string>
@@ -93,6 +107,7 @@
     <string name="d_voice_search">音声検索</string>
     <string name="d_voice_search_language">音声検索の言語</string>
     <string name="d_voice_search_language_auto">自動</string>
+    <string name="d_display_scale">表示倍率</string>
     <string name="d_voice_download">ダウンロード（%1$s MB）</string>
     <string name="d_voice_downloading">ダウンロード中 %1$s%%</string>
     <string name="d_voice_download_failed">ダウンロードに失敗しました。もう一度お試しください</string>
@@ -139,13 +154,11 @@
     <string name="d_downloading">ダウンロード中</string>
     <string name="d_repeat_one">1曲をリピート</string>
     <string name="d_spotify_sign_out_subtitle">Spotify からサインアウトします。再びサインインするまで Canvas は停止します</string>
-    <string name="d_discord_token_warning">トークンでのサインインはアカウントへの完全なアクセスを許可します。また、アカウントの自動化は Discord の利用規約に違反します。このリスクを承知の上でのみご利用ください。</string>
-    <string name="d_enter_token_instead">代わりにトークンを入力</string>
-    <string name="d_discord_not_running_hint">このコンピューターで Discord が起動していない場合に使用します</string>
-    <string name="d_signed_in_as_user">@%1$s としてサインイン中</string>
     <string name="d_src_detail_addon">自分でホストしている、またはリンクを受け取った Addon サーバーです。通常の HTTP で検索とストリーミングを行い、コードのダウンロードや実行は行いません。</string>
     <string name="d_src_detail_custom_module">独自の互換モジュールインデックスです。内蔵のものより先に試されます。</string>
     <string name="d_src_detail_module">FLAC、ロスレス、Hi-Res などに対応する JavaScript モジュールです。</string>
+    <string name="lossless_webview2_title">WebView2 でロスレス音源の認証を行う</string>
+    <string name="lossless_webview2_detail">Windows 専用です。WebView2 が利用できない場合は既定のブラウザを開きます。</string>
     <string name="d_src_detail_tidal">Tidal のロスレス FLAC</string>
     <string name="d_src_detail_qobuz">Qobuz のロスレスおよび Hi-Res FLAC</string>
     <string name="d_src_detail_jiosaavn">高音質 · 320kbps</string>
@@ -190,6 +203,9 @@
     <string name="direct_source_stream">ソースから直接ストリーミング</string>
     <string name="direct_source_stream_subtitle">YouTube より上位のソースから最初の一音で再生し、曲の途中で切り替えません</string>
     <string name="direct_source_stream_in_party">「一緒に聴く」パーティー中はオフ</string>
+    <string name="search_general_youtube_title">通常の YouTube を検索</string>
+    <string name="search_general_youtube_detail">「すべて」と「動画」では YouTube の動画を検索します。ほかのフィルタでは引き続き音楽カタログを検索します。</string>
+    <string name="youtube_search_failed">YouTube 検索に失敗しました。もう一度お試しください。</string>
     <string name="search_source_youtube">YouTube</string>
     <string name="search_source_addons">アドオン</string>
     <string name="search_addons_none">有効なアドオンがありません。設定 → ソースで追加してください。</string>
@@ -211,4 +227,6 @@
     <string name="d_model_failed">ダウンロードできませんでした。接続を確認してもう一度お試しください。</string>
     <string name="youtube_premium_audio">YouTube Premium オーディオ</string>
     <string name="youtube_premium_audio_subtitle">YouTube Premium アカウント向け：256 kbps の音声をストリーミングします。無料アカウントではオフのままにしてください。オンにすると再生開始が遅くなります。</string>
+    <string name="d_playlist_from_folder">フォルダから作成</string>
+    <string name="d_no_audio_in_folder">このフォルダに音声ファイルが見つかりません</string>
 </resources>

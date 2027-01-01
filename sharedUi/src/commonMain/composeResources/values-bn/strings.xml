@@ -182,6 +182,7 @@
     <string name="shelf_trending_community_playlists">ট্রেন্ডিং কমিউনিটি প্লেলিস্ট</string>
     <string name="shelf_youtube_charts">YouTube চার্ট</string>
     <string name="show_all">সব দেখুন</string>
+    <string name="play_all">সব চালান</string>
     <string name="sign_in">সাইন ইন</string>
     <string name="sign_in_youtube_music">YouTube Music-এ সাইন ইন করুন</string>
     <string name="subscriptions">সাবস্ক্রিপশন</string>
@@ -373,6 +374,8 @@
     <string name="reduce_animation_subtitle">মেন প্লেয়ারের গ্রেডিয়েন্ট না সরে স্থির থাকে</string>
     <string name="reduce_dynamic_blur">ডায়নামিক ব্লার কমান</string>
     <string name="reduce_dynamic_blur_subtitle">পুরো অ্যাপে ঝাপসা কাচের বদলে সলিড রং ব্যবহার করে</string>
+    <string name="square_video_thumbnails">বর্গাকার ভিডিও থাম্বনেইল</string>
+    <string name="square_video_thumbnails_subtitle">প্লেলিস্ট ও অন্যান্য গানের তালিকায় ভিডিওর থাম্বনেইল বর্গাকারে ছাঁটে</string>
     <string name="refresh_rate">রিফ্রেশ রেট</string>
     <string name="replay">রিপ্লে</string>
     <string name="replay_genres_disabled_subtitle">এটা বন্ধ থাকলে Replay শৈলী চার্ট লুকানো থাকে</string>
@@ -939,6 +942,8 @@
     <string name="settings_category_advanced_subtitle">অ্যালাইনমেন্ট, বেস্ট পার্ট, নার্ড স্ট্যাটস ও অ্যাপ আইকন</string>
     <string name="color_background">রঙিন ব্যাকগ্রাউন্ড</string>
     <string name="color_background_subtitle">প্রতিটি পেজের পেছনে বাজতে থাকা গানের হালকা রঙ</string>
+    <string name="artwork_page_colors">পেজে কভারের রঙ</string>
+    <string name="artwork_page_colors_subtitle">অ্যালবাম ও প্লেলিস্টের ব্যাকগ্রাউন্ড কভার থেকে নেওয়া হয়। বন্ধ থাকলে থিমের সাধারণ ব্যাকগ্রাউন্ড থাকে।</string>
     <string name="splash_screen">স্প্ল্যাশ স্ক্রিন</string>
     <string name="splash_screen_subtitle">অ্যাপ চালু হলে অ্যানিমেটেড লোগো</string>
     <string name="clear_all_cache">সব ক্যাশ মুছুন</string>
@@ -1105,6 +1110,14 @@
     <string name="preview">প্রিভিউ</string>
     <string name="preview_subtitle">আপনার শোনা গান থেকে বাছাই করা প্রিভিউ</string>
     <string name="settings_nav_bar">নেভিগেশন বার</string>
+    <string name="settings_nav_labels">ট্যাবের নাম</string>
+    <string name="settings_nav_labels_subtitle">বন্ধ থাকলে শুধু আইকন দেখায়</string>
+    <string name="settings_nav_size">বারের আকার</string>
+    <string name="settings_nav_size_expanded">বড়</string>
+    <string name="settings_nav_size_shrunk">ছোট</string>
+    <string name="settings_nav_size_auto_subtitle">নিচে স্ক্রল করলে ছোট হয়, উপরে স্ক্রল করলে বড় হয়</string>
+    <string name="settings_nav_size_expanded_subtitle">সবসময় পূর্ণ আকারে থাকে</string>
+    <string name="settings_nav_size_shrunk_subtitle">ছোট থাকে। বড় করতে খোলা ট্যাবে ট্যাপ করুন</string>
     <string name="settings_nav_preview_subtitle">বন্ধ থাকলে প্রিভিউ কোনো কাজ করে না: কিছুই আনা বা রাখা হয় না</string>
     <string name="preview_play_full">পুরো গান চালান</string>
     <string name="preview_empty">প্রিভিউ করার মতো কিছু নেই। কয়েকটি গান চালিয়ে আবার আসুন।</string>
@@ -1139,4 +1152,13 @@
     <string name="folder_unavailable">এই ফোল্ডারটি আর খোলা যাচ্ছে না। আবার বেছে নিন।</string>
     <string name="stop_using_folder">এই ফোল্ডার পড়া বন্ধ করুন</string>
     <string name="stop_using_folder_subtitle">লোকাল মিউজিক আবার শুধু Laya-র নিজের ফোল্ডার পড়বে</string>
+    <!-- Laya Connect -->
+    <string name="connect_output_pair">পেয়ার করতে ট্যাপ করুন</string>
+    <string name="connect_output_playing_there">%1$s চলছে</string>
+    <string name="connect_pair_title">%1$s-এর সাথে পেয়ার করবেন?</string>
+    <string name="connect_pair_outgoing">%1$s-এ এই কোডটি গ্রহণ করুন।</string>
+    <string name="connect_now_playing_here">%1$s থেকে এখন চলছে</string>
+    <string name="connect_failed">%1$s-এর সাথে সংযোগ করা যায়নি</string>
+    <string name="playlist_from_folder">ফোল্ডার থেকে তৈরি করুন</string>
+    <string name="no_audio_in_folder">এই ফোল্ডারে কোনো অডিও ফাইল পাওয়া যায়নি</string>
 </resources>

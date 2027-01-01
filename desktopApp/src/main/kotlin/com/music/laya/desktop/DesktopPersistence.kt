@@ -1,6 +1,7 @@
 package com.music.laya.desktop
 
 import com.music.laya.data.lyrics.LyricsSource
+import com.music.laya.data.model.QueueTier
 import com.music.laya.data.model.Song
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
@@ -267,6 +268,7 @@ class DesktopPersistence {
         song.localDateModifiedSeconds?.toString().orEmpty(),
         song.sourceQuality.orEmpty(),
         song.isExplicit?.toString().orEmpty(),
+        song.fromYouTubeSearch.toString(),
     ).joinToString(DELIMITER, transform = ::encode)
 
     private fun decodeSong(value: String): Song? {
@@ -287,11 +289,12 @@ class DesktopPersistence {
             isVideo = isVideo,
             isVideoOrigin = fields.getOrNull(11)?.toBooleanStrictOrNull() ?: isVideo,
             setVideoId = fields.getOrNull(12)?.ifBlank { null },
-            fromAutoplay = fields.getOrNull(13)?.toBooleanStrictOrNull() ?: false,
+            queueTier = if (fields.getOrNull(13).toBoolean()) QueueTier.AUTOPLAY else QueueTier.CONTEXT,
             localDateAddedSeconds = fields.getOrNull(14)?.toLongOrNull(),
             localDateModifiedSeconds = fields.getOrNull(15)?.toLongOrNull(),
             sourceQuality = fields.getOrNull(16)?.ifBlank { null },
             isExplicit = fields.getOrNull(17)?.toBooleanStrictOrNull(),
+            fromYouTubeSearch = isVideo && fields.getOrNull(18).toBoolean(),
         )
     }
 
@@ -362,6 +365,7 @@ private fun DesktopPlaylist.toPreferenceLine(): String = listOf(
             song.localDateModifiedSeconds?.toString().orEmpty(),
             song.sourceQuality.orEmpty(),
             song.isExplicit?.toString().orEmpty(),
+            song.fromYouTubeSearch.toString(),
         ).joinToString("|", transform = { field ->
             Base64.getUrlEncoder().withoutPadding().encodeToString(field.toByteArray(StandardCharsets.UTF_8))
         })

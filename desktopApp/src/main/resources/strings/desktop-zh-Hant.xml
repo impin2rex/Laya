@@ -3,6 +3,19 @@
     <string name="d_a_slim_bar_above_the_toolbar">工具欄上方的一條窄欄，帶有視窗自己的按鈕。 關閉後，視窗將完全沒有標題欄。</string>
     <string name="d_about_artist">關於藝人</string>
     <string name="d_account">賬戶</string>
+    <string name="network_options">網路</string>
+    <string name="network_connection">代理伺服器和連線測試</string>
+    <string name="network_restart">重新啟動 Laya 以套用代理伺服器變更。</string>
+    <string name="network_proxy_help">用於 YouTube HTTPS 請求的 HTTP 代理伺服器。輸入主機:連接埠，不要包含使用者名稱或密碼。留空則使用系統設定。</string>
+    <string name="network_proxy_error">請輸入有效的主機和 1 到 65535 之間的連接埠。</string>
+    <string name="network_save_failed">無法儲存代理伺服器設定。</string>
+    <string name="network_diagnostics">測試透過此路徑連線至 YouTube，不傳送帳號資訊。</string>
+    <string name="network_connection_wireguard">代理伺服器、WireGuard 和連線測試</string>
+    <string name="network_wireguard">使用 .conf 檔案連線</string>
+    <string name="network_wireguard_help">新的 YouTube 和媒體連線會優先使用 WireGuard。設定檔只在本次工作階段保留於記憶體中。</string>
+    <string name="network_wireguard_invalid">設定檔無效。請檢查 .conf 檔案和 DNS。中斷連線可恢復一般存取。</string>
+    <string name="network_wireguard_failed">通道無法使用。重新連線或中斷連線前，將封鎖 YouTube 存取。</string>
+    <string name="network_wireguard_required">重新啟動後，已封鎖 YouTube 存取。請重新連線至 WireGuard，或選擇「斷開連線」以使用一般網路連線。</string>
     <string name="d_addon_url">外掛 URL</string>
     <string name="d_an_addon_server">一個外掛伺服器——Laya 透過普通 HTTP 向它請求，不執行它的任何程式碼。 相容的模組索引同樣可用，並會以相同方式儲存。</string>
     <string name="d_animated_canvas">動態畫布</string>
@@ -55,6 +68,7 @@
     <string name="d_recents">最近</string>
     <string name="d_remove_from_playlist">從播放列表中移除</string>
     <string name="d_repeat">迴圈</string>
+    <string name="d_restart_window_material">重新啟動 Laya 以啟用視窗材質</string>
     <string name="d_scroll_left">向左滾動</string>
     <string name="d_scroll_right">向右滾動</string>
     <string name="d_search_your_music">搜尋你的音樂</string>
@@ -93,6 +107,7 @@
     <string name="d_voice_search">語音搜尋</string>
     <string name="d_voice_search_language">語音搜尋語言</string>
     <string name="d_voice_search_language_auto">自動</string>
+    <string name="d_display_scale">介面縮放</string>
     <string name="d_voice_download">下載（%1$s MB）</string>
     <string name="d_voice_downloading">正在下載 %1$s%%</string>
     <string name="d_voice_download_failed">下載失敗，請再試一次</string>
@@ -139,13 +154,11 @@
     <string name="d_downloading">正在下載</string>
     <string name="d_repeat_one">單曲迴圈</string>
     <string name="d_spotify_sign_out_subtitle">登出 Spotify；重新登入前 Canvas 將停止</string>
-    <string name="d_discord_token_warning">使用權杖登入會授予完整的帳號存取權限，且帳號自動化違反 Discord 的條款。僅在你接受該風險時使用。</string>
-    <string name="d_enter_token_instead">改為輸入權杖</string>
-    <string name="d_discord_not_running_hint">如果此電腦上未執行 Discord，請使用此項</string>
-    <string name="d_signed_in_as_user">已以 @%1$s 身分登入</string>
     <string name="d_src_detail_addon">你自己代管或收到連結的 Addon 伺服器。透過一般 HTTP 搜尋和串流，不會下載或執行任何程式碼。</string>
     <string name="d_src_detail_custom_module">你自己的相容模組索引，優先於內建索引嘗試。</string>
     <string name="d_src_detail_module">適用於 FLAC、無損、Hi-Res 等的 JavaScript 模組。</string>
+    <string name="lossless_webview2_title">在 WebView2 中驗證無損音源</string>
+    <string name="lossless_webview2_detail">僅限 Windows。若 WebView2 無法使用，將開啟預設瀏覽器。</string>
     <string name="d_src_detail_tidal">來自 Tidal 的無損 FLAC</string>
     <string name="d_src_detail_qobuz">來自 Qobuz 的無損和 Hi-Res FLAC</string>
     <string name="d_src_detail_jiosaavn">高品質 · 320kbps</string>
@@ -190,6 +203,9 @@
     <string name="direct_source_stream">直接從音源播放</string>
     <string name="direct_source_stream_subtitle">從第一個音符起就用排在 YouTube 之上的音源播放，不會在歌曲中途切換</string>
     <string name="direct_source_stream_in_party">加入「一起聽」派對時關閉</string>
+    <string name="search_general_youtube_title">搜尋一般 YouTube 影片</string>
+    <string name="search_general_youtube_detail">「全部」和「影片」會搜尋 YouTube 影片，其他篩選條件仍使用音樂目錄。</string>
+    <string name="youtube_search_failed">YouTube 搜尋失敗，請重試。</string>
     <string name="search_source_youtube">YouTube</string>
     <string name="search_source_addons">外掛</string>
     <string name="search_addons_none">尚未啟用任何外掛。請在「設定 → 來源」中新增。</string>
@@ -211,4 +227,6 @@
     <string name="d_model_failed">下載失敗。請檢查網路連線後重試。</string>
     <string name="youtube_premium_audio">YouTube Premium 音訊</string>
     <string name="youtube_premium_audio_subtitle">適用於 YouTube Premium 帳戶：串流 256 kbps 音訊。免費帳戶請保持關閉，否則歌曲開始播放會變慢。</string>
+    <string name="d_playlist_from_folder">從資料夾建立</string>
+    <string name="d_no_audio_in_folder">此資料夾中沒有音訊檔案</string>
 </resources>

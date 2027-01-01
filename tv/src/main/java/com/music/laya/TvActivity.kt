@@ -12,6 +12,7 @@ import androidx.core.view.WindowCompat
 import com.music.laya.data.listentogether.JamInviteLink
 import com.music.laya.data.listentogether.consume
 import com.music.laya.data.settings.AppSettings
+import com.music.laya.data.sources.LosslessRenewLink
 import com.music.laya.playback.MusicLink
 import com.music.laya.playback.PlayerDeepLink
 import com.music.laya.playback.rememberMediaController
@@ -73,6 +74,7 @@ class TvActivity : ComponentActivity() {
         PlayerDeepLink.consume(intent)
         JamInviteLink.consume(intent)
         MusicLink.consume(intent)
+        LosslessRenewLink.consume(this, intent)
     }
 
     override fun onDestroy() {

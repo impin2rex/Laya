@@ -96,6 +96,21 @@ class DesktopDecodeAheadTest {
     }
 
     @Test
+    fun `a reader that ran dry refills before it plays on`() {
+        val source = CountingSource(blocks = 1_000)
+        source.stall = CountDownLatch(1)
+        val reader = ahead(source)
+        val first = CountDownLatch(1)
+        Thread { reader.readSamples(); first.countDown() }.start()
+        assertTrue(!first.await(50, java.util.concurrent.TimeUnit.MILLISECONDS))
+        source.stall!!.countDown()
+        assertTrue(first.await(2, java.util.concurrent.TimeUnit.SECONDS))
+        reader.awaitPrimed(2_000)
+        assertEquals(1f, reader.readSamples()!![0])
+        reader.close()
+    }
+
+    @Test
     fun `seeking after the end plays again`() {
         val reader = ahead(CountingSource(blocks = 2))
         while (reader.readSamples() != null) Unit

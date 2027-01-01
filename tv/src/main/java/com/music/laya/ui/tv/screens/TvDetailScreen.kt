@@ -221,8 +221,9 @@ private fun TvReleaseContent(
     TvChromeScrollEffect(listState)
 
     // The cover's colour, washed down from the top of the page.
+    val artworkPageColors by AppSettings.artworkPageColors.collectAsState()
     val tint = animateColorAsState(
-        targetValue = rememberDominantCardColor(artworkUrl, Color.Transparent),
+        targetValue = rememberDominantCardColor(artworkUrl.takeIf { artworkPageColors }, Color.Transparent),
         animationSpec = tween(500),
         label = "releaseTint",
     )

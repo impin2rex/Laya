@@ -3,6 +3,19 @@
     <string name="d_a_slim_bar_above_the_toolbar">Uma barra fina acima da barra de ferramentas, com os botões da janela. Desativada, a janela não tem barra de título nenhuma.</string>
     <string name="d_about_artist">Sobre o artista</string>
     <string name="d_account">Conta</string>
+    <string name="network_options">Rede</string>
+    <string name="network_connection">Proxy e testes de conexão</string>
+    <string name="network_restart">Reinicie o Laya para aplicar as alterações no proxy.</string>
+    <string name="network_proxy_help">Proxy HTTP para solicitações HTTPS ao YouTube. Digite host:porta sem nome de usuário ou senha. Deixe em branco para usar as configurações do sistema.</string>
+    <string name="network_proxy_error">Digite um host válido e uma porta de 1 a 65535.</string>
+    <string name="network_save_failed">Não foi possível salvar as configurações do proxy.</string>
+    <string name="network_diagnostics">Teste esta conexão ao YouTube sem enviar dados da conta.</string>
+    <string name="network_connection_wireguard">Proxy, WireGuard e testes de conexão</string>
+    <string name="network_wireguard">Conectar com um arquivo .conf</string>
+    <string name="network_wireguard_help">O WireGuard tem prioridade sobre o proxy em novas conexões ao YouTube e a mídias. O perfil fica na memória apenas durante esta sessão.</string>
+    <string name="network_wireguard_invalid">Perfil inválido. Confira o arquivo .conf e o DNS. Desconecte para restaurar o acesso normal.</string>
+    <string name="network_wireguard_failed">Túnel indisponível. O YouTube fica bloqueado até você reconectar ou desconectar.</string>
+    <string name="network_wireguard_required">O YouTube está bloqueado após a reinicialização. Reconecte-se ao WireGuard ou selecione “Desconectar” para usar a conexão habitual.</string>
     <string name="d_addon_url">URL do addon</string>
     <string name="d_an_addon_server">Um servidor de addons — o Laya consulta-o por HTTP simples e não executa código dele. Um índice de módulos compatível também serve e é guardado como tal.</string>
     <string name="d_animated_canvas">Canvas animado</string>
@@ -55,6 +68,7 @@
     <string name="d_recents">Recentes</string>
     <string name="d_remove_from_playlist">Remover da playlist</string>
     <string name="d_repeat">Repetir</string>
+    <string name="d_restart_window_material">Reinicie o Laya para ativar o material da janela</string>
     <string name="d_scroll_left">Deslocar para a esquerda</string>
     <string name="d_scroll_right">Deslocar para a direita</string>
     <string name="d_search_your_music">Pesquisa na tua música</string>
@@ -93,6 +107,7 @@
     <string name="d_voice_search">Pesquisa por voz</string>
     <string name="d_voice_search_language">Idioma da pesquisa por voz</string>
     <string name="d_voice_search_language_auto">Automático</string>
+    <string name="d_display_scale">Escala da interface</string>
     <string name="d_voice_download">Baixar (%1$s MB)</string>
     <string name="d_voice_downloading">Baixando %1$s%%</string>
     <string name="d_voice_download_failed">Falha no download, tente novamente</string>
@@ -139,13 +154,11 @@
     <string name="d_downloading">Baixando</string>
     <string name="d_repeat_one">Repetir uma</string>
     <string name="d_spotify_sign_out_subtitle">Sai do Spotify; o Canvas para até você entrar novamente</string>
-    <string name="d_discord_token_warning">Entrar com um token concede acesso total à conta, e a automação de contas vai contra os termos do Discord. Use apenas se aceitar esse risco.</string>
-    <string name="d_enter_token_instead">Inserir um token</string>
-    <string name="d_discord_not_running_hint">Use se o Discord não estiver em execução neste computador</string>
-    <string name="d_signed_in_as_user">Conectado como @%1$s</string>
     <string name="d_src_detail_addon">Um servidor de Addon que você hospeda ou cujo link recebeu. Pesquisa e streaming por HTTP simples — nenhum código é baixado ou executado.</string>
     <string name="d_src_detail_custom_module">Seu próprio índice de módulos compatível. Testado antes do integrado.</string>
     <string name="d_src_detail_module">Módulos JavaScript para FLAC, lossless, Hi-Res e mais.</string>
+    <string name="lossless_webview2_title">Verificar fontes sem perdas no WebView2</string>
+    <string name="lossless_webview2_detail">Somente no Windows. Se o WebView2 não estiver disponível, o navegador padrão será aberto.</string>
     <string name="d_src_detail_tidal">FLAC lossless do Tidal</string>
     <string name="d_src_detail_qobuz">FLAC lossless e Hi-Res do Qobuz</string>
     <string name="d_src_detail_jiosaavn">Alta qualidade · 320 kbps</string>
@@ -192,6 +205,9 @@
     <string name="direct_source_stream">Transmissão direta da fonte</string>
     <string name="direct_source_stream_subtitle">Toca das fontes acima do YouTube desde a primeira nota, sem troca no meio da música</string>
     <string name="direct_source_stream_in_party">Desativado enquanto você estiver numa festa Ouvir junto</string>
+    <string name="search_general_youtube_title">Pesquisar no YouTube</string>
+    <string name="search_general_youtube_detail">“Tudo” e “Vídeos” pesquisam vídeos no YouTube. Os outros filtros continuam usando o catálogo de música.</string>
+    <string name="youtube_search_failed">Falha na pesquisa do YouTube. Tente novamente.</string>
     <string name="search_source_youtube">YouTube</string>
     <string name="search_source_addons">Complementos</string>
     <string name="search_addons_none">Nenhum addon ativado. Adicione um em Configurações → Fontes.</string>
@@ -213,4 +229,6 @@
     <string name="d_model_failed">Falha no download. Verifique sua conexão e tente novamente.</string>
     <string name="youtube_premium_audio">Áudio do YouTube Premium</string>
     <string name="youtube_premium_audio_subtitle">Para contas YouTube Premium: transmite áudio a 256 kbps. Deixe desativado em uma conta gratuita, ou as músicas vão demorar mais para começar.</string>
+    <string name="d_playlist_from_folder">Criar a partir de uma pasta</string>
+    <string name="d_no_audio_in_folder">Nenhum arquivo de áudio encontrado nesta pasta</string>
 </resources>

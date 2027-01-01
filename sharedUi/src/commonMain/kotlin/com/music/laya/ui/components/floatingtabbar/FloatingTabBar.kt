@@ -123,6 +123,7 @@ import com.music.laya.ui.components.backdrop.backdrops.rememberLayerBackdrop
 import com.music.laya.ui.components.isGlassSupported
 import com.music.laya.ui.haptics.Haptic
 import com.music.laya.ui.haptics.rememberHaptics
+import kotlin.math.abs
 import kotlin.math.roundToInt
 
 /** Hoisted so the default is one stable lambda rather than a new one per call. */
@@ -333,6 +334,11 @@ class FloatingTabBarScrollConnection(
                 }
             }
 
+            FloatingTabBarInlineBehavior.Always -> {
+                // Opened by a tap; a scroll either way folds it again.
+                if (abs(accumulatedScroll) >= scrollThresholdPx && !isInline) inline()
+            }
+
             FloatingTabBarInlineBehavior.Never -> {
                 // Already handled above, but included for completeness
             }
@@ -373,7 +379,10 @@ enum class FloatingTabBarInlineBehavior {
     OnScrollDown,
 
     /** Transition to inline when scrolling up */
-    OnScrollUp
+    OnScrollUp,
+
+    /** Inline at rest: a tap expands it, and scrolling either way brings it back to inline */
+    Always
 }
 
 interface FloatingTabBarScope {

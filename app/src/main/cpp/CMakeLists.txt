@@ -119,6 +119,20 @@ target_link_options(laya_usb PRIVATE
 set_property(TARGET laya_usb APPEND PROPERTY LINK_DEPENDS
     "${CMAKE_CURRENT_SOURCE_DIR}/bitperfect/exports.map")
 
+# Discord Rich Presence through the official Social SDK. The SDK is
+# proprietary and not committed: app/build.gradle.kts turns this on only when
+# app/libs/discord_partner_sdk.aar is present, and the SDK arrives via prefab.
+# discordpp.h needs C++20, hence the per-target standard.
+option(LAYA_DISCORD_SDK "Build the Discord Social SDK presence bridge" OFF)
+if(LAYA_DISCORD_SDK)
+    find_package(discord_partner_sdk REQUIRED CONFIG)
+    add_library(laya_discord SHARED discord/discord_presence.cpp)
+    set_target_properties(laya_discord PROPERTIES CXX_STANDARD 20)
+    target_compile_options(laya_discord PRIVATE -O2 -fvisibility=hidden)
+    target_link_libraries(laya_discord PRIVATE discord_partner_sdk::discord_partner_sdk ${log-lib})
+    target_link_options(laya_discord PRIVATE "-Wl,-z,max-page-size=16384")
+endif()
+
 # Host/emulator native tests are opt-in so ordinary app builds do not grow a
 # second test executable. The policy header has no libusb dependency.
 option(LAYA_BUILD_NATIVE_TESTS "Build Laya native regression tests" OFF)

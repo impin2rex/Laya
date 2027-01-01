@@ -64,8 +64,6 @@
     <string name="tv_couldnt_add_to">“%1$s” listesine eklenemedi</string>
     <string name="tv_couldnt_load">Yüklenemedi</string>
     <string name="tv_create">Oluştur</string>
-    <string name="tv_discord_message">Dinlediklerinizi Discord durumunuzda gösterin.</string>
-    <string name="tv_discord_token">Discord Belirteci</string>
     <string name="tv_display">Ekran</string>
     <string name="tv_download_and_install">İndir ve Yükle</string>
     <string name="tv_downloading">İndiriliyor… %%%1$d</string>
@@ -243,10 +241,8 @@
     <string name="tv_top_songs">En Popüler Şarkılar</string>
     <string name="tv_translate_lyrics">Sözleri çevir</string>
     <string name="tv_try_again_in">%1$s sonra tekrar deneyin</string>
-    <string name="tv_turn_off">Kapat</string>
     <string name="tv_turn_off_app_lock">Uygulama Kilidini Kapat</string>
     <string name="tv_turn_off_timer">Zamanlayıcıyı Kapat</string>
-    <string name="tv_turn_on">Aç</string>
     <string name="tv_unlove">Beğenmekten Vazgeç</string>
     <string name="tv_up_next">Sıradaki</string>
     <string name="tv_update_available_title">Laya %1$s Kullanıma Hazır</string>
@@ -271,6 +267,8 @@
     <string name="tv_hide_ai_songs_subtitle">AiSList engel listesindeki kanalların şarkılarını (AiSList, aisloplist.com, CC BY-NC 4.0) Ana Sayfa, arama ve radyodan uzak tutar</string>
     <string name="tv_color_background">Renkli arka plan</string>
     <string name="tv_blurb_color_background">Çalan şarkıdan gelen yumuşak renk her sayfanın arkasında</string>
+    <string name="tv_artwork_page_colors">Sayfalarda kapak renkleri</string>
+    <string name="tv_blurb_artwork_page_colors">Albümler ve çalma listeleri arka planını kapaktan alır. Kapalıyken temanın düz arka planı kullanılır.</string>
     <string name="tv_splash_screen">Açılış ekranı</string>
     <string name="tv_blurb_splash_screen">Uygulama açılırken animasyonlu logo</string>
     <string name="tv_settings_section_look">Görünüm</string>

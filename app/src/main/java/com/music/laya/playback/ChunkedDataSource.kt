@@ -184,7 +184,9 @@ class ChunkedDataSource(
             }
             chunkRemaining = 0L
         }
-        return C.RESULT_END_OF_INPUT
+        // Short of the end, so not the end: reported as one, the player runs on in silence to the
+        // track's stated length. An error is retried.
+        throw java.io.EOFException("range at $position kept ending early; $bytesRemaining bytes missing")
     }
 
     private fun closeChunk() {

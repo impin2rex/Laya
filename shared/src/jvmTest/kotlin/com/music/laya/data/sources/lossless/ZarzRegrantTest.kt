@@ -18,6 +18,7 @@ import kotlinx.serialization.json.buildJsonObject
 class ZarzRegrantTest {
 
     private val store = mutableMapOf<String, String?>()
+    private val renewals = AtomicInteger()
 
     private fun broker(grantsAgain: Boolean, block: (base: String, downloads: AtomicInteger, tickets: MutableList<String>) -> Unit) {
         LosslessStore.read = { store[it] }
@@ -40,6 +41,23 @@ class ZarzRegrantTest {
         server.createContext("/dl/stale") { ex ->
             if (refusals.incrementAndGet() <= 2) reply(ex, 401, """{"code":"SESSION_INVALID","error":"SESSION_INVALID"}""")
             else reply(ex, 200, """{"ok":true}""")
+        }
+        val busy = AtomicInteger()
+        server.createContext("/dl/busy") { ex ->
+            if (busy.incrementAndGet() <= 2) reply(ex, 429, """{"code":"V2_BUSY","origin":"gateway"}""") else reply(ex, 200, """{"ok":true}""")
+        }
+        server.createContext("/dl/spent") { ex ->
+            tickets += ex.requestHeaders.getFirst("X-Zarz-Ticket").orEmpty()
+            if (tickets.size == 1) reply(ex, 403, """{"code":"TICKET_INVALID","retryable":true}""") else reply(ex, 200, """{"ok":true}""")
+        }
+        server.createContext("/tickets") { ex ->
+            downloads.incrementAndGet()
+            ex.responseHeaders.add("Retry-After", "3600")
+            reply(ex, 429, """{"error":"Temporarily blocked"}""")
+        }
+        server.createContext("/session/refresh") { ex ->
+            renewals.incrementAndGet()
+            reply(ex, 200, """{"expires_at":"2999-01-02T00:00:00Z"}""")
         }
         server.createContext("/bootstrap") { ex ->
             reply(
@@ -85,6 +103,50 @@ class ZarzRegrantTest {
         assertEquals(1, downloads.get())
         assertFalse(session.verified.value)
         assertTrue(session.expired.value)
+    }
+
+    @Test
+    fun watcherRenewsLongBeforeTheEndButOnlyOnceAnHour() = broker(grantsAgain = false) { base, _, _ ->
+        held("hourly")
+        val session = ZarzSession("hourly@1", base) { "test" }
+        runBlocking { repeat(3) { session.renewOrCheck() } }
+        assertEquals(1, renewals.get())
+        assertTrue(store["zarz_session_hourly"]!!.contains("2999-01-02"))
+    }
+
+    @Test
+    fun aBusyBrokerIsAskedAgain() = broker(grantsAgain = false) { base, _, _ ->
+        held("busy")
+        val session = ZarzSession("busy@1", base) { "test" }
+        assertEquals("true", runBlocking { session.post("/dl/busy", buildJsonObject {}) }["ok"].toString())
+    }
+
+    @Test
+    fun aRefusedTicketIsReplacedOnce() = broker(grantsAgain = false) { base, _, tickets ->
+        held("spent")
+        val session = ZarzSession("spent@1", base) { "test" }
+        var n = 0
+        runBlocking { session.post("/dl/spent", buildJsonObject {}) { mapOf("X-Zarz-Ticket" to "t${++n}") } }
+        assertEquals(listOf("t1", "t2"), tickets)
+        assertTrue(session.verified.value)
+    }
+
+    @Test
+    fun aBlockedClientStopsAskingForTickets() = broker(grantsAgain = false) { base, asked, _ ->
+        held("blocked")
+        val session = ZarzSession("blocked@1", base) { "test" }
+        repeat(3) { assertIs<ZarzException>(runBlocking { runCatching { session.post("/tickets", buildJsonObject {}) }.exceptionOrNull() }) }
+        assertEquals(1, asked.get())
+        assertTrue(session.verified.value)
+    }
+
+    @Test
+    fun aRequestRenewsOnceTheBrokersOwnTimeHasCome() = broker(grantsAgain = false) { base, _, _ ->
+        store["zarz_session_after"] =
+            """{"install_id":"i","session_id":"s1","session_secret":"k1","expires_at":"2999-01-01T00:00:00Z","refresh_after":"2000-01-01T00:00:00Z"}"""
+        val session = ZarzSession("after@1", base) { "test" }
+        runBlocking { repeat(2) { session.post("/dl/busy", buildJsonObject {}) } }
+        assertEquals(1, renewals.get())
     }
 
     private fun ranOut(name: String) {

@@ -121,7 +121,6 @@
     <string name="whats_new">Co nowego</string>
     <string name="log_copied">Logi zostały skopiowane · %1$d lines</string>
     <string name="sign_in_youtube_music">Zaloguj się do YouTube Music</string>
-    <string name="sign_in_discord">Zaloguj się do Discorda</string>
     <string name="personalized_recommendations">Otrzymuj spersonalizowane rekomendacje</string>
     <string name="play_next">Odtwarzaj dalej</string>
     <string name="queue">Kolejka</string>
@@ -179,6 +178,7 @@
     <string name="hindi">Hindi</string>
     <string name="bengali">Bengalski</string>
     <string name="japanese">Japoński</string>
+    <string name="korean">Koreański</string>
     <string name="russian">Rosyjski</string>
     <string name="chinese">Chiński (uproszczony)</string>
     <string name="chinese_simplified">Chiński (uproszczony)</string>
@@ -187,6 +187,7 @@
     <string name="turkish">Turecki</string>
     <string name="thai">Tajski</string>
     <string name="show_all">Pokaż wszystkie</string>
+    <string name="play_all">Odtwórz wszystko</string>
     <string name="audio_quality">Jakość audio</string>
     <string name="playback">Odtwarzanie</string>
     <string name="appearance">Wygląd</string>
@@ -267,7 +268,6 @@
     <string name="activity_competing">Rywalizuje</string>
     <string name="activity_dialog_message">Czasownik wyświetlany nad kartą.</string>
     <string name="activity_listening">Słucha</string>
-    <string name="activity_name_message">Co następuje po czasowniku na profilu. Zostaw puste, aby użyć %1$s.</string>
     <string name="activity_playing">Gra</string>
     <string name="activity_watching">Ogląda</string>
     <string name="add_to_queue">Dodaj do kolejki</string>
@@ -278,8 +278,6 @@
     <string name="back_in_future_version">Powróci w przyszłej wersji</string>
     <string name="buttons">Przyciski</string>
     <string name="clear_name">Wyczyść nazwę</string>
-    <string name="connect_account_first">Najpierw połącz konto</string>
-    <string name="connected_presence_off">Połączono, obecność wyłączona</string>
     <string name="copy_log">Kopiuj log</string>
     <string name="couldnt_find">Nie znaleziono %1$s</string>
     <string name="couldnt_open_link">Nie udało się otworzyć tego linku</string>
@@ -287,19 +285,14 @@
     <string name="customize_card">Dostosuj kartę</string>
     <string name="customize_card_subtitle">Status, treść i oba przyciski</string>
     <string name="delete">Usuń</string>
-    <string name="disconnect">Odłącz</string>
     <string name="discord">Discord</string>
-    <string name="discord_account">Konto Discord</string>
     <string name="discord_button_variables">{song_name}, {artist_name} i {album_name} są zastępowane obecnym utworem.</string>
     <string name="discord_buttons_footer">{song_name}, {artist_name} i {album_name} są zastępowane utworem. Pierwszy przycisk otwiera utwór w YouTube Music, a drugi otwiera ten projekt.</string>
+    <string name="discord_account_note">Karta pojawia się na koncie aktywnym w aplikacji Discord. Gdy zalogowanych jest kilka kont, przełącz konto w Discordzie, aby wybrać, na którym ma się wyświetlać.</string>
+    <string name="discord_activity_sharing_note">Udostępnianie aktywności musi być włączone w ustawieniach Prywatność aktywności w Discordzie.</string>
     <string name="discord_presence_footer">Karta aktualizuje się, gdy zmieni się utwór, pozycja lub stan odtwarzania. Znika, gdy odtwarzanie się zatrzyma.</string>
     <string name="discord_show_audio_quality">Pokaż jakość dźwięku</string>
     <string name="discord_show_audio_quality_subtitle">Parametry Hi-Res, bezstratne i Dolby na karcie statusu</string>
-    <string name="discord_sign_in_footer">Logowanie otwiera stronę logowania Discord. Nic nie jest wpisywane do Laya.</string>
-    <string name="discord_token">Token Discord</string>
-    <string name="discord_token_description">Wklej token swojego konta Discord. Pozostaje on zaszyfrowany na tym urządzeniu i jest wysyłany tylko do Discorda.</string>
-    <string name="discord_token_rejected">Discord odrzucił ten token.</string>
-    <string name="discord_token_warning">Discord nie oferuje API, które pozwala aplikacjom na ustawianie statusu aktywności, więc ta funkcja loguje się na twoje konto i używa protokołu Discorda. Twój token pozostaje zaszyfrowany na tym urządzeniu i jest wysyłany tylko do Discorda. Daje dostęp do całego konta, a automatyzacja konta narusza regulamin Discorda. Używaj tylko jeśli akceptujesz to ryzyko.</string>
     <string name="dislike">Nie lubię</string>
     <string name="done">Gotowe</string>
     <string name="download">Pobierz</string>
@@ -307,11 +300,8 @@
     <string name="downloaded">Pobrane</string>
     <string name="drag_to_reorder">Przeciągnij, aby zmienić kolejność</string>
     <string name="enabled">Włączone</string>
-    <string name="enter_token_instead">Wprowadź token</string>
-    <string name="enter_token_instead_subtitle">Użyj tego, jeśli strona logowania się nie ładuje</string>
     <string name="enter_token_to_enable">Wprowadź token, aby włączyć</string>
     <string name="first_button">Pierwszy przycisk</string>
-    <string name="got_it">Rozumiem</string>
     <string name="pause">Wstrzymaj</string>
     <string name="shuffle_on">Losowanie włączone</string>
     <string name="shuffle_off">Losowanie wyłączone</string>
@@ -370,7 +360,6 @@
     <string name="min_song_duration">Minimalny czas trwania piosenki</string>
     <string name="min_song_duration_subtitle">Krótsze utwory nie będą scrobblowane</string>
     <string name="monthly_listeners">%1$s słuchaczy miesięcznie</string>
-    <string name="name">Nazwa</string>
     <string name="no_playlists_yet">Brak playlist. Użyj rzędu powyżej, by jedną stworzyć.</string>
     <string name="no_tracks_here">Nie ma tu utworów</string>
     <string name="not_connected">Nie połączono</string>
@@ -413,7 +402,6 @@
     <string name="search_this_list">Przeszukaj tę listę</string>
     <string name="second_button">Drugi przycisk</string>
     <string name="share">Udostępnij</string>
-    <string name="sharing_as">Udostępnianie jako @%1$s</string>
     <string name="sharing_listens">Udostępnianie tego, co słuchasz</string>
     <string name="show_what_playing">Pokaż co odtwarzam</string>
     <string name="signed_in_as">Zalogowano jako %1$s</string>
@@ -437,19 +425,9 @@
     <string name="spotify_canvas_auto_hide_subtitle">Zwija połowę odtwarzacza po 5 sekundach, gdy odtwarzany jest Spotify Canvas</string>
     <string name="prioritize_spotify_canvas">Preferuj Spotify Canvas</string>
     <string name="prioritize_spotify_canvas_subtitle">Próbuj Spotify przed Apple Music i innymi dostawcami animowanych okładek</string>
-    <string name="status">Status</string>
-    <string name="status_dialog_message">Co pokazuje twoje konto podczas aktywności.</string>
-    <string name="status_dnd">Nie przeszkadzać</string>
-    <string name="status_dnd_detail">Czerwona kreska. Ukrywa również powiadomienia.</string>
-    <string name="status_idle">Zaraz wracam</string>
-    <string name="status_idle_detail">Bursztynowy półksiężyc, pokazywany jako oddalony</string>
-    <string name="status_online">Dostępny</string>
-    <string name="status_online_detail">Zielona kropka</string>
     <string name="subscribers">%1$s subskrybentów</string>
     <string name="tap_to_connect">Stuknij, by połączyć</string>
     <string name="tap_to_sign_in">Stuknij, by zalogować</string>
-    <string name="tap_to_sign_in_discord">Stuknij, aby zalogować się przez Discord</string>
-    <string name="token">Token</string>
     <string name="turn_off_timer">Wyłącz minutnik</string>
     <string name="undo_dislike">Cofnij Nie lubię</string>
     <string name="verb_competing">Rywalizuje w</string>
@@ -1226,6 +1204,13 @@
     <string name="pipeline_output_device">Urządzenie wyjściowe</string>
 
     <string name="pipeline_source">Źródło</string>
+    <string name="lossless_status_searching">Szukam wersji bezstratnej…</string>
+    <string name="lossless_status_no_match">Brak pasującego nagrania</string>
+    <string name="lossless_status_unplayable">Brak dostępnego strumienia bezstratnego</string>
+    <string name="lossless_status_source_error">Błąd źródła. Spróbuj później.</string>
+    <string name="lossless_status_network_error">Sprawdź połączenie i spróbuj ponownie.</string>
+    <string name="lossless_status_rate_limited">Za dużo żądań (429). Spróbuj później.</string>
+    <string name="lossless_status_verify_again">Weryfikacja wygasła. Włącz ponownie w Źródłach.</string>
     <string name="pipeline_upgrade">Ulepszenie</string>
     <string name="pipeline_upgrade_not_used">Nie użyto: %1$s</string>
 
@@ -1482,6 +1467,10 @@
     <string name="lock_screen_lyrics_interactive_subtitle">Przewijaj tekst i dotknij wiersza, aby do niego przejść</string>
     <string name="lock_screen_progress">Pasek postępu</string>
     <string name="lock_screen_progress_subtitle">Pokazuj pasek przewijania z czasem odtworzonym i całkowitym</string>
+    <string name="lock_screen_stay_awake">Nie wyłączaj ekranu</string>
+    <string name="lock_screen_stay_awake_subtitle">Ekran pozostaje włączony podczas odtwarzania muzyki. Zużywa więcej baterii</string>
+    <string name="lock_screen_spotify_canvas">Spotify Canvas</string>
+    <string name="lock_screen_spotify_canvas_subtitle">Odtwarzaj wideo Canvas utworu na pełnym ekranie, jeśli jest dostępne. Wymaga logowania do Spotify</string>
     <string name="remove_from_history">Usuń z historii</string>
     <string name="history_removed">Usunięto z historii</string>
     <string name="history_remove_failed">Nie udało się usunąć z historii</string>
@@ -1524,4 +1513,16 @@
     <string name="tile_playback">Odtwórz lub wstrzymaj</string>
     <string name="tile_playing">Odtwarzanie</string>
     <string name="tile_paused">Wstrzymano</string>
+    <string name="discord_app_required">Wymaga zainstalowanej i zalogowanej aplikacji Discord</string>
+    <!-- Laya Connect -->
+    <string name="connect_track_not_portable">%1$s nie może odtworzyć tego utworu</string>
+    <string name="connect_now_playing_here">Odtwarzane z %1$s</string>
+    <string name="connect_failed">Nie udało się połączyć z %1$s</string>
+    <string name="connect_pair_title">Sparować z %1$s?</string>
+    <string name="connect_pair_incoming">Paruj tylko, jeśli %1$s pokazuje ten sam kod.</string>
+    <string name="connect_pair_outgoing">Zaakceptuj ten kod na %1$s.</string>
+    <string name="connect_pair_accept">Sparuj</string>
+    <string name="connect_pair_decline">Odrzuć</string>
+    <string name="connect_setting_subtitle">Pozwól innym urządzeniom Laya w tej sieci Wi-Fi znaleźć to urządzenie i odtwarzać na nim</string>
+    <string name="connect_forget">Zapomnij</string>
 </resources>

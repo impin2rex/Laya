@@ -64,6 +64,16 @@ val signatureApiUrl: String = (
         ?: ""
     ).trim().trimEnd('/')
 
+/*
+ * Discord's Social SDK, for Rich Presence through the installed Discord app
+ * (see SocialSdkPresence). Proprietary and gitignored: download it from the
+ * developer portal (Social SDK > Downloads, the C++ zip) and copy
+ * lib/release/discord_partner_sdk.aar here. Without it the app builds the same
+ * as before and presence keeps to the account-token route.
+ */
+val discordSdkAar = file("libs/discord_partner_sdk.aar")
+val hasDiscordSdk = discordSdkAar.exists()
+
 // See the root build.gradle.kts: one version for the phone and its watch app.
 val betaSuffix = rootProject.extra["layaBetaSuffix"] as String
 
@@ -132,6 +142,12 @@ android {
         getByName("main") { java.srcDir("../wearos/protocol") }
     }
 
+    defaultConfig {
+        externalNativeBuild {
+            cmake { arguments += "-DLAYA_DISCORD_SDK=${if (hasDiscordSdk) "ON" else "OFF"}" }
+        }
+    }
+
     externalNativeBuild {
         cmake {
             path = file("src/main/cpp/CMakeLists.txt")
@@ -152,6 +168,18 @@ android {
         create("prod") {
             dimension = "env"
             // Matches defaultConfig — this is the package already shipped/installed.
+        }
+        // Experimental, for vivo and OPPO phones only. OriginOS (Origin Island)
+        // and ColorOS (Fluid Cloud) show their media capsule only for apps they
+        // allow by package name, and offer no public API to ask for it, so this
+        // build installs under a name already on that list. It cannot sit beside
+        // the real NetEase Cloud Music.
+        create("island") {
+            dimension = "env"
+            applicationId = "com.netease.cloudmusic"
+            resValue("string", "app_name", "Laya Island")
+            // Updates only from Laya-<version>-island-universal.apk, never the regular APK.
+            buildConfigField("String", "UPDATE_APK_KIND", "\"island\"")
         }
     }
 
@@ -234,6 +262,7 @@ android {
     buildFeatures {
         compose = true
         buildConfig = true
+        prefab = hasDiscordSdk
     }
     testOptions {
         unitTests {
@@ -291,6 +320,7 @@ val newPipeExtractorStripped = tasks.register<org.gradle.api.tasks.bundling.Jar>
 dependencies {
     implementation(project(":shared"))
     implementation(project(":sharedUi"))
+    if (hasDiscordSdk) implementation(files(discordSdkAar))
 
     // ---- Compose (Material 3) ----
     val composeBom = platform("androidx.compose:compose-bom:2024.12.01")
@@ -391,6 +421,11 @@ dependencies {
 
     // ---- Discord Rich Presence: the gateway is a WebSocket, so Ktor needs the plugin ----
     implementation("io.ktor:ktor-client-websockets:3.5.2")
+
+    // ---- Laya Connect: a WebSocket server other Laya devices dial, and CIO to dial them ----
+    implementation("io.ktor:ktor-server-cio:3.5.2")
+    implementation("io.ktor:ktor-server-websockets:3.5.2")
+    implementation("io.ktor:ktor-client-cio:3.5.2")
 
     // ---- YouTube stream extraction: live-benchmarked client catalog + cipher tiers ----
     implementation("com.github.MetrolistGroup.innertubex:innertubex-android:v0.7.0")
@@ -550,6 +585,8 @@ abstract class BundleWearApk : DefaultTask() {
 if (providers.gradleProperty("laya.bundleWear").orNull != "false" && findProject(":wearos") != null) {
     androidComponents.onVariants { variant ->
         val flavor = variant.productFlavors.firstOrNull { it.first == "env" }?.second ?: return@onVariants
+        // The island build carries no watch app: a watch pairs only with a phone app of its own package.
+        if (flavor == "island") return@onVariants
         val type = variant.buildType ?: return@onVariants
         // The benchmark build has no watch counterpart.
         if (type != "debug" && type != "release") return@onVariants

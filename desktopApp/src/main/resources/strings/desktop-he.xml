@@ -3,6 +3,19 @@
     <string name="d_a_slim_bar_above_the_toolbar">פס דק מעל סרגל הכלים, עם הלחצנים של החלון עצמו. כשהאפשרות כבויה, לחלון אין שורת כותרת כלל.</string>
     <string name="d_about_artist">על האמן</string>
     <string name="d_account">חשבון</string>
+    <string name="network_options">רשת</string>
+    <string name="network_connection">פרוקסי ובדיקות חיבור</string>
+    <string name="network_restart">כדי להחיל את השינויים בפרוקסי יש להפעיל מחדש את Laya.</string>
+    <string name="network_proxy_help">פרוקסי HTTP לבקשות HTTPS אל YouTube. יש להזין host:port ללא שם משתמש או סיסמה. שדה ריק יחיל את הגדרות המערכת.</string>
+    <string name="network_proxy_error">יש להזין שרת תקין ויציאה בין 1 ל־65535.</string>
+    <string name="network_save_failed">לא ניתן לשמור את הגדרות הפרוקסי.</string>
+    <string name="network_diagnostics">בדיקת החיבור ל־YouTube דרך נתיב זה ללא שליחת פרטי החשבון.</string>
+    <string name="network_connection_wireguard">פרוקסי, WireGuard ובדיקות חיבור</string>
+    <string name="network_wireguard">התחברות באמצעות קובץ ‎.conf</string>
+    <string name="network_wireguard_help">בחיבורים חדשים ל־YouTube ולמדיה, WireGuard מקבל עדיפות על פני שרת ה־Proxy. הפרופיל נשמר בזיכרון רק למשך ההפעלה הנוכחית.</string>
+    <string name="network_wireguard_invalid">פרופיל לא תקין. יש לבדוק את קובץ ה־‎.conf ואת ה־DNS. ניתוק יחזיר את הגישה הרגילה.</string>
+    <string name="network_wireguard_failed">המנהרה אינה זמינה. הגישה ל־YouTube חסומה עד לחיבור מחדש או לניתוק.</string>
+    <string name="network_wireguard_required">הגישה ל־YouTube חסומה לאחר ההפעלה מחדש. יש להתחבר שוב ל־WireGuard או לבחור באפשרות „התנתק” כדי להשתמש בחיבור הרגיל.</string>
     <string name="d_addon_url">כתובת התוסף</string>
     <string name="d_an_addon_server">שרת תוספים — Laya פונה אליו ב-HTTP רגיל ואינו מריץ ממנו שום קוד. גם אינדקס מודולים תואם עובד ונשמר באותה צורה.</string>
     <string name="d_animated_canvas">קנבס מונפש</string>
@@ -55,6 +68,7 @@
     <string name="d_recents">אחרונים</string>
     <string name="d_remove_from_playlist">הסר מהפלייליסט</string>
     <string name="d_repeat">חזרה</string>
+    <string name="d_restart_window_material">כדי להפעיל את אפקט החומר של החלון, יש להפעיל מחדש את Laya</string>
     <string name="d_scroll_left">גלול שמאלה</string>
     <string name="d_scroll_right">גלול ימינה</string>
     <string name="d_search_your_music">חפש במוזיקה שלך</string>
@@ -93,6 +107,7 @@
     <string name="d_voice_search">חיפוש קולי</string>
     <string name="d_voice_search_language">שפת החיפוש הקולי</string>
     <string name="d_voice_search_language_auto">אוטומטי</string>
+    <string name="d_display_scale">קנה מידה של הממשק</string>
     <string name="d_voice_download">הורדה (%1$s MB)</string>
     <string name="d_voice_downloading">מוריד %1$s%%</string>
     <string name="d_voice_download_failed">ההורדה נכשלה, נסו שוב</string>
@@ -139,13 +154,11 @@
     <string name="d_downloading">מוריד</string>
     <string name="d_repeat_one">חזור על אחד</string>
     <string name="d_spotify_sign_out_subtitle">מנתק מ-Spotify; Canvas נעצר עד שתתחברו שוב</string>
-    <string name="d_discord_token_warning">התחברות באמצעות טוקן מעניקה גישה מלאה לחשבון, ואוטומציית חשבונות מנוגדת לתנאי השימוש של Discord. השתמשו בה רק אם אתם מקבלים את הסיכון.</string>
-    <string name="d_enter_token_instead">הזנת טוקן במקום זאת</string>
-    <string name="d_discord_not_running_hint">השתמשו בזה אם Discord לא פועל במחשב זה</string>
-    <string name="d_signed_in_as_user">מחובר בתור @%1$s</string>
     <string name="d_src_detail_addon">שרת Addon שאתם מארחים או שקיבלתם אליו קישור. החיפוש וההזרמה מתבצעים ב-HTTP פשוט — לא מורד ולא מורץ קוד.</string>
     <string name="d_src_detail_custom_module">אינדקס מודולים תואם משלכם. נבדק לפני המובנה.</string>
     <string name="d_src_detail_module">מודולי JavaScript עבור FLAC, ללא אובדן, Hi-Res ועוד.</string>
+    <string name="lossless_webview2_title">אימות מקורות שמע ללא אובדן איכות ב־WebView2</string>
+    <string name="lossless_webview2_detail">ב־Windows בלבד. אם WebView2 לא זמין, ייפתח דפדפן ברירת המחדל.</string>
     <string name="d_src_detail_tidal">FLAC ללא אובדן מ-Tidal</string>
     <string name="d_src_detail_qobuz">FLAC ללא אובדן ו-Hi-Res מ-Qobuz</string>
     <string name="d_src_detail_jiosaavn">איכות גבוהה · 320kbps</string>
@@ -194,6 +207,9 @@
     <string name="direct_source_stream">הזרמה ישירה מהמקור</string>
     <string name="direct_source_stream_subtitle">ניגון ממקורות שמעל YouTube מהצליל הראשון, בלי החלפה באמצע השיר</string>
     <string name="direct_source_stream_in_party">כבוי בזמן שאתה במסיבת להאזין ביחד</string>
+    <string name="search_general_youtube_title">חיפוש ב־YouTube הרגיל</string>
+    <string name="search_general_youtube_detail">המסננים ״הכול״ ו״סרטונים״ מחפשים סרטונים ב־YouTube. שאר המסננים ממשיכים להשתמש בקטלוג המוזיקה.</string>
+    <string name="youtube_search_failed">החיפוש ב־YouTube נכשל. יש לנסות שוב.</string>
     <string name="search_source_youtube">YouTube</string>
     <string name="search_source_addons">תוספים</string>
     <string name="search_addons_none">אין תוספים מופעלים. אפשר להוסיף אחד בהגדרות ← מקורות.</string>
@@ -215,4 +231,6 @@
     <string name="d_model_failed">ההורדה נכשלה. בדקו את החיבור ונסו שוב.</string>
     <string name="youtube_premium_audio">אודיו של YouTube Premium</string>
     <string name="youtube_premium_audio_subtitle">לחשבונות YouTube Premium: הזרמת אודיו ב-256 kbps. השאירו כבוי בחשבון חינמי, אחרת השירים יתחילו לאט יותר.</string>
+    <string name="d_playlist_from_folder">יצירה מתיקייה</string>
+    <string name="d_no_audio_in_folder">לא נמצאו קובצי שמע בתיקייה הזו</string>
 </resources>

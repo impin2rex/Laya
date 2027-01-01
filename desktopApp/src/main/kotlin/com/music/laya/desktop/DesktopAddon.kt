@@ -1,8 +1,14 @@
 package com.music.laya.desktop
 
+import com.music.laya.data.LosslessLookup
+import kotlinx.coroutines.currentCoroutineContext
+import com.music.laya.data.SourceHttpFailure
 import com.music.laya.data.model.SearchFilter
 import com.music.laya.data.model.SearchResult
 import com.music.laya.data.model.Song
+import com.music.laya.data.sources.addon.ADDON_FAILING_MS
+import com.music.laya.data.sources.addon.ADDON_RETRIES
+import com.music.laya.data.sources.addon.addonRetryDelayMs
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.engine.cio.CIO
@@ -255,7 +261,8 @@ internal open class DesktopAddonException(message: String) : Exception(message)
 internal class DesktopAddonNotFound : DesktopAddonException("Not found")
 
 /** A transient outage rather than a configuration error; the row says so. */
-internal class DesktopAddonUnavailable(message: String) : DesktopAddonException(message)
+internal class DesktopAddonUnavailable(message: String, override val statusCode: Int? = null) :
+    DesktopAddonException(message), SourceHttpFailure
 
 // ── Client ───────────────────────────────────────────────────────────────
 
@@ -283,6 +290,13 @@ internal class DesktopAddonClient(rawBaseUrl: String, userAgent: String = "", ap
     /** When this addon may be spoken to again after it said it was being asked too often. */
     @Volatile
     private var quietUntilMs = 0L
+
+    /**
+     * Until then a failing addon is asked once rather than three times. Each question starts with the
+     * manifest, so the waits would otherwise be served twice over for every track.
+     */
+    @Volatile
+    private var failingUntilMs = 0L
 
     /** What the addon says it is, or a failure explaining why it cannot be used. */
     suspend fun manifest(): Result<DesktopAddonManifest> = manifests.get(baseUrl) {
@@ -339,12 +353,14 @@ internal class DesktopAddonClient(rawBaseUrl: String, userAgent: String = "", ap
         searches.clear()
         streams.clear()
         quietUntilMs = 0L
+        failingUntilMs = 0L
     }
 
     /** Forces a real retry for completed track calls while retaining work already on the wire. */
     fun clearCompletedTrackCalls() {
         searches.clearCompleted()
         streams.clearCompleted()
+        failingUntilMs = 0L
     }
 
     /** The query parameters that travel with every request. */
@@ -448,46 +464,55 @@ internal class DesktopAddonClient(rawBaseUrl: String, userAgent: String = "", ap
         }
         when {
             code == 401 || code == 403 -> throw DesktopAddonException("The addon refused its key (HTTP $code)")
-            code >= 500 -> throw DesktopAddonUnavailable("HTTP $code")
+            code >= 500 -> throw DesktopAddonUnavailable("HTTP $code", code)
         }
         "Ready"
     }
 
     /** One GET, with the addon's own back-pressure honoured. */
     private suspend fun body(url: String): String = withContext(Dispatchers.IO) {
-        var attempt = 0
+        var attempt = if (System.currentTimeMillis() < failingUntilMs) ADDON_RETRIES else 0
         while (true) {
             (quietUntilMs - System.currentTimeMillis()).takeIf { it > 0 }?.let { delay(it) }
 
-            val response = http.get(url) {
-                header("Accept", "application/json")
-                header("User-Agent", userAgent)
-                if (apiKey.isNotBlank()) {
-                    header("X-API-Key", apiKey)
-                    header("Authorization", "Bearer $apiKey")
+            val response = try {
+                http.get(url) {
+                    header("Accept", "application/json")
+                    header("User-Agent", userAgent)
+                    if (apiKey.isNotBlank()) {
+                        header("X-API-Key", apiKey)
+                        header("Authorization", "Bearer $apiKey")
+                    }
                 }
+            } catch (e: java.nio.channels.UnresolvedAddressException) {
+                // What being offline looks like here, and not an IOException.
+                throw java.io.IOException("The addon's address could not be found", e)
             }
             val code = response.status.value
             val wait = when {
-                code in 200..299 -> return@withContext response.bodyAsText().takeIf { it.isNotBlank() }
-                    ?: throw DesktopAddonException("Empty response")
+                code in 200..299 -> {
+                    failingUntilMs = 0L
+                    return@withContext response.bodyAsText().takeIf { it.isNotBlank() }
+                        ?: throw DesktopAddonException("Empty response")
+                }
                 code == 404 -> throw DesktopAddonNotFound()
-                code >= 500 -> throw DesktopAddonUnavailable("HTTP $code")
-                code != 429 -> throw DesktopAddonException("HTTP $code")
-                attempt >= MAX_RETRIES -> throw DesktopAddonUnavailable("This addon is rate limiting Laya")
-                else -> retryAfterMs(response.headers["Retry-After"], attempt)
+                else -> addonRetryDelayMs(code, response.headers["Retry-After"], attempt)
+                    ?: when {
+                        code == 429 -> throw DesktopAddonUnavailable("This addon is rate limiting Laya", 429)
+                        code >= 500 -> {
+                            failingUntilMs = System.currentTimeMillis() + ADDON_FAILING_MS
+                            throw DesktopAddonUnavailable("HTTP $code", code)
+                        }
+                        else -> throw DesktopAddonException("HTTP $code")
+                    }
             }
-            quietUntilMs = System.currentTimeMillis() + wait
+            // Rate limits affect the whole provider. An individual gateway failure need only
+            // hold up this request.
+            if (code == 429) quietUntilMs = System.currentTimeMillis() + wait else delay(wait)
             attempt++
         }
         @Suppress("UNREACHABLE_CODE")
         throw DesktopAddonException("unreachable")
-    }
-
-    /** How long to wait after a 429, from the header when it sent one. */
-    private fun retryAfterMs(header: String?, attempt: Int): Long {
-        val stated = header?.trim()?.toDoubleOrNull()?.times(1000)?.toLong()
-        return (stated ?: (BACKOFF_BASE_MS shl attempt)).coerceIn(BACKOFF_BASE_MS, BACKOFF_CAP_MS)
     }
 
     /** Parts joined length-prefixed, so no byte a part may contain can act as a delimiter. */
@@ -516,10 +541,7 @@ internal class DesktopAddonClient(rawBaseUrl: String, userAgent: String = "", ap
         private const val ATMOS_NEVER = "0"
         private val ATMOS_OFF = Regex("0|false|off|no|none|never|stereo", RegexOption.IGNORE_CASE)
         private const val MANIFEST_SUFFIX = "/manifest.json"
-        private const val MAX_RETRIES = 2
-        private const val BACKOFF_BASE_MS = 500L
-        private const val BACKOFF_CAP_MS = 8_000L
-        internal val USER_AGENT = "Laya/v${System.getProperty("laya.version") ?: "1.10.1"}"
+        internal val USER_AGENT = "Laya/v${System.getProperty("laya.version") ?: "1.10.2"}"
         private const val PROBE_QUERY = "music"
 
         private val LOSSLESS_WORDS = listOf("lossless", "flac", "hifi", "hi-res", "hires", "max", "best")
@@ -678,6 +700,7 @@ internal object DesktopAddonSource {
         val tracks = client(config)
             .search(query, DesktopAddonClient.TIER_LOSSLESS)
             .getOrElse {
+                if (it !is DesktopAddonNotFound) currentCoroutineContext()[LosslessLookup]?.failed(it)
                 noteSourceFailure()
                 return@runCatching emptyList()
             }
@@ -723,9 +746,27 @@ internal object DesktopAddonSource {
         for (query in DesktopTrackMatcher.queries(song)) {
             val candidates = search(config, query, 25).getOrDefault(emptyList())
                 .mapNotNull { (it as? SearchResult.Track)?.song }
+                .map { withMeasuredLength(config, it, song) }
             DesktopTrackMatcher.ranked(candidates, song).ifEmpty { null }?.let { return it }
         }
         return emptyList()
+    }
+
+    /**
+     * [row] with its length read off the FLAC when it is filed under [song]'s own YouTube id but
+     * lists another length, as Muzo's can. See the phone's `AddonSource.withMeasuredLength`.
+     */
+    private suspend fun withMeasuredLength(config: DesktopSourceConfig, row: Song, song: Song): Song {
+        val wanted = song.durationText.durationSeconds().toInt()
+        if (wanted <= 0 || !YOUTUBE_ID.matches(song.videoId) || row.videoId != trackKey(config.id, song.videoId)) return row
+        val listed = row.durationText.durationSeconds().toInt()
+        if (com.music.laya.data.sources.SourceResolver.sameRecordingAs(listed, wanted)) return row
+        val stream = stream(config, row, "LOSSLESS").getOrNull()?.takeIf { it.format.isLossless } ?: return row
+        val seconds = client(config).flacInfo(stream.url, stream.headers)?.first ?: return row
+        DesktopTrackLog.log("${config.displayName}: '${row.title}' lists ${row.durationText ?: "no length"}, its file runs ${seconds}s")
+        // The stream takes its length from the remembered row, and the upgrade checks that one.
+        rows.computeIfPresent(rowKey(config.id, song.videoId)) { _, track -> track.copy(duration = seconds.toDouble()) }
+        return row.copy(durationText = "${seconds / 60}:${(seconds % 60).toString().padStart(2, '0')}")
     }
 
     /**
@@ -749,7 +790,8 @@ internal object DesktopAddonSource {
         if (answer == null) {
             // A 404 is the addon saying it does not hold this one, which is a miss, not a fault.
             val failure = outcome.exceptionOrNull()
-            if (failure !is DesktopAddonNotFound) {
+            if (failure != null && failure !is DesktopAddonNotFound) {
+                currentCoroutineContext()[LosslessLookup]?.failed(failure)
                 DesktopTrackLog.log(
                     "${config.displayName}: stream failed for ${reference.trackId} — " +
                         "${failure?.javaClass?.simpleName}: ${redact(failure?.message)}",
@@ -1014,7 +1056,7 @@ internal object DesktopSourceFormats {
             code in 200..299 -> response.bodyAsText().takeIf { it.isNotBlank() }
                 ?: throw DesktopAddonException("Empty response")
             code == 404 -> throw DesktopAddonNotFound()
-            code >= 500 -> throw DesktopAddonUnavailable("HTTP $code")
+            code >= 500 -> throw DesktopAddonUnavailable("HTTP $code", code)
             else -> throw DesktopAddonException("HTTP $code")
         }
     }

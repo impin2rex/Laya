@@ -195,6 +195,7 @@
     <string name="shelf_trending_community_playlists">Popüler topluluk çalma listeleri</string>
     <string name="shelf_youtube_charts">YouTube Listeleri</string>
     <string name="show_all">Tümünü göster</string>
+    <string name="play_all">Tümünü çal</string>
     <string name="sign_in">Giriş yap</string>
     <string name="sign_in_youtube_music">YouTube Music\'e giriş yap</string>
     <string name="subscriptions">Abonelikler</string>
@@ -317,4 +318,6 @@
     <string name="home_source_spotify">Spotify</string>
     <string name="karaoke_model_first_use">Karaoke modeli (%1$d MB) ilk kullanım için indiriliyor. Hazır olduğunda karaoke başlar.</string>
     <string name="model_failed">İndirilemedi. Bağlantınızı kontrol edip tekrar deneyin.</string>
+    <string name="connect_output_pair">Eşlemek için dokunun</string>
+    <string name="connect_output_playing_there">%1$s çalıyor</string>
 </resources>

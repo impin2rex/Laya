@@ -109,7 +109,8 @@ object CanvasRepository {
      * The clip for [song] on a lock screen (iOS's, and Android's lock-screen player): the square motion art Apple
      * and Tidal publish, then the community index's — whose clips come in any shape, so the caller keeps only a
      * square one. Never Spotify's Canvas, whatever "Prefer Spotify Canvas" says: it is 9:16, and the lock screens
-     * show a square cover (iOS's may refuse a tall clip outright). Null when there is none. Never throws.
+     * show a square cover (iOS's may refuse a tall clip outright); Android's asks [spotifyCanvasFor] for that one.
+     * Null when there is none. Never throws.
      */
     suspend fun lockScreenCanvasFor(song: Song): CanvasArtwork? {
         if (song.videoId.isBlank() && (song.localUri != null || song.localPath != null)) return null
@@ -123,6 +124,23 @@ object CanvasRepository {
                 { TidalCanvas.search(title, artist, album) },
                 { CommunityCanvas.search(title, artist, album) },
             ) { it.matches(title, artist, album) }
+        }
+    }
+
+    /**
+     * Spotify's own Canvas for [song] and no other source's, for Android's lock-screen player to fill the screen
+     * with. Null when there is none, or no Spotify sign-in. Never throws.
+     */
+    suspend fun spotifyCanvasFor(song: Song): CanvasArtwork? {
+        if (song.videoId.isBlank() && (song.localUri != null || song.localPath != null)) return null
+        // The player has often found it already.
+        cached(song)?.takeIf { it.source == CanvasSource.SPOTIFY }?.let { return it }
+        val title = song.title.cleaned()
+        val artist = song.artist.cleaned()
+        if (title.isBlank() || artist.isBlank()) return null
+        val album = song.albumName
+        return resolve("spotify|song|${song.videoId}") {
+            firstHit({ SpotifyCanvas.search(title, artist, album) }) { it.matches(title, artist, album) }
         }
     }
 

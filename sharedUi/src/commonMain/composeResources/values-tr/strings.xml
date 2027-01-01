@@ -201,6 +201,7 @@
     <string name="shelf_trending_community_playlists">Popüler topluluk çalma listeleri</string>
     <string name="shelf_youtube_charts">YouTube Listeleri</string>
     <string name="show_all">Tümünü göster</string>
+    <string name="play_all">Tümünü çal</string>
     <string name="sign_in">Giriş yap</string>
     <string name="sign_in_youtube_music">YouTube Music'e giriş yap</string>
     <string name="subscriptions">Abonelikler</string>
@@ -394,6 +395,8 @@
     <string name="reduce_animation_subtitle">Ana oynatıcının gradyanını kaymak yerine dondurur</string>
     <string name="reduce_dynamic_blur">Dinamik bulanıklığı azalt</string>
     <string name="reduce_dynamic_blur_subtitle">Uygulama genelinde buzlu camı düz dolgularla değiştirir</string>
+    <string name="square_video_thumbnails">Kare video küçük resimleri</string>
+    <string name="square_video_thumbnails_subtitle">Çalma listelerinde ve diğer şarkı listelerinde video küçük resimlerini kare olarak kırpar</string>
     <string name="refresh_rate">Yenileme hızı</string>
     <string name="replay">Replay</string>
     <string name="replay_genres_disabled_subtitle">Bu kapalıyken Replay tür grafiği gizli kalır</string>
@@ -945,6 +948,8 @@
     <string name="settings_category_advanced_subtitle">Hizalama, Best Part, istatistikler ve simge</string>
     <string name="color_background">Renkli arka plan</string>
     <string name="color_background_subtitle">Çalan şarkıdan gelen yumuşak renk her sayfanın arkasında</string>
+    <string name="artwork_page_colors">Sayfalarda kapak renkleri</string>
+    <string name="artwork_page_colors_subtitle">Albümler ve çalma listeleri arka planını kapaktan alır. Kapalıyken temanın düz arka planı kullanılır.</string>
     <string name="splash_screen">Açılış ekranı</string>
     <string name="splash_screen_subtitle">Uygulama açılırken animasyonlu logo</string>
     <string name="clear_all_cache">Tüm önbelleği temizle</string>
@@ -1111,6 +1116,14 @@
     <string name="preview">Önizleme</string>
     <string name="preview_subtitle">Dinlediklerinden seçilen önizlemeler</string>
     <string name="settings_nav_bar">Gezinme çubuğu</string>
+    <string name="settings_nav_labels">Sekme adları</string>
+    <string name="settings_nav_labels_subtitle">Kapalıyken yalnızca simgeler görünür</string>
+    <string name="settings_nav_size">Çubuk boyutu</string>
+    <string name="settings_nav_size_expanded">Geniş</string>
+    <string name="settings_nav_size_shrunk">Küçük</string>
+    <string name="settings_nav_size_auto_subtitle">Aşağı kaydırınca küçülür, yukarı kaydırınca genişler</string>
+    <string name="settings_nav_size_expanded_subtitle">Her zaman tam boyutta kalır</string>
+    <string name="settings_nav_size_shrunk_subtitle">Küçük kalır. Genişletmek için açık sekmeye dokunun</string>
     <string name="settings_nav_preview_subtitle">Kapalıyken Önizleme hiç çalışmaz: hiçbir şey indirilmez veya saklanmaz</string>
     <string name="preview_play_full">Şarkının tamamını çal</string>
     <string name="preview_empty">Henüz önizlenecek bir şey yok. Birkaç şarkı çal ve tekrar gel.</string>
@@ -1145,4 +1158,13 @@
     <string name="folder_unavailable">Bu klasör artık açılamıyor. Yeniden seçin.</string>
     <string name="stop_using_folder">Bu klasörü okumayı bırak</string>
     <string name="stop_using_folder_subtitle">Yerel Müzik yalnızca Laya’nın kendi klasörüne döner</string>
+    <!-- Laya Connect -->
+    <string name="connect_output_pair">Eşlemek için dokunun</string>
+    <string name="connect_output_playing_there">%1$s çalıyor</string>
+    <string name="connect_pair_title">%1$s ile eşlensin mi?</string>
+    <string name="connect_pair_outgoing">Bu kodu %1$s üzerinde onaylayın.</string>
+    <string name="connect_now_playing_here">%1$s üzerinden çalıyor</string>
+    <string name="connect_failed">%1$s cihazına ulaşılamadı</string>
+    <string name="playlist_from_folder">Klasörden oluştur</string>
+    <string name="no_audio_in_folder">Bu klasörde ses dosyası bulunamadı</string>
 </resources>

@@ -201,6 +201,7 @@
     <string name="shelf_trending_community_playlists">Playlists communautaires tendances</string>
     <string name="shelf_youtube_charts">Classements YouTube</string>
     <string name="show_all">Tout afficher</string>
+    <string name="play_all">Tout lire</string>
     <string name="sign_in">Se connecter</string>
     <string name="sign_in_youtube_music">Se connecter à YouTube Music</string>
     <string name="subscriptions">Abonnements</string>
@@ -394,6 +395,8 @@
     <string name="reduce_animation_subtitle">Fige le dégradé du lecteur principal au lieu de le faire dériver</string>
     <string name="reduce_dynamic_blur">Réduire le flou dynamique</string>
     <string name="reduce_dynamic_blur_subtitle">Remplace le verre dépoli par des couleurs unies dans toute l'application</string>
+    <string name="square_video_thumbnails">Miniatures vidéo carrées</string>
+    <string name="square_video_thumbnails_subtitle">Recadre les miniatures des vidéos en carré dans les playlists et autres listes de titres</string>
     <string name="refresh_rate">Taux de rafraîchissement</string>
     <string name="replay">Replay</string>
     <string name="replay_genres_disabled_subtitle">Le graphique des genres de Replay reste masqué tant que cette option est désactivée</string>
@@ -945,6 +948,8 @@
     <string name="settings_category_advanced_subtitle">Alignement, Best Part, statistiques et icône</string>
     <string name="color_background">Fond coloré</string>
     <string name="color_background_subtitle">Couleur douce du titre en cours derrière chaque page</string>
+    <string name="artwork_page_colors">Couleurs de la pochette sur les pages</string>
+    <string name="artwork_page_colors_subtitle">Les albums et playlists tirent leur fond de la pochette. Désactivé, le fond uni du thème est conservé.</string>
     <string name="splash_screen">Écran de démarrage</string>
     <string name="splash_screen_subtitle">Le logo animé au lancement de l'app</string>
     <string name="clear_all_cache">Vider tout le cache</string>
@@ -1111,6 +1116,14 @@
     <string name="preview">Aperçu</string>
     <string name="preview_subtitle">Des extraits choisis selon ce que vous écoutez</string>
     <string name="settings_nav_bar">Barre de navigation</string>
+    <string name="settings_nav_labels">Noms des onglets</string>
+    <string name="settings_nav_labels_subtitle">Désactivé : icônes seules</string>
+    <string name="settings_nav_size">Taille de la barre</string>
+    <string name="settings_nav_size_expanded">Agrandie</string>
+    <string name="settings_nav_size_shrunk">Réduite</string>
+    <string name="settings_nav_size_auto_subtitle">Se réduit en défilant vers le bas, s’agrandit vers le haut</string>
+    <string name="settings_nav_size_expanded_subtitle">Toujours en taille complète</string>
+    <string name="settings_nav_size_shrunk_subtitle">Reste petite. Touchez l’onglet ouvert pour l’agrandir</string>
     <string name="settings_nav_preview_subtitle">Désactivé, Aperçu ne fait rien : rien n’est téléchargé ni conservé</string>
     <string name="preview_play_full">Écouter le titre complet</string>
     <string name="preview_empty">Rien à prévisualiser pour l’instant. Écoutez quelques titres, puis revenez.</string>
@@ -1145,4 +1158,13 @@
     <string name="folder_unavailable">Impossible d’ouvrir ce dossier. Choisissez-le à nouveau.</string>
     <string name="stop_using_folder">Ne plus lire ce dossier</string>
     <string name="stop_using_folder_subtitle">Musique locale revient au seul dossier de Laya</string>
+    <!-- Laya Connect -->
+    <string name="connect_output_pair">Touchez pour associer</string>
+    <string name="connect_output_playing_there">Lit %1$s</string>
+    <string name="connect_pair_title">Associer à %1$s ?</string>
+    <string name="connect_pair_outgoing">Acceptez ce code sur %1$s.</string>
+    <string name="connect_now_playing_here">Lecture depuis %1$s</string>
+    <string name="connect_failed">Impossible de joindre %1$s</string>
+    <string name="playlist_from_folder">Créer à partir d’un dossier</string>
+    <string name="no_audio_in_folder">Aucun fichier audio trouvé dans ce dossier</string>
 </resources>

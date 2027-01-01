@@ -64,8 +64,6 @@
     <string name="tv_couldnt_add_to">“%1$s” में नहीं जोड़ा जा सका</string>
     <string name="tv_couldnt_load">लोड नहीं हो सका</string>
     <string name="tv_create">बनाएं</string>
-    <string name="tv_discord_message">आप क्या सुन रहे हैं, यह अपने Discord स्टेटस में दिखाएं।</string>
-    <string name="tv_discord_token">Discord टोकन</string>
     <string name="tv_display">डिस्प्ले</string>
     <string name="tv_download_and_install">डाउनलोड और इंस्टॉल करें</string>
     <string name="tv_downloading">डाउनलोड हो रहा है… %1$d%%</string>
@@ -243,10 +241,8 @@
     <string name="tv_top_songs">शीर्ष गाने</string>
     <string name="tv_translate_lyrics">लिरिक्स का अनुवाद करें</string>
     <string name="tv_try_again_in">%1$s बाद दोबारा कोशिश करें</string>
-    <string name="tv_turn_off">बंद करें</string>
     <string name="tv_turn_off_app_lock">ऐप लॉक बंद करें</string>
     <string name="tv_turn_off_timer">टाइमर बंद करें</string>
-    <string name="tv_turn_on">चालू करें</string>
     <string name="tv_unlove">नापसंद करें</string>
     <string name="tv_up_next">अगला</string>
     <string name="tv_update_available_title">Laya %1$s उपलब्ध है</string>
@@ -271,6 +267,8 @@
     <string name="tv_hide_ai_songs_subtitle">AiSList ब्लॉकलिस्ट के चैनलों के गाने (AiSList, aisloplist.com, CC BY-NC 4.0) होम, सर्च और रेडियो से बाहर रखता है</string>
     <string name="tv_color_background">रंगीन बैकग्राउंड</string>
     <string name="tv_blurb_color_background">हर पेज के पीछे चल रहे गाने का हल्का रंग</string>
+    <string name="tv_artwork_page_colors">पेज पर कवर के रंग</string>
+    <string name="tv_blurb_artwork_page_colors">एल्बम और प्लेलिस्ट का बैकग्राउंड कवर से लिया जाता है। बंद होने पर थीम का सादा बैकग्राउंड रहता है।</string>
     <string name="tv_splash_screen">स्प्लैश स्क्रीन</string>
     <string name="tv_blurb_splash_screen">ऐप शुरू होने पर एनिमेटेड लोगो</string>
     <string name="tv_settings_section_look">रूप</string>

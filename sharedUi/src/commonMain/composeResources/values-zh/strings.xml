@@ -201,6 +201,7 @@
     <string name="shelf_trending_community_playlists">热门社区播放列表</string>
     <string name="shelf_youtube_charts">YouTube 排行榜</string>
     <string name="show_all">查看全部</string>
+    <string name="play_all">播放全部</string>
     <string name="sign_in">登录</string>
     <string name="sign_in_youtube_music">登录 YouTube Music</string>
     <string name="subscriptions">订阅</string>
@@ -393,6 +394,8 @@
     <string name="reduce_animation_subtitle">让主播放器的渐变保持静止，而不是流动</string>
     <string name="reduce_dynamic_blur">减少动态模糊</string>
     <string name="reduce_dynamic_blur_subtitle">在整个应用中用纯色填充替代磨砂玻璃效果</string>
+    <string name="square_video_thumbnails">方形视频缩略图</string>
+    <string name="square_video_thumbnails_subtitle">在播放列表和其他歌曲列表中将视频缩略图裁剪为方形</string>
     <string name="refresh_rate">刷新率</string>
     <string name="replay">Replay</string>
     <string name="replay_genres_disabled_subtitle">关闭此项时，Replay 的流派图表将保持隐藏</string>
@@ -937,6 +940,8 @@
     <string name="settings_category_advanced_subtitle">对齐、Best Part、详细统计和应用图标</string>
     <string name="color_background">彩色背景</string>
     <string name="color_background_subtitle">以正在播放歌曲的柔和色彩作为每个页面的背景</string>
+    <string name="artwork_page_colors">页面使用封面颜色</string>
+    <string name="artwork_page_colors_subtitle">专辑和播放列表的背景取自封面。关闭后使用主题的纯色背景。</string>
     <string name="splash_screen">启动画面</string>
     <string name="splash_screen_subtitle">应用启动时的动画标志</string>
     <string name="clear_all_cache">清除全部缓存</string>
@@ -1099,6 +1104,14 @@
     <string name="preview">预览</string>
     <string name="preview_subtitle">根据你的收听挑选的预览</string>
     <string name="settings_nav_bar">导航栏</string>
+    <string name="settings_nav_labels">标签名称</string>
+    <string name="settings_nav_labels_subtitle">关闭后仅显示图标</string>
+    <string name="settings_nav_size">导航栏大小</string>
+    <string name="settings_nav_size_expanded">展开</string>
+    <string name="settings_nav_size_shrunk">收起</string>
+    <string name="settings_nav_size_auto_subtitle">向下滚动时收起，向上滚动时展开</string>
+    <string name="settings_nav_size_expanded_subtitle">始终保持完整大小</string>
+    <string name="settings_nav_size_shrunk_subtitle">保持小尺寸，点按当前标签可展开</string>
     <string name="settings_nav_preview_subtitle">关闭后，预览完全不工作：不获取也不保存任何内容</string>
     <string name="preview_play_full">播放完整歌曲</string>
     <string name="preview_empty">暂无可预览内容。先播放几首歌再回来吧。</string>
@@ -1132,4 +1145,13 @@
     <string name="folder_unavailable">无法再打开此文件夹。请重新选择。</string>
     <string name="stop_using_folder">停止读取此文件夹</string>
     <string name="stop_using_folder_subtitle">本地音乐将只读取 Laya 自己的文件夹</string>
+    <!-- Laya Connect -->
+    <string name="connect_output_pair">点按以配对</string>
+    <string name="connect_output_playing_there">正在播放 %1$s</string>
+    <string name="connect_pair_title">与 %1$s 配对？</string>
+    <string name="connect_pair_outgoing">请在 %1$s 上接受此代码。</string>
+    <string name="connect_now_playing_here">正在从 %1$s 播放</string>
+    <string name="connect_failed">无法连接到 %1$s</string>
+    <string name="playlist_from_folder">从文件夹创建</string>
+    <string name="no_audio_in_folder">此文件夹中没有音频文件</string>
 </resources>

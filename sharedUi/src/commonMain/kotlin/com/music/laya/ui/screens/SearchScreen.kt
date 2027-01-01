@@ -1,5 +1,6 @@
 package com.music.laya.ui.screens
 
+import com.music.laya.ui.components.trackArtScale
 import com.music.laya.data.model.toSong
 import com.music.laya.ui.components.SwipeToQueueBox
 import com.music.laya.ui.components.contextClick
@@ -508,6 +509,7 @@ private fun TopResultCard(
         Row(verticalAlignment = Alignment.CenterVertically) {
             AsyncImage(
                 model = song.thumbnailUrl?.artworkAt(ROW_ART_PX),
+                contentScale = trackArtScale(),
                 contentDescription = null,
                 modifier = Modifier.size(72.dp).clip(RoundedCornerShape(10.dp)),
             )
@@ -733,6 +735,7 @@ private fun TypeaheadSongRow(
         Box(Modifier.size(52.dp)) {
             AsyncImage(
                 model = song.artworkAt(ROW_ART_PX),
+                contentScale = trackArtScale(),
                 contentDescription = null,
                 modifier = Modifier
                     .size(52.dp)

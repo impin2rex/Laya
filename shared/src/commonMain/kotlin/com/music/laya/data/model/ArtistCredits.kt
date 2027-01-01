@@ -1,35 +1,23 @@
 package com.music.laya.data.model
 
-import com.music.laya.platform.normalizeNfd
+import com.music.laya.data.foldAccents
+import com.music.laya.data.normalizeMusicText
 import kotlinx.atomicfu.locks.SynchronizedObject
 import kotlinx.atomicfu.locks.synchronized
 
 /**
  * Folds a name to the form two spellings of one artist have in common.
  *
- * ## Why this is not [com.music.laya.data.canvas.normalizeForMatch]
- *
- * That one is right for the Spotify-canvas matcher and wrong here, because it
- * reduces to `[^a-z0-9\s]` before comparing — every character that is not a
- * lowercase ASCII letter becomes a space. A Cyrillic, Greek, Devanagari or CJK
- * name therefore folds to the empty string, and every one of them folds to the
- * *same* empty string: asking for `Мата` would accept a page called `Мета`, and
- * `中島美嘉` would match anything at all. An exact-name check that does that is
- * not a check.
- *
- * So the folding here is case, accents and spacing, and nothing else. Letters of
- * every script survive it; only the marks a locale decorates its letters with,
- * and the case it writes them in, are let go.
+ * Unlike [com.music.laya.data.canvas.normalizeForMatch], an artist page
+ * lookup keeps punctuation. For example, "AC/DC" and "AC DC" must stay
+ * distinct when opening a channel by name.
  */
 fun normalizedArtistName(raw: String): String =
-    normalizeNfd(raw)
-        .replace(COMBINING_MARKS, "")
-        .lowercase()
+    foldAccents(normalizeMusicText(raw))
+        // Russian credits often spell ё as е. Keep other distinctions such as й and и.
+        .replace('ё', 'е')
         .replace(REPEATED_SPACE, " ")
         .trim()
-
-/** The marks a locale puts on its letters, which do not change who wrote them. */
-private val COMBINING_MARKS = Regex("[\u0300-\u036F]+")
 
 private val REPEATED_SPACE = Regex("\\s+")
 

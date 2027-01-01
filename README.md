@@ -77,7 +77,7 @@
 - **Sign in with your Google account** for personalized content.
 - **Spotify integration** — connect your account to play your playlists and Liked Songs.
 - **Listen Together** — start a party, share its code, link or QR code, and everyone hears the same song at the same moment. The host can take sole control or remove listeners. Android, iPhone, desktop and Android TV.
-- **Discord Rich Presence** — in-app login, live track/artist/album and progress.
+- **Discord Rich Presence** — live track/artist/album and progress through the Discord app, no login. It shows on the account active in Discord; with several accounts signed in, switch accounts in Discord to pick which one.
 - **Scrobbling** to Last.fm and ListenBrainz.
 - **Pluggable sources** — add, edit, test and health-check module sources.
 
@@ -135,6 +135,7 @@ Grab the latest build for your device from the [Releases](https://github.com/imp
 | Platform | File | Notes |
 |---|---|---|
 | Android | `Laya-<version>-android-<abi>.apk` | Sideloading requires enabling "Install unknown apps" for whichever app you download it with. |
+| Android, island build (experimental) | `Laya-<version>-island-universal.apk` | vivo (OriginOS) and OPPO (ColorOS) only, for the system media capsule. Installs as `com.netease.cloudmusic`, so NetEase Cloud Music must be uninstalled first, and Play Protect may flag it. Separate from regular Laya, with its own data and sign-in. On any other phone, use the regular build. |
 | Android TV | `Laya-<version>-android-tv-<abi>.apk` | Sideload with `adb install` or a file manager on the TV. |
 | Wear OS | `Laya-<version>-wear-os.apk` | Install over ADB / Wi-Fi debugging. |
 | Windows | `.exe`, `.msi`, portable `.zip` | Run the `.exe` installer, no admin rights needed. The `.zip` runs from any folder. |

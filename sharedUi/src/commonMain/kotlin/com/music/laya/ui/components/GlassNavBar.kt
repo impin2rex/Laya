@@ -60,11 +60,14 @@ import com.music.laya.data.model.ROW_ART_PX
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.music.laya.data.settings.MusicVideoChoice
 import com.music.laya.data.settings.AppSettings
+import com.music.laya.data.settings.NavBarSize
 import com.music.laya.data.model.Song
 import com.music.laya.data.model.artworkAt
 import com.music.laya.ui.components.floatingtabbar.FloatingTabBar
 import com.music.laya.ui.components.floatingtabbar.FloatingTabBarDefaults
+import com.music.laya.ui.components.floatingtabbar.FloatingTabBarInlineBehavior
 import com.music.laya.ui.components.floatingtabbar.FloatingTabBarScrollConnection
+import com.music.laya.ui.components.floatingtabbar.rememberFloatingTabBarScrollConnection
 import com.music.laya.ui.haptics.Haptic
 import com.music.laya.ui.haptics.rememberHaptics
 import com.music.laya.ui.player.PlayerDock
@@ -120,6 +123,7 @@ fun GlassNavBar(
     val selectedColor = contentColor
     val unselectedColor = contentColor.copy(alpha = 0.65f)
     val haptics = rememberHaptics()
+    val showLabels by AppSettings.navLabels.collectAsStateWithLifecycle()
 
     // The tab content lambdas below are captured once per contentKey and held
     // until it changes, so a click handler that reached back to this call's
@@ -217,8 +221,8 @@ fun GlassNavBar(
         ),
         // Held too: this is declared `Any?`, so a fresh list every pass is a
         // changed argument by identity and defeats skipping on its own.
-        contentKey = remember(selectedIndex, tabs, contentColor) {
-            listOf(selectedIndex, tabs, contentColor)
+        contentKey = remember(selectedIndex, tabs, contentColor, showLabels) {
+            listOf(selectedIndex, tabs, contentColor, showLabels)
         },
         mergeStandaloneWhenExpanded = true,
     ) {
@@ -238,7 +242,7 @@ fun GlassNavBar(
                 )
             }
             val title = @Composable {
-                Text(
+                if (showLabels) Text(
                     text = tab.label,
                     style = MaterialTheme.typography.labelSmall,
                     color = tint,
@@ -258,6 +262,20 @@ fun GlassNavBar(
             }
         }
     }
+}
+
+/** What folds [GlassNavBar], as the listener set it (see [AppSettings.navBarSize]). */
+@Composable
+fun rememberNavBarScroll(): FloatingTabBarScrollConnection {
+    val size by AppSettings.navBarSize.collectAsStateWithLifecycle()
+    return rememberFloatingTabBarScrollConnection(
+        initialIsInline = size == NavBarSize.SHRUNK,
+        inlineBehavior = when (size) {
+            NavBarSize.AUTO -> FloatingTabBarInlineBehavior.OnScrollDown
+            NavBarSize.EXPANDED -> FloatingTabBarInlineBehavior.Never
+            NavBarSize.SHRUNK -> FloatingTabBarInlineBehavior.Always
+        },
+    )
 }
 
 /**
