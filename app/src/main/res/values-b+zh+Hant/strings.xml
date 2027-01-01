@@ -1455,4 +1455,14 @@
     <string name="connect_pair_decline">拒絕</string>
     <string name="connect_setting_subtitle">允許同一 Wi-Fi 上的其他 Laya 裝置找到此裝置並在上面播放</string>
     <string name="connect_forget">忘記</string>
+    <string name="save_to">儲存至</string>
+    <string name="saved_to_spotify_account">儲存至你的 Spotify 帳戶</string>
+    <string name="cover_photo">封面相片</string>
+    <string name="add_photo">新增相片</string>
+    <string name="spotify_playlist_created">已在 Spotify 建立「%1$s」</string>
+    <string name="spotify_playlist_failed">無法建立 Spotify 播放列表</string>
+    <string name="spotify_cover_failed">播放列表已建立，但 Spotify 未接受相片</string>
+    <string name="crop_photo">裁切相片</string>
+    <string name="add_songs">新增歌曲</string>
+    <string name="search_for_songs">搜尋歌曲</string>
 </resources>
