@@ -1146,6 +1146,13 @@
     <string name="pipeline_output_device">輸出裝置</string>
 
     <string name="pipeline_source">來源</string>
+    <string name="lossless_status_searching">正在尋找無損音源…</string>
+    <string name="lossless_status_no_match">找不到相符的錄音</string>
+    <string name="lossless_status_unplayable">沒有可播放的無損音源</string>
+    <string name="lossless_status_source_error">音源發生錯誤。請稍後再試。</string>
+    <string name="lossless_status_network_error">請檢查網路連線後再試一次。</string>
+    <string name="lossless_status_rate_limited">已達請求上限 (429)。請稍後再試。</string>
+    <string name="lossless_status_verify_again">驗證已過期。請在「來源」中重新啟用。</string>
     <string name="pipeline_upgrade">升級</string>
     <string name="pipeline_upgrade_not_used">未使用：%1$s</string>
 

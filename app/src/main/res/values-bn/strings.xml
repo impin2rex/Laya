@@ -456,6 +456,13 @@
     <string name="pipeline_dsp">DSP</string>
     <string name="pipeline_output_device">আউটপুট ডিভাইস</string>
     <string name="pipeline_source">সোর্স</string>
+    <string name="lossless_status_searching">লসলেস সংস্করণ খোঁজা হচ্ছে…</string>
+    <string name="lossless_status_no_match">মিলে যায় এমন কোনো রেকর্ডিং পাওয়া যায়নি</string>
+    <string name="lossless_status_unplayable">চালানো যায় এমন কোনো লসলেস স্ট্রিম পাওয়া যায়নি</string>
+    <string name="lossless_status_source_error">সোর্সে সমস্যা হয়েছে। পরে আবার চেষ্টা করুন।</string>
+    <string name="lossless_status_network_error">ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।</string>
+    <string name="lossless_status_rate_limited">অনুরোধের সীমা পূর্ণ হয়েছে (429)। পরে আবার চেষ্টা করুন।</string>
+    <string name="lossless_status_verify_again">যাচাইয়ের মেয়াদ শেষ। সোর্সে গিয়ে আবার চালু করুন।</string>
     <string name="pipeline_upgrade">আপগ্রেড</string>
     <string name="pipeline_upgrade_not_used">ব্যবহৃত হয়নি: %1$s</string>
     <string name="pipeline_format">ফরম্যাট</string>

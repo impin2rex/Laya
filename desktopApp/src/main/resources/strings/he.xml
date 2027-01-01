@@ -818,6 +818,13 @@
     <string name="pipeline_dsp">DSP</string>
     <string name="pipeline_output_device">התקן פלט</string>
     <string name="pipeline_source">מקור</string>
+    <string name="lossless_status_searching">מחפש גרסה ללא אובדן איכות…</string>
+    <string name="lossless_status_no_match">לא נמצאה הקלטה תואמת</string>
+    <string name="lossless_status_unplayable">לא נמצא זרם שמע ללא אובדן איכות שניתן לנגן</string>
+    <string name="lossless_status_source_error">אירעה שגיאה במקור. נסו שוב מאוחר יותר.</string>
+    <string name="lossless_status_network_error">בדקו את החיבור לאינטרנט ונסו שוב.</string>
+    <string name="lossless_status_rate_limited">הגעתם למגבלת הבקשות (429). נסו שוב מאוחר יותר.</string>
+    <string name="lossless_status_verify_again">תוקף האימות פג. הפעילו את המקור שוב במסך ״מקורות״.</string>
     <string name="pipeline_upgrade">שדרוג</string>
     <string name="pipeline_upgrade_not_used">לא בשימוש: %1$s</string>
     <string name="pipeline_format">פורמט</string>

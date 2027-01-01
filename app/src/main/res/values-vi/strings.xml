@@ -925,6 +925,13 @@
     <string name="pipeline_output_device">Thiết bị đầu ra</string>
 
     <string name="pipeline_source">Nguồn</string>
+    <string name="lossless_status_searching">Đang tìm phiên bản lossless…</string>
+    <string name="lossless_status_no_match">Không tìm thấy bản thu phù hợp</string>
+    <string name="lossless_status_unplayable">Không có luồng âm thanh lossless nào phát được</string>
+    <string name="lossless_status_source_error">Nguồn nhạc gặp lỗi. Vui lòng thử lại sau.</string>
+    <string name="lossless_status_network_error">Kiểm tra kết nối Internet rồi thử lại.</string>
+    <string name="lossless_status_rate_limited">Đã đạt giới hạn yêu cầu (429). Vui lòng thử lại sau.</string>
+    <string name="lossless_status_verify_again">Xác minh đã hết hạn. Hãy bật lại trong mục Nguồn nhạc.</string>
     <string name="pipeline_upgrade">Nâng cấp</string>
     <string name="pipeline_upgrade_not_used">Không dùng: %1$s</string>
 

@@ -1,5 +1,7 @@
 package com.music.laya.playback
 
+import com.music.laya.data.LosslessLookup
+import kotlinx.coroutines.withContext
 import android.net.Uri
 import android.util.Log
 import com.music.laya.data.TrackLog
@@ -96,6 +98,7 @@ object QualityUpgrade {
          * again from scratch.
          */
         val lossless: Deferred<SourceStream?>? = null,
+        val diagnostics: LosslessLookup = LosslessLookup(),
     )
 
     private val pending = ConcurrentHashMap<String, Pending>()
@@ -209,7 +212,9 @@ object QualityUpgrade {
         playing: StreamFormat? = null,
         servedBy: String? = null,
         lossless: Deferred<SourceStream?>? = null,
+        diagnostics: LosslessLookup = LosslessLookup(),
     ): Boolean {
+        NerdStats.observeLossless(mediaId, diagnostics)
         // Not gated on the request being lossless. A source ranked above
         // YouTube can be worth swapping to on bitrate alone — see
         // [SourceResolver.worthSwapping] — and requiring lossless here meant a
@@ -224,7 +229,7 @@ object QualityUpgrade {
             lossless?.cancel()
             return false
         }
-        pending[mediaId] = Pending(target, inFlight, playing, servedBy, lossless)
+        pending[mediaId] = Pending(target, inFlight, playing, servedBy, lossless, diagnostics)
         NerdStats.onLosslessRaceStart(mediaId)
         TrackLog.d(
             TAG,
@@ -402,7 +407,9 @@ object QualityUpgrade {
             asked += mediaId
             return false
         }
-        pending[mediaId] = Pending(target, inFlight = null, playing = playing)
+        val adopted = Pending(target, inFlight = null, playing = playing)
+        pending[mediaId] = adopted
+        NerdStats.observeLossless(mediaId, adopted.diagnostics)
         NerdStats.onLosslessRaceStart(mediaId)
         TrackLog.d(
             TAG,
@@ -525,18 +532,20 @@ object QualityUpgrade {
             // again from scratch — this time waiting on every module, which is
             // what the live path could not afford to do. The source already
             // serving the track is left out — see [SourceResolver.upgradeFor].
-            SourceResolver.upgradeFor(
-                waiting.target.copy(durationSec = effectiveDurationSec),
-                playing = waiting.playing,
-                servedBy = waiting.servedBy,
-                // Asked for by hand, the match is the one that picked the copy
-                // in the first place rather than the two-second one. A track
-                // reverted to YouTube is measured at YouTube's upload length,
-                // which for a video's audio can sit several seconds off every
-                // catalogue copy — so the strict match found nothing, ever,
-                // and a song only JioSaavn holds could never come back to it.
-                byHand = mediaId in handAsked,
-            ).also {
+            withContext(waiting.diagnostics) {
+                SourceResolver.upgradeFor(
+                    waiting.target.copy(durationSec = effectiveDurationSec),
+                    playing = waiting.playing,
+                    servedBy = waiting.servedBy,
+                    // Asked for by hand, the match is the one that picked the copy
+                    // in the first place rather than the two-second one. A track
+                    // reverted to YouTube is measured at YouTube's upload length,
+                    // which for a video's audio can sit several seconds off every
+                    // catalogue copy — so the strict match found nothing, ever,
+                    // and a song only JioSaavn holds could never come back to it.
+                    byHand = mediaId in handAsked,
+                )
+            }.also {
                 found = it
                 if (it != null && needsLosslessFollowUp(it.format)) {
                     followUps[mediaId] = waiting.copy(

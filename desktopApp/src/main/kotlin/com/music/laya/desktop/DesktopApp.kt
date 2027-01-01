@@ -3039,14 +3039,23 @@ fun LayaDesktopApp() {
     // Settings' search and scroll outlive a visit to one of its pages, and start over each time
     // Settings itself is opened.
     var settingsSession by remember { mutableStateOf(0) }
-    var settingsQuery by remember(settingsSession) { mutableStateOf("") }
+    var settingsQuery by remember { mutableStateOf("") }
     val settingsListState = remember(settingsSession) { LazyListState() }
 
     /** Settings in place of the page — from the sidebar, the account switcher or the tray. */
     fun openSettings() {
         overlays.nowPlaying = false
-        if (overlays.settingsPage == null) settingsSession++
+        if (overlays.settingsPage == null) {
+            settingsSession++
+            settingsQuery = ""
+        }
         overlays.settingsPage = DesktopSettingsPage.MAIN
+    }
+
+    fun openLosslessSources() {
+        openSettings()
+        desktopSettingsCategory.value = DesktopSettingsCategory.PLAYBACK
+        settingsQuery = DesktopStrings["sources_order_header", "Sources · tried in this order"]
     }
 
     /** The Library's folder rows: the two folders this computer has, and Spotify once connected. */
@@ -3926,6 +3935,7 @@ fun LayaDesktopApp() {
             sourceName = playback.streamSourceId?.let { id ->
                 sourceConfigs.firstOrNull { it.id == id }?.displayName
             },
+            onOpenSources = ::openLosslessSources,
             pipeline = playbackEngine.pipeline(),
             onDismiss = onDismiss,
             mediaId = playback.song?.videoId,
@@ -4836,6 +4846,7 @@ fun LayaDesktopApp() {
                             sourceName = playback.streamSourceId?.let { id ->
                                 sourceConfigs.firstOrNull { it.id == id }?.displayName
                             },
+                            onOpenSources = ::openLosslessSources,
                             pipeline = playbackEngine.pipeline(),
                             onDismiss = { overlays.pipeline = false },
                             mediaId = playback.song?.videoId,

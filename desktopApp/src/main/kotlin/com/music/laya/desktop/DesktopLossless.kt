@@ -1,5 +1,8 @@
 package com.music.laya.desktop
 
+import com.music.laya.data.LosslessLookup
+import com.music.laya.data.LosslessStatus
+import kotlinx.coroutines.currentCoroutineContext
 import com.music.laya.data.model.Song
 import com.music.laya.data.sources.lossless.LosslessProvider
 import com.music.laya.data.sources.lossless.LosslessStore
@@ -61,7 +64,9 @@ internal object DesktopLossless {
         for (query in DesktopTrackMatcher.queries(song)) {
             val candidates = runCatching { search(kind, query, 10) }
                 .onFailure {
-                    DesktopTrackLog.log("${provider.label}: search '$query' failed: ${it.message}")
+                    if (it is kotlinx.coroutines.CancellationException) throw it
+                    currentCoroutineContext()[LosslessLookup]?.failed(it)
+                    DesktopTrackLog.log("${provider.label}: search failed: ${LosslessStatus.from(it)?.diagnostic}")
                     noteSourceFailure()
                 }
                 .getOrDefault(emptyList())
@@ -112,7 +117,10 @@ internal object DesktopLossless {
         )
     }.onFailure {
         // Losing the race to another source cancels this; that is not a failure.
-        if (it !is kotlinx.coroutines.CancellationException) DesktopTrackLog.log("${provider(config.kind).label}: stream failed: ${it.message}")
+        currentCoroutineContext()[LosslessLookup]?.failed(it)
+        LosslessStatus.from(it)?.let { status ->
+            DesktopTrackLog.log("${provider(config.kind).label}: stream failed: ${status.diagnostic}")
+        }
     }
 
     /**

@@ -1139,6 +1139,13 @@
     <string name="pipeline_output_device">Dispositivo de salida</string>
 
     <string name="pipeline_source">Origen</string>
+    <string name="lossless_status_searching">Buscando una versión sin pérdida…</string>
+    <string name="lossless_status_no_match">No hay grabaciones que coincidan</string>
+    <string name="lossless_status_unplayable">No se puede reproducir sin pérdida</string>
+    <string name="lossless_status_source_error">Error de la fuente. Inténtalo más tarde.</string>
+    <string name="lossless_status_network_error">Revisa tu conexión y vuelve a intentarlo.</string>
+    <string name="lossless_status_rate_limited">Demasiadas solicitudes (429). Inténtalo más tarde.</string>
+    <string name="lossless_status_verify_again">Verificación caducada. Reactiva la fuente en Fuentes.</string>
     <string name="pipeline_upgrade">Mejora</string>
     <string name="pipeline_upgrade_not_used">No usada: %1$s</string>
 

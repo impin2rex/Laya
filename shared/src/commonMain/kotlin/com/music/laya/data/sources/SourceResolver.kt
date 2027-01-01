@@ -1,5 +1,7 @@
 package com.music.laya.data.sources
 
+import com.music.laya.data.LosslessLookup
+import com.music.laya.data.LosslessStatus
 import com.music.laya.data.TrackLog
 import com.music.laya.data.model.Song
 import com.music.laya.data.settings.AppSettings
@@ -229,13 +231,14 @@ object SourceResolver {
      * Races [sources] for a lossless copy of [target] in the background and
      * completes [late] with the first one, or null. Cancelling [late] stops it.
      */
-    private fun searchLossless(
+    private suspend fun searchLossless(
         sources: List<MusicSource>,
         target: TrackMatcher.Target,
         request: StreamRequest,
         late: CompletableDeferred<SourceStream?>,
     ) {
-        val job = CoroutineScope(SupervisorJob() + ioDispatcher).launch {
+        val diagnostics = currentCoroutineContext()[LosslessLookup] ?: kotlin.coroutines.EmptyCoroutineContext
+        val job = CoroutineScope(SupervisorJob() + ioDispatcher + diagnostics).launch {
             val found = runCatching {
                 bestAcross(sources, target, request) { _, stream ->
                     stream.format.isLossless == true || stream.format.isDolbyAtmos
@@ -359,6 +362,9 @@ object SourceResolver {
         }
         // A source still searching when the budget ran out may have it: not a clean miss.
         val errored = failures.any || (found == null && !everyoneAnswered)
+        if (found == null && !everyoneAnswered && request is StreamRequest.Lossless && sources.any { it.kind.canServeLossless }) {
+            currentCoroutineContext()[LosslessLookup]?.note(LosslessStatus.NETWORK_ERROR)
+        }
         val (source, stream) = found ?: return DirectAnswer(null, errored = errored)
         TrackLog.d(
             TAG,
@@ -1126,6 +1132,9 @@ object SourceResolver {
         strictLength: Boolean = false,
         requireSharedArtist: Boolean = false,
     ): SourceStream? {
+        if (request is StreamRequest.Lossless && source.kind.canServeLossless) {
+            currentCoroutineContext()[LosslessLookup]?.note(LosslessStatus.NO_MATCH)
+        }
         // An ID-keyed addon (HiRes-Nightly) has no search: it serves the very
         // YouTube upload by its video id, so there is nothing to match.
         if (source is AddonSource && source.keyedByVideoId) {
@@ -1295,6 +1304,9 @@ object SourceResolver {
     ): SourceStream? {
         val wantsLossless = request is StreamRequest.Lossless
         val ordered = preferred(matches, target, wantsLossless)
+        if (wantsLossless && source.kind.canServeLossless && ordered.isNotEmpty()) {
+            currentCoroutineContext()[LosslessLookup]?.note(LosslessStatus.UNPLAYABLE)
+        }
         var settleFor: SourceStream? = null
         for (match in ordered.take(STREAM_ATTEMPTS)) {
             val trackId = SourceRegistry.parseTrackKey(match.videoId)?.second ?: match.videoId
@@ -1394,7 +1406,8 @@ object SourceResolver {
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
-        TrackLog.w(TAG, "${source.displayName} failed: ${e::class.simpleName}: ${e.message}")
+        if (source.kind.canServeLossless) currentCoroutineContext()[LosslessLookup]?.failed(e)
+        TrackLog.w(TAG, "${source.displayName} failed: ${e::class.simpleName}")
         currentCoroutineContext()[SourceFailures]?.any = true
         null
     }

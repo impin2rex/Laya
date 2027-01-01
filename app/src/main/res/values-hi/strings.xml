@@ -1167,6 +1167,13 @@
     <string name="pipeline_output_device">आउटपुट डिवाइस</string>
 
     <string name="pipeline_source">स्रोत</string>
+    <string name="lossless_status_searching">लॉसलेस संस्करण खोजा जा रहा है…</string>
+    <string name="lossless_status_no_match">कोई मिलती-जुलती रिकॉर्डिंग नहीं मिली</string>
+    <string name="lossless_status_unplayable">चलाने लायक कोई लॉसलेस स्ट्रीम नहीं मिली</string>
+    <string name="lossless_status_source_error">स्रोत में गड़बड़ी है। बाद में फिर कोशिश करें।</string>
+    <string name="lossless_status_network_error">अपना इंटरनेट कनेक्शन जाँचें और फिर कोशिश करें।</string>
+    <string name="lossless_status_rate_limited">अनुरोधों की सीमा पूरी हो गई है (429)। बाद में फिर कोशिश करें।</string>
+    <string name="lossless_status_verify_again">सत्यापन की अवधि समाप्त हो गई है। स्रोत में जाकर इसे फिर से चालू करें।</string>
     <string name="pipeline_upgrade">अपग्रेड</string>
     <string name="pipeline_upgrade_not_used">इस्तेमाल नहीं हुआ: %1$s</string>
 
