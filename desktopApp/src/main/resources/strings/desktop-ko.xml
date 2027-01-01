@@ -159,6 +159,8 @@
     <string name="d_src_detail_addon">직접 호스팅하거나 링크를 받은 애드온 서버입니다. 일반 HTTP로 검색하고 스트리밍하며, 코드를 다운로드하거나 실행하지 않습니다.</string>
     <string name="d_src_detail_custom_module">직접 만든 호환 모듈 인덱스입니다. 기본 제공 인덱스보다 먼저 시도됩니다.</string>
     <string name="d_src_detail_module">FLAC, 무손실, Hi-Res 등을 위한 JavaScript 모듈입니다.</string>
+    <string name="lossless_webview2_title">WebView2로 무손실 소스 인증</string>
+    <string name="lossless_webview2_detail">Windows 전용입니다. WebView2를 사용할 수 없으면 기본 브라우저를 엽니다.</string>
     <string name="d_src_detail_tidal">Tidal의 무손실 FLAC</string>
     <string name="d_src_detail_qobuz">Qobuz의 무손실 및 Hi-Res FLAC</string>
     <string name="d_src_detail_jiosaavn">고음질 · 320kbps</string>

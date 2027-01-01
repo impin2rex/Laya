@@ -324,6 +324,45 @@ val buildAnalysisNative by tasks.registering {
     }
 }
 
+// The Windows bridge compiles against the SDK header. Only the x64 loader and its licence
+// ship with Laya. The WebView2 Runtime comes from Windows.
+val webView2Version = "1.0.3800.47"
+val webView2Dir = layout.buildDirectory.dir("webview2/$webView2Version")
+val prepareWebView2 by tasks.registering {
+    val version = webView2Version
+    val hash = "56c9f26bdd07916a2d1949fb58a5c7e434dfa1173577dca879206050c4e718db"
+    val outputDir = webView2Dir.get().asFile
+    val offline = gradle.startParameter.isOffline
+    inputs.property("version", version)
+    inputs.property("sha256", hash)
+    outputs.dir(outputDir)
+    onlyIf { targetOs == "windows" }
+    doLast {
+        val sdk = File(outputDir, "sdk.nupkg")
+        fun verified() = sdk.isFile && MessageDigest.getInstance("SHA-256")
+            .digest(sdk.readBytes()).joinToString("") { "%02x".format(it) } == hash
+        if (!verified()) {
+            check(!offline) { "Run :desktopApp:prepareWebView2 -Playa.target=windows online to cache the WebView2 SDK." }
+            val url = "https://api.nuget.org/v3-flatcontainer/microsoft.web.webview2/$version/microsoft.web.webview2.$version.nupkg"
+            URI(url).toURL().openConnection().apply {
+                connectTimeout = 15_000
+                readTimeout = 60_000
+            }.getInputStream().use { input -> sdk.outputStream().use(input::copyTo) }
+            check(verified()) { "Microsoft.Web.WebView2 $version failed its SHA-256 check" }
+        }
+        ZipFile(sdk).use { zip ->
+            fun extract(entry: String, path: String) {
+                val target = File(outputDir, path)
+                target.parentFile.mkdirs()
+                zip.getInputStream(zip.getEntry(entry)).use { input -> target.outputStream().use(input::copyTo) }
+            }
+            extract("build/native/include/WebView2.h", "include/WebView2.h")
+            extract("runtimes/win-x64/native/WebView2Loader.dll", "native/WebView2Loader.dll")
+            extract("LICENSE.txt", "META-INF/WebView2-LICENSE.txt")
+        }
+    }
+}
+
 /**
  * Builds the Win32/DWM frame bridge even when the much larger analyser build is skipped during a
  * desktop UI run. It is intentionally absent from Linux builds, whose window manager remains the
@@ -337,6 +376,11 @@ val buildWindowNative by tasks.registering {
     inputs.dir(cmakeSource)
     // Music recognition's notification (laya_notify.dll) builds in the same CMake project.
     inputs.dir(project.file("native/notify"))
+    val webView2Include = webView2Dir.get().dir("include").asFile
+    if (targetOs == "windows") {
+        dependsOn(prepareWebView2)
+        inputs.dir(webView2Include)
+    }
     inputs.property("target", targetOs)
     outputs.dir(outputDir)
     onlyIf {
@@ -369,6 +413,7 @@ val buildWindowNative by tasks.registering {
                             "-G", "Ninja",
                             "-DCMAKE_MAKE_PROGRAM=${ninja.absolutePath}",
                             "-DCMAKE_CXX_COMPILER=${compiler.absolutePath}",
+                            "-DWEBVIEW2_INCLUDE_DIR=${webView2Include.absolutePath}",
                             "-DCMAKE_BUILD_TYPE=Release",
                         ),
                     )
@@ -626,6 +671,11 @@ tasks.named<ProcessResources>("processResources") {
     from(windowNativeDir) {
         include("*.dll")
         into("native")
+    }
+    if (targetOs == "windows") {
+        from(prepareWebView2) {
+            include("native/WebView2Loader.dll", "META-INF/WebView2-LICENSE.txt")
+        }
     }
 }
 

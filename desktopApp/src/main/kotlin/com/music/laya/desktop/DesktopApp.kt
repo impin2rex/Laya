@@ -8281,6 +8281,13 @@ private fun DesktopSettingsScreen(
                         directSourceStream,
                         AppSettings::setDirectSourceStream,
                     )
+                    if (DesktopPlatform.isWindows) {
+                        SettingsToggle(
+                            DesktopStrings["lossless_webview2_title"],
+                            DesktopStrings["lossless_webview2_detail"],
+                            DesktopWebView2.enabled,
+                        ) { DesktopWebView2.enabled = it }
+                    }
                 }
             }
             if (section == DesktopSettingsSection.ACCOUNT) item {
