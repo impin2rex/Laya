@@ -438,6 +438,13 @@ data class ShelfItem(
     val artistId: String? = null,
 )
 
+/** A Library shelf's cards once [page] is saved to the library, or taken out of it. */
+fun List<ShelfItem>.withSaved(page: DetailPage, saved: Boolean): List<ShelfItem> {
+    if (!saved) return filterNot { it.browseId == page.browseId }
+    if (any { it.browseId == page.browseId }) return this
+    return listOf(ShelfItem(page.title, page.subtitle, page.thumbnailUrl, videoId = null, browseId = page.browseId)) + this
+}
+
 /**
  * A "Mixed for you" card and its English title, which is what says what kind
  * of mix it is whatever language [item] is shown in — see

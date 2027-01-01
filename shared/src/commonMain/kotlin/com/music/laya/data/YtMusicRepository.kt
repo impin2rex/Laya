@@ -1068,10 +1068,11 @@ object YtMusicRepository {
      * turns those features off.
      */
     const val PLAYLISTS_SHELF = "Playlists"
+    const val ALBUMS_SHELF = "Albums"
 
     private val LIBRARY_FEEDS = listOf(
         PLAYLISTS_SHELF to LIBRARY_PLAYLISTS,
-        "Albums" to "FEmusic_liked_albums",
+        ALBUMS_SHELF to "FEmusic_liked_albums",
         "Artists" to "FEmusic_library_corpus_track_artists",
         "Subscriptions" to "FEmusic_library_corpus_artists",
         "Podcasts" to "FEmusic_library_non_music_audio_list",

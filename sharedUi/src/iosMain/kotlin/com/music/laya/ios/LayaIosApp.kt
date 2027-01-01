@@ -139,6 +139,7 @@ import org.jetbrains.compose.resources.stringResource
 import kotlinx.coroutines.delay
 import com.music.laya.data.model.SearchResult
 import com.music.laya.data.model.ShelfItem
+import com.music.laya.data.model.withSaved
 import com.music.laya.data.model.KeyedMix
 import com.music.laya.data.model.Song
 import kotlinx.coroutines.withContext
@@ -1327,7 +1328,17 @@ fun LayaIosApp(engine: AudioEngine, onStatusBarLight: (Boolean) -> Unit = {}) {
                                         )
                                         fun toggle(target: Boolean, show: (Boolean) -> Unit, write: suspend () -> Result<Unit>) {
                                             show(target)
-                                            scope.launch { if (write().isSuccess) loadLibrary() else show(!target) }
+                                            scope.launch {
+                                                if (!write().isSuccess) return@launch show(!target)
+                                                // A playlist's card is changed by hand: see editPlaylistShelf.
+                                                val listed = (library as? UiState.Success)?.data?.shelves.orEmpty()
+                                                    .any { it.title == YtMusicRepository.PLAYLISTS_SHELF }
+                                                if (page.type == BrowseType.PLAYLIST && listed) {
+                                                    editPlaylistShelf { it.withSaved(page, target) }
+                                                } else {
+                                                    loadLibrary()
+                                                }
+                                            }
                                         }
                                         DetailScreen(
                                             page = page,

@@ -61,6 +61,7 @@ import com.music.laya.data.model.PlaylistPrivacy
 import com.music.laya.data.model.SearchFilter
 import com.music.laya.data.model.SearchResult
 import com.music.laya.data.model.ShelfItem
+import com.music.laya.data.model.withSaved
 import com.music.laya.data.model.KeyedMix
 import com.music.laya.data.model.Song
 import com.music.laya.data.model.SongMenu
@@ -896,12 +897,19 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun toggleLibrary(browseId: String) {
         if (browseId.startsWith(SPOTIFY_PAGE_PREFIX)) return toggleSpotifyLibrary(browseId)
         if (!requireSignIn()) return
-        val current = _detailStack.value.firstOrNull { it.browseId == browseId }?.library ?: return
+        val page = _detailStack.value.firstOrNull { it.browseId == browseId } ?: return
+        val current = page.library ?: return
         val target = !current.saved
         setSavedOnPage(browseId, target)
         viewModelScope.launch {
             if (YtMusicRepository.setSaved(current.playlistId, target).isSuccess) {
-                // The Library tab's Albums/Playlists shelf is now out of date.
+                // The page may have been opened from the Library, which going back to doesn't re-fetch.
+                val shelf = when (page.type) {
+                    BrowseType.PLAYLIST -> YtMusicRepository.PLAYLISTS_SHELF
+                    BrowseType.ALBUM -> YtMusicRepository.ALBUMS_SHELF
+                    else -> null
+                }
+                shelf?.let { editLibraryShelf(it) { items -> items.withSaved(page, target) } }
                 libraryStale = true
             } else {
                 setSavedOnPage(browseId, current.saved)
@@ -1046,9 +1054,13 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
      * (a first playlist has no shelf to add to), and one left empty is dropped —
      * see [LibraryScreen], which draws the create tile with or without a shelf.
      */
-    private fun editPlaylistShelf(edit: (List<ShelfItem>) -> List<ShelfItem>) {
+    private fun editPlaylistShelf(edit: (List<ShelfItem>) -> List<ShelfItem>) =
+        editLibraryShelf(YtMusicRepository.PLAYLISTS_SHELF, edit)
+
+    /** [editPlaylistShelf] for the library shelf titled [title]. */
+    private fun editLibraryShelf(title: String, edit: (List<ShelfItem>) -> List<ShelfItem>) {
         val page = (_library.value as? UiState.Success)?.data ?: return
-        val existing = page.shelves.firstOrNull { it.title == YtMusicRepository.PLAYLISTS_SHELF }
+        val existing = page.shelves.firstOrNull { it.title == title }
         val items = edit(existing?.items.orEmpty())
         if (items == existing?.items) return
         val shelves = when {
@@ -1056,7 +1068,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             // No shelf yet: this is the account's first playlist, so the feed
             // has never had one to send. Leads the page, as the feed orders it.
             existing == null ->
-                listOf(HomeShelf(YtMusicRepository.PLAYLISTS_SHELF, items)) + page.shelves
+                listOf(HomeShelf(title, items)) + page.shelves
             // Emptied by deleting the last playlist. Dropped rather than left as
             // a heading over nothing; the create tile is drawn either way.
             items.isEmpty() -> page.shelves.filterNot { it === existing }
