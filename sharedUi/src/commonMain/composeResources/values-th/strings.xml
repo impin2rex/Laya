@@ -1104,6 +1104,14 @@
     <string name="preview">ตัวอย่าง</string>
     <string name="preview_subtitle">ตัวอย่างเพลงที่เลือกจากสิ่งที่คุณฟัง</string>
     <string name="settings_nav_bar">แถบนำทาง</string>
+    <string name="settings_nav_labels">ชื่อแท็บ</string>
+    <string name="settings_nav_labels_subtitle">ปิดเพื่อแสดงเฉพาะไอคอน</string>
+    <string name="settings_nav_size">ขนาดแถบ</string>
+    <string name="settings_nav_size_expanded">ขยาย</string>
+    <string name="settings_nav_size_shrunk">ย่อ</string>
+    <string name="settings_nav_size_auto_subtitle">ย่อเมื่อเลื่อนลง ขยายเมื่อเลื่อนขึ้น</string>
+    <string name="settings_nav_size_expanded_subtitle">แสดงขนาดเต็มเสมอ</string>
+    <string name="settings_nav_size_shrunk_subtitle">คงขนาดเล็กไว้ แตะแท็บที่เปิดอยู่เพื่อขยาย</string>
     <string name="settings_nav_preview_subtitle">ปิดอยู่ ตัวอย่างจะไม่ทำงานเลย: ไม่ดึงหรือเก็บข้อมูลใดๆ</string>
     <string name="preview_play_full">เล่นเพลงเต็ม</string>
     <string name="preview_empty">ยังไม่มีตัวอย่างให้ฟัง ลองเล่นเพลงสักสองสามเพลงแล้วกลับมาใหม่</string>

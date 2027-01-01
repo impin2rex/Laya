@@ -1104,6 +1104,14 @@
     <string name="preview">預覽</string>
     <string name="preview_subtitle">根據你的收聽挑選的預覽</string>
     <string name="settings_nav_bar">導覽列</string>
+    <string name="settings_nav_labels">分頁名稱</string>
+    <string name="settings_nav_labels_subtitle">關閉後只顯示圖示</string>
+    <string name="settings_nav_size">導覽列大小</string>
+    <string name="settings_nav_size_expanded">展開</string>
+    <string name="settings_nav_size_shrunk">縮小</string>
+    <string name="settings_nav_size_auto_subtitle">向下捲動時縮小，向上捲動時展開</string>
+    <string name="settings_nav_size_expanded_subtitle">一律維持完整大小</string>
+    <string name="settings_nav_size_shrunk_subtitle">維持小尺寸，輕觸目前分頁即可展開</string>
     <string name="settings_nav_preview_subtitle">關閉後，預覽完全不運作：不擷取也不保存任何內容</string>
     <string name="preview_play_full">播放完整歌曲</string>
     <string name="preview_empty">目前沒有可預覽的內容。先播放幾首歌再回來吧。</string>

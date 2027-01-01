@@ -265,7 +265,7 @@ import com.music.laya.ui.components.BottomTab
 import com.music.laya.ui.components.FLOATING_BAR_MAX_WIDTH
 import com.music.laya.ui.components.FloatingBottomBar
 import com.music.laya.ui.components.GlassNavBar
-import com.music.laya.ui.components.floatingtabbar.rememberFloatingTabBarScrollConnection
+import com.music.laya.ui.components.rememberNavBarScroll
 import com.music.laya.ui.components.FrostedTopBar
 import com.music.laya.ui.components.LastfmLoginAlert
 import com.music.laya.ui.components.LocalAppBackdrop
@@ -589,7 +589,7 @@ private fun LayaApp(
     // What folds [GlassNavBar] between its expanded and inline shapes. Held here
     // rather than inside the bar because the page's scroll is what drives it,
     // and the page is a sibling of the bar rather than a child.
-    val navBarScroll = rememberFloatingTabBarScrollConnection()
+    val navBarScroll = rememberNavBarScroll()
     var selectedTab by rememberSaveable { mutableIntStateOf(0) }
     /**
      * Whether the player's sheet is up. The player is always a full-screen

@@ -155,6 +155,9 @@ import com.music.laya.ui.components.ReverbControls
 import com.music.laya.ui.components.SearchField
 import com.music.laya.ui.components.thumbnailBorder
 import com.music.laya.ui.icons.LayaIcons
+import com.music.laya.data.settings.NavBarSize
+import androidx.compose.material.icons.rounded.Title
+import androidx.compose.material.icons.rounded.UnfoldLess
 import com.music.laya.data.model.Account
 import com.music.laya.data.NerdStats
 import com.music.laya.data.canvas.ArtistSignatureRepository
@@ -1520,6 +1523,8 @@ fun SettingsScreen(
         val navPreview by AppSettings.navPreview.collectAsStateWithLifecycle()
         val navExplore by AppSettings.navExplore.collectAsStateWithLifecycle()
         val navRadio by AppSettings.navRadio.collectAsStateWithLifecycle()
+        val navLabels by AppSettings.navLabels.collectAsStateWithLifecycle()
+        val navBarSize by AppSettings.navBarSize.collectAsStateWithLifecycle()
         SearchableSettingsGroup(search, SettingsCategory.APPEARANCE, header = stringResource(Res.string.settings_nav_bar)) {
             // Home, Library and Search always stay; these three can come and go.
             listOf(
@@ -1547,6 +1552,62 @@ fun SettingsScreen(
                         onClick = { set(!shown) },
                     )
                 }
+            }
+            val navLabelsTitle = stringResource(Res.string.settings_nav_labels)
+            row(navLabelsTitle, "navigation", "bar", "text", "icons", "names") {
+                SettingsRow(
+                    icon = Icons.Rounded.Title,
+                    title = navLabelsTitle,
+                    subtitle = stringResource(Res.string.settings_nav_labels_subtitle),
+                    trailing = {
+                        Switch(
+                            checked = navLabels,
+                            onCheckedChange = AppSettings::setNavLabels,
+                            colors = SwitchDefaults.colors(
+                                checkedTrackColor = MaterialTheme.colorScheme.primary,
+                                checkedBorderColor = MaterialTheme.colorScheme.primary,
+                            ),
+                        )
+                    },
+                    onClick = { AppSettings.setNavLabels(!navLabels) },
+                )
+            }
+            // Only the glass bar folds: the plain one is two bars, stacked.
+            val navBarFolds = liquidGlassSupported && (liquidGlass || !host.hasLiquidGlassOption)
+            val navSizeTitle = stringResource(Res.string.settings_nav_size)
+            row(navSizeTitle, "navigation", "bar", "shrink", "expand", "compact", "scroll", available = navBarFolds) {
+                SettingsRow(
+                    icon = Icons.Rounded.UnfoldLess,
+                    title = navSizeTitle,
+                    subtitle = stringResource(
+                        when (navBarSize) {
+                            NavBarSize.AUTO -> Res.string.settings_nav_size_auto_subtitle
+                            NavBarSize.EXPANDED -> Res.string.settings_nav_size_expanded_subtitle
+                            NavBarSize.SHRUNK -> Res.string.settings_nav_size_shrunk_subtitle
+                        },
+                    ),
+                )
+                SegmentedControl(
+                    options = listOf(
+                        stringResource(Res.string.video_quality_auto),
+                        stringResource(Res.string.settings_nav_size_expanded),
+                        stringResource(Res.string.settings_nav_size_shrunk),
+                    ),
+                    selectedIndex = navBarSize.ordinal,
+                    onSelect = { AppSettings.setNavBarSize(NavBarSize.entries[it]) },
+                    modifier = Modifier.padding(start = ROW_INSET, end = ROW_INSET, bottom = 14.dp),
+                )
+            }
+            row(stringResource(Res.string.settings_nav_bar), "navigation", "bar", "preview", divided = false) {
+                NavBarPreview(
+                    showLabels = navLabels,
+                    size = navBarSize,
+                    canShrink = navBarFolds,
+                    showPreview = navPreview,
+                    showExplore = navExplore,
+                    showRadio = navRadio,
+                    modifier = Modifier.padding(start = ROW_INSET, end = ROW_INSET, top = 4.dp, bottom = 14.dp),
+                )
             }
         }
 

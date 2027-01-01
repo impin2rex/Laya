@@ -1138,6 +1138,14 @@
     <string name="preview">Podgląd</string>
     <string name="preview_subtitle">Fragmenty wybrane na podstawie tego, czego słuchasz</string>
     <string name="settings_nav_bar">Pasek nawigacji</string>
+    <string name="settings_nav_labels">Nazwy kart</string>
+    <string name="settings_nav_labels_subtitle">Po wyłączeniu widać tylko ikony</string>
+    <string name="settings_nav_size">Rozmiar paska</string>
+    <string name="settings_nav_size_expanded">Duży</string>
+    <string name="settings_nav_size_shrunk">Mały</string>
+    <string name="settings_nav_size_auto_subtitle">Zmniejsza się przy przewijaniu w dół, powiększa przy przewijaniu w górę</string>
+    <string name="settings_nav_size_expanded_subtitle">Zawsze w pełnym rozmiarze</string>
+    <string name="settings_nav_size_shrunk_subtitle">Pozostaje mały. Dotknij otwartej karty, aby go powiększyć</string>
     <string name="settings_nav_preview_subtitle">Wyłączone: Podgląd nic nie robi, niczego nie pobiera ani nie przechowuje</string>
     <string name="preview_play_full">Odtwórz cały utwór</string>
     <string name="preview_empty">Na razie nie ma czego podglądać. Posłuchaj kilku utworów i wróć.</string>

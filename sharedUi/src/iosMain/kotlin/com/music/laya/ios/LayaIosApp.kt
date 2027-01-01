@@ -154,7 +154,7 @@ import com.music.laya.ui.components.LocalAppBackdrop
 import com.music.laya.ui.components.LocalLiquidGlassEnabled
 import com.music.laya.ui.components.backdrop.backdrops.layerBackdrop
 import com.music.laya.ui.components.backdrop.backdrops.rememberLayerBackdrop
-import com.music.laya.ui.components.floatingtabbar.rememberFloatingTabBarScrollConnection
+import com.music.laya.ui.components.rememberNavBarScroll
 import com.music.laya.ui.player.LocalPlayerDock
 import com.music.laya.ui.player.PLAYER_PULL_FLING_VELOCITY
 import com.music.laya.ui.player.PLAYER_SCRIM_ALPHA
@@ -1267,7 +1267,7 @@ fun LayaIosApp(engine: AudioEngine, onStatusBarLight: (Boolean) -> Unit = {}) {
             com.music.laya.ui.screens.stopPreviewWork()
         }
     }
-    val navBarScroll = rememberFloatingTabBarScrollConnection()
+    val navBarScroll = rememberNavBarScroll()
     var barHeight by remember { mutableStateOf(0.dp) }
     val density = LocalDensity.current
 

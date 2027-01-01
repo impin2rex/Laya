@@ -1104,6 +1104,14 @@
     <string name="preview">プレビュー</string>
     <string name="preview_subtitle">あなたの再生履歴から選んだプレビュー</string>
     <string name="settings_nav_bar">ナビゲーションバー</string>
+    <string name="settings_nav_labels">タブ名</string>
+    <string name="settings_nav_labels_subtitle">オフにするとアイコンのみ表示</string>
+    <string name="settings_nav_size">バーのサイズ</string>
+    <string name="settings_nav_size_expanded">拡大</string>
+    <string name="settings_nav_size_shrunk">縮小</string>
+    <string name="settings_nav_size_auto_subtitle">下にスクロールすると縮小し、上にスクロールすると拡大します</string>
+    <string name="settings_nav_size_expanded_subtitle">常にフルサイズで表示します</string>
+    <string name="settings_nav_size_shrunk_subtitle">小さいまま表示します。開いているタブをタップすると拡大します</string>
     <string name="settings_nav_preview_subtitle">オフにするとプレビューは一切動作しません（取得も保存もしません）</string>
     <string name="preview_play_full">曲をすべて再生</string>
     <string name="preview_empty">プレビューできる曲はまだありません。何曲か再生してからまた来てください。</string>

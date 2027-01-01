@@ -1104,6 +1104,14 @@
     <string name="preview">预览</string>
     <string name="preview_subtitle">根据你的收听挑选的预览</string>
     <string name="settings_nav_bar">导航栏</string>
+    <string name="settings_nav_labels">标签名称</string>
+    <string name="settings_nav_labels_subtitle">关闭后仅显示图标</string>
+    <string name="settings_nav_size">导航栏大小</string>
+    <string name="settings_nav_size_expanded">展开</string>
+    <string name="settings_nav_size_shrunk">收起</string>
+    <string name="settings_nav_size_auto_subtitle">向下滚动时收起，向上滚动时展开</string>
+    <string name="settings_nav_size_expanded_subtitle">始终保持完整大小</string>
+    <string name="settings_nav_size_shrunk_subtitle">保持小尺寸，点按当前标签可展开</string>
     <string name="settings_nav_preview_subtitle">关闭后，预览完全不工作：不获取也不保存任何内容</string>
     <string name="preview_play_full">播放完整歌曲</string>
     <string name="preview_empty">暂无可预览内容。先播放几首歌再回来吧。</string>

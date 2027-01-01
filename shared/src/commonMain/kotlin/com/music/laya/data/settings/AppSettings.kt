@@ -785,6 +785,9 @@ object AppSettings {
      */
     val navPreview = MutableStateFlow(true)
     val navExplore = MutableStateFlow(true)
+    /** Names under the navigation bar's icons; off, the icons alone. */
+    val navLabels = MutableStateFlow(true)
+    val navBarSize = MutableStateFlow(NavBarSize.AUTO)
     val navRadio = MutableStateFlow(true)
     /** Melo's colour background: a soft colour from the playing song's artwork behind every page. */
     val colorBackground = MutableStateFlow(true)
@@ -1166,6 +1169,8 @@ object AppSettings {
         homeSpeedDial.value = prefs.getBoolean(KEY_HOME_SPEED_DIAL, true)
         navPreview.value = prefs.getBoolean(KEY_NAV_PREVIEW, true)
         navExplore.value = prefs.getBoolean(KEY_NAV_EXPLORE, true)
+        navLabels.value = prefs.getBoolean(KEY_NAV_LABELS, true)
+        navBarSize.value = NavBarSize.entries.firstOrNull { it.name == prefs.getString(KEY_NAV_BAR_SIZE, null) } ?: NavBarSize.AUTO
         navRadio.value = prefs.getBoolean(KEY_NAV_RADIO, true)
         colorBackground.value = prefs.getBoolean(KEY_COLOR_BACKGROUND, true)
         artworkPageColors.value = prefs.getBoolean(KEY_ARTWORK_PAGE_COLORS, true)
@@ -2177,6 +2182,8 @@ object AppSettings {
     fun setArtworkPageColors(value: Boolean) { artworkPageColors.value = value; prefs.edit().putBoolean(KEY_ARTWORK_PAGE_COLORS, value).apply() }
     fun setDirectSourceStream(value: Boolean) { directSourceStream.value = value; prefs.edit().putBoolean(KEY_DIRECT_SOURCE_STREAM, value).apply() }
     fun setNavPreview(value: Boolean) { navPreview.value = value; prefs.edit().putBoolean(KEY_NAV_PREVIEW, value).apply() }
+    fun setNavLabels(value: Boolean) { navLabels.value = value; prefs.edit().putBoolean(KEY_NAV_LABELS, value).apply() }
+    fun setNavBarSize(value: NavBarSize) { navBarSize.value = value; prefs.edit().putString(KEY_NAV_BAR_SIZE, value.name).apply() }
     fun setNavExplore(value: Boolean) { navExplore.value = value; prefs.edit().putBoolean(KEY_NAV_EXPLORE, value).apply() }
     fun setNavRadio(value: Boolean) { navRadio.value = value; prefs.edit().putBoolean(KEY_NAV_RADIO, value).apply() }
     fun setHomeSpeedDial(value: Boolean) { homeSpeedDial.value = value; prefs.edit().putBoolean(KEY_HOME_SPEED_DIAL, value).apply() }
@@ -2431,6 +2438,8 @@ object AppSettings {
     private const val KEY_HOME_SPEED_DIAL = "home_speed_dial"
     private const val KEY_NAV_PREVIEW = "nav_preview"
     private const val KEY_NAV_EXPLORE = "nav_explore"
+    private const val KEY_NAV_LABELS = "nav_labels"
+    private const val KEY_NAV_BAR_SIZE = "nav_bar_size"
     private const val KEY_NAV_RADIO = "nav_radio"
     private const val KEY_COLOR_BACKGROUND = "color_background"
     private const val KEY_ARTWORK_PAGE_COLORS = "artwork_page_colors"
@@ -2488,6 +2497,12 @@ enum class HomeDialSource {
     /** What was played lately: the account's history, then this device's most played. */
     HISTORY,
 }
+
+/**
+ * The glass navigation bar's size: folding as the page scrolls down ([AUTO]), always open, or
+ * kept folded until tapped ([SHRUNK]).
+ */
+enum class NavBarSize { AUTO, EXPANDED, SHRUNK }
 
 /** A Speed Dial tile's rim. */
 enum class HomeDialTileStyle { PLAIN, EDGE, GLASS }

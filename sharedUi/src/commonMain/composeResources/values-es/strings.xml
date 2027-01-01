@@ -1116,6 +1116,14 @@
     <string name="preview">Vista previa</string>
     <string name="preview_subtitle">Avances elegidos según lo que escuchas</string>
     <string name="settings_nav_bar">Barra de navegación</string>
+    <string name="settings_nav_labels">Nombres de pestañas</string>
+    <string name="settings_nav_labels_subtitle">Si se desactiva, solo se ven los iconos</string>
+    <string name="settings_nav_size">Tamaño de la barra</string>
+    <string name="settings_nav_size_expanded">Ampliada</string>
+    <string name="settings_nav_size_shrunk">Reducida</string>
+    <string name="settings_nav_size_auto_subtitle">Se reduce al bajar y se amplía al subir</string>
+    <string name="settings_nav_size_expanded_subtitle">Siempre a tamaño completo</string>
+    <string name="settings_nav_size_shrunk_subtitle">Se mantiene pequeña. Toca la pestaña abierta para ampliarla</string>
     <string name="settings_nav_preview_subtitle">Desactivado, Vista previa no hace nada: no descarga ni guarda nada</string>
     <string name="preview_play_full">Reproducir canción completa</string>
     <string name="preview_empty">Aún no hay nada que previsualizar. Escucha algunas canciones y vuelve.</string>

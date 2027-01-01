@@ -1116,6 +1116,14 @@
     <string name="preview">תצוגה מקדימה</string>
     <string name="preview_subtitle">קטעים שנבחרו לפי מה שאתה שומע</string>
     <string name="settings_nav_bar">סרגל ניווט</string>
+    <string name="settings_nav_labels">שמות הכרטיסיות</string>
+    <string name="settings_nav_labels_subtitle">כשכבוי, מוצגים סמלים בלבד</string>
+    <string name="settings_nav_size">גודל הסרגל</string>
+    <string name="settings_nav_size_expanded">מורחב</string>
+    <string name="settings_nav_size_shrunk">מכווץ</string>
+    <string name="settings_nav_size_auto_subtitle">מתכווץ בגלילה למטה ומתרחב בגלילה למעלה</string>
+    <string name="settings_nav_size_expanded_subtitle">תמיד בגודל מלא</string>
+    <string name="settings_nav_size_shrunk_subtitle">נשאר קטן. הקישו על הכרטיסייה הפתוחה כדי להרחיב</string>
     <string name="settings_nav_preview_subtitle">כבוי, התצוגה המקדימה לא עושה דבר: שום דבר לא נטען או נשמר</string>
     <string name="preview_play_full">השמע את השיר המלא</string>
     <string name="preview_empty">אין עדיין מה להציג. נגן כמה שירים וחזור.</string>

@@ -1120,6 +1120,14 @@
     <string name="preview">Preview</string>
     <string name="preview_subtitle">Previews picked from your listening</string>
     <string name="settings_nav_bar">Navigation bar</string>
+    <string name="settings_nav_labels">Tab names</string>
+    <string name="settings_nav_labels_subtitle">Off shows icons only</string>
+    <string name="settings_nav_size">Bar size</string>
+    <string name="settings_nav_size_expanded">Expanded</string>
+    <string name="settings_nav_size_shrunk">Shrunk</string>
+    <string name="settings_nav_size_auto_subtitle">Shrinks as you scroll down, expands as you scroll up</string>
+    <string name="settings_nav_size_expanded_subtitle">Always stays full size</string>
+    <string name="settings_nav_size_shrunk_subtitle">Stays small. Tap the open tab to expand it</string>
     <string name="settings_nav_preview_subtitle">Off, Preview does no work at all: nothing fetched or kept</string>
     <string name="preview_play_full">Play full song</string>
     <string name="preview_empty">Nothing to preview yet. Play a few songs and come back.</string>

@@ -1110,6 +1110,14 @@
     <string name="preview">প্রিভিউ</string>
     <string name="preview_subtitle">আপনার শোনা গান থেকে বাছাই করা প্রিভিউ</string>
     <string name="settings_nav_bar">নেভিগেশন বার</string>
+    <string name="settings_nav_labels">ট্যাবের নাম</string>
+    <string name="settings_nav_labels_subtitle">বন্ধ থাকলে শুধু আইকন দেখায়</string>
+    <string name="settings_nav_size">বারের আকার</string>
+    <string name="settings_nav_size_expanded">বড়</string>
+    <string name="settings_nav_size_shrunk">ছোট</string>
+    <string name="settings_nav_size_auto_subtitle">নিচে স্ক্রল করলে ছোট হয়, উপরে স্ক্রল করলে বড় হয়</string>
+    <string name="settings_nav_size_expanded_subtitle">সবসময় পূর্ণ আকারে থাকে</string>
+    <string name="settings_nav_size_shrunk_subtitle">ছোট থাকে। বড় করতে খোলা ট্যাবে ট্যাপ করুন</string>
     <string name="settings_nav_preview_subtitle">বন্ধ থাকলে প্রিভিউ কোনো কাজ করে না: কিছুই আনা বা রাখা হয় না</string>
     <string name="preview_play_full">পুরো গান চালান</string>
     <string name="preview_empty">প্রিভিউ করার মতো কিছু নেই। কয়েকটি গান চালিয়ে আবার আসুন।</string>

@@ -1098,6 +1098,14 @@
     <string name="preview">미리보기</string>
     <string name="preview_subtitle">감상 기록을 바탕으로 고른 미리보기</string>
     <string name="settings_nav_bar">내비게이션 바</string>
+    <string name="settings_nav_labels">탭 이름</string>
+    <string name="settings_nav_labels_subtitle">끄면 아이콘만 표시됩니다</string>
+    <string name="settings_nav_size">바 크기</string>
+    <string name="settings_nav_size_expanded">확장</string>
+    <string name="settings_nav_size_shrunk">축소</string>
+    <string name="settings_nav_size_auto_subtitle">아래로 스크롤하면 작아지고 위로 스크롤하면 커집니다</string>
+    <string name="settings_nav_size_expanded_subtitle">항상 전체 크기로 표시됩니다</string>
+    <string name="settings_nav_size_shrunk_subtitle">작게 유지됩니다. 열린 탭을 누르면 커집니다</string>
     <string name="settings_nav_preview_subtitle">끄면 미리보기가 전혀 작동하지 않아요. 아무것도 가져오거나 보관하지 않아요</string>
     <string name="preview_play_full">전체 곡 재생</string>
     <string name="preview_empty">아직 미리 볼 곡이 없어요. 몇 곡 재생한 후 다시 와 보세요.</string>

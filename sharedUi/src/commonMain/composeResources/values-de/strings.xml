@@ -1116,6 +1116,14 @@
     <string name="preview">Vorschau</string>
     <string name="preview_subtitle">Vorschauen passend zu deinem Musikgeschmack</string>
     <string name="settings_nav_bar">Navigationsleiste</string>
+    <string name="settings_nav_labels">Tab-Namen</string>
+    <string name="settings_nav_labels_subtitle">Aus: nur Symbole</string>
+    <string name="settings_nav_size">Leistengröße</string>
+    <string name="settings_nav_size_expanded">Groß</string>
+    <string name="settings_nav_size_shrunk">Klein</string>
+    <string name="settings_nav_size_auto_subtitle">Wird beim Herunterscrollen kleiner und beim Hochscrollen größer</string>
+    <string name="settings_nav_size_expanded_subtitle">Bleibt immer in voller Größe</string>
+    <string name="settings_nav_size_shrunk_subtitle">Bleibt klein. Zum Vergrößern auf den geöffneten Tab tippen</string>
     <string name="settings_nav_preview_subtitle">Aus: Vorschau arbeitet gar nicht, nichts wird geladen oder gespeichert</string>
     <string name="preview_play_full">Ganzen Song abspielen</string>
     <string name="preview_empty">Noch keine Vorschauen. Hör ein paar Songs und schau dann wieder vorbei.</string>

@@ -1116,6 +1116,14 @@
     <string name="preview">Aperçu</string>
     <string name="preview_subtitle">Des extraits choisis selon ce que vous écoutez</string>
     <string name="settings_nav_bar">Barre de navigation</string>
+    <string name="settings_nav_labels">Noms des onglets</string>
+    <string name="settings_nav_labels_subtitle">Désactivé : icônes seules</string>
+    <string name="settings_nav_size">Taille de la barre</string>
+    <string name="settings_nav_size_expanded">Agrandie</string>
+    <string name="settings_nav_size_shrunk">Réduite</string>
+    <string name="settings_nav_size_auto_subtitle">Se réduit en défilant vers le bas, s’agrandit vers le haut</string>
+    <string name="settings_nav_size_expanded_subtitle">Toujours en taille complète</string>
+    <string name="settings_nav_size_shrunk_subtitle">Reste petite. Touchez l’onglet ouvert pour l’agrandir</string>
     <string name="settings_nav_preview_subtitle">Désactivé, Aperçu ne fait rien : rien n’est téléchargé ni conservé</string>
     <string name="preview_play_full">Écouter le titre complet</string>
     <string name="preview_empty">Rien à prévisualiser pour l’instant. Écoutez quelques titres, puis revenez.</string>

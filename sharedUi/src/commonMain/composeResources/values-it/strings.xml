@@ -1116,6 +1116,14 @@
     <string name="preview">Anteprima</string>
     <string name="preview_subtitle">Anteprime scelte in base ai tuoi ascolti</string>
     <string name="settings_nav_bar">Barra di navigazione</string>
+    <string name="settings_nav_labels">Nomi delle schede</string>
+    <string name="settings_nav_labels_subtitle">Se disattivato, mostra solo le icone</string>
+    <string name="settings_nav_size">Dimensione della barra</string>
+    <string name="settings_nav_size_expanded">Estesa</string>
+    <string name="settings_nav_size_shrunk">Ridotta</string>
+    <string name="settings_nav_size_auto_subtitle">Si riduce scorrendo in basso e si estende scorrendo in alto</string>
+    <string name="settings_nav_size_expanded_subtitle">Sempre a dimensione intera</string>
+    <string name="settings_nav_size_shrunk_subtitle">Resta piccola. Tocca la scheda aperta per estenderla</string>
     <string name="settings_nav_preview_subtitle">Disattivata, Anteprima non fa nulla: niente viene scaricato o conservato</string>
     <string name="preview_play_full">Riproduci il brano completo</string>
     <string name="preview_empty">Ancora niente da ascoltare in anteprima. Ascolta qualche brano e torna qui.</string>

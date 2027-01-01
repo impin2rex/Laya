@@ -1116,6 +1116,14 @@
     <string name="preview">प्रीव्यू</string>
     <string name="preview_subtitle">आपकी सुनी हुई पसंद से चुने गए प्रीव्यू</string>
     <string name="settings_nav_bar">नेविगेशन बार</string>
+    <string name="settings_nav_labels">टैब के नाम</string>
+    <string name="settings_nav_labels_subtitle">बंद होने पर सिर्फ़ आइकन दिखते हैं</string>
+    <string name="settings_nav_size">बार का आकार</string>
+    <string name="settings_nav_size_expanded">बड़ा</string>
+    <string name="settings_nav_size_shrunk">छोटा</string>
+    <string name="settings_nav_size_auto_subtitle">नीचे स्क्रॉल करने पर छोटा, ऊपर स्क्रॉल करने पर बड़ा होता है</string>
+    <string name="settings_nav_size_expanded_subtitle">हमेशा पूरे आकार में रहता है</string>
+    <string name="settings_nav_size_shrunk_subtitle">छोटा रहता है। बड़ा करने के लिए खुले टैब पर टैप करें</string>
     <string name="settings_nav_preview_subtitle">बंद होने पर प्रीव्यू कोई काम नहीं करता: कुछ भी लाया या रखा नहीं जाता</string>
     <string name="preview_play_full">पूरा गाना चलाएं</string>
     <string name="preview_empty">अभी प्रीव्यू के लिए कुछ नहीं है। कुछ गाने चलाएं और फिर आएं।</string>

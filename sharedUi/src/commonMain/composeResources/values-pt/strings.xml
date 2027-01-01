@@ -1116,6 +1116,14 @@
     <string name="preview">Prévia</string>
     <string name="preview_subtitle">Prévias escolhidas a partir do que você ouve</string>
     <string name="settings_nav_bar">Barra de navegação</string>
+    <string name="settings_nav_labels">Nomes das abas</string>
+    <string name="settings_nav_labels_subtitle">Desativado mostra só os ícones</string>
+    <string name="settings_nav_size">Tamanho da barra</string>
+    <string name="settings_nav_size_expanded">Expandida</string>
+    <string name="settings_nav_size_shrunk">Reduzida</string>
+    <string name="settings_nav_size_auto_subtitle">Diminui ao rolar para baixo e expande ao rolar para cima</string>
+    <string name="settings_nav_size_expanded_subtitle">Sempre em tamanho completo</string>
+    <string name="settings_nav_size_shrunk_subtitle">Fica pequena. Toque na aba aberta para expandir</string>
     <string name="settings_nav_preview_subtitle">Desativado, a Prévia não faz nada: nada é baixado nem guardado</string>
     <string name="preview_play_full">Tocar música completa</string>
     <string name="preview_empty">Nada para prévia ainda. Ouça algumas músicas e volte.</string>

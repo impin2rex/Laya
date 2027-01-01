@@ -1116,6 +1116,14 @@
     <string name="preview">Önizleme</string>
     <string name="preview_subtitle">Dinlediklerinden seçilen önizlemeler</string>
     <string name="settings_nav_bar">Gezinme çubuğu</string>
+    <string name="settings_nav_labels">Sekme adları</string>
+    <string name="settings_nav_labels_subtitle">Kapalıyken yalnızca simgeler görünür</string>
+    <string name="settings_nav_size">Çubuk boyutu</string>
+    <string name="settings_nav_size_expanded">Geniş</string>
+    <string name="settings_nav_size_shrunk">Küçük</string>
+    <string name="settings_nav_size_auto_subtitle">Aşağı kaydırınca küçülür, yukarı kaydırınca genişler</string>
+    <string name="settings_nav_size_expanded_subtitle">Her zaman tam boyutta kalır</string>
+    <string name="settings_nav_size_shrunk_subtitle">Küçük kalır. Genişletmek için açık sekmeye dokunun</string>
     <string name="settings_nav_preview_subtitle">Kapalıyken Önizleme hiç çalışmaz: hiçbir şey indirilmez veya saklanmaz</string>
     <string name="preview_play_full">Şarkının tamamını çal</string>
     <string name="preview_empty">Henüz önizlenecek bir şey yok. Birkaç şarkı çal ve tekrar gel.</string>
