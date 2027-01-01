@@ -3,6 +3,9 @@ package com.music.laya.desktop
 import com.music.laya.data.model.SearchFilter
 import com.music.laya.data.model.SearchResult
 import com.music.laya.data.model.Song
+import com.music.laya.data.sources.addon.ADDON_FAILING_MS
+import com.music.laya.data.sources.addon.ADDON_RETRIES
+import com.music.laya.data.sources.addon.addonRetryDelayMs
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.engine.cio.CIO
@@ -284,6 +287,13 @@ internal class DesktopAddonClient(rawBaseUrl: String, userAgent: String = "", ap
     @Volatile
     private var quietUntilMs = 0L
 
+    /**
+     * Until then a failing addon is asked once rather than three times. Each question starts with the
+     * manifest, so the waits would otherwise be served twice over for every track.
+     */
+    @Volatile
+    private var failingUntilMs = 0L
+
     /** What the addon says it is, or a failure explaining why it cannot be used. */
     suspend fun manifest(): Result<DesktopAddonManifest> = manifests.get(baseUrl) {
         fetch<DesktopAddonManifest>(manifestUrl(baseUrl)).mapCatching { manifest ->
@@ -339,12 +349,14 @@ internal class DesktopAddonClient(rawBaseUrl: String, userAgent: String = "", ap
         searches.clear()
         streams.clear()
         quietUntilMs = 0L
+        failingUntilMs = 0L
     }
 
     /** Forces a real retry for completed track calls while retaining work already on the wire. */
     fun clearCompletedTrackCalls() {
         searches.clearCompleted()
         streams.clearCompleted()
+        failingUntilMs = 0L
     }
 
     /** The query parameters that travel with every request. */
@@ -455,7 +467,7 @@ internal class DesktopAddonClient(rawBaseUrl: String, userAgent: String = "", ap
 
     /** One GET, with the addon's own back-pressure honoured. */
     private suspend fun body(url: String): String = withContext(Dispatchers.IO) {
-        var attempt = 0
+        var attempt = if (System.currentTimeMillis() < failingUntilMs) ADDON_RETRIES else 0
         while (true) {
             (quietUntilMs - System.currentTimeMillis()).takeIf { it > 0 }?.let { delay(it) }
 
@@ -469,25 +481,29 @@ internal class DesktopAddonClient(rawBaseUrl: String, userAgent: String = "", ap
             }
             val code = response.status.value
             val wait = when {
-                code in 200..299 -> return@withContext response.bodyAsText().takeIf { it.isNotBlank() }
-                    ?: throw DesktopAddonException("Empty response")
+                code in 200..299 -> {
+                    failingUntilMs = 0L
+                    return@withContext response.bodyAsText().takeIf { it.isNotBlank() }
+                        ?: throw DesktopAddonException("Empty response")
+                }
                 code == 404 -> throw DesktopAddonNotFound()
-                code >= 500 -> throw DesktopAddonUnavailable("HTTP $code")
-                code != 429 -> throw DesktopAddonException("HTTP $code")
-                attempt >= MAX_RETRIES -> throw DesktopAddonUnavailable("This addon is rate limiting Laya")
-                else -> retryAfterMs(response.headers["Retry-After"], attempt)
+                else -> addonRetryDelayMs(code, response.headers["Retry-After"], attempt)
+                    ?: when {
+                        code == 429 -> throw DesktopAddonUnavailable("This addon is rate limiting Laya")
+                        code >= 500 -> {
+                            failingUntilMs = System.currentTimeMillis() + ADDON_FAILING_MS
+                            throw DesktopAddonUnavailable("HTTP $code")
+                        }
+                        else -> throw DesktopAddonException("HTTP $code")
+                    }
             }
-            quietUntilMs = System.currentTimeMillis() + wait
+            // Rate limits affect the whole provider. An individual gateway failure need only
+            // hold up this request.
+            if (code == 429) quietUntilMs = System.currentTimeMillis() + wait else delay(wait)
             attempt++
         }
         @Suppress("UNREACHABLE_CODE")
         throw DesktopAddonException("unreachable")
-    }
-
-    /** How long to wait after a 429, from the header when it sent one. */
-    private fun retryAfterMs(header: String?, attempt: Int): Long {
-        val stated = header?.trim()?.toDoubleOrNull()?.times(1000)?.toLong()
-        return (stated ?: (BACKOFF_BASE_MS shl attempt)).coerceIn(BACKOFF_BASE_MS, BACKOFF_CAP_MS)
     }
 
     /** Parts joined length-prefixed, so no byte a part may contain can act as a delimiter. */
@@ -516,9 +532,6 @@ internal class DesktopAddonClient(rawBaseUrl: String, userAgent: String = "", ap
         private const val ATMOS_NEVER = "0"
         private val ATMOS_OFF = Regex("0|false|off|no|none|never|stereo", RegexOption.IGNORE_CASE)
         private const val MANIFEST_SUFFIX = "/manifest.json"
-        private const val MAX_RETRIES = 2
-        private const val BACKOFF_BASE_MS = 500L
-        private const val BACKOFF_CAP_MS = 8_000L
         internal val USER_AGENT = "Laya/v${System.getProperty("laya.version") ?: "1.10.2"}"
         private const val PROBE_QUERY = "music"
 

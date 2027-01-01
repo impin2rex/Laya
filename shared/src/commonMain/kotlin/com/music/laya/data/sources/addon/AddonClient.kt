@@ -80,6 +80,13 @@ class AddonClient(rawBaseUrl: String, userAgent: String = "", apiKey: String = "
     @Volatile
     private var quietUntilMs = 0L
 
+    /**
+     * Until then a failing addon is asked once rather than three times. Each question starts with the
+     * manifest, so the waits would otherwise be served twice over for every track.
+     */
+    @Volatile
+    private var failingUntilMs = 0L
+
     // ── Manifest ──────────────────────────────────────────────────────────
 
     /**
@@ -395,13 +402,17 @@ class AddonClient(rawBaseUrl: String, userAgent: String = "", apiKey: String = "
      * believed when sent; otherwise the wait doubles. Both are capped, so a
      * rate-limited addon delays a track rather than stalling it.
      *
+     * Transient server errors share that retry budget, but only delay the
+     * current request. After repeated failures each lookup gets one attempt
+     * until a request succeeds or the cooldown ends.
+     *
      * A 404 is deliberately its own exception. On `/stream/{id}` it is the
      * protocol's way of saying this addon does not hold that recording, which
      * is precisely the miss the caller is equipped to handle and not something
      * to log as a fault.
      */
     private suspend fun body(url: String): String = withContext(ioDispatcher) {
-        var attempt = 0
+        var attempt = if (currentTimeMillis() < failingUntilMs) ADDON_RETRIES else 0
         while (true) {
             (quietUntilMs - currentTimeMillis()).takeIf { it > 0 }?.let {
                 TrackLog.d(TAG, "  ⏳ addon cooling down after a 429; ${redact(url)} waits ${it}ms")
@@ -426,38 +437,31 @@ class AddonClient(rawBaseUrl: String, userAgent: String = "", apiKey: String = "
             val wait = response.let {
                 when {
                     response.isSuccessful -> {
+                        failingUntilMs = 0L
                         val took = currentTimeMillis() - sentAt
                         if (took >= SLOW_CALL_MS) TrackLog.d(TAG, "  🐢 addon answered ${redact(url)} in ${took}ms")
                         return@withContext response.text().takeIf { it.isNotBlank() }
                             ?: throw AddonException("Empty response")
                     }
                     response.code == 404 -> throw AddonNotFound()
-                    // A 5xx is a server having a bad minute and will be tried
-                    // again on the next track; a 4xx is this app asking for
-                    // something it will never be given — a wrong URL, a token
-                    // that has expired — and no amount of retrying fixes it.
-                    // The sources screen renders the two differently, and
-                    // painting a transient outage as a configuration error
-                    // sends people to re-paste a URL that was always correct.
-                    response.code >= 500 -> throw AddonUnavailable("HTTP ${response.code}")
-                    response.code != 429 -> throw AddonException("HTTP ${response.code}")
-                    attempt >= MAX_RETRIES -> throw AddonUnavailable("This addon is rate limiting Laya")
-                    else -> retryAfterMs(response.header("Retry-After"), attempt)
+                    else -> addonRetryDelayMs(response.code, response.header("Retry-After"), attempt)
+                        ?: when {
+                            response.code == 429 -> throw AddonUnavailable("This addon is rate limiting Laya")
+                            response.code >= 500 -> {
+                                failingUntilMs = currentTimeMillis() + ADDON_FAILING_MS
+                                throw AddonUnavailable("HTTP ${response.code}")
+                            }
+                            else -> throw AddonException("HTTP ${response.code}")
+                        }
                 }
             }
-            TrackLog.w(TAG, "  ⏳ addon rate limited (429) on ${redact(url)}; waiting ${wait}ms (attempt ${attempt + 1})")
-            quietUntilMs = currentTimeMillis() + wait
+            TrackLog.w(TAG, "  ⏳ addon HTTP ${response.code} on ${redact(url)}; waiting ${wait}ms (attempt ${attempt + 1})")
+            if (response.code == 429) quietUntilMs = currentTimeMillis() + wait else delay(wait)
             attempt++
         }
         // Unreachable: every path out of the loop returns or throws.
         @Suppress("UNREACHABLE_CODE")
         throw AddonException("unreachable")
-    }
-
-    /** How long to wait after a 429, from the header when it sent one. */
-    private fun retryAfterMs(header: String?, attempt: Int): Long {
-        val stated = header?.trim()?.toDoubleOrNull()?.times(1000)?.toLong()
-        return (stated ?: (BACKOFF_BASE_MS shl attempt)).coerceIn(BACKOFF_BASE_MS, BACKOFF_CAP_MS)
     }
 
     // ── Lifecycle ─────────────────────────────────────────────────────────
@@ -474,6 +478,7 @@ class AddonClient(rawBaseUrl: String, userAgent: String = "", apiKey: String = "
         searches.clear()
         streams.clear()
         quietUntilMs = 0L
+        failingUntilMs = 0L
     }
 
     /**
@@ -488,6 +493,7 @@ class AddonClient(rawBaseUrl: String, userAgent: String = "", apiKey: String = "
     fun clearCompletedTrackCalls() {
         searches.clearCompleted()
         streams.clearCompleted()
+        failingUntilMs = 0L
     }
 
     /** Parts joined length-prefixed, so no byte a part may contain can act as a delimiter. */
@@ -579,10 +585,6 @@ class AddonClient(rawBaseUrl: String, userAgent: String = "", apiKey: String = "
          * look arriving at the same track moments later.
          */
         const val STREAM_TTL_MS = 5 * 60 * 1000L
-
-        private const val MAX_RETRIES = 2
-        private const val BACKOFF_BASE_MS = 500L
-        private const val BACKOFF_CAP_MS = 8_000L
 
         /** What an addon is asked with when its config names no agent of its own. */
         val DEFAULT_USER_AGENT: String get() = "Laya/v${SourceRegistry.host.appVersion}"
