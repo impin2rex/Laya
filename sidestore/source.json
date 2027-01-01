@@ -20,6 +20,15 @@
       "screenshots": [],
       "versions": [
         {
+          "version": "1.10.2",
+          "buildVersion": "42",
+          "date": "2027-01-01T09:36:46Z",
+          "localizedDescription": "Bug Fixes",
+          "downloadURL": "https://github.com/impin2rex/Laya/releases/download/v1.10.2/Laya-1.10.2-ios.ipa",
+          "size": 58505987,
+          "minOSVersion": "16.0"
+        },
+        {
           "version": "1.10.1",
           "buildVersion": "41",
           "date": "2026-12-19T09:49:34Z",
