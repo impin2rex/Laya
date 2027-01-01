@@ -126,7 +126,9 @@ object ModelDownloads {
     fun delete(pack: Pack) {
         if (pack === karaoke) Karaoke.setEnabled(false)
         synchronized(lock) {
-            if (pack.job?.isActive == true) return
+            // Ready is published after the final file move. The producer coroutine can
+            // still be returning when a listener immediately asks to reclaim the space.
+            if (pack.job?.isActive == true && !ready(pack)) return
             for (model in pack.models) {
                 fileFor(model)?.let {
                     runCatching { FileSystem.SYSTEM.delete(it) }
